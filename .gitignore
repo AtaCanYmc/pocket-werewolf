@@ -30,3 +30,6 @@ dist-ssr
 
 # Antislop reports
 anti-slop/
+
+# Superpowers planning documents
+docs/superpowers/
