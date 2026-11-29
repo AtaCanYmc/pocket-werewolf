@@ -1,0 +1,99 @@
+# Pocket Werewolf Repository Instructions
+
+## Project shape
+
+Pocket Werewolf is a React 19 / Vite 8 / TypeScript PWA for real-time Werewolf/Mafia games. Supabase PostgreSQL and Realtime are the backend; there is no custom application server.
+
+The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> GameProvider -> App`, declared in `src/main.tsx`. `src/App.tsx` chooses the active phase component directly from `room.status`: `lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, or `ended`.
+
+`src/context/GameContext.tsx` is the application state facade. It composes:
+
+- `src/hooks/useRealtimeRoom.ts` for Supabase subscriptions, presence, initial refreshes, and 3-second polling/visibility recovery.
+- `src/hooks/useRoomActions.ts` for room and lobby lifecycle operations.
+- `src/hooks/usePhaseActions.ts` for phase progression and game actions.
+- `src/services/*.ts` for rules and database mutations.
+- `src/services/gameEngine.ts` as a compatibility barrel that re-exports those services.
+
+Keep pure game calculations in the services. Useful examples are `checkWinCondition`, `checkNightActionsStatus`, `calculateNightCasualties`, `calculateVoteTally`, and `shuffleDeck`; these should remain usable without a configured Supabase client and are the main unit-test targets.
+
+## Setup and commands
+
+Use Node `^20.19.0 || >=22.12.0`; CI uses Node 22.
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+npm test
+npm run test:watch
+npm run build
+```
+
+- Development server: `http://localhost:5173`
+- `npm test` runs Vitest once with jsdom.
+- Run one test file: `npx vitest run tests/services/winCondition.test.ts`
+- Run one named test: `npx vitest run tests/services/winCondition.test.ts -t "test name"`
+- `npm run build` runs `tsc && vite build` and is the repository typecheck.
+- There is no lint or standalone typecheck script. Do not invent `npm run lint`.
+- CI runs `npm ci`, `npm test`, and `npm run build` with Node 22.
+
+Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global setup mocks Web Audio at `tests/setup.ts`. The build's TypeScript check includes `src` only, so test files are not typechecked by `npm run build`.
+
+## Supabase and local configuration
+
+The app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from environment variables. The Settings modal can override both in `localStorage` as `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`; saving credentials reloads the page.
+
+Player identity is the localStorage value `PW_SESSION_ID`. Reconnecting players are matched by `session_id`.
+
+The realtime channel is `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms`, `players`, `night_actions`, `votes`, and `game_logs`. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
+
+Apply database changes through `supabase/schema.sql`; there is no local Supabase stack or migration framework in this repository. The schema scripts are not fully idempotent because policies use plain `CREATE POLICY`. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
+
+RLS in the current schema permits anonymous reads and writes. Never treat client-side role or host checks as security boundaries.
+
+The room host is authoritative for phase control. Preserve host guards for `startGame`, `resolveNight`, `resolveVoting`, and `resetToLobby`; other phase transitions currently have looser guards. Realtime state and database updates should remain the source of synchronization.
+
+## Type and import conventions
+
+- Use the `@/` alias for `src` imports. It is configured in Vite, Vitest, and TypeScript.
+- Core shared models are in `src/types/game.ts`.
+- Room, player, action, vote, log, settings, role, and language types come from that file.
+- `tsconfig.json` has `strict: false` and unused checks disabled. Do not infer stricter checking than the build provides.
+- React components and hooks use semicolon-terminated code and existing named hook/context patterns.
+- Services access Supabase through `getSupabase()` from `src/lib/supabase.ts`. Handle a missing client consistently: some services early-return, while phase hooks report errors.
+- Use `logger` for service/hook diagnostics and `formatErrorMessage` when surfacing user-facing hook errors.
+- Preserve optimistic updates in `usePhaseActions`: local state changes first, then the Supabase mutation, while Realtime remains authoritative for reconciliation.
+
+## Roles and localization
+
+When adding a role:
+
+1. Add the identifier to `RoleId` in `src/types/game.ts`.
+2. Add the role definition, Turkish name/description, team, assets, and night behavior to `src/config/roles.ts`.
+3. Add artwork under `public/assets/roles/`.
+4. Implement required night or win behavior in `src/services/`.
+5. Add unit coverage under `tests/services/`.
+
+Use `getAssetPath()` for public role assets in TSX and TypeScript. Do not hardcode a root `/assets/...` path because `vite.config.js` uses `base: './'` for GitHub Pages subpaths.
+
+UI text uses `t('section.key', replacements)` from `LanguageContext`. Add new keys to all locales in `src/i18n/translations.ts`: `en`, `tr`, `fr`, and `de`. Missing keys fall back to English, and Turkish is the default when no stored or browser locale matches.
+
+Role metadata in `ROLES` is currently Turkish and is separate from the general i18n dictionary.
+
+## Styling and PWA behavior
+
+Styling uses Tailwind 3 custom theme tokens such as `blood`, `mystic`, `village`, `wolf`, and `surface.*`, plus CSS variables in `src/index.css`.
+
+Dark mode is class-based on `<html>`, and dark is the default theme. Preserve safe-area handling and the `.touch-target` 44px convention for mobile controls.
+
+Vite PWA behavior is configured in `vite.config.js` with `vite-plugin-pwa` and Workbox asset caching. `dist/` is generated by the build and should not be treated as source.
+
+Manual chunk setup is vendor-based (`vendor-react`, `vendor-supabase`, `vendor-ui`). When changing package matching, normalize Windows-style module IDs with `id.replaceAll('\\', '/')`, matching the existing `manualChunks` implementation.
+
+## Repository conventions
+
+- Use Conventional Commit subjects: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `perf:`, `test:`, `chore:`, or `ci:`.
+- Release Please owns version and changelog automation. Do not manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.
+- Pull requests should include the repository verification commands and pass `npm test` and `npm run build`.
+- For focused changes, run the relevant Vitest file before the full suite.
+- Do not rely on older prose that conflicts with source: `package.json`, `src/types/game.ts`, and `src/config/roles.ts` are the authority for versions and supported roles.

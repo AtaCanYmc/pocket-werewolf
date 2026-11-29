@@ -1,0 +1,43 @@
+# AGENTS.md
+
+Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Tailwind 3 frontend; Supabase (Postgres + Realtime) is the entire backend. There is no custom server.
+
+## Commands
+
+- `npm install` — Node `^20.19.0 || >=22.12.0`; CI uses Node 22.
+- `npm run dev` — Vite at http://localhost:5173.
+- `npm test` — Vitest single run (jsdom).
+- `npm run test:watch`
+- `npx vitest run tests/services/winCondition.test.ts` — one file; add `-t "test name"` for one test.
+- `npm run build` — `tsc && vite build`. This is the only typecheck; Vitest does not typecheck tests.
+- There is no lint, format, or standalone typecheck script (no ESLint/Prettier config). Do not invent `npm run lint`.
+
+CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm test`, `npm run build` and deploys `dist` to GitHub Pages on `main`. `dist/` is generated.
+
+## Architecture
+
+- `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, `ended`).
+- `GameContext` composes three hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
+- The room host is authoritative for phase control. `startGame`, `resolveNight`, `resolveVoting`, and `resetToLobby` guard on `isHost`; the `advanceTo*` transitions currently do not. Don't move this logic into a backend.
+- Game rules live in `src/services/*`; `gameEngine.ts` is a barrel re-export. Services call Supabase directly and early-return or throw when `getSupabase()` is `null`.
+- Keep the pure helpers side-effect free (`checkWinCondition`, `calculateNightCasualties`, `checkNightActionsStatus`, `calculateVoteTally`, `shuffleDeck`); tests cover these without Supabase.
+- Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
+
+## Supabase and data
+
+- No migrations and no local Supabase stack. Apply `supabase/schema.sql` manually in the Supabase SQL editor; put schema changes there. Re-running is not fully idempotent (policies use plain `CREATE POLICY`).
+- `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
+- Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
+- RLS policies allow all anon reads/writes and there is no auth. Client-side checks are not security boundaries.
+- Player identity is localStorage `PW_SESSION_ID`; reconnects match existing players by `session_id`.
+- Realtime uses `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, `game_logs`. Do not add a second realtime transport.
+
+## Conventions and gotchas
+
+- `tsconfig.json` has `strict: false` and `noUnused*` off, despite CONTRIBUTING claiming strict typing. `tsc` only includes `src`, so tests are not typechecked.
+- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, add art under `public/assets/roles/`, implement logic in `src/services/`, and add tests. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
+- UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Default language is Turkish; missing keys fall back to English.
+- `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.
+- Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) plus CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`, default dark). Preserve safe-area classes and `.touch-target` (44px) for mobile controls.
+- Conventional Commits drive release-please. Don't manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.
+- Prose docs drift: `ARCHITECTURE.md` says React 18/Vite 5, and README/`docs/ROLES.md` list a Mason role that is not in `RoleId`. Trust `package.json`, `src/types/game.ts`, and `src/config/roles.ts` over prose.
