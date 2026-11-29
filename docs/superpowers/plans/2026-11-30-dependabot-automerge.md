@@ -39,24 +39,24 @@
 - Consumes: Existing GitHub Actions check context `Build & Verify`.
 - Produces: A branch protection rule for `main` with `Build & Verify` as its sole required status check.
 
-- [ ] **Step 1: Confirm the check context before changing repository settings**
+- [x] **Step 1: Confirm the check context before changing repository settings**
 
 Run: `gh api repos/AtaCanYmc/pocket-werewolf/commits/<main-sha>/check-runs --jq '.check_runs[].name'`
 Expected: Includes `Build & Verify`.
 
-- [ ] **Step 2: Configure `main` to require `Build & Verify`**
+- [x] **Step 2: Configure `main` to require `Build & Verify`**
 
 Use the GitHub branch-protection API through `gh api` to set `required_status_checks.contexts` to exactly `["Build & Verify"]` and `strict` to `false`. Leave pull-request reviews unset and do not add other restrictions.
 
-- [ ] **Step 3: Enforce the required check for administrators**
+- [x] **Step 3: Enforce the required check for administrators**
 
 Use the GitHub branch-protection API to enable admin enforcement on `main`.
 
-- [ ] **Step 4: Enable repository auto-merge**
+- [x] **Step 4: Enable repository auto-merge**
 
 Use the GitHub repository API through `gh api` to set `allow_auto_merge` to `true`. This enables the existing workflow's `gh pr merge --auto --squash` command.
 
-- [ ] **Step 5: Verify the resulting repository settings**
+- [x] **Step 5: Verify the resulting repository settings**
 
 Run: `gh api repos/AtaCanYmc/pocket-werewolf/branches/main/protection --jq '{required_status_checks, required_pull_request_reviews}'`
 Expected: `required_status_checks.contexts` contains only `Build & Verify`; `enforce_admins.enabled` is `true`; `required_pull_request_reviews` is unset or `null`.
@@ -64,7 +64,9 @@ Expected: `required_status_checks.contexts` contains only `Build & Verify`; `enf
 Also run: `gh api repos/AtaCanYmc/pocket-werewolf --jq '.allow_auto_merge'`
 Expected: `true`.
 
-- [ ] **Step 6: Confirm Dependabot auto-merge behavior remains scoped**
+- [x] **Step 6: Confirm Dependabot auto-merge behavior remains scoped**
 
 Inspect `.github/workflows/dependabot-auto-merge.yml`.
 Expected: It still enables squash auto-merge only for `dependabot[bot]` updates that are not major; GitHub waits for the required `Build & Verify` check before completing the merge.
+
+PR #54 was queued and merged after its `Build & Verify` check passed, with user approval.
