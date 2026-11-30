@@ -19,6 +19,8 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
   // Build join URL preserving subpaths (e.g. GitHub Pages or custom domain)
   const baseUrl = window.location.href.split('?')[0].replace(/\/$/, '');
   const joinUrl = `${baseUrl}/?code=${room.code}`;
+  const nativeShare = Reflect.get(navigator, 'share');
+  const canShare = typeof nativeShare === 'function';
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(joinUrl);
@@ -27,14 +29,16 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
   };
 
   const handleNativeShare = async () => {
-    if (navigator.share) {
+    if (canShare) {
       try {
-        await navigator.share({
+        await nativeShare.call(navigator, {
           title: t('modals.shareTitle'),
           text: `${t('app.title')} - ${t('lobby.roomCode')} ${room.code}`,
           url: joinUrl,
         });
-      } catch (e) {}
+      } catch {
+        return;
+      }
     } else {
       handleCopyLink();
     }
@@ -94,7 +98,7 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
               <span>{copied ? t('modals.copied') : t('modals.copyJoinLink')}</span>
             </button>
 
-            {navigator.share && (
+            {canShare && (
               <button
                 onClick={handleNativeShare}
                 className="w-full py-2.5 px-4 rounded-xl bg-blood hover:bg-blood-hover text-white font-semibold text-xs sm:text-sm transition-all shadow-blood-glow flex items-center justify-center gap-2 active:scale-95"

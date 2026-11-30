@@ -27,7 +27,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const handleModifyRoleCount = (roleId: RoleId, delta: number) => {
     if (!isHost) return;
     haptics.tap();
-    let newDeck = [...currentDeck];
+    const newDeck = [...currentDeck];
     const existingIndex = newDeck.findIndex(d => d.role === roleId);
 
     if (existingIndex >= 0) {

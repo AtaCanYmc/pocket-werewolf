@@ -13,10 +13,6 @@ export default function TimerBar({ initialSeconds = 60, onTimeUp, isPaused = fal
   const { t } = useTranslation();
 
   useEffect(() => {
-    setSecondsLeft(initialSeconds);
-  }, [initialSeconds]);
-
-  useEffect(() => {
     if (isPaused || secondsLeft <= 0) return;
 
     const interval = setInterval(() => {

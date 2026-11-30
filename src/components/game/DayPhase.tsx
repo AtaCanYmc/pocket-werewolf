@@ -68,6 +68,7 @@ export default function DayPhase() {
         {/* Live Synced Timer */}
         <div className="w-full sm:w-60 flex-shrink-0">
           <TimerBar
+            key={dayDuration}
             initialSeconds={dayDuration}
             isPaused={isPaused}
             onTimeUp={() => {

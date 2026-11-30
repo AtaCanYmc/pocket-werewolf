@@ -16,10 +16,11 @@ interface HomeProps {
 export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: HomeProps) {
   const { profile, updateProfile, createRoom, joinRoom, credentials, loading, error } = useGame();
   const { t } = useTranslation();
+  const initialJoinCode = new URLSearchParams(window.location.search).get('code')?.toUpperCase() ?? '';
   const [name, setName] = useState<string>(profile.name);
   const [avatar, setAvatar] = useState<string>(profile.avatar);
-  const [joinCode, setJoinCode] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'create' | 'join'>('create');
+  const [joinCode, setJoinCode] = useState<string>(initialJoinCode);
+  const [activeTab, setActiveTab] = useState<'create' | 'join'>(initialJoinCode ? 'join' : 'create');
   const [showAvatarPicker, setShowAvatarPicker] = useState<boolean>(false);
 
   // Dynamic Supabase / Env Admin Password Check
@@ -37,16 +38,6 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
       isMounted = false;
     };
   }, [credentials]);
-
-  // If URL contains `?code=ABCD`, auto-populate code and switch to join tab
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const codeParam = urlParams.get('code');
-    if (codeParam) {
-      setJoinCode(codeParam.toUpperCase());
-      setActiveTab('join');
-    }
-  }, []);
 
   const handleSaveProfile = () => {
     updateProfile(name, avatar);

@@ -42,5 +42,5 @@ if (typeof window !== 'undefined') {
     close() {
       return Promise.resolve();
     }
-  } as any;
+  } as unknown as typeof window.AudioContext;
 }
