@@ -11,9 +11,9 @@
 [![CI/CD Pipeline](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml)
 [![Version](https://img.shields.io/badge/version-2.6.1-blue.svg)](https://github.com/AtaCanYmc/pocket-werewolf/releases)
 [![Node.js](https://img.shields.io/badge/node-%5E20.19.0%20%7C%7C%20%3E%3D22.12.0-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.4.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%26_Realtime-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](./LICENSE)
@@ -159,12 +159,12 @@ Open `http://localhost:5173` in your browser.
 | Domain | Technology | Version | Purpose |
 | :--- | :--- | :--- | :--- |
 | Application Framework | React | `^19.3.0` | Declarative UI and phase component tree |
-| Build Tool | Vite | `^8.3.0` | Development server and production bundling |
-| Type System | TypeScript | `^7.0.2` | Strict static type validation |
+| Build Tool | Vite | `^8.4.0` | Development server and production bundling |
+| Type System | TypeScript | `^6.0.3` | Strict static type validation |
 | Styling | Tailwind CSS | `^3.4.17` | Utility-first styling with dark and light CSS variable tokens |
 | Database and Realtime | Supabase JS | `^2.116.0` | PostgreSQL client, Realtime WebSockets, and presence tracking |
-| Offline and Service Worker | vite-plugin-pwa | `^1.3.0` | Workbox service worker caching and manifest generation |
-| Test Framework | Vitest | `^5.0.0` | Unit test execution for win conditions and phase services |
+| Offline and Service Worker | vite-plugin-pwa | `^2.0.0` | Workbox service worker caching and manifest generation |
+| Test Framework | Vitest | `^5.1.2` | Unit test execution for win conditions and phase services |
 | Icons | Lucide React | `^1.47.0` | Tree-shaken interface iconography |
 | Audio | Web Audio API | Native | Procedural sound generation without binary audio downloads |
 
@@ -193,14 +193,14 @@ Open `http://localhost:5173` in your browser.
 - **Doctor**: Selects one player per night to protect against werewolf elimination. Can protect self.
 - **Witch**: Holds a lethal poison potion to eliminate a chosen suspect during the night phase.
 - **Hunter**: Fires a final retaliatory shot upon death, taking down a target player.
-- **Mason**: Secret society members who recognize one another at the start of the match.
 
 ### Werewolf Team
 
 - **Werewolf**: Awakens with the werewolf pack each night to choose a target to eliminate.
 - **Dream Wolf**: A dormant werewolf who awakens into the active hunting pack once another werewolf dies.
 - **Sorceress**: Inspects one player each night to locate the Seer and assist the werewolf pack.
-- **Minion**: Works during the day to mislead town trials and protect werewolf identities.
+- **Blind Minion**: Wins with the werewolves but neither knows the werewolves nor wakes during the night.
+- **Knowing Minion**: Knows who the werewolves are but is unknown to them and wins with the evil team.
 
 ---
 

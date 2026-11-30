@@ -43,15 +43,6 @@ A complete reference guide for all playable roles, night actions, win conditions
 - **Abilities:** If killed (either attacked at night or lynched by vote), the Hunter fires a parting shot to eliminate one player of their choice.
 - **Strategy Tip:** Threaten suspects with your shot during intense debates to force werewolves into exposing inconsistencies.
 
----
-
-### 🛡️ Mason
-- **Night Action:** None.
-- **Abilities:** Masons know who each other are at the start of the game, confirming 100% trust between them.
-- **Strategy Tip:** Work together during daytime trials to lead town votes with verified innocence.
-
----
-
 ## 🔴 The Evil Team (Werewolves)
 
 **Win Condition:** Equal or outnumber the living Villagers.
@@ -67,7 +58,7 @@ A complete reference guide for all playable roles, night actions, win conditions
 
 ### 🌙 Dream Wolf
 - **Night Action:** Sleeps at night while ordinary werewolves hunt.
-- **Abilities:** If all ordinary werewolves die, the Dream Wolf awakens with full werewolf powers.
+- **Abilities:** Once another werewolf dies, the Dream Wolf awakens with full werewolf powers.
 - **Strategy Tip:** Play like an innocent villager to survive late into the game as a sleeper agent.
 
 ---
@@ -79,7 +70,14 @@ A complete reference guide for all playable roles, night actions, win conditions
 
 ---
 
-### 🦇 Minion
-- **Night Action:** Knows who the werewolves are, but werewolves do not know who the minion is.
-- **Abilities:** Works to derail trials, draw suspicion away from werewolves, and sacrifice themselves if needed.
-- **Strategy Tip:** Act suspiciously enough to get lynched in place of a werewolf, protecting the true killers.
+### 🌑 Blind Minion
+- **Night Action:** None.
+- **Abilities:** Does not know who the werewolves are and does not wake at night, but wins with the evil team.
+- **Strategy Tip:** Mislead the village during daytime discussions without relying on knowledge of the werewolf identities.
+
+---
+
+### 👁️ Knowing Minion
+- **Night Action:** None.
+- **Abilities:** Knows who the werewolves are, but the werewolves do not know who the Knowing Minion is. Wins with the evil team.
+- **Strategy Tip:** Protect the werewolves subtly during discussions without revealing that you know their identities.

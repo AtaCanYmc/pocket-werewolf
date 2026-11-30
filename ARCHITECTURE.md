@@ -6,11 +6,11 @@ This document details the architectural design, state machines, data models, and
 
 ## 1. High-Level Architecture Overview
 
-Pocket Werewolf is a **100% Serverless (BaaS)** web application built on **React 18, Vite 5, Tailwind CSS, TypeScript, and Supabase**.
+Pocket Werewolf is a **100% Serverless (BaaS)** web application built on **React 19, Vite 8, Tailwind CSS, TypeScript, and Supabase**.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Client Layer (React 18 + PWA)            │
+│                    Client Layer (React 19 + PWA)            │
 │  - React Context (GameContext, ThemeContext, LanguageContext)│
 │  - 3D Card Engine & Responsive Touch Controllers             │
 │  - Web Audio API Sound Synthesizer                          │
@@ -114,4 +114,3 @@ To guarantee high database performance and prevent abandoned room codes from acc
    - Every time a new room is created or joined, the client triggers a background task (`cleanupStaleRooms()`) that deletes abandoned lobbies older than 6 hours and finished matches older than 24 hours.
 3. **Database Stored Procedure (`cleanup_stale_rooms()`):**
    - A PostgreSQL function defined in `supabase/schema.sql` can be triggered manually or scheduled via `pg_cron` / Supabase scheduled functions for automated batch garbage collection.
-
