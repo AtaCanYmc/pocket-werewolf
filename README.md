@@ -113,11 +113,21 @@ cd pocket-werewolf
 npm install
 ```
 
+Or run the interactive setup wizard, which checks Node.js/npm, installs dependencies, creates `.env` without overwriting an existing file, and can initialize and start the local Supabase stack:
+
+```bash
+make setup
+```
+
+Local Supabase requires Docker and the Supabase CLI. On macOS, the wizard can offer to install the CLI with Homebrew. It applies `supabase/schema.sql` and the `TEST` sample room after the local stack starts. The wizard does not replace existing `.env` credentials; use `make supabase-status` to view the local API URL and anon key if you want to configure `.env` for local development.
+
 3. Configure environment credentials:
 
 ```bash
 cp .env.example .env
 ```
+
+Skip this step if you already ran `make setup` and it created `.env`.
 
 ### Environment Variables
 
