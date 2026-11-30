@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.7.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.6.1...pocket-werewolf-v2.7.0) (2026-11-30)
+
+
+### ✨ Features
+
+* **dependabot:** configure auto-merge for minor and patch updates, and group dependencies ([1862588](https://github.com/AtaCanYmc/pocket-werewolf/commit/1862588a3bcc6f4821efb8257c4d61faae2a2e81))
+* **web:** modernize scrollbars, color-scheme meta sync, and form autofill ([61781c3](https://github.com/AtaCanYmc/pocket-werewolf/commit/61781c33cf1718f3c0d730d012418c5b39f9b599))
+
+
+### 🐛 Bug Fixes
+
+* **antislop:** resolve accessibility affordances, viewport zoom and localization copy ([5fa1ca3](https://github.com/AtaCanYmc/pocket-werewolf/commit/5fa1ca3faf3a118478d26327e60fdda80ddde4ff))
+* **security:** patch dependency CVEs, harden PostgreSQL functions and sanitize credentials ([bcee917](https://github.com/AtaCanYmc/pocket-werewolf/commit/bcee9178365dd02b2ee89b3be3eabd466be3cdbc))
+
+
+### 📚 Documentation
+
+* add AGENTS and copilot instructions for project setup and architecture ([c3c8de1](https://github.com/AtaCanYmc/pocket-werewolf/commit/c3c8de1966e065a15f1269819c53cfec8e417c27))
+* establish production governance and anti-slop documentation ([dc12662](https://github.com/AtaCanYmc/pocket-werewolf/commit/dc12662af5a8ba66ef79a526862316b8a03a1c02))
+
+
+### 🧹 Miscellaneous Chores
+
+* **deps:** update glob to v14.0.2 and remove deprecated dependencies ([c91bb28](https://github.com/AtaCanYmc/pocket-werewolf/commit/c91bb2897ec17bdeb408b68ab5ecb1680f265111))
+* **deps:** update minimatch to v11.0.9 and add glob override ([f1c21b1](https://github.com/AtaCanYmc/pocket-werewolf/commit/f1c21b15aaa910d1cf117e2f771001f08bc11cb4))
+* enforce strict checks and align documentation ([#60](https://github.com/AtaCanYmc/pocket-werewolf/issues/60)) ([120598e](https://github.com/AtaCanYmc/pocket-werewolf/commit/120598e0b00df9d798e6b92b5fec575a256f7f25))
+* ignore anti-slop reports and remove from remote ([97c31a1](https://github.com/AtaCanYmc/pocket-werewolf/commit/97c31a1b3aa7881471f49ee6c7f85c01c49b1675))
+
 ## [2.6.1](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.6.0...pocket-werewolf-v2.6.1) (2026-09-10)
 
 
