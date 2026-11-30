@@ -12,7 +12,11 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
 ];
 
-export const translations: Record<LanguageCode, any> = {
+export type TranslationTree = {
+  [key: string]: string | TranslationTree;
+};
+
+export const translations: Record<LanguageCode, TranslationTree> = {
   en: {
     app: {
       title: 'POCKET WEREWOLF',

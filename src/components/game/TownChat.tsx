@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { Send, MessageSquare, Sparkles, Ghost, ShieldAlert } from 'lucide-react';
+import { Send, MessageSquare, Sparkles, Ghost } from 'lucide-react';
 import { sound } from '@/utils/audio';
 
 const QUICK_EMOJIS = ['🐺', '🤫', '👀', '⚖️', '💀', '🛡️', '🤥', '😱'];

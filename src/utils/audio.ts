@@ -3,6 +3,10 @@
  * Zero-dependency, offline-ready dynamic procedural audio with automatic mobile unlock.
  */
 
+interface WindowWithWebkitAudioContext extends Window {
+  webkitAudioContext?: typeof AudioContext;
+}
+
 class SoundFX {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -31,7 +35,7 @@ class SoundFX {
    */
   private getContext(): AudioContext | null {
     if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtx = window.AudioContext || (window as WindowWithWebkitAudioContext).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
         this.masterGain = this.ctx.createGain();
@@ -144,7 +148,7 @@ class SoundFX {
 
       osc.start(now);
       osc.stop(now + 1.8);
-    } catch (e) {}
+    } catch {}
   }
 
   // ☀️ Morning Bell / Dawn Chime
@@ -172,7 +176,7 @@ class SoundFX {
         osc.start(now + idx * 0.12);
         osc.stop(now + idx * 0.12 + 1.3);
       });
-    } catch (e) {}
+    } catch {}
   }
 
   // ⚡ Click / Vote Ping
@@ -198,7 +202,7 @@ class SoundFX {
 
       osc.start(now);
       osc.stop(now + 0.09);
-    } catch (e) {}
+    } catch {}
   }
 
   // 💀 Execution / Death Gong
@@ -224,7 +228,7 @@ class SoundFX {
 
       osc.start(now);
       osc.stop(now + 2.2);
-    } catch (e) {}
+    } catch {}
   }
 
   // 🏆 Victory Fanfare
@@ -252,7 +256,7 @@ class SoundFX {
         osc.start(now + i * 0.15);
         osc.stop(now + i * 0.15 + 0.9);
       });
-    } catch (e) {}
+    } catch {}
   }
 }
 

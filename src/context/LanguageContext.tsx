@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { translations, SUPPORTED_LANGUAGES } from '@/i18n/translations';
+import { translations, SUPPORTED_LANGUAGES, TranslationTree } from '@/i18n/translations';
 import { LanguageCode, LanguageMeta } from '@/types/game';
 
 interface LanguageContextValue {
@@ -38,16 +38,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // Translation helper function `t('section.key', { param: 'val' })`
   const t = useCallback((keyPath: string, replacements: Record<string, string | number> = {}): string => {
     const keys = keyPath.split('.');
-    let current: any = translations[language];
+    let current: string | TranslationTree = translations[language];
 
     for (const key of keys) {
-      if (current && current[key] !== undefined) {
+      if (typeof current !== 'string' && current[key] !== undefined) {
         current = current[key];
       } else {
         // Fallback to English if translation key is missing
-        let fallback: any = translations.en;
+        let fallback: string | TranslationTree = translations.en;
         for (const fbKey of keys) {
-          if (fallback && fallback[fbKey] !== undefined) {
+          if (typeof fallback !== 'string' && fallback[fbKey] !== undefined) {
             fallback = fallback[fbKey];
           } else {
             return keyPath;

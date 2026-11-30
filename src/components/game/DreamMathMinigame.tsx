@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
 import { sound } from '@/utils/audio';
 import { Sparkles, Brain, Check, X, Award } from 'lucide-react';
