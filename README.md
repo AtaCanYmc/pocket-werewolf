@@ -14,7 +14,7 @@
 [![React](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.4.0-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.17-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%26_Realtime-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](./LICENSE)
 
@@ -165,7 +165,7 @@ Open `http://localhost:5173` in your browser.
 | Database and Realtime | Supabase JS | `^2.116.0` | PostgreSQL client, Realtime WebSockets, and presence tracking |
 | Offline and Service Worker | vite-plugin-pwa | `^2.0.0` | Workbox service worker caching and manifest generation |
 | Test Framework | Vitest | `^5.1.2` | Unit test execution for win conditions and phase services |
-| Icons | Lucide React | `^1.47.0` | Tree-shaken interface iconography |
+| Icons | Lucide React | `^1.81.0` | Tree-shaken interface iconography |
 | Audio | Web Audio API | Native | Procedural sound generation without binary audio downloads |
 
 ---
