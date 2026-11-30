@@ -26,3 +26,26 @@ The existing TypeScript `^7.0.2` version conflicted with the current `typescript
 ## Commit
 
 `chore: enforce strict TypeScript and lint gates`
+
+## Round 1 Compatibility Fix
+
+- Updated ESLint from 10 to 9.39.5. Its declared Node engine (`^18.18.0 || ^20.9.0 || >=21.1.0`) covers the repository's supported Node `^20.19.0 || >=22.12.0`.
+- Following partner approval, restored TypeScript to `^6.0.3` to keep full TypeScript-aware linting with typescript-eslint's declared peer range. No `legacy-peer-deps` option or peer override is used.
+- The attempted standard `npm ci` with TypeScript 7 failed with `ERESOLVE`: `typescript-eslint@8.74.0` and its parser require TypeScript `>=4.8.4 <6.1.0`.
+
+### Fix Validation
+
+| Command | Result |
+| --- | --- |
+| `npm install --package-lock-only` | Passed without peer-dependency override |
+| `npm ci` | Passed using the standard clean-install path |
+| `npm run lint` | Passed |
+| `npm run typecheck:tests` | Passed |
+| `npm test` | Passed; 5 files, 19 tests |
+| `npm run build` | Passed; strict app typecheck and Vite production build |
+| `node -e "const p=require('./node_modules/eslint/package.json'); const t=require('./node_modules/typescript/package.json'); console.log(JSON.stringify({eslint:p.version,eslintEngines:p.engines,typescript:t.version},null,2))"` | Passed; ESLint 9.39.5 supports the repository Node engine, TypeScript 6.0.3 installed |
+| `git diff --check` | Passed |
+
+### Compatibility Fix Commit
+
+`fix: align lint dependencies with supported toolchain`
