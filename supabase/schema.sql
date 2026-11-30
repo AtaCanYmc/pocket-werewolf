@@ -105,27 +105,45 @@ ALTER TABLE public.night_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.votes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.game_logs ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow public read on rooms" ON public.rooms;
 CREATE POLICY "Allow public read on rooms" ON public.rooms FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow public insert on rooms" ON public.rooms;
 CREATE POLICY "Allow public insert on rooms" ON public.rooms FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow public update on rooms" ON public.rooms;
 CREATE POLICY "Allow public update on rooms" ON public.rooms FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Allow public delete on rooms" ON public.rooms;
 CREATE POLICY "Allow public delete on rooms" ON public.rooms FOR DELETE USING (true);
 
+DROP POLICY IF EXISTS "Allow public read on players" ON public.players;
 CREATE POLICY "Allow public read on players" ON public.players FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow public insert on players" ON public.players;
 CREATE POLICY "Allow public insert on players" ON public.players FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow public update on players" ON public.players;
 CREATE POLICY "Allow public update on players" ON public.players FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Allow public delete on players" ON public.players;
 CREATE POLICY "Allow public delete on players" ON public.players FOR DELETE USING (true);
 
+DROP POLICY IF EXISTS "Allow public read on night_actions" ON public.night_actions;
 CREATE POLICY "Allow public read on night_actions" ON public.night_actions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow public insert on night_actions" ON public.night_actions;
 CREATE POLICY "Allow public insert on night_actions" ON public.night_actions FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow public update on night_actions" ON public.night_actions;
 CREATE POLICY "Allow public update on night_actions" ON public.night_actions FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Allow public delete on night_actions" ON public.night_actions;
 CREATE POLICY "Allow public delete on night_actions" ON public.night_actions FOR DELETE USING (true);
 
+DROP POLICY IF EXISTS "Allow public read on votes" ON public.votes;
 CREATE POLICY "Allow public read on votes" ON public.votes FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow public insert on votes" ON public.votes;
 CREATE POLICY "Allow public insert on votes" ON public.votes FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Allow public update on votes" ON public.votes;
 CREATE POLICY "Allow public update on votes" ON public.votes FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Allow public delete on votes" ON public.votes;
 CREATE POLICY "Allow public delete on votes" ON public.votes FOR DELETE USING (true);
 
+DROP POLICY IF EXISTS "Allow public read on game_logs" ON public.game_logs;
 CREATE POLICY "Allow public read on game_logs" ON public.game_logs FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Allow public insert on game_logs" ON public.game_logs;
 CREATE POLICY "Allow public insert on game_logs" ON public.game_logs FOR INSERT WITH CHECK (true);
 
 -- ==============================================================================
