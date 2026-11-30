@@ -17,9 +17,21 @@ This document outlines completed milestones and active technical goals for Pocke
 - [ ] Support custom role deck presets exported and imported via base64 JSON payload.
 - [ ] Add room spectator mode for players eliminated in early rounds.
 
-## v3.0.0: Extended Roles & Realtime Infrastructure
+## v2.8.0: Game Pace & Solo Play
 
-- [ ] Implement Cupid and Lovers dual-alignment mechanic in night resolution phase.
-- [ ] Add Mayor / Sheriff election phase before initial town discussion.
-- [ ] Optimize Supabase Realtime channel payloads with packed binary state diffs.
-- [ ] Add end-to-end game state replay visualizer for post-match debriefing.
+- [ ] Let the host configure countdowns for night actions, day discussion, and voting.
+- [ ] Add balanced 12-player role presets and room rules such as first-night Doctor protection and anonymous voting.
+- [ ] Add a bot-filled sandbox so visitors can try the game without inviting other players, using the TEST room flow as a starting point.
+- [x] Localize role names and descriptions in the role guide and cards for English, Turkish, French, and German.
+
+## v2.9.0: Role Privacy & Self-Hosting
+
+- [ ] Add Supabase Anonymous Auth and use `auth.uid()` with restricted queries or RPCs so players only receive their own role and private night information.
+- [ ] Enforce host authorization for every phase transition at the database boundary, including the current `advanceTo*` actions.
+- [ ] Introduce an idempotent Supabase migration workflow for schema changes and self-hosted upgrades.
+
+## v3.0.0: Roles, Match History & Notifications
+
+- [ ] Add roles such as Bodyguard, Cupid, and Tanner, with rules, assets, and service tests; include an optional Speed Mode.
+- [ ] Show a round-by-round match timeline of targets and votes after the game ends, with a shareable results card.
+- [ ] Notify players when a night or voting action needs their attention, using Web Notifications and the existing procedural audio utility.
