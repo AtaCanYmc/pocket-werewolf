@@ -16,8 +16,8 @@ updates:
       - "dependencies"
       - "javascript"
     groups:
-      # Minor and patch updates are grouped by area so they can be auto-merged
-      # after CI. Major updates stay as individual PRs for manual review.
+      # Group updates by area. All update types are eligible for auto-merge
+      # after the required CI check passes.
       react:
         patterns:
           - "react"
@@ -25,12 +25,14 @@ updates:
           - "@types/react"
           - "@types/react-dom"
         update-types:
+          - "major"
           - "minor"
           - "patch"
       supabase:
         patterns:
           - "@supabase/*"
         update-types:
+          - "major"
           - "minor"
           - "patch"
       build-tooling:
@@ -41,6 +43,7 @@ updates:
           - "typescript"
           - "@types/node"
         update-types:
+          - "major"
           - "minor"
           - "patch"
       testing:
@@ -49,6 +52,7 @@ updates:
           - "jsdom"
           - "@testing-library/*"
         update-types:
+          - "major"
           - "minor"
           - "patch"
       styling:
@@ -57,6 +61,7 @@ updates:
           - "postcss"
           - "autoprefixer"
         update-types:
+          - "major"
           - "minor"
           - "patch"
       ui:
@@ -68,12 +73,14 @@ updates:
           - "qrcode.react"
           - "@types/canvas-confetti"
         update-types:
+          - "major"
           - "minor"
           - "patch"
       npm-other:
         patterns:
           - "*"
         update-types:
+          - "major"
           - "minor"
           - "patch"
 
@@ -97,5 +104,6 @@ updates:
         patterns:
           - "*"
         update-types:
+          - "major"
           - "minor"
           - "patch"
