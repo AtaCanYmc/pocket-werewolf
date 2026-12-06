@@ -30,20 +30,9 @@ Pocket Werewolf is a **100% Serverless (BaaS)** web application built on **React
 
 ## 2. Game Phase State Machine
 
-A match progresses through 7 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime Channels:
+A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime Channels:
 
-```mermaid
-stateDiagram-v2
-    [*] --> lobby: Room Created
-    lobby --> role_reveal: Host Starts Game (Deals Deck)
-    role_reveal --> night: Host Advances to Night
-    night --> dawn: Werewolf Hunt / Abilities Resolved
-    dawn --> day: Host Advances to Discussion
-    day --> voting: Timer Expires / Host Triggers Trial
-    voting --> night: Lynch Executed & Wolves Remain
-    voting --> ended: Victory Condition Met (All Wolves Dead OR Wolves >= Villagers)
-    ended --> lobby: Host Rematch Reset
-```
+![Pocket Werewolf Game Phase State Machine](docs/diagrams/game-phase-state-machine.svg)
 
 ---
 

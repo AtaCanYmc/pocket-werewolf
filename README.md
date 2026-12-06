@@ -57,28 +57,7 @@ The frontend is a Progressive Web App (PWA) packaged with Vite and Workbox. It i
 
 The game engine operates on client-side state orchestration paired with Supabase PostgreSQL and Realtime Broadcast channels:
 
-```mermaid
-flowchart TD
-    subgraph Clients["Connected Game Clients"]
-        Host["Host Client (Lobby Moderator & Engine)"]
-        P1["Player 1 (Mobile PWA)"]
-        P2["Player 2 (Desktop Browser)"]
-    end
-
-    subgraph SupabasePlatform["Supabase Infrastructure"]
-        RT["Supabase Realtime Engine (WebSockets)"]
-        DB[("PostgreSQL Database\n(Rooms, Players, Logs)")]
-    end
-
-    Host <-->|"Broadcast Events / Phase Controls"| RT
-    P1 <-->|"Submit Actions & Votes"| RT
-    P2 <-->|"Submit Actions & Votes"| RT
-
-    Host -->|"Transactional Updates & State Commits"| DB
-    DB -->|"PostgreSQL CDC (Change Data Capture)"| RT
-    RT -->|"Live State Sync"| P1
-    RT -->|"Live State Sync"| P2
-```
+![Pocket Werewolf System Architecture](docs/diagrams/system-architecture.svg)
 
 ### Architectural Tenets
 
