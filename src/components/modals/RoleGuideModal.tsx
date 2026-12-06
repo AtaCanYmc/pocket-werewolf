@@ -106,7 +106,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rol veya yetenek ara..."
+              placeholder={t('modals.searchRolesPlaceholder')}
               className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-900 dark:text-slate-100 placeholder:text-slate-400 text-xs focus:outline-none focus:border-slate-500"
             />
           </div>
@@ -185,7 +185,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
             </div>
           ) : (
             <div className="py-8 text-center text-xs text-slate-400">
-              Aramanızla eşleşen bir rol bulunamadı.
+              {t('modals.noRolesFound')}
             </div>
           )}
         </div>

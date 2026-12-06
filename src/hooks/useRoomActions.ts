@@ -162,6 +162,19 @@ export function useRoomActions({
     }
   };
 
+  const handleUpdateSettings = async (partial: Partial<RoomSettings>): Promise<void> => {
+    const supabase = getSupabase();
+    if (!supabase || !isHost || !room) return;
+
+    const newSettings: RoomSettings = { ...(room.settings || {}), ...partial };
+    setRoom(prev => prev ? { ...prev, settings: newSettings } : null);
+    try {
+      await supabase.from('rooms').update({ settings: newSettings }).eq('id', room.id);
+    } catch (err: unknown) {
+      logger.error('Failed to update room settings:', err);
+    }
+  };
+
   return {
     loading,
     error,
@@ -171,6 +184,7 @@ export function useRoomActions({
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,
     kickPlayer: handleKickPlayer,
-    updateDeck: handleUpdateDeck
+    updateDeck: handleUpdateDeck,
+    updateSettings: handleUpdateSettings
   };
 }

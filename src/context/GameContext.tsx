@@ -46,6 +46,7 @@ interface GameContextValue {
   toggleReady: () => Promise<void>;
   kickPlayer: (playerId: string) => Promise<void>;
   updateDeck: (newDeck: RoleDeckItem[]) => Promise<void>;
+  updateSettings: (partial: Partial<RoomSettings>) => Promise<void>;
   startGame: () => Promise<void>;
   advanceToNight: () => Promise<void>;
   submitNightAction: (actionType: NightActionType, targetId: string | null, result?: NightActionResult) => Promise<void>;
@@ -54,6 +55,7 @@ interface GameContextValue {
   advanceToVoting: () => Promise<void>;
   submitVote: (targetId: string | null, isRetract?: boolean) => Promise<void>;
   resolveVoting: () => Promise<void>;
+  submitHunterShot: (targetId: string | null) => Promise<void>;
   sendChatMessage: (message: string) => Promise<void>;
   resetToLobby: () => Promise<void>;
   refreshRoomData: (roomId: string) => Promise<void>;
@@ -123,7 +125,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,
     kickPlayer: handleKickPlayer,
-    updateDeck: handleUpdateDeck
+    updateDeck: handleUpdateDeck,
+    updateSettings: handleUpdateSettings
   } = useRoomActions({
     sessionId,
     profile,
@@ -149,6 +152,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
     resolveVoting: handleResolveVoting,
+    submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     resetToLobby: handleResetToLobby
   } = usePhaseActions({
@@ -188,6 +192,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleReady: handleToggleReady,
     kickPlayer: handleKickPlayer,
     updateDeck: handleUpdateDeck,
+    updateSettings: handleUpdateSettings,
     startGame: handleStartGame,
     advanceToNight: handleAdvanceToNight,
     submitNightAction: handleNightAction,
@@ -196,6 +201,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
     resolveVoting: handleResolveVoting,
+    submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     resetToLobby: handleResetToLobby,
     refreshRoomData

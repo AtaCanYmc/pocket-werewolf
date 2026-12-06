@@ -177,6 +177,7 @@ export default function DayPhase() {
                 {deadPlayers.map((p) => {
                   const roleDef = (p.role && ROLES[p.role]) ? ROLES[p.role] : ROLES.Villager;
                   const localizedRoleName = t(`roles.${roleDef.id}.name`) || roleDef.name;
+                  const revealRole = room.settings?.revealRoleOnDeath !== false;
 
                   return (
                     <div
@@ -188,7 +189,7 @@ export default function DayPhase() {
                         <span className="font-medium text-slate-300 line-through truncate">{p.name}</span>
                       </div>
                       <span className="text-[9px] text-slate-400 font-mono ml-1 flex-shrink-0">
-                        {localizedRoleName}
+                        {revealRole ? localizedRoleName : t('dawn.hiddenRole')}
                       </span>
                     </div>
                   );
