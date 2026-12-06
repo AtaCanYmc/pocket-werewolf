@@ -56,7 +56,7 @@ interface GameContextValue {
   submitVote: (targetId: string | null, isRetract?: boolean) => Promise<void>;
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
-  sendChatMessage: (message: string) => Promise<void>;
+  sendChatMessage: (message: string, targetRole?: string | null) => Promise<void>;
   resetToLobby: () => Promise<void>;
   refreshRoomData: (roomId: string) => Promise<void>;
 }

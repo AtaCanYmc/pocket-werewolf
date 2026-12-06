@@ -6,8 +6,10 @@ import { Moon, ArrowRight, Loader2 } from 'lucide-react';
 import { haptics } from '@/utils/haptics';
 
 export default function RoleRevealPhase() {
-  const { me, isHost, advanceToNight, loading } = useGame();
+  const { me, players, isHost, advanceToNight, loading } = useGame();
   const { t } = useTranslation();
+
+  const wolves = players.filter(p => p.role === 'Werewolf' || p.role === 'DreamWolf');
 
   const handleAdvanceToNightWithHaptics = () => {
     haptics.impact();
@@ -35,6 +37,29 @@ export default function RoleRevealPhase() {
           team={me.team}
           playerName={me.name}
         />
+      )}
+
+      {/* KnowingMinion Secret Wolf List */}
+      {me?.role === 'KnowingMinion' && (
+        <div className="w-full max-w-sm p-3.5 rounded-xl bg-rose-950/25 border border-rose-500/30 text-left space-y-2">
+          <p className="text-xs font-semibold text-rose-300">
+            👁️ {t('roleReveal.minionWolvesTitle')}
+          </p>
+          {wolves.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {wolves.map(w => (
+                <span
+                  key={w.id}
+                  className="px-2.5 py-1 rounded-lg bg-surface border border-rose-500/30 text-xs text-slate-200 font-medium"
+                >
+                  {w.avatar || '🐺'} {w.name}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[11px] text-slate-400">{t('roleReveal.minionNoWolves')}</p>
+          )}
+        </div>
       )}
 
       {/* Host Advance Button */}

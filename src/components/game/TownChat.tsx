@@ -6,23 +6,38 @@ import { sound } from '@/utils/audio';
 
 const QUICK_EMOJIS = ['🐺', '🤫', '👀', '⚖️', '💀', '🛡️', '🤥', '😱'];
 
-export default function TownChat() {
+interface TownChatProps {
+  channel?: 'town' | 'werewolf';
+}
+
+export default function TownChat({ channel = 'town' }: TownChatProps) {
   const { room, logs, me, sendChatMessage } = useGame();
   const { t } = useTranslation();
   const [inputText, setInputText] = useState<string>('');
   const [sending, setSending] = useState<boolean>(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const prevLogsLengthRef = useRef<number>(logs.length);
 
   const isAlive = me?.is_alive;
+  const isWolfChannel = channel === 'werewolf';
+
+  const visibleLogs = logs.filter((l) => {
+    if (isWolfChannel) {
+      return l.type === 'chat' && l.target_role === 'Werewolf';
+    }
+    if (l.target_role === 'Werewolf') return false;
+    if (l.target_role === 'Ghost' && isAlive) return false;
+    return true;
+  });
+
+  const prevLogsLengthRef = useRef<number>(visibleLogs.length);
 
   // Auto-scroll ONLY the internal chat container without scrolling the browser page
   useEffect(() => {
-    if (scrollContainerRef.current && logs.length > prevLogsLengthRef.current) {
+    if (scrollContainerRef.current && visibleLogs.length > prevLogsLengthRef.current) {
       scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
     }
-    prevLogsLengthRef.current = logs.length;
-  }, [logs.length]);
+    prevLogsLengthRef.current = visibleLogs.length;
+  }, [visibleLogs.length]);
 
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -31,7 +46,7 @@ export default function TownChat() {
 
     setSending(true);
     try {
-      await sendChatMessage(trimmed);
+      await sendChatMessage(trimmed, isWolfChannel ? 'Werewolf' : undefined);
       setInputText('');
     } finally {
       setSending(false);
@@ -40,7 +55,7 @@ export default function TownChat() {
 
   const handleQuickEmoji = (emoji: string) => {
     sound.playClick();
-    sendChatMessage(emoji);
+    sendChatMessage(emoji, isWolfChannel ? 'Werewolf' : undefined);
   };
 
   if (!room || !me) return null;
@@ -55,15 +70,15 @@ export default function TownChat() {
           </div>
           <div>
             <h3 className="font-gothic font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-              <span>{t('chat.title')}</span>
-              {!isAlive && (
+              <span>{isWolfChannel ? t('chat.wolfTitle') : t('chat.title')}</span>
+              {!isWolfChannel && !isAlive && (
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-600 dark:text-purple-300 font-bold flex items-center gap-0.5">
                   <Ghost className="w-3 h-3" /> {t('chat.ghostBadge')}
                 </span>
               )}
             </h3>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              {t('chat.subtitle')}
+              {isWolfChannel ? t('chat.wolfSubtitle') : t('chat.subtitle')}
             </p>
           </div>
         </div>
@@ -71,13 +86,13 @@ export default function TownChat() {
 
       {/* Messages Scroll Area */}
       <div ref={scrollContainerRef} className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3">
-        {logs.length === 0 ? (
+        {visibleLogs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-400">
             <Sparkles className="w-8 h-8 text-indigo-400 mb-2 opacity-50" />
             <p className="text-xs">{t('chat.empty')}</p>
           </div>
         ) : (
-          logs.map((log) => {
+          visibleLogs.map((log) => {
             if (log.type === 'chat') {
               const isMe = log.sender_id === me.id;
 
@@ -95,7 +110,7 @@ export default function TownChat() {
                   <div className={`max-w-[78%] space-y-0.5 ${isMe ? 'items-end text-right' : 'items-start text-left'}`}>
                     <div className="flex items-center gap-1.5 px-1">
                       <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
-                        {log.sender_name || 'Player'}
+                        {log.target_role === 'Ghost' ? '👻 ' : ''}{log.sender_name || 'Player'}
                       </span>
                     </div>
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkNightActionsStatus, calculateNightCasualties } from '@/services/nightService';
+import { checkNightActionsStatus, calculateNightCasualties, isDreamWolfAwake } from '@/services/nightService';
 import { Player, NightAction } from '@/types/game';
 
 function createMockPlayer(overrides: Partial<Player>): Player {
@@ -120,5 +120,20 @@ describe('calculateNightCasualties', () => {
     const { deadPlayerIds, deathReasons } = calculateNightCasualties(actions);
     expect(deadPlayerIds).toEqual(['target-2']);
     expect(deathReasons['target-2']).toBe('witch_poison');
+  });
+
+  it('isDreamWolfAwake returns false when all Werewolves are alive and true when one dies', () => {
+    const allAlive: Player[] = [
+      { id: 'w1', room_id: 'r1', session_id: 's1', name: 'W1', avatar: '🐺', is_host: false, is_ready: true, is_alive: true, is_revealed: false, role: 'Werewolf', team: 'evil', death_reason: null, death_round: null },
+      { id: 'dw1', room_id: 'r1', session_id: 's2', name: 'DW1', avatar: '🌙', is_host: false, is_ready: true, is_alive: true, is_revealed: false, role: 'DreamWolf', team: 'evil', death_reason: null, death_round: null }
+    ];
+    expect(isDreamWolfAwake(allAlive)).toBe(false);
+
+    const oneDead: Player[] = [
+      { ...allAlive[0], is_alive: false },
+      allAlive[1]
+    ];
+    expect(isDreamWolfAwake(oneDead)).toBe(true);
+    expect(checkNightActionsStatus(oneDead, [], 2).wolfDone).toBe(false);
   });
 });

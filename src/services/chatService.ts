@@ -10,7 +10,8 @@ export async function sendChatMessage(
   senderId: string,
   senderName: string,
   senderAvatar: string,
-  message: string
+  message: string,
+  targetRole: string | null = null
 ): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) {
@@ -29,7 +30,8 @@ export async function sendChatMessage(
       type: 'chat',
       sender_id: senderId,
       sender_name: senderName,
-      sender_avatar: senderAvatar
+      sender_avatar: senderAvatar,
+      target_role: targetRole
     }
   ]);
 

@@ -185,12 +185,14 @@ export function usePhaseActions({
     }
   };
 
-  const handleSendChatMessage = async (message: string): Promise<void> => {
+  const handleSendChatMessage = async (message: string, targetRole?: string | null): Promise<void> => {
     if (!room || !me) return;
     sound.playClick();
 
     const clean = message.trim();
     if (!clean) return;
+
+    const effectiveTargetRole = targetRole !== undefined ? targetRole : (!me.is_alive ? 'Ghost' : null);
 
     // Instant optimistic update
     setLogs(prev => [
@@ -203,12 +205,13 @@ export function usePhaseActions({
         type: 'chat',
         sender_id: me.id,
         sender_name: me.name,
-        sender_avatar: me.avatar
+        sender_avatar: me.avatar,
+        target_role: effectiveTargetRole
       }
     ]);
 
     try {
-      await engineSendChatMessage(room.id, room.round, me.id, me.name, me.avatar, clean);
+      await engineSendChatMessage(room.id, room.round, me.id, me.name, me.avatar, clean, effectiveTargetRole);
     } catch (err: unknown) {
       logger.error('Failed to send chat message:', err);
     }

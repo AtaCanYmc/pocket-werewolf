@@ -4,7 +4,8 @@ import { useTranslation } from '@/context/LanguageContext';
 import { Moon, Skull, Eye, Heart, Sparkles, Check, Sun, Ban, Loader2 } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
-import { checkNightActionsStatus } from '@/services/gameEngine';
+import TownChat from '@/components/game/TownChat';
+import { checkNightActionsStatus, isDreamWolfAwake } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
 
 interface SeerResult {
@@ -49,6 +50,7 @@ export default function NightPhase() {
   // Living players
   const alivePlayers = players.filter(p => p.is_alive);
   const otherAlivePlayers = alivePlayers.filter(p => p.id !== me.id);
+  const canActAsWolf = me.role === 'Werewolf' || (me.role === 'DreamWolf' && isDreamWolfAwake(players));
 
   // 1. Werewolf Attack Action
   const handleWerewolfTarget = (targetId: string) => {
@@ -135,7 +137,7 @@ export default function NightPhase() {
             {t('night.deadSubtitle')}
           </p>
         </div>
-      ) : me.role === 'Werewolf' ? (
+      ) : canActAsWolf ? (
         // 🐺 Werewolf View
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
@@ -210,6 +212,10 @@ export default function NightPhase() {
                 {myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-400" />}
               </div>
             </button>
+          </div>
+
+          <div className="pt-2">
+            <TownChat channel="werewolf" />
           </div>
         </div>
       ) : me.role === 'Seer' ? (
@@ -406,49 +412,95 @@ export default function NightPhase() {
             <span className="text-xs text-purple-400 font-mono">{t('night.witchTargetPrompt')}</span>
           </div>
 
-          <div className="space-y-3">
-            <div>
-              <p className="text-xs font-semibold text-purple-300 mb-2">{t('night.witchPoison')}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
-                {otherAlivePlayers.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => handleWitchPoison(p.id)}
-                    className={`p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
-                      witchPoisonTarget === p.id
-                        ? 'bg-purple-950/30 border-purple-500/60 text-purple-200 shadow-flat-sm'
-                        : 'bg-surface-light border-surface-border text-slate-300 hover:border-slate-600'
-                    }`}
-                  >
-                    <span>{p.avatar} {p.name}</span>
-                    {witchPoisonTarget === p.id && <Check className="w-4 h-4 text-purple-400" />}
-                  </button>
-                ))}
+          <div className="space-y-4">
+            {/* Witch Save Potion */}
+            {(() => {
+              const hasUsedSave = Boolean(me.witch_used_save);
+              const hasUsedKill = Boolean(me.witch_used_kill);
+              const wolfKillAction = nightActions.find(
+                a => a.round === currentRound && a.action_type === 'werewolf_kill' && a.target_id
+              );
+              const wolfVictim = wolfKillAction ? players.find(p => p.id === wolfKillAction.target_id) : null;
+              const isSavingThisRound = myAction?.action_type === 'witch_heal' && Boolean(myAction?.target_id);
 
-                {/* Witch Skip / Pass Card */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    haptics.tap();
-                    setWitchPoisonTarget(null);
-                    submitNightAction('witch_kill', null, { isPass: true });
-                  }}
-                  className={`p-2.5 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
-                    myAction?.action_type === 'witch_kill' && myAction?.target_id === null
-                      ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
-                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Ban className="w-4 h-4 text-amber-400" />
-                    <span className="text-xs font-bold font-gothic text-slate-100">{t('night.skipActionTitle')}</span>
+              return (
+                <>
+                  <div className="p-3 rounded-xl bg-surface-light border border-surface-border space-y-2">
+                    <p className="text-xs font-semibold text-emerald-300">{t('night.witchSaveTitle')}</p>
+                    {hasUsedSave ? (
+                      <p className="text-[11px] text-slate-400">{t('night.witchUsedSave')}</p>
+                    ) : wolfVictim ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          haptics.selection();
+                          submitNightAction('witch_heal', wolfVictim.id);
+                        }}
+                        className={`w-full p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
+                          isSavingThisRound
+                            ? 'bg-emerald-950/30 border-emerald-500/60 text-emerald-200'
+                            : 'bg-surface border-surface-border text-slate-200 hover:border-emerald-500/40'
+                        }`}
+                      >
+                        <span>{t('night.witchSaveBtn', { name: wolfVictim.name })}</span>
+                        {isSavingThisRound && <Check className="w-4 h-4 text-emerald-400" />}
+                      </button>
+                    ) : (
+                      <p className="text-[11px] text-slate-400">{t('night.skipActionSubtitle')}</p>
+                    )}
                   </div>
-                  <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
-                    {t('night.skipBadge')}
-                  </span>
-                </button>
-              </div>
-            </div>
+
+                  <div>
+                    <p className="text-xs font-semibold text-purple-300 mb-2">{t('night.witchPoison')}</p>
+                    {hasUsedKill ? (
+                      <p className="text-[11px] text-slate-400 p-2.5 rounded-xl bg-surface-light border border-surface-border">
+                        {t('night.witchUsedPoison')}
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+                        {otherAlivePlayers.map((p) => (
+                          <button
+                            key={p.id}
+                            onClick={() => handleWitchPoison(p.id)}
+                            className={`p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
+                              witchPoisonTarget === p.id
+                                ? 'bg-purple-950/30 border-purple-500/60 text-purple-200 shadow-flat-sm'
+                                : 'bg-surface-light border-surface-border text-slate-300 hover:border-slate-600'
+                            }`}
+                          >
+                            <span>{p.avatar} {p.name}</span>
+                            {witchPoisonTarget === p.id && <Check className="w-4 h-4 text-purple-400" />}
+                          </button>
+                        ))}
+
+                        {/* Witch Skip / Pass Card */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            haptics.tap();
+                            setWitchPoisonTarget(null);
+                            submitNightAction('witch_kill', null, { isPass: true });
+                          }}
+                          className={`p-2.5 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
+                            myAction?.action_type === 'witch_kill' && myAction?.target_id === null
+                              ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
+                              : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Ban className="w-4 h-4 text-amber-400" />
+                            <span className="text-xs font-bold font-gothic text-slate-100">{t('night.skipActionTitle')}</span>
+                          </div>
+                          <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
+                            {t('night.skipBadge')}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       ) : (

@@ -100,6 +100,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodTeam: 'Village Team',
     },
     roleReveal: {
+      minionWolvesTitle: 'Known Werewolves',
+      minionNoWolves: 'No werewolves in this game.',
       phaseTag: 'PHASE 1: REVEAL YOUR ROLE',
       title: 'Your Destiny Has Been Chosen',
       subtitle: 'Tap the card below to reveal your secret identity. Keep it secret!',
@@ -114,6 +116,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodBadge: 'Villagers (Good)',
     },
     night: {
+      witchUsedPoison: 'Poison potion has already been used.',
+      witchSaveTitle: 'Save Potion',
+      witchSaveBtn: 'Save {{name}} from wolves',
+      witchUsedSave: 'Save potion has already been used.',
       nightTag: 'NIGHT {round}',
       title: 'The Village is Fast Asleep',
       subtitle: 'Darkness falls, only those with special abilities open their eyes in secret...',
@@ -201,6 +207,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Discussion in progress. Waiting for host to proceed to voting...',
     },
     chat: {
+      wolfTitle: 'Wolf Pack Chat',
+      wolfSubtitle: 'Private night coordination for werewolves.',
       title: 'Town Square Chat',
       subtitle: 'Real-time discussion & accusations',
       empty: 'No messages yet. Break the silence and share your suspicions!',
@@ -429,6 +437,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodTeam: 'Köy Takımı',
     },
     roleReveal: {
+      minionWolvesTitle: 'Bilinen Kurtadamlar',
+      minionNoWolves: 'Bu oyunda kurtadam yok.',
       phaseTag: '1. AŞAMA: ROLÜNÜZÜ ÖĞRENİN',
       title: 'Kaderiniz Belirlendi',
       subtitle: 'Kimliğinizi öğrenmek için aşağıdaki karta dokunun. Kimseye göstermeyin!',
@@ -443,6 +453,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodBadge: 'Köylüler (İyi)',
     },
     night: {
+      witchUsedPoison: 'Zehir iksiri zaten kullanıldı.',
+      witchSaveTitle: 'İyileştirme İksiri',
+      witchSaveBtn: '{{name}} adlı oyuncuyu kurtar',
+      witchUsedSave: 'İyileştirme iksiri zaten kullanıldı.',
       nightTag: 'GECE {round}',
       title: 'Köy Derin Uykuda',
       subtitle: 'Karanlık çöktü, sadece özel yeteneğe sahip olanlar gizlice gözlerini açıyor...',
@@ -530,6 +544,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Tartışma devam ediyor. Oda kurucusu hazır olduğunda oylama fazına geçilecek...',
     },
     chat: {
+      wolfTitle: 'Kurt Sürüsü Sohbeti',
+      wolfSubtitle: 'Kurtadamlar için gizli gece koordinasyonu.',
       title: 'Köy Meydanı Sohbeti',
       subtitle: 'Canlı tartışma & şüphe paylaşımları',
       empty: 'Henüz mesaj yok. Sessizliği bozup şüphelerinizi paylaşın!',
@@ -758,6 +774,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodTeam: 'Équipe Villageois',
     },
     roleReveal: {
+      minionWolvesTitle: 'Loups-Garous connus',
+      minionNoWolves: 'Aucun loup-garou dans cette partie.',
       phaseTag: 'PHASE 1 : DÉCOUVREZ VOTRE RÔLE',
       title: 'Votre Destin est Scellé',
       subtitle: 'Touchez la carte ci-dessous pour révéler votre rôle secret. Ne le montrez à personne !',
@@ -772,6 +790,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodBadge: 'Villageois (Bien)',
     },
     night: {
+      witchUsedPoison: 'La potion de poison a déjà été utilisée.',
+      witchSaveTitle: 'Potion de soin',
+      witchSaveBtn: 'Sauver {{name}} des loups',
+      witchUsedSave: 'La potion de soin a déjà été utilisée.',
       nightTag: 'NUIT {round}',
       title: 'Le Village est Endormi',
       subtitle: 'L’obscurité tombe, seuls ceux aux pouvoirs spéciaux ouvrent discrètement les yeux...',
@@ -859,6 +881,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Débat en cours. En attente de l’hôte pour passer au vote...',
     },
     chat: {
+      wolfTitle: 'Chat des Loups-Garous',
+      wolfSubtitle: 'Coordination nocturne privée des loups-garous.',
       title: 'Chat de la Place du Village',
       subtitle: 'Discussion & accusations en direct',
       empty: 'Aucun message pour l’instant. Partagez vos soupçons !',
@@ -1087,6 +1111,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodTeam: 'Dorf-Team',
     },
     roleReveal: {
+      minionWolvesTitle: 'Bekannte Werwölfe',
+      minionNoWolves: 'Keine Werwölfe in diesem Spiel.',
       phaseTag: 'PHASE 1: DEINE ROLLE ENTDECKEN',
       title: 'Dein Schicksal ist besiegelt',
       subtitle: 'Tippe auf die Karte, um deine geheime Rolle zu sehen. Zeige sie niemandem!',
@@ -1101,6 +1127,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodBadge: 'Dorfbewohner (Gut)',
     },
     night: {
+      witchUsedPoison: 'Gifttrank wurde bereits verwendet.',
+      witchSaveTitle: 'Heiltrank',
+      witchSaveBtn: '{{name}} vor den Wölfen retten',
+      witchUsedSave: 'Heiltrank wurde bereits verwendet.',
       nightTag: 'NACHT {round}',
       title: 'Das Dorf schläft tief',
       subtitle: 'Dunkelheit bricht ein, nur Spieler mit besonderen Fähigkeiten öffnen heimlich die Augen...',
@@ -1188,6 +1218,8 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Diskussion läuft. Warten auf Spielleiter für die Abstimmung...',
     },
     chat: {
+      wolfTitle: 'Werwolf-Chat',
+      wolfSubtitle: 'Private Nachtkoordination für Werwölfe.',
       title: 'Dorfplatz-Chat',
       subtitle: 'Echtzeit-Diskussion & Verdächtigungen',
       empty: 'Noch keine Nachrichten. Teile deine Vermutungen mit dem Dorf!',

@@ -100,6 +100,13 @@ export async function submitNightAction(
 }
 
 /**
+ * Pure helper: DreamWolf wakes up once at least one regular Werewolf has died.
+ */
+export function isDreamWolfAwake(players: Player[]): boolean {
+  return players.some(p => p.role === 'Werewolf' && !p.is_alive);
+}
+
+/**
  * Evaluates whether all required living night roles have submitted their night actions.
  * Pure logic function for easy unit testing.
  */
@@ -109,8 +116,11 @@ export function checkNightActionsStatus(
   round: number
 ): NightStatusResult {
   const alivePlayers = players.filter(p => p.is_alive);
+  const dreamWolfAwake = isDreamWolfAwake(players);
 
-  const livingWolves = alivePlayers.filter(p => p.role === 'Werewolf');
+  const livingWolves = alivePlayers.filter(
+    p => p.role === 'Werewolf' || (p.role === 'DreamWolf' && dreamWolfAwake)
+  );
   const livingSeer = alivePlayers.find(p => p.role === 'Seer');
   const livingDoctor = alivePlayers.find(p => p.role === 'Doctor');
   const livingSorceress = alivePlayers.find(p => p.role === 'Sorceress');
@@ -248,6 +258,17 @@ export async function resolveNightPhase(
   const logsToInsert: Array<Omit<GameLog, 'id' | 'created_at'>> = [];
 
   const revealRole = settings?.revealRoleOnDeath !== false;
+
+  // Persist Witch one-time potion usage
+  const roundActions = actions.filter(a => a.round === round);
+  const usedKillAction = roundActions.find(a => a.action_type === 'witch_kill' && a.target_id !== null);
+  if (usedKillAction) {
+    await supabase.from('players').update({ witch_used_kill: true }).eq('id', usedKillAction.actor_id);
+  }
+  const usedSaveAction = roundActions.find(a => a.action_type === 'witch_heal' && a.target_id !== null);
+  if (usedSaveAction) {
+    await supabase.from('players').update({ witch_used_save: true }).eq('id', usedSaveAction.actor_id);
+  }
 
   for (const playerId of deadPlayerIds) {
     const player = players.find(p => p.id === playerId);
