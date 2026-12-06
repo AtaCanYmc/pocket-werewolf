@@ -272,6 +272,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Waiting for the host to start a new match...',
     },
     modals: {
+      testConnection: 'Test Connection',
+      testingConnection: 'Testing...',
+      testSuccess: 'Connected ({{ms}} ms)',
+      testFailed: 'Connection failed',
       searchRolesPlaceholder: 'Search role or ability...',
       noRolesFound: 'No roles matched your search.',
       settingsTitle: 'Settings & Supabase BaaS',
@@ -627,6 +631,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Oyun kurucusunun yeni bir maç başlatması bekleniyor...',
     },
     modals: {
+      testConnection: 'Bağlantıyı Test Et',
+      testingConnection: 'Test ediliyor...',
+      testSuccess: 'Bağlandı ({{ms}} ms)',
+      testFailed: 'Bağlantı başarısız',
       searchRolesPlaceholder: 'Rol veya yetenek ara...',
       noRolesFound: 'Aramanızla eşleşen bir rol bulunamadı.',
       settingsTitle: 'Ayarlar & Supabase BaaS',
@@ -982,6 +990,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'En attente de l’hôte pour lancer une nouvelle partie...',
     },
     modals: {
+      testConnection: 'Tester la connexion',
+      testingConnection: 'Test en cours...',
+      testSuccess: 'Connecté ({{ms}} ms)',
+      testFailed: 'Échec de la connexion',
       searchRolesPlaceholder: 'Rechercher un rôle ou une capacité...',
       noRolesFound: 'Aucun rôle ne correspond à votre recherche.',
       settingsTitle: 'Paramètres & Supabase BaaS',
@@ -1337,6 +1349,10 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       waitingHost: 'Warten auf Spielleiter für eine neue Runde...',
     },
     modals: {
+      testConnection: 'Verbindung testen',
+      testingConnection: 'Teste...',
+      testSuccess: 'Verbunden ({{ms}} ms)',
+      testFailed: 'Verbindung fehlgeschlagen',
       searchRolesPlaceholder: 'Rolle oder Fähigkeit suchen...',
       noRolesFound: 'Keine passenden Rollen gefunden.',
       settingsTitle: 'Einstellungen & Supabase BaaS',

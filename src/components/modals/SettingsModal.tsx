@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useGame } from '@/context/GameContext';
-import { X, Database, Key, Check, AlertCircle, RefreshCw, Globe, Sun, Moon, ExternalLink, FileCode, Volume2, VolumeX, Play } from 'lucide-react';
-import { getSupabaseCredentials, saveSupabaseCredentials } from '@/lib/supabase';
+import { X, Database, Key, Check, AlertCircle, RefreshCw, Globe, Sun, Moon, ExternalLink, FileCode, Volume2, VolumeX, Play, Loader2, Plug } from 'lucide-react';
+import { getSupabaseCredentials, saveSupabaseCredentials, testSupabaseConnection, SupabaseTestResult } from '@/lib/supabase';
 import { sound } from '@/utils/audio';
 import { haptics } from '@/utils/haptics';
 
@@ -19,12 +19,28 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { theme, setTheme } = useTheme();
   const [url, setUrl] = useState<string>(currentCreds.url);
   const [key, setKey] = useState<string>(currentCreds.key);
+  const [testing, setTesting] = useState<boolean>(false);
+  const [testResult, setTestResult] = useState<SupabaseTestResult | null>(null);
 
   if (!isOpen) return null;
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     saveSupabaseCredentials(url.trim(), key.trim());
+  };
+
+  const handleTestConnection = async () => {
+    if (testing) return;
+    haptics.tap();
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const res = await testSupabaseConnection(url, key);
+      setTestResult(res);
+      if (res.ok) haptics.success();
+    } finally {
+      setTesting(false);
+    }
   };
 
   const githubSchemaUrl = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql';
@@ -217,7 +233,10 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <input
                 type="password"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  if (testResult) setTestResult(null);
+                }}
                 placeholder="https://xyzcompany.supabase.co"
                 autoComplete="off"
                 spellCheck="false"
@@ -234,7 +253,10 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <input
                 type="password"
                 value={key}
-                onChange={(e) => setKey(e.target.value)}
+                onChange={(e) => {
+                  setKey(e.target.value);
+                  if (testResult) setTestResult(null);
+                }}
                 placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..."
                 autoComplete="off"
                 spellCheck="false"
@@ -242,13 +264,47 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               />
             </div>
 
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl bg-blood hover:bg-blood-hover text-white font-gothic font-bold text-xs uppercase tracking-wider transition-all shadow-blood-glow flex items-center justify-center gap-2 active:scale-95"
-            >
-              <RefreshCw className="w-4 h-4" />
-              <span>{t('modals.saveAndReload')}</span>
-            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleTestConnection}
+                disabled={testing}
+                className="w-full py-3 rounded-xl bg-surface border border-slate-300 dark:border-slate-700 hover:border-indigo-500/60 text-slate-800 dark:text-slate-200 font-gothic font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+              >
+                {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plug className="w-4 h-4 text-indigo-400" />}
+                <span>{testing ? t('modals.testingConnection') : t('modals.testConnection')}</span>
+              </button>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-blood hover:bg-blood-hover text-white font-gothic font-bold text-xs uppercase tracking-wider transition-all shadow-blood-glow flex items-center justify-center gap-2 active:scale-95"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>{t('modals.saveAndReload')}</span>
+              </button>
+            </div>
+
+            {testResult && (
+              <div
+                className={`p-2.5 rounded-xl border text-xs flex items-center gap-2 ${
+                  testResult.ok
+                    ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
+                    : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
+                }`}
+              >
+                {testResult.ok ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    <span>{t('modals.testSuccess', { ms: testResult.latencyMs })}</span>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                    <span className="truncate">{testResult.error || t('modals.testFailed')}</span>
+                  </>
+                )}
+              </div>
+            )}
           </form>
 
           {/* Database Schema Reference Link */}

@@ -72,3 +72,54 @@ export function getSupabase(): SupabaseClient | null {
 
   return supabaseInstance;
 }
+
+export interface SupabaseTestResult {
+  ok: boolean;
+  latencyMs: number;
+  error?: string;
+}
+
+/**
+ * Tests connectivity against a Supabase project URL and anon key without mutating saved state.
+ */
+export async function testSupabaseConnection(url: string, key: string): Promise<SupabaseTestResult> {
+  const cleanUrl = url.trim();
+  const cleanKey = key.trim();
+
+  let isUrlValid = false;
+  if (cleanUrl) {
+    try {
+      const parsed = new URL(cleanUrl);
+      isUrlValid = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      isUrlValid = false;
+    }
+  }
+
+  if (!isUrlValid || !cleanKey) {
+    return { ok: false, latencyMs: 0, error: 'Invalid URL or API key' };
+  }
+
+  const start = performance.now();
+  try {
+    const client = createClient(cleanUrl, cleanKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+    const { error } = await client.from('rooms').select('id', { head: true }).limit(1);
+    const latencyMs = Math.round(performance.now() - start);
+    if (error) {
+      return { ok: false, latencyMs, error: error.message };
+    }
+    return { ok: true, latencyMs };
+  } catch (err: unknown) {
+    const latencyMs = Math.round(performance.now() - start);
+    return {
+      ok: false,
+      latencyMs,
+      error: err instanceof Error ? err.message : 'Connection failed',
+    };
+  }
+}
