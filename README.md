@@ -18,7 +18,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%26_Realtime-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](./LICENSE)
 
-[Live Demo](https://AtaCanYmc.github.io/pocket-werewolf/) • [Bug Reports](https://github.com/AtaCanYmc/pocket-werewolf/issues) • [Feature Requests](https://github.com/AtaCanYmc/pocket-werewolf/issues) • [Roadmap](./ROADMAP.md)
+[Live Demo](https://AtaCanYmc.github.io/pocket-werewolf/) • [Demo Trailer](https://youtu.be/p_DoCfhigFc) • [Bug Reports](https://github.com/AtaCanYmc/pocket-werewolf/issues) • [Feature Requests](https://github.com/AtaCanYmc/pocket-werewolf/issues) • [Roadmap](./ROADMAP.md)
 
 </div>
 
@@ -46,6 +46,8 @@
 ---
 
 ## Overview
+
+[![Watch the Demo Trailer](https://img.youtube.com/vi/p_DoCfhigFc/maxresdefault.jpg)](https://youtu.be/p_DoCfhigFc)
 
 Pocket Werewolf is a serverless adaptation of the social deduction game Werewolf (Mafia). The application replaces dedicated Socket.io game servers with Supabase PostgreSQL and Realtime Channels. State transitions, secret player roles, night actions, and town hall votes are synchronized across all connected clients via WebSockets under 50 milliseconds.
 

@@ -33,3 +33,7 @@ anti-slop/
 
 # Superpowers planning documents
 docs/superpowers/
+
+# Brag launch video outputs
+brag-output/
+brag-output-*/
