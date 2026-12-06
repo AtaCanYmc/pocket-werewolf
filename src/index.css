@@ -41,11 +41,13 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     touch-action: manipulation;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-background antialiased font-sans min-h-screen transition-colors duration-200;
     color: var(--text-main);
+    overflow-x: clip;
     padding-top: var(--sat);
     padding-bottom: var(--sab);
     padding-left: var(--sal);
