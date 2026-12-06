@@ -103,7 +103,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-rose-400" />}
-                <span>Ses Efektleri & Web Audio API</span>
+                <span>{t('modals.soundSectionTitle')}</span>
               </div>
               <button
                 type="button"
@@ -121,7 +121,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             {/* Interactive Audio FX Preview Buttons */}
             {soundEnabled && (
               <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-mono text-slate-400 block uppercase">Sesleri Test Et:</span>
+                <span className="text-[10px] font-mono text-slate-400 block uppercase">{t('modals.testSoundsLabel')}</span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   <button
                     type="button"
@@ -132,7 +132,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
                     <Play className="w-3 h-3 text-rose-400" />
-                    <span>🐺 Kurt</span>
+                    <span>{t('modals.soundWolf')}</span>
                   </button>
                   <button
                     type="button"
@@ -143,7 +143,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
                     <Play className="w-3 h-3 text-indigo-400" />
-                    <span>🌙 Gece</span>
+                    <span>{t('modals.soundNight')}</span>
                   </button>
                   <button
                     type="button"
@@ -154,7 +154,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
                     <Play className="w-3 h-3 text-amber-400" />
-                    <span>☀️ Şafak</span>
+                    <span>{t('modals.soundDawn')}</span>
                   </button>
                   <button
                     type="button"
@@ -165,7 +165,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
                     <Play className="w-3 h-3 text-emerald-400" />
-                    <span>🏆 Zafer</span>
+                    <span>{t('modals.soundVictory')}</span>
                   </button>
                 </div>
               </div>

@@ -105,6 +105,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // Hook 1: Realtime Synchronization & Polling
   const { refreshRoomData } = useRealtimeRoom({
     room,
+    players,
+    onlinePresence,
     sessionId,
     profile,
     setRoom,

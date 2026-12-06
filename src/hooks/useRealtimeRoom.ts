@@ -7,6 +7,8 @@ import { RealtimePostgresChangesPayload, RealtimePresenceState } from '@supabase
 
 interface UseRealtimeRoomProps {
   room: Room | null;
+  players: Player[];
+  onlinePresence: RealtimePresenceState;
   sessionId: string;
   profile: UserProfile;
   setRoom: React.Dispatch<React.SetStateAction<Room | null>>;
@@ -19,6 +21,8 @@ interface UseRealtimeRoomProps {
 
 export function useRealtimeRoom({
   room,
+  players,
+  onlinePresence,
   sessionId,
   profile,
   setRoom,
@@ -209,6 +213,41 @@ export function useRealtimeRoom({
       window.removeEventListener('focus', handleVisibilityChange);
     };
   }, [room?.id, refreshRoomData]);
+
+  // Automatic host migration when the current host disappears from Presence for 12s
+  useEffect(() => {
+    if (!room?.id || players.length < 2) return;
+    const onlineKeys = Object.keys(onlinePresence);
+    if (onlineKeys.length === 0) return;
+
+    const onlineSessionIds = new Set<string>();
+    for (const key of onlineKeys) {
+      const entries = onlinePresence[key] as Array<{ sessionId?: string }>;
+      entries?.forEach(entry => {
+        if (entry.sessionId) onlineSessionIds.add(entry.sessionId);
+      });
+    }
+
+    const currentHost = players.find(p => p.is_host);
+    if (!currentHost || onlineSessionIds.has(currentHost.session_id)) return;
+
+    const nextHost = players.find(p => !p.is_host && onlineSessionIds.has(p.session_id));
+    if (!nextHost || nextHost.session_id !== sessionId) return;
+
+    const timer = setTimeout(async () => {
+      const supabase = getSupabase();
+      if (!supabase) return;
+      try {
+        await supabase.from('players').update({ is_host: false }).eq('id', currentHost.id);
+        await supabase.from('players').update({ is_host: true }).eq('id', nextHost.id);
+        await supabase.from('rooms').update({ host_session_id: nextHost.session_id }).eq('id', room.id);
+      } catch (err: unknown) {
+        logger.error('Failed to auto-migrate host:', err);
+      }
+    }, 12000);
+
+    return () => clearTimeout(timer);
+  }, [room?.id, players, onlinePresence, sessionId]);
 
   return { refreshRoomData };
 }
