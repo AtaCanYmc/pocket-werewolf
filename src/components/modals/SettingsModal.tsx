@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useGame } from '@/context/GameContext';
-import { X, Database, Key, Check, AlertCircle, RefreshCw, Globe, Sun, Moon, ExternalLink, FileCode, Volume2, VolumeX, Play, Loader2, Plug } from 'lucide-react';
-import { getSupabaseCredentials, saveSupabaseCredentials, testSupabaseConnection, SupabaseTestResult } from '@/lib/supabase';
+import { X, Database, Key, Check, AlertCircle, RefreshCw, Globe, Sun, Moon, ExternalLink, FileCode, Volume2, VolumeX, Play, Loader2, Plug, Copy, Link2 } from 'lucide-react';
+import { getSupabaseCredentials, saveSupabaseCredentials, testSupabaseConnection, SupabaseTestResult, parseProjectRef, buildSetupShareUrl } from '@/lib/supabase';
+import schemaSql from '../../../supabase/schema.sql?raw';
 import { sound } from '@/utils/audio';
 import { haptics } from '@/utils/haptics';
 
@@ -21,8 +22,38 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const [key, setKey] = useState<string>(currentCreds.key);
   const [testing, setTesting] = useState<boolean>(false);
   const [testResult, setTestResult] = useState<SupabaseTestResult | null>(null);
+  const [sqlCopied, setSqlCopied] = useState<boolean>(false);
+  const [setupLinkCopied, setSetupLinkCopied] = useState<boolean>(false);
 
   if (!isOpen) return null;
+
+  const projectRef = parseProjectRef(url);
+  const sqlEditorUrl = projectRef
+    ? `https://supabase.com/dashboard/project/${projectRef}/sql/new`
+    : 'https://supabase.com/dashboard';
+
+  const handleCopySql = async () => {
+    haptics.tap();
+    try {
+      await navigator.clipboard.writeText(schemaSql);
+      setSqlCopied(true);
+      setTimeout(() => setSqlCopied(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
+
+  const handleCopySetupLink = async () => {
+    if (!url.trim() || !key.trim()) return;
+    haptics.tap();
+    try {
+      await navigator.clipboard.writeText(buildSetupShareUrl(url, key));
+      setSetupLinkCopied(true);
+      setTimeout(() => setSetupLinkCopied(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -224,6 +255,18 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
           {/* Credentials Form (Always strictly masked password inputs) */}
           <form onSubmit={handleSave} className="space-y-4">
+            {/* Compact 3-Step Setup Strip */}
+            <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
+              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-300 truncate">
+                {t('modals.setupStep1')}
+              </div>
+              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-300 truncate">
+                {t('modals.setupStep2')}
+              </div>
+              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-300 truncate">
+                {t('modals.setupStep3')}
+              </div>
+            </div>
             {/* Supabase Project URL (Strictly Masked) */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
@@ -289,6 +332,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 className={`p-2.5 rounded-xl border text-xs flex items-center gap-2 ${
                   testResult.ok
                     ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
+                    : testResult.schemaMissing
+                    ? 'bg-amber-950/30 border-amber-500/30 text-amber-300'
                     : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
                 }`}
               >
@@ -296,6 +341,11 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <>
                     <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                     <span>{t('modals.testSuccess', { ms: testResult.latencyMs })}</span>
+                  </>
+                ) : testResult.schemaMissing ? (
+                  <>
+                    <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                    <span>{t('modals.testSchemaMissing')}</span>
                   </>
                 ) : (
                   <>
@@ -305,10 +355,21 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 )}
               </div>
             )}
+
+            {url.trim() && key.trim() && (
+              <button
+                type="button"
+                onClick={handleCopySetupLink}
+                className="w-full py-2.5 px-3 rounded-xl bg-surface-light border border-surface-border hover:border-indigo-500/50 text-slate-200 text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+              >
+                {setupLinkCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-indigo-400" />}
+                <span>{setupLinkCopied ? t('modals.setupLinkCopied') : t('modals.copySetupLink')}</span>
+              </button>
+            )}
           </form>
 
-          {/* Database Schema Reference Link */}
-          <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-2">
+          {/* Database Schema Quick Setup */}
+          <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
               <FileCode className="w-4 h-4 text-indigo-400" />
               <span>{t('modals.sqlTitle')}</span>
@@ -316,25 +377,32 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {t('modals.sqlSub')}
             </p>
-            <div className="pt-1 flex flex-wrap gap-2">
+            <div className="pt-1 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopySql}
+                className="px-3 py-1.5 rounded-lg bg-surface border border-surface-border hover:border-indigo-500/50 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+              >
+                {sqlCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-indigo-400" />}
+                <span>{sqlCopied ? t('modals.sqlCopied') : t('modals.copySqlBtn')}</span>
+              </button>
+              <a
+                href={sqlEditorUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-surface border border-surface-border hover:border-blood/50 text-xs font-semibold text-blood inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>{t('modals.openSqlEditor')}</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <a
                 href={githubSchemaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-blood hover:underline font-semibold"
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:underline font-medium ml-auto"
               >
                 <span>{t('modals.viewOnGithub')}</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <span className="text-slate-400">•</span>
-              <a
-                href="https://supabase.com/dashboard"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-indigo-400 hover:underline font-semibold"
-              >
-                <span>{t('modals.openDashboard')}</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>
