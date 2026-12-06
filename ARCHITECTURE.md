@@ -1,105 +1,60 @@
-# Pocket Werewolf - Architecture & Design Specifications 🏛️
+# Architecture Overview
 
-This document details the architectural design, state machines, data models, and communication protocols powering **Pocket Werewolf**.
+Pocket Werewolf is a serverless real-time web application built with React 19, Vite 8, Tailwind CSS 3, and TypeScript 6 (`strict: true`). All persistence, room state synchronization, and presence tracking run on Supabase (PostgreSQL and Realtime).
 
 ---
 
-## 1. High-Level Architecture Overview
+## 1. Frontend & State Architecture
 
-Pocket Werewolf is a **100% Serverless (BaaS)** web application built on **React 19, Vite 8, Tailwind CSS, TypeScript, and Supabase**.
+`src/main.tsx` nests four providers: `ThemeProvider` -> `LanguageProvider` -> `ToastProvider` -> `GameProvider`. `src/App.tsx` renders the active view solely from `room.status`.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Client Layer (React 19 + PWA)            │
-│  - React Context (GameContext, ThemeContext, LanguageContext)│
-│  - 3D Card Engine & Responsive Touch Controllers             │
-│  - Web Audio API Sound Synthesizer                          │
-└──────────────┬───────────────────────────────▲──────────────┘
-               │                               │
-       PostgreSQL RPC / Inserts        Realtime WebSocket Push
-               │                               │
-┌──────────────▼───────────────────────────────┴──────────────┐
-│                    Supabase Backend-as-a-Service            │
-│  - PostgreSQL Database (Tables: rooms, players, actions...) │
-│  - Row Level Security (RLS) Policies                        │
-│  - Realtime Publications (supabase_realtime)                │
-└─────────────────────────────────────────────────────────────┘
-```
+`GameContext` composes three hooks:
+
+- `useRealtimeRoom`: Subscribes to `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, and `game_logs`, tracks Supabase Presence, and runs a 3-second polling fallback.
+- `useRoomActions`: Handles room creation, joining, leaving, host transfer on leave, lobby ready toggles, player kicking, deck updates, and room settings updates.
+- `usePhaseActions`: Handles host-guarded phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), night actions, voting, `submitHunterShot`, and scoped chat (`sendChatMessage`).
+
+Game rules live in `src/services/` (`gameEngine.ts` is the barrel re-export):
+
+- `roomService.ts`: Room codes, Fisher-Yates `shuffleDeck`, room creation/join, role assignment, and stale room cleanup.
+- `nightService.ts`: Night action submission, `isDreamWolfAwake`, `checkNightActionsStatus`, `calculateNightCasualties`, Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`), and `resolveNightPhase`.
+- `voteService.ts`: Vote submission/retraction, `calculateVoteTally`, and `resolveVotingPhase`.
+- `hunterService.ts`: `findDyingHunter` and `resolveHunterShot` for the `hunter_shot` interrupt phase.
+- `winCondition.ts`: Pure `checkWinCondition` evaluation (`good`, `evil`, `draw`, or `null`).
+- `chatService.ts`: Town, Ghost (`target_role: 'Ghost'`), and Werewolf (`target_role: 'Werewolf'`) chat persistence.
+- `adminService.ts`: Optional admin password verification via Supabase RPC.
 
 ---
 
 ## 2. Game Phase State Machine
 
-A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime Channels:
+A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime:
 
 ![Pocket Werewolf Game Phase State Machine](docs/diagrams/game-phase-state-machine.svg)
 
 ---
 
-## 3. Database Schema Design (`supabase/schema.sql`)
+## 3. Database Schema (`supabase/schema.sql`)
 
-### Tables:
-1. **`public.rooms`**:
-   - `id (UUID)`: Unique room identifier.
-   - `code (VARCHAR 8)`: Short 4-8 alphanumeric code used for joining.
-   - `host_session_id (TEXT)`: Session ID of the game room creator.
-   - `status (VARCHAR 32)`: Current phase (`lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, `ended`).
-   - `round (INT)`: Active day/night cycle count.
-   - `deck (JSONB)`: Active configuration of role distribution.
-   - `settings (JSONB)`: Durations, self-protect flags, anonymous voting flags.
-   - `winner (VARCHAR 32)`: Winning team (`good`, `evil`, `draw`).
-
-2. **`public.players`**:
-   - `id (UUID)`: Player identifier.
-   - `room_id (UUID)`: Foreign key referencing `rooms.id`.
-   - `session_id (TEXT)`: Browser LocalStorage session identifier.
-   - `name (VARCHAR 50)`: Player nickname.
-   - `avatar (TEXT)`: Chosen emoji icon.
-   - `is_host (BOOLEAN)`: True for the room moderator.
-   - `is_ready (BOOLEAN)`: Ready toggle state in lobby.
-   - `is_alive (BOOLEAN)`: Survival state.
-   - `role (VARCHAR 50)`: Secret assigned role.
-   - `team (VARCHAR 20)`: `'good'` or `'evil'`.
-   - `death_reason (TEXT)`: `'night_kill'`, `'lynched'`, `'witch_poison'`, `'hunter_shot'`.
-
-3. **`public.night_actions`**:
-   - Stores nightly role submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_kill`).
-
-4. **`public.votes`**:
-   - Tracks daily town trial execution ballots cast per round with unique constraint on `(room_id, round, voter_id)`.
-
-5. **`public.game_logs`**:
-   - Real-time narration event log with targeted visibility.
-
----
-
-## 4. Real-time Synchronization Protocol
-
-### Supabase Channels:
-- Each room subscribes to a dedicated channel: `room:{room_id}`.
-- Subscribes to PostgreSQL database changes on `rooms`, `players`, `night_actions`, `votes`, and `game_logs`.
-- When database records update, Supabase pushes WebSocket events (`INSERT`, `UPDATE`, `DELETE`) to all connected peers within `< 50ms`.
-
----
-
-## 5. Web Audio Engine (`src/utils/audio.ts`)
-
-To provide zero-latency atmospheric sound without bundling hundreds of megabytes of MP3 files, the audio system utilizes the **HTML5 Web Audio API**:
-- **Wolf Howl:** Dual oscillator frequency sweep with low-pass resonance filter.
-- **Church Bells:** Harmonic sine frequency blend with exponential decay envelopes.
-- **Death Gong:** Deep sub-bass square waves modulated with white noise burst.
-- **Victory Fanfare:** Tri-tone harmonic chord cadence.
-
----
-
-## 6. Room Lifecycle & Automated Stale Data Purging
-
-To guarantee high database performance and prevent abandoned room codes from accumulating, Pocket Werewolf uses a 3-tier self-cleaning lifecycle:
-
-1. **Immediate Host Departure Purge:**
-   - When the host leaves a lobby room where no other players remain (or when the last player leaves), the application executes an immediate `DELETE FROM public.rooms WHERE id = room_id`.
-   - `ON DELETE CASCADE` instantly purges related records in `players`, `night_actions`, `votes`, and `game_logs`.
-2. **Client-Side Opportunistic Background Purge:**
-   - Every time a new room is created or joined, the client triggers a background task (`cleanupStaleRooms()`) that deletes abandoned lobbies older than 6 hours and finished matches older than 24 hours.
-3. **Database Stored Procedure (`cleanup_stale_rooms()`):**
-   - A PostgreSQL function defined in `supabase/schema.sql` can be triggered manually or scheduled via `pg_cron` / Supabase scheduled functions for automated batch garbage collection.
+1. `public.rooms`:
+   - `id (UUID)`: Primary key.
+   - `code (VARCHAR 8)`: Unique 4-character room code.
+   - `host_session_id (TEXT)`: Session ID of the room host.
+   - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
+   - `round (INT)`: Current day/night cycle count.
+   - `deck (JSONB)`: Role distribution array.
+   - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, phase durations, and `pendingHunter`.
+   - `winner (VARCHAR 32)`: `good`, `evil`, `draw`, or `null`.
+2. `public.players`:
+   - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and browser `localStorage` (`PW_SESSION_ID`) identity.
+   - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`.
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`).
+   - `team (VARCHAR 20)`: `good` or `evil`.
+   - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`.
+   - `witch_used_save (BOOLEAN)`, `witch_used_kill (BOOLEAN)`: One-time Witch potion flags.
+3. `public.night_actions`:
+   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`).
+4. `public.votes`:
+   - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote.
+5. `public.game_logs`:
+   - Stores narrative events and chat messages. `target_role` isolates Werewolf night chat (`'Werewolf'`) and Ghost chat (`'Ghost'`).

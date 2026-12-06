@@ -1,83 +1,23 @@
-# Pocket Werewolf - Roles & Strategies Guide 📜
+# Playable Roles
 
-A complete reference guide for all playable roles, night actions, win conditions, and gameplay strategies in **Pocket Werewolf**.
+Pocket Werewolf includes 10 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
 
----
+## Good Team (`good`)
 
-## 🟢 The Good Team (Villagers)
+| Role | ID | Night Action | Ability |
+| :--- | :--- | :--- | :--- |
+| **Villager** | `Villager` | No | Sleeps at night. Participates in day discussions and voting to eliminate werewolves. |
+| **Seer** | `Seer` | Yes (`seer_inspect`) | Inspects one living player each night to learn whether they are Good or Evil. |
+| **Doctor** | `Doctor` | Yes (`doctor_heal`) | Protects one living player each night from werewolf attacks. Self-protection is controlled by the `allowSelfProtect` room setting. |
+| **Witch** | `Witch` | Yes (`witch_heal`, `witch_kill`) | Holds two one-time potions per game: a Save Potion to rescue the werewolf target and a Poison Potion to eliminate a player. |
+| **Hunter** | `Hunter` | On death (`hunter_shot`) | When killed at night or lynched during voting, triggers the `hunter_shot` phase to shoot one living player or pass. |
 
-**Win Condition:** Eliminate all members of the Werewolf pack.
+## Evil Team (`evil`)
 
----
-
-### 👨‍🌾 Villager
-- **Night Action:** None (Sleeps peacefully).
-- **Abilities:** Participates in day discussions and votes in town trials.
-- **Strategy Tip:** Watch voting patterns closely. Werewolves often hesitate to vote for pack members early on.
-
----
-
-### 🔮 Seer
-- **Night Action:** Selects one player per night to uncover their true allegiance.
-- **Abilities:** Receives an immediate psychic vision revealing whether the target is Good or Evil.
-- **Strategy Tip:** Do not reveal your identity on Day 1 unless you have discovered a Werewolf; otherwise, werewolves will target you on Night 2.
-
----
-
-### 💉 Doctor
-- **Night Action:** Chooses one player each night to protect with medical aid.
-- **Abilities:** If the protected player is attacked by werewolves during the night, they survive. The Doctor may protect themselves.
-- **Strategy Tip:** Try to predict who the Werewolves consider the biggest threat (e.g. vocal players or confirmed Seers).
-
----
-
-### 🧙‍♀️ Witch
-- **Night Action:** Wakes up to brew potent potions.
-- **Abilities:** Has a single-use Poison Potion capable of eliminating a suspect during the night.
-- **Strategy Tip:** Save your poison until you have strong clues or confirmed information from discussion.
-
----
-
-### 🏹 Hunter
-- **Night Action:** None.
-- **Abilities:** If killed (either attacked at night or lynched by vote), the Hunter fires a parting shot to eliminate one player of their choice.
-- **Strategy Tip:** Threaten suspects with your shot during intense debates to force werewolves into exposing inconsistencies.
-
-## 🔴 The Evil Team (Werewolves)
-
-**Win Condition:** Equal or outnumber the living Villagers.
-
----
-
-### 🐺 Werewolf
-- **Night Action:** Wakes up each night to choose a victim with fellow wolves.
-- **Abilities:** Blends into the village during the day and participates in trials.
-- **Strategy Tip:** Create plausible alibis and avoid defending fellow werewolves too aggressively when the town is suspicious.
-
----
-
-### 🌙 Dream Wolf
-- **Night Action:** Sleeps at night while ordinary werewolves hunt.
-- **Abilities:** Once another werewolf dies, the Dream Wolf awakens with full werewolf powers.
-- **Strategy Tip:** Play like an innocent villager to survive late into the game as a sleeper agent.
-
----
-
-### ✨ Sorceress
-- **Night Action:** Searches for the Seer at night.
-- **Abilities:** Learns if a target is the Seer, aiding the werewolf hunting pack.
-- **Strategy Tip:** Discreetly guide werewolf votes during the day toward the Seer once discovered.
-
----
-
-### 🌑 Blind Minion
-- **Night Action:** None.
-- **Abilities:** Does not know who the werewolves are and does not wake at night, but wins with the evil team.
-- **Strategy Tip:** Mislead the village during daytime discussions without relying on knowledge of the werewolf identities.
-
----
-
-### 👁️ Knowing Minion
-- **Night Action:** None.
-- **Abilities:** Knows who the werewolves are, but the werewolves do not know who the Knowing Minion is. Wins with the evil team.
-- **Strategy Tip:** Protect the werewolves subtly during discussions without revealing that you know their identities.
+| Role | ID | Night Action | Ability |
+| :--- | :--- | :--- | :--- |
+| **Werewolf** | `Werewolf` | Yes (`werewolf_kill`) | Coordinates in private Werewolf night chat and votes on one victim each night. |
+| **Sorceress** | `Sorceress` | Yes (`sorceress_inspect`) | Allies with the werewolves. Inspects one living player each night to check whether they are the Seer. |
+| **Blind Minion** | `BlindMinion` | No | Wins with the evil team, but does not wake at night and does not know who the werewolves are. |
+| **Knowing Minion** | `KnowingMinion` | No | Wins with the evil team and sees the list of werewolves during `role_reveal`, without waking at night. |
+| **Dream Wolf** | `DreamWolf` | Conditional (`werewolf_kill`) | Counts as evil, but sleeps at night until at least one regular `Werewolf` dies, then joins the werewolf pack. |

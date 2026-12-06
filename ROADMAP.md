@@ -1,37 +1,24 @@
-# Roadmap
+# Pocket Werewolf Roadmap
 
-This document outlines completed milestones and active technical goals for Pocket Werewolf. Milestones track stable releases managed through Conventional Commits and automated Release Please workflows.
+Completed milestones and upcoming work grouped by release scope.
 
-## Current Release: v2.6.x
+## Completed (v2.7.0+)
 
-- [x] Modernize web platform compliance: standard CSS scrollbar styling (`scrollbar-color`, `scrollbar-width`) and root `<meta name="color-scheme">` state synchronization.
-- [x] Update frontend toolchain: Vite 8, React 19, Vitest 5, and Tailwind CSS 3.
-- [x] Add PWA installation guide modal with platform-specific instructions for iOS Safari and Android Chrome.
-- [x] Implement procedural Web Audio synthesizer eliminating external audio asset requests.
-- [x] Add localized search terms and 4-language i18n support (English, Turkish, French, German).
+- [x] Core 8-phase game loop (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`)
+- [x] Supabase Realtime synchronization with 3-second polling fallback and Presence tracking
+- [x] 10 playable roles (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`)
+- [x] Hunter last-breath shot (`hunter_shot`) on night death or lynch with host AFK skip fallback
+- [x] Lobby Room Settings (`revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`) wired to engine and UI
+- [x] Host-authoritative phase transition guards (`advanceToNight`, `advanceToDay`, `advanceToVoting`)
+- [x] Ghost chat isolation (`target_role: 'Ghost'`) and private Werewolf night chat (`target_role: 'Werewolf'`)
+- [x] Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`)
+- [x] DreamWolf awakening when a regular Werewolf dies, and KnowingMinion wolf list reveal
+- [x] 4-locale i18n (`en`, `tr`, `fr`, `de`) for UI, roles, and modals
+- [x] Editorial SVG architecture and state machine diagrams (`docs/diagrams/`)
 
-## v2.7.0: Gameplay & Moderation Refinements
+## Upcoming
 
-- [ ] Add reconnect persistence token handling for momentary WebSocket drops during mobile network switches.
-- [ ] Add configurable turn timers for individual night roles (customizable per room by host).
-- [ ] Support custom role deck presets exported and imported via base64 JSON payload.
-- [ ] Add room spectator mode for players eliminated in early rounds.
-
-## v2.8.0: Game Pace & Solo Play
-
-- [ ] Let the host configure countdowns for night actions, day discussion, and voting.
-- [ ] Add balanced 12-player role presets and room rules such as first-night Doctor protection and anonymous voting.
-- [ ] Add a bot-filled sandbox so visitors can try the game without inviting other players, using the TEST room flow as a starting point.
-- [x] Localize role names and descriptions in the role guide and cards for English, Turkish, French, and German.
-
-## v2.9.0: Role Privacy & Self-Hosting
-
-- [ ] Add Supabase Anonymous Auth and use `auth.uid()` with restricted queries or RPCs so players only receive their own role and private night information.
-- [ ] Enforce host authorization for every phase transition at the database boundary, including the current `advanceTo*` actions.
-- [ ] Introduce an idempotent Supabase migration workflow for schema changes and self-hosted upgrades.
-
-## v3.0.0: Roles, Match History & Notifications
-
-- [ ] Add roles such as Bodyguard, Cupid, and Tanner, with rules, assets, and service tests; include an optional Speed Mode.
-- [ ] Show a round-by-round match timeline of targets and votes after the game ends, with a shareable results card.
-- [ ] Notify players when a night or voting action needs their attention, using Web Notifications and the existing procedural audio utility.
+- [ ] **Phase Timers**: Active countdown UI and auto-advance/warning hooks using `phase_end_time` and configured durations
+- [ ] **Localized System Logs**: Translate `game_logs` narrative entries on the client or via structured log keys
+- [ ] **Automatic Host Migration**: Transfer host automatically via Supabase Presence when the host disconnects unexpectedly
+- [ ] **UI & Integration Tests**: Add component and phase-transition tests alongside existing service unit tests
