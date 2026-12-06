@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { Play, Plus, ArrowRight, Sparkles, Users, Lock, Loader2, BookOpen, Download } from 'lucide-react';
+import { Play, Plus, ArrowRight, Sparkles, Users, Lock, Loader2, BookOpen, Download, Database, Copy, Check, ExternalLink, Settings } from 'lucide-react';
 import { AVATARS } from '@/utils/session';
 import { checkAdminPasswordRequired } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
 import { ROLES } from '@/config/roles';
 import { RoleId } from '@/types/game';
+import { parseProjectRef } from '@/lib/supabase';
+import schemaSql from '../../supabase/schema.sql?raw';
 
 interface HomeProps {
   onOpenSettings: () => void;
@@ -25,6 +27,23 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [joinCode, setJoinCode] = useState<string>(initialJoinCode);
   const [activeTab, setActiveTab] = useState<'create' | 'join'>(initialJoinCode ? 'join' : 'create');
   const [showAvatarPicker, setShowAvatarPicker] = useState<boolean>(false);
+  const [sqlCopied, setSqlCopied] = useState<boolean>(false);
+
+  const projectRef = parseProjectRef(credentials.url);
+  const sqlEditorUrl = projectRef
+    ? `https://supabase.com/dashboard/project/${projectRef}/sql/new`
+    : 'https://supabase.com/dashboard';
+
+  const handleCopySql = async () => {
+    haptics.tap();
+    try {
+      await navigator.clipboard.writeText(schemaSql);
+      setSqlCopied(true);
+      setTimeout(() => setSqlCopied(false), 2000);
+    } catch {
+      // Clipboard fallback ignored
+    }
+  };
 
   // Dynamic Supabase / Env Admin Password Check
   const [requiresAdminPassword, setRequiresAdminPassword] = useState<boolean>(false);
@@ -418,6 +437,80 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Section 2.5: Supabase Quick Setup */}
+      <section className="rounded-2xl bg-surface border border-surface-border p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-surface-light border border-surface-border flex items-center justify-center text-blood flex-shrink-0">
+              <Database className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-gothic not-italic text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                {t('modals.sqlTitle')}
+              </h2>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {t('modals.sqlSub')}
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-semibold border ${
+              credentials.isConfigured
+                ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-400'
+                : 'bg-amber-950/30 border-amber-500/30 text-amber-400'
+            }`}
+          >
+            {credentials.isConfigured ? t('modals.connected') : t('home.setupBtn')}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+          <div className="px-3 py-2 rounded-lg bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300">
+            {t('modals.setupStep1')}
+          </div>
+          <div className="px-3 py-2 rounded-lg bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300">
+            {t('modals.setupStep2')}
+          </div>
+          <div className="px-3 py-2 rounded-lg bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300">
+            {t('modals.setupStep3')}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopySql}
+            className="px-3 py-2 rounded-lg bg-surface-light border border-surface-border hover:border-indigo-500/50 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
+          >
+            {sqlCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-indigo-400" />}
+            <span>{sqlCopied ? t('modals.sqlCopied') : t('modals.copySqlBtn')}</span>
+          </button>
+
+          <a
+            href={sqlEditorUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-2 rounded-lg bg-surface-light border border-surface-border hover:border-blood/50 text-xs font-semibold text-blood inline-flex items-center gap-1.5 transition-colors"
+          >
+            <span>{t('modals.openSqlEditor')}</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              haptics.tap();
+              onOpenSettings();
+            }}
+            className="px-3 py-2 rounded-lg bg-blood hover:bg-blood-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors sm:ml-auto"
+          >
+            <Settings className="w-3.5 h-3.5" />
+            <span>{t('home.setupBtn')}</span>
+          </button>
         </div>
       </section>
 
