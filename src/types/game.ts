@@ -48,12 +48,19 @@ export type RoomStatus =
   | 'lobby'
   | 'role_reveal'
   | 'night'
+  | 'hunter_shot'
   | 'dawn'
   | 'day'
   | 'voting'
   | 'ended';
 
 export type WinnerTeam = 'good' | 'evil' | 'draw' | null;
+
+export interface PendingHunter {
+  hunterId: string;
+  returnTo: 'dawn' | 'night';
+  nextRound: number;
+}
 
 export interface RoomSettings {
   revealRoleOnDeath?: boolean;
@@ -62,6 +69,7 @@ export interface RoomSettings {
   votingDuration?: number;
   allowSelfProtect?: boolean;
   anonymousVoting?: boolean;
+  pendingHunter?: PendingHunter | null;
 }
 
 export interface Room {

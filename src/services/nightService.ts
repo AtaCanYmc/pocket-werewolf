@@ -1,6 +1,7 @@
 import { getSupabase } from '@/lib/supabase';
-import { Player, NightAction, NightActionType, DeathReason, NightActionResult, GameLog } from '@/types/game';
+import { Player, NightAction, NightActionType, DeathReason, NightActionResult, GameLog, RoomSettings } from '@/types/game';
 import { checkWinCondition } from './winCondition';
+import { findDyingHunter } from './hunterService';
 import { logger } from '@/utils/logger';
 
 export interface NightStatusResult {
@@ -228,7 +229,8 @@ export async function resolveNightPhase(
   roomId: string,
   round: number,
   players: Player[],
-  actions: NightAction[]
+  actions: NightAction[],
+  settings?: RoomSettings
 ): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) return;
@@ -245,6 +247,8 @@ export async function resolveNightPhase(
   // Update dead players in database
   const logsToInsert: Array<Omit<GameLog, 'id' | 'created_at'>> = [];
 
+  const revealRole = settings?.revealRoleOnDeath !== false;
+
   for (const playerId of deadPlayerIds) {
     const player = players.find(p => p.id === playerId);
     await supabase
@@ -252,7 +256,8 @@ export async function resolveNightPhase(
       .update({
         is_alive: false,
         death_reason: deathReasons[playerId] || 'night_kill',
-        death_round: round
+        death_round: round,
+        is_revealed: revealRole
       })
       .eq('id', playerId);
 
@@ -284,6 +289,29 @@ export async function resolveNightPhase(
     }
     return p;
   });
+
+  // Check if a dying Hunter should take a final shot before checking win conditions
+  const dyingHunter = findDyingHunter(players, deadPlayerIds);
+  const hasLivingTargets = updatedPlayers.some(p => p.is_alive);
+
+  if (dyingHunter && hasLivingTargets) {
+    await supabase
+      .from('rooms')
+      .update({
+        status: 'hunter_shot',
+        settings: {
+          ...(settings || {}),
+          pendingHunter: {
+            hunterId: dyingHunter.id,
+            returnTo: 'dawn',
+            nextRound: round
+          }
+        },
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', roomId);
+    return;
+  }
 
   const winResult = checkWinCondition(updatedPlayers);
 

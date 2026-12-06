@@ -12,10 +12,11 @@ export default function DawnPhase() {
   if (!room) return null;
 
   const currentRound = room.round || 1;
+  const revealRole = room.settings?.revealRoleOnDeath !== false;
 
   // Find night casualties for this round
   const deadTonight = players.filter(
-    p => !p.is_alive && p.death_round === currentRound && (p.death_reason === 'night_kill' || p.death_reason === 'witch_poison')
+    p => !p.is_alive && p.death_round === currentRound && (p.death_reason === 'night_kill' || p.death_reason === 'witch_poison' || p.death_reason === 'hunter_shot')
   );
 
   const handleAdvanceToDayWithHaptics = () => {
@@ -59,19 +60,27 @@ export default function DawnPhase() {
                   className="bg-rose-950/20 border border-rose-500/30 rounded-2xl p-4 shadow-flat-sm flex items-center gap-3.5 text-left"
                 >
                   <div className="w-12 h-12 rounded-xl bg-surface border border-rose-500/30 relative overflow-hidden flex-shrink-0">
-                    <img src={roleDef.image} alt={localizedRoleName} className="w-full h-full object-cover grayscale contrast-125" />
-                    <div className="absolute inset-0 bg-rose-950/40 flex items-center justify-center text-lg">
+                    {revealRole ? (
+                      <img src={roleDef.image} alt={localizedRoleName} className="w-full h-full object-cover grayscale contrast-125" />
+                    ) : null}
+                    <div className={`absolute inset-0 ${revealRole ? 'bg-rose-950/40' : 'bg-surface'} flex items-center justify-center text-lg`}>
                       💀
                     </div>
                   </div>
                   <div className="min-w-0">
                     <h4 className="font-gothic text-base font-bold text-slate-100 truncate">{p.name}</h4>
                     <span className="text-xs text-rose-400 font-medium block mt-0.5">
-                      {p.death_reason === 'witch_poison' ? t('dawn.witchKillReason') : t('dawn.wolfKillReason')}
+                      {p.death_reason === 'witch_poison'
+                        ? t('dawn.witchKillReason')
+                        : p.death_reason === 'hunter_shot'
+                        ? t('dawn.hunterKillReason')
+                        : t('dawn.wolfKillReason')}
                     </span>
                     <span className="text-[11px] text-slate-400 mt-1 block truncate">
                       <span>{t('dawn.realRole')}</span>{' '}
-                      <strong className="text-slate-200 font-medium">{localizedRoleName}</strong>
+                      <strong className="text-slate-200 font-medium">
+                        {revealRole ? localizedRoleName : t('dawn.hiddenRole')}
+                      </strong>
                     </span>
                   </div>
                 </div>

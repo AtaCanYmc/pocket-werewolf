@@ -29,6 +29,7 @@ export default function VotingPhase() {
 
   const currentRound = room.round || 1;
   const isAlive = me.is_alive;
+  const isAnonymous = Boolean(room.settings?.anonymousVoting);
   const alivePlayers = players.filter(p => p.is_alive);
 
   // Calculate votes for current round
@@ -98,11 +99,18 @@ export default function VotingPhase() {
           {t('voting.subtitle')}
         </p>
 
-        <div className="text-[11px] sm:text-xs font-mono text-slate-400 mt-1 sm:mt-2">
-          <span>{t('voting.totalVotes')}</span>{' '}
-          <strong className="text-rose-400 font-bold">{roundVotes.length}</strong>
-          {' / '}
-          <span>{alivePlayers.length}</span>
+        <div className="text-[11px] sm:text-xs font-mono text-slate-400 mt-1 sm:mt-2 flex items-center justify-center gap-2 flex-wrap">
+          <div>
+            <span>{t('voting.totalVotes')}</span>{' '}
+            <strong className="text-rose-400 font-bold">{roundVotes.length}</strong>
+            {' / '}
+            <span>{alivePlayers.length}</span>
+          </div>
+          {isAnonymous && (
+            <span className="px-2 py-0.5 rounded-full bg-indigo-950/40 border border-indigo-500/30 text-indigo-300 text-[10px]">
+              {t('voting.anonymousNotice')}
+            </span>
+          )}
         </div>
       </div>
 
@@ -138,7 +146,7 @@ export default function VotingPhase() {
           </div>
 
           <div className="flex items-center gap-2">
-            {skipVoteCount > 0 && (
+            {!isAnonymous && skipVoteCount > 0 && (
               <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-950/50 border border-amber-500/30 text-amber-300 text-xs font-mono font-semibold">
                 {t('voting.votesBadge', { count: skipVoteCount })}
               </span>
@@ -189,7 +197,7 @@ export default function VotingPhase() {
 
               {/* Vote Count Badge */}
               <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                {voteCount > 0 && (
+                {!isAnonymous && voteCount > 0 && (
                   <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-950/50 border border-rose-500/30 text-rose-300 text-xs font-mono font-semibold">
                     {t('voting.votesBadge', { count: voteCount })}
                   </span>

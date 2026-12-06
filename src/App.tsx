@@ -11,6 +11,7 @@ const Home = lazy(() => import('@/components/Home'));
 const LobbyView = lazy(() => import('@/components/lobby/LobbyView'));
 const RoleRevealPhase = lazy(() => import('@/components/game/RoleRevealPhase'));
 const NightPhase = lazy(() => import('@/components/game/NightPhase'));
+const HunterShotPhase = lazy(() => import('@/components/game/HunterShotPhase'));
 const DawnPhase = lazy(() => import('@/components/game/DawnPhase'));
 const DayPhase = lazy(() => import('@/components/game/DayPhase'));
 const VotingPhase = lazy(() => import('@/components/game/VotingPhase'));
@@ -55,6 +56,8 @@ export default function App() {
         return <RoleRevealPhase />;
       case 'night':
         return <NightPhase />;
+      case 'hunter_shot':
+        return <HunterShotPhase />;
       case 'dawn':
         return <DawnPhase />;
       case 'day':

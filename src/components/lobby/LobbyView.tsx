@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { Users, Crown, CheckCircle2, Circle, Play, Plus, Minus, Share2, Sparkles, UserMinus, Loader2 } from 'lucide-react';
+import { Users, Crown, CheckCircle2, Circle, Play, Plus, Minus, Share2, Sparkles, UserMinus, Loader2, SlidersHorizontal } from 'lucide-react';
 import { ROLES, DEFAULT_PRESETS } from '@/config/roles';
 import { RoleId } from '@/types/game';
 import { haptics } from '@/utils/haptics';
@@ -11,7 +11,7 @@ interface LobbyViewProps {
 }
 
 export default function LobbyView({ onOpenShare }: LobbyViewProps) {
-  const { room, players, me, isHost, toggleReady, kickPlayer, updateDeck, startGame, loading, error } = useGame();
+  const { room, players, me, isHost, toggleReady, kickPlayer, updateDeck, updateSettings, startGame, loading, error } = useGame();
   const { t } = useTranslation();
   const [selectedPreset, setSelectedPreset] = useState<string>('classic_6');
   const [isTogglingReady, setIsTogglingReady] = useState<boolean>(false);
@@ -336,6 +336,68 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Room Settings Panel */}
+      <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="w-4 h-4 text-indigo-400" />
+          <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
+            {t('lobby.settingsTitle')}
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {[
+            {
+              key: 'revealRoleOnDeath' as const,
+              enabled: room.settings?.revealRoleOnDeath !== false,
+              label: t('lobby.settingRevealRole'),
+              desc: t('lobby.settingRevealRoleDesc')
+            },
+            {
+              key: 'allowSelfProtect' as const,
+              enabled: room.settings?.allowSelfProtect !== false,
+              label: t('lobby.settingSelfProtect'),
+              desc: t('lobby.settingSelfProtectDesc')
+            },
+            {
+              key: 'anonymousVoting' as const,
+              enabled: Boolean(room.settings?.anonymousVoting),
+              label: t('lobby.settingAnonVoting'),
+              desc: t('lobby.settingAnonVotingDesc')
+            }
+          ].map(item => (
+            <button
+              key={item.key}
+              type="button"
+              disabled={!isHost}
+              onClick={() => {
+                if (!isHost) return;
+                haptics.tap();
+                updateSettings({ [item.key]: !item.enabled });
+              }}
+              className={`p-3 rounded-xl border text-left transition-all flex items-start justify-between gap-2 ${
+                item.enabled
+                  ? 'bg-indigo-950/25 border-indigo-500/40 text-slate-100'
+                  : 'bg-surface-light border-surface-border text-slate-400'
+              } ${isHost ? 'cursor-pointer hover:border-indigo-400/60 active:scale-[0.98]' : 'cursor-default opacity-85'}`}
+            >
+              <div className="min-w-0">
+                <span className="text-xs font-semibold block truncate">{item.label}</span>
+                <span className="text-[10px] text-slate-400 block mt-0.5 leading-snug">{item.desc}</span>
+              </div>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex-shrink-0 ${
+                  item.enabled
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : 'bg-slate-800 text-slate-400 border border-slate-700'
+                }`}
+              >
+                {item.enabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 

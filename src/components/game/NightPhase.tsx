@@ -330,7 +330,7 @@ export default function NightPhase() {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            {alivePlayers.map((p) => {
+            {(room.settings?.allowSelfProtect === false ? otherAlivePlayers : alivePlayers).map((p) => {
               const isSelected = myAction?.target_id === p.id;
               const isMe = p.id === me.id;
 

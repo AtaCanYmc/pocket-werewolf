@@ -10,3 +10,4 @@ export * from './roomService';
 export * from './nightService';
 export * from './voteService';
 export * from './chatService';
+export * from './hunterService';

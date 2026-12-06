@@ -1,5 +1,5 @@
 import { getSupabase } from '@/lib/supabase';
-import { Player, Vote, DeathReason } from '@/types/game';
+import { Player, Vote, DeathReason, RoomSettings } from '@/types/game';
 import { ROLES } from '@/config/roles';
 import { checkWinCondition } from './winCondition';
 import { advanceToNight } from './nightService';
@@ -144,7 +144,8 @@ export async function resolveVotingPhase(
   roomId: string,
   round: number,
   players: Player[],
-  votes: Vote[]
+  votes: Vote[],
+  settings?: RoomSettings
 ): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) return;
@@ -156,7 +157,9 @@ export async function resolveVotingPhase(
   }
 
   const tally = calculateVoteTally(votes);
+  const revealRole = settings?.revealRoleOnDeath !== false;
   let updatedPlayers = [...players];
+  let executedPlayer: Player | undefined;
 
   if (tally.isSkipped) {
     // Village majority voted to skip/pass execution
@@ -178,7 +181,7 @@ export async function resolveVotingPhase(
       }
     ]);
   } else {
-    const executedPlayer = players.find(p => p.id === tally.targetIdToLynch);
+    executedPlayer = players.find(p => p.id === tally.targetIdToLynch);
     if (executedPlayer) {
       await supabase
         .from('players')
@@ -186,28 +189,49 @@ export async function resolveVotingPhase(
           is_alive: false,
           death_reason: 'lynched',
           death_round: round,
-          is_revealed: true
+          is_revealed: revealRole
         })
         .eq('id', tally.targetIdToLynch);
 
       const roleDef = executedPlayer.role ? ROLES[executedPlayer.role] : null;
       const roleName = roleDef ? roleDef.name : executedPlayer.role;
+      const roleSuffix = revealRole && roleName ? ` (${roleName})` : '';
 
       await supabase.from('game_logs').insert([
         {
           room_id: roomId,
           round,
-          message: `⚖️ The village made its decision: ${executedPlayer.name} (${roleName}) was executed!`,
+          message: `⚖️ The village made its decision: ${executedPlayer.name}${roleSuffix} was executed!`,
           type: 'lynch'
         }
       ]);
 
       updatedPlayers = updatedPlayers.map(p =>
         p.id === tally.targetIdToLynch
-          ? { ...p, is_alive: false, is_revealed: true, death_reason: 'lynched' as DeathReason }
+          ? { ...p, is_alive: false, is_revealed: revealRole, death_reason: 'lynched' as DeathReason }
           : p
       );
     }
+  }
+
+  // Trigger Hunter final shot if the executed player was the Hunter
+  if (executedPlayer?.role === 'Hunter' && updatedPlayers.some(p => p.is_alive)) {
+    await supabase
+      .from('rooms')
+      .update({
+        status: 'hunter_shot',
+        settings: {
+          ...(settings || {}),
+          pendingHunter: {
+            hunterId: executedPlayer.id,
+            returnTo: 'night',
+            nextRound: round + 1
+          }
+        },
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', roomId);
+    return;
   }
 
   // Check victory condition

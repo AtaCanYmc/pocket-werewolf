@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.rooms (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     code VARCHAR(8) UNIQUE NOT NULL,
     host_session_id TEXT NOT NULL,
-    status VARCHAR(32) NOT NULL DEFAULT 'lobby', -- 'lobby', 'role_reveal', 'night', 'dawn', 'day', 'voting', 'ended'
+    status VARCHAR(32) NOT NULL DEFAULT 'lobby', -- 'lobby', 'role_reveal', 'night', 'hunter_shot', 'dawn', 'day', 'voting', 'ended'
     round INT NOT NULL DEFAULT 1,
     phase_timer_seconds INT DEFAULT 60,
     phase_end_time TIMESTAMPTZ,
