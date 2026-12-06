@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.8.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.7.0...pocket-werewolf-v2.8.0) (2026-12-06)
+
+
+### ✨ Features
+
+* add automatic host migration on disconnect and localize SettingsModal sound controls ([2d29b49](https://github.com/AtaCanYmc/pocket-werewolf/commit/2d29b494efa2e04e3995ddbf40cda7322ac8b8c6))
+* add Supabase quick setup section to Home landing page ([88dcb9d](https://github.com/AtaCanYmc/pocket-werewolf/commit/88dcb9d452cadd2e834dc29d11c5cd769544714f))
+* add Supabase test connection button with latency feedback ([77c3b6b](https://github.com/AtaCanYmc/pocket-werewolf/commit/77c3b6b967e854cfe13457254c937f4c5a6c3da4))
+* isolate ghost/werewolf chat, enforce witch potion limits, awaken dream wolf, and show minion wolves ([a26e766](https://github.com/AtaCanYmc/pocket-werewolf/commit/a26e76646497b93e652a5dbc5303e9d5dfa08f21))
+* streamline Supabase setup with 1-click SQL copy, schema detection, and shareable setup links ([1ffa980](https://github.com/AtaCanYmc/pocket-werewolf/commit/1ffa9800dcf1938a07358fafd6e488b5e1f77012))
+* update README with demo trailer link and add brag launch video outputs to .gitignore ([a4d118d](https://github.com/AtaCanYmc/pocket-werewolf/commit/a4d118d85bc6c407b8b79ba32a4304c8c98c5850))
+* upgrade Home into editorial anti-slop landing page ([93372b8](https://github.com/AtaCanYmc/pocket-werewolf/commit/93372b8c23be0a32ebe677d90426d4ad273ba557))
+
+
+### 📚 Documentation
+
+* align architecture, roadmap, roles, and guides with v2.7.0 codebase ([7712628](https://github.com/AtaCanYmc/pocket-werewolf/commit/7712628b40b13c3def59e1f1ed54e538eb75d4df))
+* upgrade architecture and state machine diagrams to editorial SVGs ([9873779](https://github.com/AtaCanYmc/pocket-werewolf/commit/98737798ccf1425be4d2655142540f70d65fb66a))
+
 ## [2.7.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.6.1...pocket-werewolf-v2.7.0) (2026-11-30)
 
 
