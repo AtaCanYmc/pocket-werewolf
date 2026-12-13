@@ -1,24 +1,197 @@
 # Pocket Werewolf Roadmap
 
-Completed milestones and upcoming work grouped by release scope.
+Completed milestones, active security hardening, and planned releases for Pocket Werewolf. Version targets build on the current `v2.8.0` release in [package.json](./package.json).
 
-## Completed (v2.7.0+)
+## Strategic Direction
+
+Development follows a three-stage sequence:
+
+1. **Reliable Game (`v2.9.0` to `v3.1.0`)**: Enforce real secret-data isolation, server-authoritative game rules on Supabase RPCs, transactional integrity, reliable reconnects, and multiplayer E2E test coverage.
+2. **Rich Game (`v3.2.0` to `v3.4.0`)**: Expand factions, roles, game modes, balance simulation, rule-based AI bots, persistent match history, replays, and social discovery.
+3. **Extensible Platform (`v4.0.0`)**: Open custom role and rule authoring, TV companion and LAN party experiences, voice channels, and tournament organization.
+
+## Milestone Overview
+
+Approximate effort ranges assume a single developer and depend on test depth and scope changes.
+
+| Version | Milestone | Priority | Target Scope | Est. Effort |
+| :--- | :--- | :--- | :--- | :--- |
+| `v2.8.0` | Current Release | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
+| `v2.9.0` | Security and Integrity | P0 | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | 2 to 3 weeks |
+| `v3.0.0` | Game Engine V2 | P1 | Server-authoritative engine, modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
+| `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, atomic host migration, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
+| `v3.2.0` | Gameplay Expansion | P1 | Neutral faction, 11 new roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
+| `v3.3.0` | Solo Experience and AI | P2 | Rule-based bots, tutorial, practice mode, AI Narrator | 2 to 4 weeks |
+| `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
+| `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
+
+## Completed (v2.8.0)
 
 - [x] Core 8-phase game loop (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`)
 - [x] Supabase Realtime synchronization with 3-second polling fallback and Presence tracking
 - [x] 10 playable roles (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`)
 - [x] Hunter last-breath shot (`hunter_shot`) on night death or lynch with host AFK skip fallback
-- [x] Lobby Room Settings (`revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`) wired to engine and UI
-- [x] Host-authoritative phase transition guards (`advanceToNight`, `advanceToDay`, `advanceToVoting`)
-- [x] Ghost chat isolation (`target_role: 'Ghost'`) and private Werewolf night chat (`target_role: 'Werewolf'`)
-- [x] Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`)
-- [x] DreamWolf awakening when a regular Werewolf dies, and KnowingMinion wolf list reveal
+- [x] Lobby room settings (`revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`) wired to engine and UI
+- [x] Host-authoritative phase transition guards (`advanceToNight`, `advanceToDay`, `advanceToVoting`) and client-side Presence host migration on disconnect
+- [x] Ghost chat (`target_role: 'Ghost'`) and private Werewolf night chat (`target_role: 'Werewolf'`) client filtering
+- [x] Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`), DreamWolf awakening, and KnowingMinion wolf list reveal
+- [x] QR code room join, PWA offline shell, procedural Web Audio synthesis, and haptic feedback
+- [x] Editorial landing page, 1-click Supabase quick setup with connection latency test, schema detection, and shareable setup links
 - [x] 4-locale i18n (`en`, `tr`, `fr`, `de`) for UI, roles, and modals
-- [x] Editorial SVG architecture and state machine diagrams (`docs/diagrams/`)
+- [x] Editorial SVG architecture and state machine diagrams ([docs/diagrams/](./docs/diagrams/))
+- [x] Service unit tests (`vitest`) and automated CI/CD with `release-please`
 
-## Upcoming
+## Milestone 1: v2.9.0 Security and Integrity (P0)
 
-- [ ] **Phase Timers**: Active countdown UI and auto-advance/warning hooks using `phase_end_time` and configured durations
-- [ ] **Localized System Logs**: Translate `game_logs` narrative entries on the client or via structured log keys
-- [ ] **Automatic Host Migration**: Transfer host automatically via Supabase Presence when the host disconnects unexpectedly
-- [ ] **UI & Integration Tests**: Add component and phase-transition tests alongside existing service unit tests
+Replace permissive `USING (true)` policies in [supabase/schema.sql](./supabase/schema.sql) and client-trusted state mutations in [roomService.ts](./src/services/roomService.ts) and [usePhaseActions.ts](./src/hooks/usePhaseActions.ts) with real backend authorization on Supabase PostgreSQL without adding a separate game server.
+
+### Target Data Isolation Model
+
+| Table | Contents | Access Boundary |
+| :--- | :--- | :--- |
+| `rooms` | Public match state, phase, settings | Room members |
+| `room_members` | Display name, avatar, ready state, alive status | Room members |
+| `player_secrets` | Secret role, faction, remaining abilities | Owning player and trusted RPC engine |
+| `night_actions` | Secret night targets and action results | Authorized actor and trusted RPC engine |
+| `votes` | Ballot selections | Visibility enforced by room voting rules |
+| `private_messages` | Werewolf and Ghost team chats | Authorized faction or dead players only |
+| `game_events` | Public narrative and phase events | Room members |
+| `matches` | Completed match archives | Authorized participants |
+
+### Target PostgreSQL RPC Contracts
+
+All state-mutating RPCs validate `auth.uid()`, room membership, current phase, alive status, and role permissions on the database side:
+
+- `create_room()`, `join_room()`, `leave_room()`, `transfer_host()`
+- `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`
+- `submit_night_action()`, `submit_vote()`, `send_chat_message()`, `get_player_view()`
+
+### Concurrency and Consistency Safeguards
+
+- Idempotency keys to prevent duplicate game starts
+- Single atomic transactions for room creation, role assignment, and host migration
+- Row-level locks and state version checks to prevent concurrent phase advances or stale actions
+- Unique room code retry on collision
+- Client rollback and state reconciliation when optimistic updates fail (eliminating silent log-only failures in `usePhaseActions.ts`)
+
+### First Sprint Checklist (v2.9.0 Security Hardening)
+
+- [ ] `SEC-001`: Enable Supabase Anonymous Authentication (`auth.uid()` identity preserving zero-signup join flow)
+- [ ] `SEC-002`: Remove permissive public `USING (true)` RLS policies and enforce deny-by-default rules
+- [ ] `SEC-003`: Create `player_secrets` table and isolate secret role fields from public player reads
+- [ ] `SEC-004`: Enforce private Realtime channel authorization
+- [ ] `SEC-005`: Implement atomic `create_room` RPC
+- [ ] `SEC-006`: Implement atomic `join_room` RPC
+- [ ] `SEC-007`: Move role shuffling and assignment to server-side cryptographic randomness
+- [ ] `SEC-008`: Enforce server-side authorization and phase/alive checks for night actions
+- [ ] `SEC-009`: Enforce server-side authorization and duplicate/dead-voter checks for voting
+- [ ] `SEC-010`: Enforce backend host authorization for phase control and room management
+- [ ] `SEC-011`: Add rate limiting and abuse protection on room creation and actions
+- [ ] `SEC-012`: Move admin and room password verification from client code to backend RPCs
+- [ ] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`)
+- [ ] `SEC-014`: Build RLS and security integration test suite (pgTAP and Supabase CLI)
+- [ ] `SEC-015`: Update [README.md](./README.md) version badge, security guarantees, and measured latency disclaimers
+
+## Milestone 2: v3.0.0 Game Engine V2
+
+Decouple game rules from UI components and monolithic role conditionals so new roles and modes can be added without modifying core resolution logic.
+
+### Modular and Deterministic Engine
+
+- [ ] **Server-Authoritative Engine**: Execute phase resolution, win evaluation, and state transitions inside versioned backend RPCs
+- [ ] **Modular Role Engine**: Introduce `GameStateMachine`, `ActionResolver`, `EventDispatcher`, `WinConditionEvaluator`, and `RoleRegistry` with a shared `RoleDefinition` contract (`id`, `team`, `priority`, `abilities`, `winCondition`, lifecycle hooks)
+- [ ] **Deterministic Core**: Ensure identical initial state and action logs produce identical outcomes for seeded tests, bug reproduction, replays, and balance simulations (using cryptographic randomness in production and seeded PRNG in tests)
+
+### Realtime Performance
+
+- [ ] **Single-RPC Snapshot**: Replace five-table full refreshes in `useRealtimeRoom.ts` with one authorized `get_player_view()` snapshot
+- [ ] **Incremental Sync**: Sync delta events with event deduplication and chat pagination
+- [ ] **Adaptive Connection Handling**: Add exponential backoff on disconnect and lower-frequency polling for background tabs
+
+### Frontend Architecture and Code Quality
+
+- [ ] **Component Decomposition**: Replace role conditionals in `NightPhase.tsx` with a role-specific component registry; split `LobbyView.tsx` (`PlayerList`, `DeckBuilder`, `RoomControls`) and `SettingsModal.tsx` by category
+- [ ] **State and Validation**: Measure and adopt selector-based subscriptions for `GameContext`, split `translations.ts` by locale and namespace, generate typed Supabase database models, add runtime schema validation (Zod), and standardize typed domain errors
+
+## Milestone 3: v3.1.0 Multiplayer Reliability, Testing, and DevOps
+
+Harden live session stability, automate phase progression, and expand testing beyond service unit tests.
+
+### Multiplayer Features
+
+- [ ] **Reliable Auto-Reconnect (P0)**: Recover cleanly after mobile screen lock, network switches, or PWA reloads
+- [ ] **Atomic Host Migration (P0)**: Upgrade the existing 12-second Presence migration in `useRealtimeRoom.ts` to an atomic, race-free backend RPC
+- [ ] **Phase Timers and Auto-Advance (P1)**: Activate countdown UI and automatic phase progression using `phase_end_time` and room duration settings
+- [ ] **AFK Player Management (P1)**: Detect inactive players and apply configurable timeout actions
+- [ ] **Room Moderation and Privacy (P1)**: Add player kick/block controls and backend-enforced password-protected private rooms
+- [ ] **Spectator Mode and Rematch (P1)**: Support read-only spectators and one-click rematch preserving room settings
+- [ ] **Localized System Logs (P1)**: Emit structured `game_events` keys translated per client locale
+
+### Testing Pyramid and Production Readiness
+
+- [ ] **Security and Concurrency Tests**: Cover cross-player secret access denial (pgTAP), unauthorized phase transitions, dead-player vote rejection, and concurrent phase-advance locks
+- [ ] **Property-Based and E2E Tests**: Add `fast-check` tests for night action conflicts and Hunter death chains, plus Playwright multiplayer E2E suites (10-player full game, host disconnect, mobile reconnect, PWA update)
+- [ ] **Load and Accessibility Checks**: Run `k6` concurrency benchmarks and automated `axe-core` accessibility audits
+- [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
+
+## Milestone 4: v3.2.0 Gameplay Expansion
+
+Expand strategic depth once the modular Role Engine and security boundaries are in place.
+
+### Faction Model and New Roles
+
+- [ ] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions
+- [ ] **Villager Roles**: `Mayor` (revealed double vote), `Bodyguard` (intercepts attacks), `Medium` (limited dead communication), `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
+- [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition), `Shadow Wolf` (evades selected inspection abilities)
+- [ ] **Independent Roles**: `Jester` (highest priority; wins when lynched during day voting), `Serial Killer` (independent nightly killer), `Survivor` (wins if alive at game end regardless of winning team)
+
+### New Game Modes and Balance Tooling
+
+- [ ] **One Night Mode (High Priority)**: Single night and single vote for 5 to 10 minute sessions
+- [ ] **Chaos Mode**: Randomized decks, dynamic events, and variable rulesets
+- [ ] **Local Party Mode**: Single-device or multi-device in-person play with guided voice narration
+- [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules
+- [ ] **Role Balance Simulator**: Automated multi-thousand-match simulation producing team win rates, role survival rates, first-night elimination rates, average round counts, and deadlock detection, surfaced in a Lobby Deck Analyzer
+
+## Milestone 5: v3.3.0 Solo Experience and AI
+
+Enable solo play and fill under-populated lobbies without requiring paid LLM APIs in the initial release.
+
+- [ ] **Rule-Based AI Bots**: Implement `Easy` (simple randomized decisions), `Normal` (vote history and suspicion scoring), and `Hard` (role deduction, alliances, strategic voting) tiers
+- [ ] **Fair Information Boundary**: Restrict bots strictly to legal player views so they reason fairly rather than reading hidden state
+- [ ] **Tutorial and Practice Mode**: Guided interactive onboarding match with bots
+- [ ] **AI Narrator**: Dynamic voice narration adapting to night and day game events
+- [ ] **Optional AI Personality Layer**: Opt-in LLM-backed bot dialogue layered on top of the rule-based engine
+
+## Milestone 6: v3.4.0 Social and Progression
+
+Decouple permanent match records from ephemeral rooms and add retention features after security hardening is complete.
+
+- [ ] **Match Persistence**: Separate `matches` records from `rooms` so `resetToLobby()` preserves historical game data
+- [ ] **Post-Game Match Analysis**: Timeline of key night/day turns, survival stats, MVP highlight, and shareable result cards
+- [ ] **Match Replay**: Step-by-step playback driven by the deterministic event log
+- [ ] **Player Profiles and Progression**: Personal statistics, achievements, role mastery, profile levels, and seasonal stats
+- [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications
+
+## Milestone 7: v4.0.0 Pocket Werewolf Platform
+
+Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensible social deduction platform.
+
+- [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
+- [ ] **Scenario Editor and Community Decks**: Preset story scenarios and shareable community role decks
+- [ ] **TV Companion and LAN Party Modes**: Shared living-room display for village state paired with private phone screens, plus offline local-network play
+- [ ] **Player Deduction Tools**: Private Notebook for hidden suspicion notes and an interactive Suspicion Board
+- [ ] **WebRTC Voice Chat**: Phase-aware voice channels (public day room, private team night channels, separate ghost channel) with push-to-talk and mute controls
+- [ ] **Competitive Ecosystem**: Multi-match Tournament Manager for friend groups and ranked matchmaking
+
+## Non-Goals (Current Phase)
+
+These items are explicitly deferred until prerequisite milestones are complete:
+
+- Migrating to Kubernetes or a microservices architecture
+- Replacing Supabase with a custom standalone game backend
+- Adding dozens of new roles before the modular Role Engine and secret isolation exist
+- Building ranked matchmaking before an active player base exists
+- Depending on paid LLM APIs for the first AI bot implementation
+- Rewriting into native mobile apps before validating the PWA experience
+- Opening public matchmaking before `v2.9.0` security hardening is shipped
