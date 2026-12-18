@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.9.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.8.0...pocket-werewolf-v2.9.0) (2026-12-18)
+
+
+### ✨ Features
+
+* update ROADMAP with strategic direction, milestone details, and security hardening plans ([5ee33ca](https://github.com/AtaCanYmc/pocket-werewolf/commit/5ee33ca84f995f3bc3006c8bb633f80839740015))
+
+
+### 🐛 Bug Fixes
+
+* **deps:** pin typescript to ^6.0.3 for typescript-eslint compatibility ([07b99f2](https://github.com/AtaCanYmc/pocket-werewolf/commit/07b99f2520cdc360f3927ac1532a82e19272498c))
+
+
+### 📚 Documentation
+
+* add CLAUDE.md and correct stale agent instructions ([#87](https://github.com/AtaCanYmc/pocket-werewolf/issues/87)) ([0661b46](https://github.com/AtaCanYmc/pocket-werewolf/commit/0661b4608846abec7db2fd4454c584f38dfb8d13))
+
 ## [2.8.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.7.0...pocket-werewolf-v2.8.0) (2026-12-06)
 
 
