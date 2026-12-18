@@ -9,23 +9,25 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm test` — Vitest single run (jsdom).
 - `npm run test:watch`
 - `npx vitest run tests/services/winCondition.test.ts` — one file; add `-t "test name"` for one test.
-- `npm run build` — `tsc && vite build`. This is the only typecheck; Vitest does not typecheck tests.
-- There is no lint, format, or standalone typecheck script (no ESLint/Prettier config). Do not invent `npm run lint`.
+- `npm run lint` — ESLint (`eslint.config.js`: typescript-eslint recommended + react-hooks). There is no Prettier/format script.
+- `npm run typecheck:tests` — typechecks `tests/` via `tsconfig.test.json`.
+- `npm run build` — `tsc && vite build`; its `tsc` covers `src` only.
+- Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
 
-CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm test`, `npm run build` and deploys `dist` to GitHub Pages on `main`. `dist/` is generated.
+CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and deploys `dist` to GitHub Pages on `main`. `dist/` is generated.
 
 ## Architecture
 
 - `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, `ended`).
 - `GameContext` composes three hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
-- The room host is authoritative for phase control. `startGame`, `resolveNight`, `resolveVoting`, and `resetToLobby` guard on `isHost`; the `advanceTo*` transitions currently do not. Don't move this logic into a backend.
+- The room host is authoritative for phase control. The phase handlers in `usePhaseActions` (`startGame`, the `advanceTo*` transitions, `resolveNight`, `resolveVoting`, `resetToLobby`) return early unless `isHost`. Don't move this logic into a backend.
 - Game rules live in `src/services/*`; `gameEngine.ts` is a barrel re-export. Services call Supabase directly and early-return or throw when `getSupabase()` is `null`.
 - Keep the pure helpers side-effect free (`checkWinCondition`, `calculateNightCasualties`, `checkNightActionsStatus`, `calculateVoteTally`, `shuffleDeck`); tests cover these without Supabase.
 - Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
 
 ## Supabase and data
 
-- No migrations and no local Supabase stack. Apply `supabase/schema.sql` manually in the Supabase SQL editor; put schema changes there. Re-running is not fully idempotent (policies use plain `CREATE POLICY`).
+- No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). Re-running is not fully idempotent (policies use plain `CREATE POLICY`).
 - `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
 - RLS policies allow all anon reads/writes and there is no auth. Client-side checks are not security boundaries.
@@ -34,7 +36,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm test`, `npm run build` an
 
 ## Conventions and gotchas
 
-- `tsconfig.json` has `strict: false` and `noUnused*` off, despite CONTRIBUTING claiming strict typing. `tsc` only includes `src`, so tests are not typechecked.
+- `tsconfig.json` has `strict: true` with `noUnused*` off. It only includes `src`; tests are typechecked separately by `npm run typecheck:tests`.
 - Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, add art under `public/assets/roles/`, implement logic in `src/services/`, and add tests. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
 - UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Default language is Turkish; missing keys fall back to English.
 - `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.

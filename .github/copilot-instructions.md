@@ -33,11 +33,13 @@ npm run build
 - `npm test` runs Vitest once with jsdom.
 - Run one test file: `npx vitest run tests/services/winCondition.test.ts`
 - Run one named test: `npx vitest run tests/services/winCondition.test.ts -t "test name"`
-- `npm run build` runs `tsc && vite build` and is the repository typecheck.
-- There is no lint or standalone typecheck script. Do not invent `npm run lint`.
-- CI runs `npm ci`, `npm test`, and `npm run build` with Node 22.
+- `npm run lint` runs ESLint (typescript-eslint recommended + react-hooks).
+- `npm run typecheck:tests` typechecks `tests/` via `tsconfig.test.json`.
+- `npm run build` runs `tsc && vite build`; its `tsc` covers `src` only.
+- Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
+- CI runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, and `npm run build` with Node 22.
 
-Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global setup mocks Web Audio at `tests/setup.ts`. The build's TypeScript check includes `src` only, so test files are not typechecked by `npm run build`.
+Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global setup mocks Web Audio at `tests/setup.ts`. The build's TypeScript check includes `src` only, so test files are typechecked by `npm run typecheck:tests`, not by `npm run build`.
 
 ## Supabase and local configuration
 
@@ -47,7 +49,7 @@ Player identity is the localStorage value `PW_SESSION_ID`. Reconnecting players 
 
 The realtime channel is `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms`, `players`, `night_actions`, `votes`, and `game_logs`. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
 
-Apply database changes through `supabase/schema.sql`; there is no local Supabase stack or migration framework in this repository. The schema scripts are not fully idempotent because policies use plain `CREATE POLICY`. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
+Apply database changes through `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). The schema scripts are not fully idempotent because policies use plain `CREATE POLICY`. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
 
 RLS in the current schema permits anonymous reads and writes. Never treat client-side role or host checks as security boundaries.
 
@@ -58,7 +60,7 @@ The room host is authoritative for phase control. Preserve host guards for `star
 - Use the `@/` alias for `src` imports. It is configured in Vite, Vitest, and TypeScript.
 - Core shared models are in `src/types/game.ts`.
 - Room, player, action, vote, log, settings, role, and language types come from that file.
-- `tsconfig.json` has `strict: false` and unused checks disabled. Do not infer stricter checking than the build provides.
+- `tsconfig.json` has `strict: true`; `noUnusedLocals` and `noUnusedParameters` are off.
 - React components and hooks use semicolon-terminated code and existing named hook/context patterns.
 - Services access Supabase through `getSupabase()` from `src/lib/supabase.ts`. Handle a missing client consistently: some services early-return, while phase hooks report errors.
 - Use `logger` for service/hook diagnostics and `formatErrorMessage` when surfacing user-facing hook errors.
