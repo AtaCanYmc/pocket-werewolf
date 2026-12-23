@@ -8,6 +8,7 @@ export interface NightStatusResult {
   wolfDone: boolean;
   seerDone: boolean;
   doctorDone: boolean;
+  sorceressDone: boolean;
 }
 
 /**
@@ -55,6 +56,7 @@ export function checkNightActionsStatus(
   );
   const livingSeer = alivePlayers.find(p => p.role === 'Seer');
   const livingDoctor = alivePlayers.find(p => p.role === 'Doctor');
+  const livingSorceresses = alivePlayers.filter(p => p.role === 'Sorceress');
 
   // Werewolf pack requires at least 1 action (attack or pass) submitted by living wolves
   const wolfDone = livingWolves.length === 0 || actions.some(
@@ -71,6 +73,11 @@ export function checkNightActionsStatus(
     a => a.round === round && a.actor_id === livingDoctor.id && a.action_type === 'doctor_heal'
   );
 
+  // Every Sorceress requires 1 inspection
+  const sorceressDone = livingSorceresses.every(s => actions.some(
+    a => a.round === round && a.actor_id === s.id && a.action_type === 'sorceress_inspect'
+  ));
+
   let totalRequired = 0;
   let totalCompleted = 0;
 
@@ -86,6 +93,10 @@ export function checkNightActionsStatus(
     totalRequired++;
     if (doctorDone) totalCompleted++;
   }
+  if (livingSorceresses.length > 0) {
+    totalRequired++;
+    if (sorceressDone) totalCompleted++;
+  }
 
   const allCompleted = (totalRequired === 0) || (totalCompleted >= totalRequired);
 
@@ -95,6 +106,7 @@ export function checkNightActionsStatus(
     totalCompleted,
     wolfDone,
     seerDone,
-    doctorDone
+    doctorDone,
+    sorceressDone
   };
 }

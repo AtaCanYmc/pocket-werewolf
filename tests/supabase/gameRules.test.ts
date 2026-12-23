@@ -129,6 +129,14 @@ describe('submit_night_action', () => {
     await expect(act(0, 'seer_inspect', 2)).rejects.toThrow(/already used/);
   });
 
+  it('tells the Sorceress whether her target is the Seer, once per night', async () => {
+    await startNight(['Sorceress', 'Seer', 'Werewolf', 'Villager', 'Villager', 'Villager']);
+    expect(await act(0, 'sorceress_inspect', 1)).toEqual({ targetId: await idOf(1), targetName: 'P1', isSeer: true });
+    await expect(act(0, 'sorceress_inspect', 2)).rejects.toThrow(/already used/);
+    await t.asAdmin('DELETE FROM night_actions');
+    expect(await act(0, 'sorceress_inspect', 2)).toEqual({ targetId: await idOf(2), targetName: 'P2', isSeer: false });
+  });
+
   it('follows the self-protect setting', async () => {
     await startNight(['Doctor', 'Werewolf', 'Villager', 'Villager'], { allowSelfProtect: false });
     await expect(act(0, 'doctor_heal', 0)).rejects.toThrow(/cannot choose/);
@@ -156,9 +164,11 @@ describe('resolve_night', () => {
     expect(await getPlayer(4)).toMatchObject({ is_alive: false, is_revealed: true, death_reason: 'night_kill', death_round: 1 });
   });
 
-  it('does not wait for the Sorceress, who has no action on screen yet', async () => {
+  it('waits for a living Sorceress to inspect or pass', async () => {
     await startNight(['Werewolf', 'Sorceress', 'Villager', 'Villager', 'Villager', 'Villager']);
     await act(0, 'werewolf_kill', null);
+    await expect(as(HOST, 'resolve_night')).rejects.toThrow(/not finished/);
+    await act(1, 'sorceress_inspect', null);
     await as(HOST, 'resolve_night');
     expect((await getRoom()).status).toBe('dawn');
   });
