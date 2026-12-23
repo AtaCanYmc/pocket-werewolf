@@ -128,7 +128,7 @@ export type NightActionResult = {
   targetId?: string;
   targetName?: string;
   isEvil?: boolean;
-  roleName?: string;
+  isSeer?: boolean;
 } | null;
 
 export interface PresenceUser {

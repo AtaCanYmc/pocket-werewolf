@@ -12,16 +12,15 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 - `useRealtimeRoom`: Subscribes to `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, and `game_logs`, tracks Supabase Presence, and runs a 3-second polling fallback.
 - `useRoomActions`: Handles room creation, joining, leaving, host transfer on leave, lobby ready toggles, player kicking, deck updates, and room settings updates.
-- `usePhaseActions`: Handles host-guarded phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), night actions, voting, `submitHunterShot`, and scoped chat (`sendChatMessage`).
+- `usePhaseActions`: Calls the phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), night actions, voting, `submitHunterShot` and chat.
 
-Game rules live in `src/services/` (`gameEngine.ts` is the barrel re-export):
+Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/services/` holds thin wrappers that call them through `callRpc()` (`gameEngine.ts` is the barrel re-export):
 
-- `roomService.ts`: Room creation and joining through the `create_room` and `join_room` RPCs, Fisher-Yates `shuffleDeck`, role assignment, and stale room cleanup.
-- `nightService.ts`: Night action submission, `isDreamWolfAwake`, `checkNightActionsStatus`, `calculateNightCasualties`, Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`), and `resolveNightPhase`.
-- `voteService.ts`: Vote submission/retraction, `calculateVoteTally`, and `resolveVotingPhase`.
-- `hunterService.ts`: `findDyingHunter` and `resolveHunterShot` for the `hunter_shot` interrupt phase.
-- `winCondition.ts`: Pure `checkWinCondition` evaluation (`good`, `evil`, `draw`, or `null`).
-- `chatService.ts`: Town, Ghost (`target_role: 'Ghost'`), and Werewolf (`target_role: 'Werewolf'`) chat persistence.
+- `roomService.ts`: Creating, joining and leaving rooms, lobby changes, heartbeats, host takeover, starting and resetting a game.
+- `nightService.ts`: Night actions, plus `isDreamWolfAwake` and `checkNightActionsStatus`, which mirror the database rules for display.
+- `voteService.ts`: Voting and counting the votes.
+- `hunterService.ts`: The Hunter's last shot in the `hunter_shot` phase.
+- `chatService.ts`: Town, Ghost and Werewolf chat.
 - `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
 ---
@@ -39,14 +38,14 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
 1. `public.rooms`:
    - `id (UUID)`: Primary key.
    - `code (VARCHAR 8)`: Unique 4-character room code.
-   - `host_session_id (TEXT)`: Session ID of the room host.
+   - `host_session_id (TEXT)`: Supabase user ID of the room host.
    - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
    - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, phase durations, and `pendingHunter`.
    - `winner (VARCHAR 32)`: `good`, `evil`, `draw`, or `null`.
 2. `public.players`:
-   - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and browser `localStorage` (`PW_SESSION_ID`) identity.
+   - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`.
    - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`).
    - `team (VARCHAR 20)`: `good` or `evil`.
@@ -58,3 +57,22 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
    - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote.
 5. `public.game_logs`:
    - Stores narrative events and chat messages. `target_role` isolates Werewolf night chat (`'Werewolf'`) and Ghost chat (`'Ghost'`).
+
+---
+
+## 4. Game Functions
+
+Clients can read the tables but not write to them. Every change is a call to a `SECURITY DEFINER` function, which finds the caller with `auth.uid()`, locks the room row and runs in one transaction.
+
+| Function | Who may call it |
+| :--- | :--- |
+| `create_room`, `join_room` | Any signed-in user |
+| `leave_room`, `set_ready`, `heartbeat`, `send_chat_message` | Room members |
+| `update_deck`, `update_settings`, `kick_player`, `start_game` | The host, in the lobby |
+| `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
+| `submit_night_action` | Living players whose role has that action, at night |
+| `submit_vote` | Living players, during voting |
+| `resolve_hunter_shot` | The dead Hunter; the host may only hold fire |
+| `claim_host` | Room members, once the host has sent no heartbeat for 25 seconds |
+
+Shared helpers, the role list and heartbeats are in the `private` schema, which the API does not expose.

@@ -182,7 +182,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Pass / Skip Action',
       skipActionSubtitle: 'Choose not to target anyone and complete your turn tonight',
       skipBadge: 'Pass',
-      passLabel: 'Nobody (Passed)',
       passSkipped: 'Skipped',
     },
     hunter: {
@@ -283,6 +282,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       copySetupLink: 'Copy Setup Link',
       setupLinkCopied: 'Setup Link Copied!',
       testSchemaMissing: 'Connected, but database tables are missing. Copy the SQL schema below and run it in SQL Editor.',
+      testAnonymousOff: "Connected, but anonymous sign-ins are off. Turn them on in the Supabase Dashboard under Authentication.",
       setupStep1: '1. Paste URL & Key',
       setupStep2: '2. Run SQL Schema',
       setupStep3: '3. Test & Save',
@@ -561,7 +561,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Pas Geç (Aksiyon Kullanma)',
       skipActionSubtitle: 'Bu gece kimseyi hedef almadan sıranı tamamla',
       skipBadge: 'Pas',
-      passLabel: 'Kimse (Pas Geçildi)',
       passSkipped: 'Pas Geçildi',
     },
     hunter: {
@@ -662,6 +661,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       copySetupLink: 'Kurulum Linki Kopyala',
       setupLinkCopied: 'Kurulum Linki Kopyalandı!',
       testSchemaMissing: 'Bağlantı başarılı ancak veritabanı tabloları eksik. Aşağıdan SQL şemasını kopyalayıp SQL Editor\'de çalıştırın.',
+      testAnonymousOff: "Bağlantı başarılı ancak anonim giriş kapalı. Supabase Dashboard'da Authentication bölümünden açın.",
       setupStep1: '1. URL ve Key Gir',
       setupStep2: '2. SQL Şemasını Çalıştır',
       setupStep3: '3. Test Et ve Kaydet',
@@ -940,7 +940,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Passer l’action (Pas d’action)',
       skipActionSubtitle: 'Terminez votre tour sans cibler de joueur cette nuit',
       skipBadge: 'Passe',
-      passLabel: 'Personne (Passé)',
       passSkipped: 'Passé',
     },
     hunter: {
@@ -1041,6 +1040,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       copySetupLink: 'Copier le lien de config',
       setupLinkCopied: 'Lien copié !',
       testSchemaMissing: 'Connecté, mais les tables manquent. Copiez le schéma SQL ci-dessous et exécutez-le dans SQL Editor.',
+      testAnonymousOff: "Connecté, mais la connexion anonyme est désactivée. Activez-la dans Supabase Dashboard, section Authentication.",
       setupStep1: '1. Coller URL & Clé',
       setupStep2: '2. Exécuter le SQL',
       setupStep3: '3. Tester & Enregistrer',
@@ -1319,7 +1319,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Aktion überspringen (Passen)',
       skipActionSubtitle: 'Beende deinen Zug, ohne heute Nacht jemanden ins Visier zu nehmen',
       skipBadge: 'Passen',
-      passLabel: 'Niemand (Übersprungen)',
       passSkipped: 'Übersprungen',
     },
     hunter: {
@@ -1420,6 +1419,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       copySetupLink: 'Setup-Link kopieren',
       setupLinkCopied: 'Setup-Link kopiert!',
       testSchemaMissing: 'Verbunden, aber Tabellen fehlen. Kopiere das SQL-Schema unten und führe es im SQL Editor aus.',
+      testAnonymousOff: "Verbunden, aber anonyme Anmeldungen sind deaktiviert. Aktiviere sie im Supabase Dashboard unter Authentication.",
       setupStep1: '1. URL & Key einfügen',
       setupStep2: '2. SQL ausführen',
       setupStep3: '3. Testen & Speichern',

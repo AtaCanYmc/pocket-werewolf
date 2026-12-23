@@ -1,5 +1,6 @@
 import { useEffect, useCallback } from 'react';
 import { getSupabase } from '@/lib/supabase';
+import { claimHost, sendHeartbeat } from '@/services/roomService';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { Room, Player, NightAction, Vote, GameLog, UserProfile } from '@/types/game';
@@ -17,6 +18,28 @@ interface UseRealtimeRoomProps {
   setVotes: React.Dispatch<React.SetStateAction<Vote[]>>;
   setLogs: React.Dispatch<React.SetStateAction<GameLog[]>>;
   setOnlinePresence: React.Dispatch<React.SetStateAction<RealtimePresenceState>>;
+}
+
+/**
+ * Whether this player is first in line to replace a host who is not online.
+ */
+export function isNextHost(
+  players: Player[],
+  onlinePresence: RealtimePresenceState,
+  sessionId: string
+): boolean {
+  const onlineSessionIds = new Set(
+    Object.values(onlinePresence).flatMap(entries =>
+      (entries as Array<{ sessionId?: string }>).map(entry => entry.sessionId)
+    )
+  );
+  if (onlineSessionIds.size === 0) return false;
+
+  const currentHost = players.find(p => p.is_host);
+  if (!currentHost || onlineSessionIds.has(currentHost.session_id)) return false;
+
+  const nextHost = players.find(p => !p.is_host && onlineSessionIds.has(p.session_id));
+  return nextHost?.session_id === sessionId;
 }
 
 export function useRealtimeRoom({
@@ -214,40 +237,34 @@ export function useRealtimeRoom({
     };
   }, [room?.id, refreshRoomData]);
 
-  // Automatic host migration when the current host disappears from Presence for 12s
+  // Report in, so the database can tell whether the host is still here
   useEffect(() => {
-    if (!room?.id || players.length < 2) return;
-    const onlineKeys = Object.keys(onlinePresence);
-    if (onlineKeys.length === 0) return;
+    if (!room?.id) return;
 
-    const onlineSessionIds = new Set<string>();
-    for (const key of onlineKeys) {
-      const entries = onlinePresence[key] as Array<{ sessionId?: string }>;
-      entries?.forEach(entry => {
-        if (entry.sessionId) onlineSessionIds.add(entry.sessionId);
-      });
-    }
+    const roomId = room.id;
+    const beat = () => {
+      sendHeartbeat(roomId).catch((err: unknown) => logger.debug('Heartbeat failed:', err));
+    };
 
-    const currentHost = players.find(p => p.is_host);
-    if (!currentHost || onlineSessionIds.has(currentHost.session_id)) return;
+    beat();
+    const interval = setInterval(beat, 10000);
+    return () => clearInterval(interval);
+  }, [room?.id]);
 
-    const nextHost = players.find(p => !p.is_host && onlineSessionIds.has(p.session_id));
-    if (!nextHost || nextHost.session_id !== sessionId) return;
+  // Automatic host migration when the current host disappears from Presence for 12s.
+  // The database agrees only once the host's heartbeat is stale, so keep asking.
+  const shouldClaimHost = isNextHost(players, onlinePresence, sessionId);
+  useEffect(() => {
+    if (!room?.id || !shouldClaimHost) return;
 
-    const timer = setTimeout(async () => {
-      const supabase = getSupabase();
-      if (!supabase) return;
-      try {
-        await supabase.from('players').update({ is_host: false }).eq('id', currentHost.id);
-        await supabase.from('players').update({ is_host: true }).eq('id', nextHost.id);
-        await supabase.from('rooms').update({ host_session_id: nextHost.session_id }).eq('id', room.id);
-      } catch (err: unknown) {
-        logger.error('Failed to auto-migrate host:', err);
-      }
-    }, 12000);
+    const roomId = room.id;
+    const claim = () => {
+      claimHost(roomId).catch((err: unknown) => logger.error('Failed to auto-migrate host:', err));
+    };
 
-    return () => clearTimeout(timer);
-  }, [room?.id, players, onlinePresence, sessionId]);
+    const interval = setInterval(claim, 12000);
+    return () => clearInterval(interval);
+  }, [room?.id, shouldClaimHost]);
 
   return { refreshRoomData };
 }

@@ -10,7 +10,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Each npm script has a `make` equ
 
 - `npm run dev`: Vite dev server at http://localhost:5173
 - `npm test`: Vitest single run (jsdom; Web Audio is mocked in `tests/setup.ts`)
-- `npx vitest run tests/services/winCondition.test.ts -t "test name"`: one file, or one test with `-t`
+- `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`: one file, or one test with `-t`
 - `npm run lint`: ESLint (typescript-eslint recommended + react-hooks)
 - `npm run typecheck:tests`: typechecks `tests/` via `tsconfig.test.json`
 - `npm run build`: `tsc && vite build`. Its `tsc` covers `src` only.
@@ -25,9 +25,9 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
   - `useRealtimeRoom`: Supabase `postgres_changes` subscriptions on `rooms`, `players`, `night_actions`, `votes` and `game_logs` (channel `room_realtime:<room-id>`), presence, and a 3-second polling and visibility fallback.
   - `useRoomActions`: room creation, joining and the lobby.
   - `usePhaseActions`: phase transitions and in-game actions.
-- The room host's client is the authority: phase handlers in `usePhaseActions` return early unless `isHost`. Keep this logic on the client; don't move it into a backend, and don't add a second realtime transport.
-- Game rules live in `src/services/*`; `gameEngine.ts` is a barrel that re-exports them. Services call Supabase directly and return early or throw when `getSupabase()` is `null`.
-- Keep the pure helpers free of side effects (`checkWinCondition`, `calculateNightCasualties`, `checkNightActionsStatus`, `calculateVoteTally`, `shuffleDeck`). The tests in `tests/services/` cover them without Supabase.
+- Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
+- `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `checkNightActionsStatus` and `isDreamWolfAwake` are pure client helpers that mirror the SQL for display.
 - Imports use the `@/` alias for `src/`, set in `vite.config.js`, `vitest.config.ts` and `tsconfig.json`.
 
 ## Supabase and data
@@ -35,8 +35,8 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
 - Schema changes go in `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run: policies are dropped and recreated.
 - `supabase/seed.sql` adds room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (copy `.env.example` to `.env`). The Settings modal can override them through localStorage keys `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`, then reloads the page.
-- There is no auth, and RLS allows anonymous reads and most writes, so client-side checks are not a security boundary. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. `tests/supabase/` runs the schema in PGlite to check this.
-- A player's identity is localStorage `PW_SESSION_ID`; on reconnect, existing players are matched by `session_id`.
+- Players sign in with Supabase Anonymous Auth. RLS has no write policies on the game tables, so all changes go through the RPCs. It still allows anyone to read everything, including secret roles.
+- A player's identity is their `auth.uid()`, stored in `players.session_id`. The database sets it, and `join_room` matches returning players by it.
 
 ## Conventions
 
@@ -44,7 +44,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
   1. Add the ID to `RoleId` in `src/types/game.ts`.
   2. Add the role to `ROLES` in `src/config/roles.ts`. Role names and descriptions there are hardcoded Turkish, not i18n.
   3. Put its art under `public/assets/roles/` as WebP (see `docs/DEVELOPMENT.md`); the service worker precaches all of it.
-  4. Write its logic in `src/services/` and add tests.
+  4. Add it to `private.roles` in `supabase/schema.sql`, write its logic in the functions there, and add tests in `tests/supabase/`.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Turkish is the default language; a missing key falls back to English.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.
 - Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) and CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`) and on by default. Keep the safe-area classes and the `.touch-target` class (44px) on mobile controls.

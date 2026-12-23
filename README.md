@@ -46,7 +46,7 @@ npm install
 cp .env.example .env
 ```
 
-1. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
+1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
 2. Put your project's URL and anon key in `.env`:
 
    | Variable | Value |
@@ -62,12 +62,12 @@ You can skip `.env` and enter the same two values in the app's Settings instead.
 
 ![Browsers write to Postgres; Realtime sends row changes back to every browser](./docs/diagrams/system-architecture.svg)
 
-Every browser writes to Postgres and listens for row changes. The host's browser resolves nights and votes. If the host drops out for 12 seconds, another connected player takes over. Clients also refresh every three seconds, so a missed update corrects itself.
+Every browser sends its moves to Postgres, which checks them, deals the roles, resolves nights and votes, and sends row changes back. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh every three seconds, so a missed update corrects itself.
 
 Built with React, TypeScript, Vite, Tailwind CSS and Supabase. [ARCHITECTURE.md](./ARCHITECTURE.md) has the details.
 
 > [!IMPORTANT]
-> **Play with people you trust.** There is no login, and the database accepts reads and writes from anyone who has the anon key. A technically minded player could look up secret roles or change a game. Closing this gap is the next milestone on the [roadmap](./ROADMAP.md).
+> **Play with people you trust.** The database checks every move, but anyone who has the anon key can still read all of its game data. A technically minded player could look up secret roles. Closing this gap is the next milestone on the [roadmap](./ROADMAP.md).
 
 ## Questions
 

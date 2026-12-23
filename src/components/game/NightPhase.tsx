@@ -8,13 +8,6 @@ import TownChat from '@/components/game/TownChat';
 import { checkNightActionsStatus, isDreamWolfAwake } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
 
-interface SeerResult {
-  targetId: string;
-  targetName: string;
-  isEvil: boolean;
-  roleName: string;
-}
-
 /**
  * NightPhase Component
  * 
@@ -32,7 +25,6 @@ interface SeerResult {
 export default function NightPhase() {
   const { room, players, me, isHost, nightActions, submitNightAction, resolveNight, loading } = useGame();
   const { t } = useTranslation();
-  const [seerResult, setSeerResult] = useState<SeerResult | null>(null);
   const [witchPoisonTarget, setWitchPoisonTarget] = useState<string | null>(null);
 
   if (!room || !me) return null;
@@ -58,25 +50,11 @@ export default function NightPhase() {
     submitNightAction('werewolf_kill', targetId);
   };
 
-  // 2. Seer Inspection Action
+  // 2. Seer Inspection Action (once per night; the database returns what the Seer learns)
+  const seerResult = myAction?.action_type === 'seer_inspect' ? myAction.result : null;
   const handleSeerTarget = (targetId: string) => {
-    const targetPlayer = players.find(p => p.id === targetId);
-    if (!targetPlayer) return;
-
     haptics.selection();
-    const isEvil = targetPlayer.team === 'evil' || targetPlayer.role === 'Werewolf';
-    const evilName = t('roleReveal.evilBadge');
-    const goodName = t('roleReveal.goodBadge');
-
-    const resultObj: SeerResult = {
-      targetId,
-      targetName: targetPlayer.name,
-      isEvil,
-      roleName: isEvil ? evilName : goodName
-    };
-
-    setSeerResult(resultObj);
-    submitNightAction('seer_inspect', targetId, resultObj);
+    submitNightAction('seer_inspect', targetId);
   };
 
   // 3. Doctor Protection Action
@@ -188,7 +166,7 @@ export default function NightPhase() {
               type="button"
               onClick={() => {
                 haptics.tap();
-                submitNightAction('werewolf_kill', null, { isPass: true });
+                submitNightAction('werewolf_kill', null);
               }}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null
@@ -240,7 +218,7 @@ export default function NightPhase() {
                 <button
                   key={p.id}
                   onClick={() => handleSeerTarget(p.id)}
-                  disabled={Boolean(seerResult)}
+                  disabled={Boolean(myAction)}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
                       ? 'bg-indigo-950/30 text-indigo-100 border-indigo-500/60 shadow-flat-sm'
@@ -263,10 +241,9 @@ export default function NightPhase() {
               type="button"
               onClick={() => {
                 haptics.tap();
-                setSeerResult({ targetId: '', targetName: t('night.passLabel'), isEvil: false, roleName: t('night.passSkipped') });
-                submitNightAction('seer_inspect', null, { isPass: true });
+                submitNightAction('seer_inspect', null);
               }}
-              disabled={Boolean(seerResult)}
+              disabled={Boolean(myAction)}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === 'seer_inspect' && myAction?.target_id === null
                   ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
@@ -307,7 +284,7 @@ export default function NightPhase() {
                       <span>{t('night.seerResultTitle')}</span>{' '}
                       <strong className="text-indigo-300">{seerResult.targetName}</strong>{' '}
                       <span>{t('night.seerResultIs')}</span>{' '}
-                      <strong className="text-indigo-200">{seerResult.roleName}</strong>!
+                      <strong className="text-indigo-200">{t(seerResult.isEvil ? 'roleReveal.evilBadge' : 'roleReveal.goodBadge')}</strong>!
                     </>
                   ) : (
                     <span>{t('night.skipActionTitle')} ({t('night.passSkipped')})</span>
@@ -375,7 +352,7 @@ export default function NightPhase() {
               type="button"
               onClick={() => {
                 haptics.tap();
-                submitNightAction('doctor_heal', null, { isPass: true });
+                submitNightAction('doctor_heal', null);
               }}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === 'doctor_heal' && myAction?.target_id === null
@@ -479,7 +456,7 @@ export default function NightPhase() {
                           onClick={() => {
                             haptics.tap();
                             setWitchPoisonTarget(null);
-                            submitNightAction('witch_kill', null, { isPass: true });
+                            submitNightAction('witch_kill', null);
                           }}
                           className={`p-2.5 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                             myAction?.action_type === 'witch_kill' && myAction?.target_id === null

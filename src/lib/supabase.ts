@@ -109,8 +109,8 @@ export function getSupabase(): SupabaseClient | null {
   if (!supabaseInstance) {
     supabaseInstance = createClient(url, key, {
       auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+        persistSession: true,
+        autoRefreshToken: true,
       },
       realtime: {
         params: {
@@ -123,10 +123,62 @@ export function getSupabase(): SupabaseClient | null {
   return supabaseInstance;
 }
 
+/**
+ * Signs the browser in anonymously unless it already has a stored session.
+ * The resulting user ID is the player's identity across reloads.
+ */
+export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return;
+
+  const { error } = await supabase.auth.signInAnonymously();
+  if (!error) return;
+  if (error.code === 'anonymous_provider_disabled') {
+    throw new Error('Anonymous sign-ins are off in your Supabase project. Turn them on in the Authentication settings.');
+  }
+  throw error;
+}
+
+/**
+ * Calls a database function as the signed-in player.
+ * Database errors are rethrown as Error instances with the message intact.
+ */
+export async function callRpc<T = void>(name: string, params: Record<string, unknown>): Promise<T> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error('Supabase is not configured!');
+  await ensureSignedIn(supabase);
+
+  const { data, error } = await supabase.rpc(name, params);
+  if (error) {
+    // PGRST202: the function does not exist, so the project runs an older schema
+    if (error.code === 'PGRST202') {
+      throw new Error('Your Supabase schema is out of date. Run supabase/schema.sql again in the SQL Editor.');
+    }
+    throw new Error(error.message);
+  }
+  return data as T;
+}
+
+/**
+ * Reads the project's public auth settings. Unknown counts as enabled, so a
+ * failed lookup never blocks an otherwise working connection.
+ */
+async function isAnonymousSignInEnabled(url: string, key: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${url.replace(/\/+$/, '')}/auth/v1/settings`, { headers: { apikey: key } });
+    if (!res.ok) return true;
+    const settings = await res.json() as { external?: { anonymous_users?: boolean } };
+    return settings.external?.anonymous_users !== false;
+  } catch {
+    return true;
+  }
+}
+
 export interface SupabaseTestResult {
   ok: boolean;
   latencyMs: number;
   schemaMissing?: boolean;
+  anonymousSignInOff?: boolean;
   error?: string;
 }
 
@@ -169,6 +221,9 @@ export async function testSupabaseConnection(url: string, key: string): Promise<
         msg.includes('does not exist') ||
         msg.includes('Could not find the table');
       return { ok: false, latencyMs, schemaMissing, error: msg };
+    }
+    if (!(await isAnonymousSignInEnabled(cleanUrl, cleanKey))) {
+      return { ok: false, latencyMs, anonymousSignInOff: true };
     }
     return { ok: true, latencyMs };
   } catch (err: unknown) {

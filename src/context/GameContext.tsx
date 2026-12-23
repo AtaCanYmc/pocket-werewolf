@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
 import { getSupabaseCredentials } from '@/lib/supabase';
-import { getSessionId, getStoredProfile, saveStoredProfile } from '@/utils/session';
+import { getStoredProfile, saveStoredProfile } from '@/utils/session';
 import { sound } from '@/utils/audio';
 import { ROLES } from '@/config/roles';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
@@ -18,7 +18,6 @@ import {
   RoleDefinition,
   RoleDeckItem,
   NightActionType,
-  NightActionResult,
   RoomSettings
 } from '@/types/game';
 
@@ -49,7 +48,7 @@ interface GameContextValue {
   updateSettings: (partial: Partial<RoomSettings>) => Promise<void>;
   startGame: () => Promise<void>;
   advanceToNight: () => Promise<void>;
-  submitNightAction: (actionType: NightActionType, targetId: string | null, result?: NightActionResult) => Promise<void>;
+  submitNightAction: (actionType: NightActionType, targetId: string | null) => Promise<void>;
   resolveNight: () => Promise<void>;
   advanceToDay: () => Promise<void>;
   advanceToVoting: () => Promise<void>;
@@ -66,7 +65,8 @@ const GameContext = createContext<GameContextValue | null>(null);
 export function GameProvider({ children }: { children: ReactNode }) {
   const [credentials] = useState<SupabaseCredentials>(getSupabaseCredentials());
   const [profile, setProfile] = useState<UserProfile>(getStoredProfile());
-  const [sessionId] = useState<string>(getSessionId());
+  // Supabase user ID, known once the player has created or joined a room
+  const [sessionId, setSessionId] = useState<string>('');
 
   // Game States
   const [room, setRoom] = useState<Room | null>(null);
@@ -130,12 +130,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings
   } = useRoomActions({
-    sessionId,
     profile,
     room,
-    players,
     me,
     isHost,
+    setSessionId,
     setRoom,
     setPlayers,
     setNightActions,
@@ -159,11 +158,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     resetToLobby: handleResetToLobby
   } = usePhaseActions({
     room,
-    players,
     me,
     isHost,
-    nightActions,
-    votes,
     setNightActions,
     setVotes,
     setLogs,

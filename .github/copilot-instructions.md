@@ -11,10 +11,10 @@ The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> Gam
 - `src/hooks/useRealtimeRoom.ts` for Supabase subscriptions, presence, initial refreshes, and 3-second polling/visibility recovery.
 - `src/hooks/useRoomActions.ts` for room and lobby lifecycle operations.
 - `src/hooks/usePhaseActions.ts` for phase progression and game actions.
-- `src/services/*.ts` for rules and database mutations.
+- `src/services/*.ts` as thin wrappers around the Postgres functions that hold the game rules.
 - `src/services/gameEngine.ts` as a compatibility barrel that re-exports those services.
 
-Keep pure game calculations in the services. Useful examples are `checkWinCondition`, `checkNightActionsStatus`, `calculateNightCasualties`, `calculateVoteTally`, and `shuffleDeck`; these should remain usable without a configured Supabase client and are the main unit-test targets.
+Game rules belong in the Postgres functions in `supabase/schema.sql`, tested in `tests/supabase/` against PGlite. `checkNightActionsStatus` and `isDreamWolfAwake` mirror them in the client for display only.
 
 ## Setup and commands
 
@@ -31,8 +31,8 @@ npm run build
 
 - Development server: `http://localhost:5173`
 - `npm test` runs Vitest once with jsdom.
-- Run one test file: `npx vitest run tests/services/winCondition.test.ts`
-- Run one named test: `npx vitest run tests/services/winCondition.test.ts -t "test name"`
+- Run one test file: `npx vitest run tests/supabase/gameRules.test.ts`
+- Run one named test: `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`
 - `npm run lint` runs ESLint (typescript-eslint recommended + react-hooks).
 - `npm run typecheck:tests` typechecks `tests/` via `tsconfig.test.json`.
 - `npm run build` runs `tsc && vite build`; its `tsc` covers `src` only.
@@ -45,15 +45,15 @@ Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global
 
 The app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from environment variables. The Settings modal can override both in `localStorage` as `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`; saving credentials reloads the page.
 
-Player identity is the localStorage value `PW_SESSION_ID`. Reconnecting players are matched by `session_id`.
+Players sign in with Supabase Anonymous Auth. Player identity is `auth.uid()`, stored in `players.session_id` by the RPCs. `join_room` matches returning players by it.
 
 The realtime channel is `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms`, `players`, `night_actions`, `votes`, and `game_logs`. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
 
 Apply database changes through `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). The schema is written to be re-run: policies are dropped and recreated. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
 
-RLS in the current schema permits anonymous reads and most writes. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. Never treat client-side role or host checks as security boundaries.
+RLS has no write policies on the game tables: all changes go through RPCs. It still permits anyone to read everything, including secret roles. Never treat client-side role or host checks as security boundaries.
 
-The room host is authoritative for phase control. Preserve host guards for `startGame`, `resolveNight`, `resolveVoting`, and `resetToLobby`; other phase transitions currently have looser guards. Realtime state and database updates should remain the source of synchronization.
+The database checks that only the host changes phases. Keep the `isHost` guards in the client for display. Realtime state and database updates should remain the source of synchronization.
 
 ## Type and import conventions
 
