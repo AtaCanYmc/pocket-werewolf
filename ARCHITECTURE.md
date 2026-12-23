@@ -30,24 +30,7 @@ Game rules live in `src/services/` (`gameEngine.ts` is the barrel re-export):
 
 A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime:
 
-```mermaid
-stateDiagram-v2
-    [*] --> lobby
-    lobby --> role_reveal: host starts
-    role_reveal --> night
-    night --> dawn: actions resolved
-    dawn --> day
-    day --> voting
-    voting --> night: next round
-    night --> hunter_shot: Hunter dies
-    voting --> hunter_shot: Hunter voted out
-    hunter_shot --> dawn: after a night death
-    hunter_shot --> night: after a vote
-    night --> ended: a side wins
-    voting --> ended: a side wins
-    hunter_shot --> ended: a side wins
-    ended --> lobby: play again
-```
+![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until a side wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
 
 ---
 

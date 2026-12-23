@@ -38,7 +38,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 - [x] QR code room join, PWA offline shell, procedural Web Audio synthesis, and haptic feedback
 - [x] Editorial landing page, 1-click Supabase quick setup with connection latency test, schema detection, and shareable setup links
 - [x] 4-locale i18n (`en`, `tr`, `fr`, `de`) for UI, roles, and modals
-- [x] Architecture and state machine diagrams ([README.md](./README.md#how-it-works))
+- [x] Architecture and state machine diagrams ([docs/diagrams/](./docs/diagrams/))
 - [x] Service unit tests (`vitest`) and automated CI/CD with `release-please`
 
 ## Milestone 1: v2.9.0 Security and Integrity (P0)

@@ -31,24 +31,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 ## How a match flows
 
-```mermaid
-stateDiagram-v2
-    [*] --> lobby
-    lobby --> role_reveal: host starts
-    role_reveal --> night
-    night --> dawn: actions resolved
-    dawn --> day
-    day --> voting
-    voting --> night: next round
-    night --> hunter_shot: Hunter dies
-    voting --> hunter_shot: Hunter voted out
-    hunter_shot --> dawn: after a night death
-    hunter_shot --> night: after a vote
-    night --> ended: a side wins
-    voting --> ended: a side wins
-    hunter_shot --> ended: a side wins
-    ended --> lobby: play again
-```
+![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until a side wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
 
 The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. The host moves the game between phases; the countdown during the day is a guide and does not advance the phase by itself.
 
@@ -77,20 +60,7 @@ You can skip `.env` and enter the same two values in the app's Settings instead.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Host["Host's browser<br/>runs the game rules"]
-    Players["Players' browsers"]
-    subgraph Supabase
-        DB[("Postgres<br/>rooms, players, actions,<br/>votes, logs")]
-        RT["Realtime"]
-    end
-    Host -- "phase changes, results" --> DB
-    Players -- "actions, votes, chat" --> DB
-    DB -- "row changes" --> RT
-    RT -- "live updates" --> Host
-    RT -- "live updates" --> Players
-```
+![Browsers write to Postgres; Realtime sends row changes back to every browser](./docs/diagrams/system-architecture.svg)
 
 Every browser writes to Postgres and listens for row changes. The host's browser resolves nights and votes. If the host drops out for 12 seconds, another connected player takes over. Clients also refresh every three seconds, so a missed update corrects itself.
 
