@@ -18,7 +18,6 @@ import {
   RoleDefinition,
   RoleDeckItem,
   NightActionType,
-  NightActionResult,
   RoomSettings
 } from '@/types/game';
 
@@ -49,7 +48,7 @@ interface GameContextValue {
   updateSettings: (partial: Partial<RoomSettings>) => Promise<void>;
   startGame: () => Promise<void>;
   advanceToNight: () => Promise<void>;
-  submitNightAction: (actionType: NightActionType, targetId: string | null, result?: NightActionResult) => Promise<void>;
+  submitNightAction: (actionType: NightActionType, targetId: string | null) => Promise<void>;
   resolveNight: () => Promise<void>;
   advanceToDay: () => Promise<void>;
   advanceToVoting: () => Promise<void>;
@@ -133,7 +132,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   } = useRoomActions({
     profile,
     room,
-    players,
     me,
     isHost,
     setSessionId,
@@ -160,11 +158,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     resetToLobby: handleResetToLobby
   } = usePhaseActions({
     room,
-    players,
     me,
     isHost,
-    nightActions,
-    votes,
     setNightActions,
     setVotes,
     setLogs,

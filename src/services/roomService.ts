@@ -1,6 +1,5 @@
-import { ensureSignedIn, getSupabase } from '@/lib/supabase';
-import { ROLES } from '@/config/roles';
-import { Player, Room, RoleDeckItem, RoomSettings } from '@/types/game';
+import { callRpc, getSupabase } from '@/lib/supabase';
+import { Player, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
 import { logger } from '@/utils/logger';
 
 interface RoomMembership {
@@ -9,86 +8,12 @@ interface RoomMembership {
 }
 
 /**
- * Calls a room membership RPC and surfaces database errors as Error instances.
- */
-async function callRoomRpc(
-  name: 'create_room' | 'join_room',
-  params: Record<string, unknown>
-): Promise<RoomMembership> {
-  const supabase = getSupabase();
-  if (!supabase) throw new Error('Supabase is not configured!');
-
-  await ensureSignedIn(supabase);
-
-  const { data, error } = await supabase.rpc(name, params);
-  if (error) {
-    // PGRST202: the function does not exist, so the project runs an older schema
-    if (error.code === 'PGRST202') {
-      throw new Error('Your Supabase schema is out of date. Run supabase/schema.sql again in the SQL Editor.');
-    }
-    throw new Error(error.message);
-  }
-  return data as RoomMembership;
-}
-
-/**
- * Pure function to flatten and shuffle roles from a deck.
- */
-export function shuffleDeck(deck: RoleDeckItem[], playerCount: number): string[] {
-  const rolePool: string[] = [];
-  deck.forEach(item => {
-    for (let i = 0; i < item.count; i++) {
-      rolePool.push(item.role);
-    }
-  });
-
-  if (rolePool.length < playerCount) {
-    throw new Error(`Deck role count (${rolePool.length}) is less than player count (${playerCount})!`);
-  }
-
-  // Fisher-Yates Shuffle
-  const shuffled = [...rolePool];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled;
-}
-
-/**
- * Opportunistically purges stale abandoned lobbies (> 6 hours) and finished matches (> 24 hours).
+ * Opportunistically purges stale lobbies (> 6 hours), rooms and logs (> 24 hours).
  * Runs in the background without blocking client execution.
  */
-export async function cleanupStaleRooms(): Promise<void> {
-  const supabase = getSupabase();
-  if (!supabase) return;
-
-  try {
-    const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-
-    // 1. Purge stale lobbies created over 6 hours ago
-    await supabase
-      .from('rooms')
-      .delete()
-      .eq('status', 'lobby')
-      .lt('created_at', sixHoursAgo);
-
-    // 2. Purge stale matches created over 24 hours ago
-    await supabase
-      .from('rooms')
-      .delete()
-      .lt('created_at', twentyFourHoursAgo);
-
-    // 3. Purge old game chat logs and events created over 24 hours ago
-    await supabase
-      .from('game_logs')
-      .delete()
-      .lt('created_at', twentyFourHoursAgo);
-  } catch (err) {
-    logger.debug('Opportunistic stale rooms cleanup notice:', err);
-  }
+async function cleanupStaleRooms(): Promise<void> {
+  const { error } = await getSupabase()?.rpc('cleanup_daily_game_logs') ?? {};
+  if (error) logger.debug('Opportunistic stale rooms cleanup notice:', error);
 }
 
 /**
@@ -105,7 +30,7 @@ export async function createRoom(
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
 
-  return callRoomRpc('create_room', {
+  return callRpc<RoomMembership>('create_room', {
     p_name: hostName,
     p_avatar: hostAvatar,
     p_deck: initialDeck,
@@ -132,7 +57,7 @@ export async function joinRoom(
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
 
-  return callRoomRpc('join_room', {
+  return callRpc<RoomMembership>('join_room', {
     p_code: roomCode,
     p_name: playerName,
     p_avatar: playerAvatar
@@ -140,140 +65,54 @@ export async function joinRoom(
 }
 
 /**
- * Randomly assigns roles using Fisher-Yates shuffle and starts the game.
+ * Removes the player from the room. The database hands a leaving host's role to
+ * another player and deletes an empty room.
  */
-export async function startGame(
+export const leaveRoom = (roomId: string): Promise<void> =>
+  callRpc('leave_room', { p_room_id: roomId });
+
+export const setReady = (roomId: string, ready: boolean): Promise<void> =>
+  callRpc('set_ready', { p_room_id: roomId, p_ready: ready });
+
+export const kickPlayer = (roomId: string, playerId: string): Promise<void> =>
+  callRpc('kick_player', { p_room_id: roomId, p_player_id: playerId });
+
+export const updateDeck = (roomId: string, deck: RoleDeckItem[]): Promise<void> =>
+  callRpc('update_deck', { p_room_id: roomId, p_deck: deck });
+
+export const updateSettings = (roomId: string, changes: Partial<RoomSettings>): Promise<void> =>
+  callRpc('update_settings', { p_room_id: roomId, p_changes: changes });
+
+/**
+ * Tells the database this browser is still in the room.
+ */
+export const sendHeartbeat = (roomId: string): Promise<void> =>
+  callRpc('heartbeat', { p_room_id: roomId });
+
+/**
+ * Takes over as host. The database refuses while the current host is still
+ * sending heartbeats, and resolves to whether the caller is the host now.
+ */
+export const claimHost = (roomId: string): Promise<boolean> =>
+  callRpc<boolean>('claim_host', { p_room_id: roomId });
+
+/**
+ * Deals the deck in the database and opens the role reveal.
+ */
+export const startGame = (roomId: string): Promise<void> =>
+  callRpc('start_game', { p_room_id: roomId });
+
+/**
+ * Leaves a phase that has nothing to resolve. Does nothing if the room has
+ * already moved on from it.
+ */
+export const advancePhase = (
   roomId: string,
-  deck: RoleDeckItem[],
-  players: Player[]
-): Promise<void> {
-  const supabase = getSupabase();
-  if (!supabase) throw new Error('Supabase is not configured!');
-
-  const rolePool = shuffleDeck(deck, players.length);
-
-  // Assign roles to players
-  const updatePromises = players.map((p, idx) => {
-    const roleId = (rolePool[idx] || 'Villager') as keyof typeof ROLES;
-    const roleDef = ROLES[roleId] || ROLES.Villager;
-
-    return supabase
-      .from('players')
-      .update({
-        role: roleId,
-        team: roleDef.team,
-        is_alive: true,
-        is_revealed: false,
-        death_reason: null,
-        death_round: null,
-        witch_used_save: false,
-        witch_used_kill: false,
-      })
-      .eq('id', p.id);
-  });
-
-  await Promise.all(updatePromises);
-
-  // Clear previous actions, votes, and logs
-  await supabase.from('night_actions').delete().eq('room_id', roomId);
-  await supabase.from('votes').delete().eq('room_id', roomId);
-  await supabase.from('game_logs').delete().eq('room_id', roomId);
-
-  // Add initial narrative log
-  await supabase.from('game_logs').insert([
-    {
-      room_id: roomId,
-      round: 1,
-      message: 'A new game has begun. Roles have been distributed!',
-      type: 'info'
-    }
-  ]);
-
-  // Transition room to role_reveal status
-  const { error: roomUpdateError } = await supabase
-    .from('rooms')
-    .update({
-      status: 'role_reveal',
-      round: 1,
-      winner: null,
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', roomId);
-
-  if (roomUpdateError) {
-    logger.error('Failed to transition room to role_reveal:', roomUpdateError);
-    throw roomUpdateError;
-  }
-}
+  from: Extract<RoomStatus, 'role_reveal' | 'dawn' | 'day'>
+): Promise<void> => callRpc('advance_phase', { p_room_id: roomId, p_from: from });
 
 /**
- * Advances to Day discussion.
+ * Returns a finished game to the lobby.
  */
-export async function advanceToDay(roomId: string, round: number): Promise<void> {
-  const supabase = getSupabase();
-  if (!supabase) return;
-
-  await supabase.from('game_logs').insert([
-    {
-      room_id: roomId,
-      round,
-      message: `Day ${round}: Villagers gather in the town square to discuss suspicions!`,
-      type: 'info'
-    }
-  ]);
-
-  const { error } = await supabase
-    .from('rooms')
-    .update({
-      status: 'day',
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', roomId);
-
-  if (error) {
-    logger.error('Failed to advance room to day:', error);
-    throw error;
-  }
-}
-
-/**
- * Resets the room and players back to the lobby state.
- */
-export async function resetToLobby(roomId: string): Promise<void> {
-  const supabase = getSupabase();
-  if (!supabase) return;
-
-  await supabase
-    .from('players')
-    .update({
-      role: null,
-      team: null,
-      is_alive: true,
-      is_revealed: false,
-      death_reason: null,
-      death_round: null,
-      is_ready: false,
-      witch_used_save: false,
-      witch_used_kill: false,
-    })
-    .eq('room_id', roomId);
-
-  await supabase.from('night_actions').delete().eq('room_id', roomId);
-  await supabase.from('votes').delete().eq('room_id', roomId);
-  await supabase.from('game_logs').delete().eq('room_id', roomId);
-
-  const { error } = await supabase
-    .from('rooms')
-    .update({
-      status: 'lobby',
-      round: 1,
-      winner: null,
-      updated_at: new Date().toISOString()
-    })
-    .eq('id', roomId);
-
-  if (error) {
-    logger.error('Failed to reset room to lobby:', error);
-    throw error;
-  }
-}
+export const resetToLobby = (roomId: string): Promise<void> =>
+  callRpc('reset_to_lobby', { p_room_id: roomId });

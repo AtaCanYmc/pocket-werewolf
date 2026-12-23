@@ -182,7 +182,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Pass / Skip Action',
       skipActionSubtitle: 'Choose not to target anyone and complete your turn tonight',
       skipBadge: 'Pass',
-      passLabel: 'Nobody (Passed)',
       passSkipped: 'Skipped',
     },
     hunter: {
@@ -562,7 +561,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Pas Geç (Aksiyon Kullanma)',
       skipActionSubtitle: 'Bu gece kimseyi hedef almadan sıranı tamamla',
       skipBadge: 'Pas',
-      passLabel: 'Kimse (Pas Geçildi)',
       passSkipped: 'Pas Geçildi',
     },
     hunter: {
@@ -942,7 +940,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Passer l’action (Pas d’action)',
       skipActionSubtitle: 'Terminez votre tour sans cibler de joueur cette nuit',
       skipBadge: 'Passe',
-      passLabel: 'Personne (Passé)',
       passSkipped: 'Passé',
     },
     hunter: {
@@ -1322,7 +1319,6 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       skipActionTitle: 'Aktion überspringen (Passen)',
       skipActionSubtitle: 'Beende deinen Zug, ohne heute Nacht jemanden ins Visier zu nehmen',
       skipBadge: 'Passen',
-      passLabel: 'Niemand (Übersprungen)',
       passSkipped: 'Übersprungen',
     },
     hunter: {

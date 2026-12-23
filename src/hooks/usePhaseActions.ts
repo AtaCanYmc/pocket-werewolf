@@ -4,26 +4,21 @@ import { logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/errors';
 import {
   startGame as engineStartGame,
-  advanceToNight as engineAdvanceToNight,
+  advancePhase as engineAdvancePhase,
   submitNightAction as engineSubmitNightAction,
   resolveNightPhase as engineResolveNight,
-  advanceToDay as engineAdvanceToDay,
-  advanceToVoting as engineAdvanceToVoting,
   submitVote as engineSubmitVote,
   resolveVotingPhase as engineResolveVoting,
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
   resetToLobby as engineResetToLobby
 } from '@/services/gameEngine';
-import { Room, Player, NightAction, Vote, GameLog, NightActionType, NightActionResult } from '@/types/game';
+import { Room, Player, NightAction, Vote, GameLog, NightActionType } from '@/types/game';
 
 interface UsePhaseActionsProps {
   room: Room | null;
-  players: Player[];
   me: Player | null;
   isHost: boolean;
-  nightActions: NightAction[];
-  votes: Vote[];
   setNightActions: React.Dispatch<React.SetStateAction<NightAction[]>>;
   setVotes: React.Dispatch<React.SetStateAction<Vote[]>>;
   setLogs: React.Dispatch<React.SetStateAction<GameLog[]>>;
@@ -32,11 +27,8 @@ interface UsePhaseActionsProps {
 
 export function usePhaseActions({
   room,
-  players,
   me,
   isHost,
-  nightActions,
-  votes,
   setNightActions,
   setVotes,
   setLogs,
@@ -49,7 +41,7 @@ export function usePhaseActions({
     setPhaseLoading(true);
     try {
       sound.playWolfHowl();
-      await engineStartGame(room.id, room.deck, players);
+      await engineStartGame(room.id);
     } catch (err: unknown) {
       logger.error('Failed to start game:', err);
       setError(formatErrorMessage(err));
@@ -61,7 +53,7 @@ export function usePhaseActions({
   const handleAdvanceToNight = async (): Promise<void> => {
     if (!isHost || !room) return;
     try {
-      await engineAdvanceToNight(room.id, room.round);
+      await engineAdvancePhase(room.id, 'role_reveal');
     } catch (err: unknown) {
       logger.error('Failed to advance to night:', err);
       setError(formatErrorMessage(err));
@@ -70,15 +62,17 @@ export function usePhaseActions({
 
   const handleNightAction = async (
     actionType: NightActionType,
-    targetId: string | null,
-    result: NightActionResult = null
+    targetId: string | null
   ): Promise<void> => {
     if (!room || !me) return;
     sound.playClick();
 
-    // Instant optimistic update
+    const isThisAction = (a: NightAction) =>
+      a.actor_id === me.id && a.round === room.round && a.action_type === actionType;
+
+    // Instant optimistic update; the database fills in the result
     setNightActions(prev => {
-      const filtered = prev.filter(a => !(a.actor_id === me.id && a.round === room.round && a.action_type === actionType));
+      const filtered = prev.filter(a => !isThisAction(a));
       return [...filtered, {
         id: 'opt_' + Date.now(),
         room_id: room.id,
@@ -86,13 +80,15 @@ export function usePhaseActions({
         actor_id: me.id,
         action_type: actionType,
         target_id: targetId,
-        result
+        result: targetId === null ? { isPass: true } : null
       }];
     });
 
     try {
-      await engineSubmitNightAction(room.id, room.round, me.id, actionType, targetId, result);
+      const result = await engineSubmitNightAction(room.id, actionType, targetId);
+      setNightActions(prev => prev.map(a => isThisAction(a) ? { ...a, result } : a));
     } catch (err: unknown) {
+      setNightActions(prev => prev.filter(a => !isThisAction(a)));
       logger.error('Failed to submit night action:', err);
     }
   };
@@ -101,7 +97,7 @@ export function usePhaseActions({
     if (!room || !isHost) return;
     setPhaseLoading(true);
     try {
-      await engineResolveNight(room.id, room.round, players, nightActions, room.settings);
+      await engineResolveNight(room.id);
     } catch (err: unknown) {
       logger.error('Failed to resolve night phase:', err);
       setError(formatErrorMessage(err));
@@ -113,7 +109,7 @@ export function usePhaseActions({
   const handleAdvanceToDay = async (): Promise<void> => {
     if (!isHost || !room) return;
     try {
-      await engineAdvanceToDay(room.id, room.round);
+      await engineAdvancePhase(room.id, 'dawn');
     } catch (err: unknown) {
       logger.error('Failed to advance to day:', err);
       setError(formatErrorMessage(err));
@@ -123,7 +119,7 @@ export function usePhaseActions({
   const handleAdvanceToVoting = async (): Promise<void> => {
     if (!isHost || !room) return;
     try {
-      await engineAdvanceToVoting(room.id, room.round);
+      await engineAdvancePhase(room.id, 'day');
     } catch (err: unknown) {
       logger.error('Failed to advance to voting:', err);
       setError(formatErrorMessage(err));
@@ -151,7 +147,7 @@ export function usePhaseActions({
     }
 
     try {
-      await engineSubmitVote(room.id, room.round, me.id, targetId, isRetract);
+      await engineSubmitVote(room.id, targetId, isRetract);
     } catch (err: unknown) {
       logger.error('Failed to submit vote:', err);
     }
@@ -161,7 +157,7 @@ export function usePhaseActions({
     if (!room || !isHost) return;
     setPhaseLoading(true);
     try {
-      await engineResolveVoting(room.id, room.round, players, votes, room.settings);
+      await engineResolveVoting(room.id);
     } catch (err: unknown) {
       logger.error('Failed to resolve voting phase:', err);
       setError(formatErrorMessage(err));
@@ -171,12 +167,10 @@ export function usePhaseActions({
   };
 
   const handleHunterShot = async (targetId: string | null): Promise<void> => {
-    if (!room || !me || !room.settings?.pendingHunter) return;
-    const pendingHunter = room.settings.pendingHunter;
-    if (me.id !== pendingHunter.hunterId && !isHost) return;
+    if (!room || !me) return;
     setPhaseLoading(true);
     try {
-      await engineResolveHunterShot(room.id, room.round, players, targetId, pendingHunter, room.settings);
+      await engineResolveHunterShot(room.id, targetId);
     } catch (err: unknown) {
       logger.error('Failed to resolve hunter shot:', err);
       setError(formatErrorMessage(err));
@@ -211,7 +205,7 @@ export function usePhaseActions({
     ]);
 
     try {
-      await engineSendChatMessage(room.id, room.round, me.id, me.name, me.avatar, clean, effectiveTargetRole);
+      await engineSendChatMessage(room.id, clean, targetRole ?? null);
     } catch (err: unknown) {
       logger.error('Failed to send chat message:', err);
     }

@@ -58,7 +58,7 @@ WHERE name = 'Alice (Host)';
 To run one file or one test:
 
 ```bash
-npx vitest run tests/services/winCondition.test.ts -t "test name"
+npx vitest run tests/supabase/gameRules.test.ts -t "test name"
 ```
 
 ## Images

@@ -140,6 +140,26 @@ export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
 }
 
 /**
+ * Calls a database function as the signed-in player.
+ * Database errors are rethrown as Error instances with the message intact.
+ */
+export async function callRpc<T = void>(name: string, params: Record<string, unknown>): Promise<T> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error('Supabase is not configured!');
+  await ensureSignedIn(supabase);
+
+  const { data, error } = await supabase.rpc(name, params);
+  if (error) {
+    // PGRST202: the function does not exist, so the project runs an older schema
+    if (error.code === 'PGRST202') {
+      throw new Error('Your Supabase schema is out of date. Run supabase/schema.sql again in the SQL Editor.');
+    }
+    throw new Error(error.message);
+  }
+  return data as T;
+}
+
+/**
  * Reads the project's public auth settings. Unknown counts as enabled, so a
  * failed lookup never blocks an otherwise working connection.
  */

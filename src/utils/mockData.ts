@@ -144,7 +144,7 @@ export const MOCK_NIGHT_ACTIONS: NightAction[] = [
     actor_id: 'p-host-1',
     action_type: 'seer_inspect',
     target_id: 'p-player-2',
-    result: { targetId: 'p-player-2', targetName: 'Bob', isEvil: true, roleName: 'Evil / Werewolf' }
+    result: { targetId: 'p-player-2', targetName: 'Bob', isEvil: true }
   },
   {
     id: 'act-3',
