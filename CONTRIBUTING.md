@@ -47,6 +47,7 @@ Populate `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Credentials can also 
 
 1. Open your Supabase Dashboard and navigate to the **SQL Editor**.
 2. Run the SQL statements provided in [`supabase/schema.sql`](./supabase/schema.sql).
+3. Turn on anonymous sign-ins in the project's **Authentication** settings.
 
 ### 4. Run Development Server
 

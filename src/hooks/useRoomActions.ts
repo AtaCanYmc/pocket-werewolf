@@ -8,12 +8,12 @@ import { createRoom, joinRoom } from '@/services/roomService';
 import { Room, Player, RoleDeckItem, RoomSettings, UserProfile, NightAction, Vote, GameLog } from '@/types/game';
 
 interface UseRoomActionsProps {
-  sessionId: string;
   profile: UserProfile;
   room: Room | null;
   players: Player[];
   me: Player | null;
   isHost: boolean;
+  setSessionId: React.Dispatch<React.SetStateAction<string>>;
   setRoom: React.Dispatch<React.SetStateAction<Room | null>>;
   setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
   setNightActions: React.Dispatch<React.SetStateAction<NightAction[]>>;
@@ -22,12 +22,12 @@ interface UseRoomActionsProps {
 }
 
 export function useRoomActions({
-  sessionId,
   profile,
   room,
   players,
   me,
   isHost,
+  setSessionId,
   setRoom,
   setPlayers,
   setNightActions,
@@ -47,13 +47,13 @@ export function useRoomActions({
     try {
       const initialDeck = customDeck || DEFAULT_PRESETS[1].deck;
       const { room: newRoom, player: newPlayer } = await createRoom(
-        sessionId,
         profile.name,
         profile.avatar,
         initialDeck,
         settings,
         adminPassword
       );
+      setSessionId(newPlayer.session_id);
       setRoom(newRoom);
       setPlayers([newPlayer]);
       return newRoom;
@@ -71,12 +71,12 @@ export function useRoomActions({
     setLoading(true);
     setError(null);
     try {
-      const { room: joinedRoom } = await joinRoom(
+      const { room: joinedRoom, player: joinedPlayer } = await joinRoom(
         code,
-        sessionId,
         profile.name,
         profile.avatar
       );
+      setSessionId(joinedPlayer.session_id);
       setRoom(joinedRoom);
       return joinedRoom;
     } catch (err: unknown) {

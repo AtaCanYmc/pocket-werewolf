@@ -46,7 +46,7 @@ npm install
 cp .env.example .env
 ```
 
-1. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql).
+1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
 2. Put your project's URL and anon key in `.env`:
 
    | Variable | Value |

@@ -45,7 +45,7 @@ Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global
 
 The app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from environment variables. The Settings modal can override both in `localStorage` as `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`; saving credentials reloads the page.
 
-Player identity is the localStorage value `PW_SESSION_ID`. Reconnecting players are matched by `session_id`.
+Players sign in with Supabase Anonymous Auth. Player identity is `auth.uid()`, stored in `players.session_id` by the RPCs. `join_room` matches returning players by it.
 
 The realtime channel is `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms`, `players`, `night_actions`, `votes`, and `game_logs`. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
 

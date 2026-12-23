@@ -50,6 +50,8 @@ setup: ## Run the interactive project and local Supabase setup wizard
 
 supabase-init: ## Initialize local Supabase CLI configuration
 	$(SUPABASE) init
+	sed -i.bak 's/^enable_anonymous_sign_ins = false/enable_anonymous_sign_ins = true/' supabase/config.toml
+	rm -f supabase/config.toml.bak
 
 supabase-start: ## Start the local Supabase stack (requires Docker)
 	$(SUPABASE) start --no-seed

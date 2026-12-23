@@ -15,7 +15,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Fill in `.env` with your project's URL and anon key, and run [`supabase/schema.sql`](../supabase/schema.sql) in the Supabase SQL Editor. The app opens at <http://localhost:5173>.
+Fill in `.env` with your project's URL and anon key, and run [`supabase/schema.sql`](../supabase/schema.sql) in the Supabase SQL Editor. Turn on anonymous sign-ins in the project's Authentication settings. The app opens at <http://localhost:5173>.
 
 ### Local Supabase
 
@@ -29,9 +29,19 @@ This needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 | `make supabase-db-reset` | Erases the local database, then applies the schema and sample data |
 | `make supabase-stop` | Stops Supabase |
 
+If you created `supabase/config.toml` before this was automatic, set `enable_anonymous_sign_ins = true` in it and restart Supabase.
+
 ### Sample room
 
 [`supabase/seed.sql`](../supabase/seed.sql) creates room `TEST`, with six players in the day phase, for checking the interface without gathering real players.
+
+To enter it as the host, sign in once by creating any room in the app. Then link your user to Alice in the SQL editor and join with code `TEST`:
+
+```sql
+UPDATE public.players
+SET session_id = (SELECT id::text FROM auth.users ORDER BY created_at DESC LIMIT 1)
+WHERE name = 'Alice (Host)';
+```
 
 ## Commands
 

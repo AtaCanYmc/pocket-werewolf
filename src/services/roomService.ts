@@ -1,4 +1,4 @@
-import { getSupabase } from '@/lib/supabase';
+import { ensureSignedIn, getSupabase } from '@/lib/supabase';
 import { ROLES } from '@/config/roles';
 import { Player, Room, RoleDeckItem, RoomSettings } from '@/types/game';
 import { logger } from '@/utils/logger';
@@ -17,6 +17,8 @@ async function callRoomRpc(
 ): Promise<RoomMembership> {
   const supabase = getSupabase();
   if (!supabase) throw new Error('Supabase is not configured!');
+
+  await ensureSignedIn(supabase);
 
   const { data, error } = await supabase.rpc(name, params);
   if (error) {
@@ -94,7 +96,6 @@ export async function cleanupStaleRooms(): Promise<void> {
  * The database generates the room code and enforces the admin password.
  */
 export async function createRoom(
-  hostSessionId: string,
   hostName: string,
   hostAvatar: string,
   initialDeck: RoleDeckItem[],
@@ -105,7 +106,6 @@ export async function createRoom(
   cleanupStaleRooms().catch(() => {});
 
   return callRoomRpc('create_room', {
-    p_session_id: hostSessionId,
     p_name: hostName,
     p_avatar: hostAvatar,
     p_deck: initialDeck,
@@ -126,7 +126,6 @@ export async function createRoom(
  */
 export async function joinRoom(
   roomCode: string,
-  sessionId: string,
   playerName: string,
   playerAvatar: string
 ): Promise<RoomMembership> {
@@ -135,7 +134,6 @@ export async function joinRoom(
 
   return callRoomRpc('join_room', {
     p_code: roomCode,
-    p_session_id: sessionId,
     p_name: playerName,
     p_avatar: playerAvatar
   });
