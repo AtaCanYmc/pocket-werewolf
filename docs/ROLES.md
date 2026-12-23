@@ -17,7 +17,7 @@ Pocket Werewolf includes 10 roles defined in `src/types/game.ts` (`RoleId`) and 
 | Role | ID | Night Action | Ability |
 | :--- | :--- | :--- | :--- |
 | **Werewolf** | `Werewolf` | Yes (`werewolf_kill`) | Coordinates in private Werewolf night chat and votes on one victim each night. |
-| **Sorceress** | `Sorceress` | Yes (`sorceress_inspect`) | Allies with the werewolves. Inspects one living player each night to check whether they are the Seer. |
+| **Sorceress** | `Sorceress` | Not on screen yet (`sorceress_inspect`) | Allies with the werewolves. Meant to inspect one living player each night to check whether they are the Seer. The night does not wait for her. |
 | **Blind Minion** | `BlindMinion` | No | Wins with the evil team, but does not wake at night and does not know who the werewolves are. |
 | **Knowing Minion** | `KnowingMinion` | No | Wins with the evil team and sees the list of werewolves during `role_reveal`, without waking at night. |
 | **Dream Wolf** | `DreamWolf` | Conditional (`werewolf_kill`) | Counts as evil, but sleeps at night until at least one regular `Werewolf` dies, then joins the werewolf pack. |

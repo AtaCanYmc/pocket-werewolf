@@ -125,7 +125,7 @@ npm run build
 2. Register role configuration and team alignment in [`src/config/roles.ts`](./src/config/roles.ts).
 3. Add WebP artwork to `public/assets/roles/` (see [Images](./docs/DEVELOPMENT.md#images)).
 4. Add the role's name and description to all four languages in [`src/i18n/translations.ts`](./src/i18n/translations.ts).
-5. Implement night action logic in [`src/services/nightService.ts`](./src/services/nightService.ts) and win conditions in [`src/services/winCondition.ts`](./src/services/winCondition.ts).
+5. Add the role to `private.roles` in [`supabase/schema.sql`](./supabase/schema.sql), implement its night action and win condition in the functions there, and cover them in [`tests/supabase/gameRules.test.ts`](./tests/supabase/gameRules.test.ts).
 6. Add corresponding phase UI components in [`src/components/game/`](./src/components/game/).
 7. Add unit tests under [`tests/services/`](./tests/services/).
 
