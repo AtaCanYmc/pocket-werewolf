@@ -846,8 +846,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
--- Applies this night's actions once the pack, the Seer and the Doctor are done.
--- The Witch and the Sorceress may act but are not waited for.
+-- Applies this night's actions once the pack, the Seer, the Doctor and the
+-- Sorceress are done. The Witch may act but is not waited for.
 CREATE OR REPLACE FUNCTION public.resolve_night(p_room_id uuid)
 RETURNS void AS $$
 DECLARE
@@ -863,7 +863,7 @@ BEGIN
 
     IF EXISTS (
         SELECT 1 FROM public.players p
-        WHERE p.room_id = p_room_id AND p.is_alive AND p.role IN ('Seer', 'Doctor')
+        WHERE p.room_id = p_room_id AND p.is_alive AND p.role IN ('Seer', 'Doctor', 'Sorceress')
           AND NOT EXISTS (
               SELECT 1 FROM public.night_actions a
               WHERE a.actor_id = p.id AND a.round = room.round

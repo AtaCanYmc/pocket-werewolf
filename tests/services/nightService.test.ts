@@ -62,9 +62,21 @@ describe('checkNightActionsStatus', () => {
     expect(result.totalCompleted).toBe(1);
   });
 
-  it('does not wait for the Sorceress, who has no action on screen yet', () => {
-    const sorceress = createMockPlayer({ role: 'Sorceress', team: 'evil' });
-    expect(checkNightActionsStatus([sorceress], [], 1).allCompleted).toBe(true);
+  it('waits for a living Sorceress to inspect or pass', () => {
+    const sorceress = createMockPlayer({ id: 'sorc-1', role: 'Sorceress', team: 'evil' });
+    expect(checkNightActionsStatus([sorceress], [], 1)).toMatchObject({
+      allCompleted: false, sorceressDone: false, totalRequired: 1, totalCompleted: 0
+    });
+
+    const pass: NightAction = {
+      id: '1', room_id: 'room-1', round: 1, actor_id: sorceress.id, action_type: 'sorceress_inspect', target_id: null
+    };
+    expect(checkNightActionsStatus([sorceress], [pass], 1)).toMatchObject({
+      allCompleted: true, sorceressDone: true, totalRequired: 1, totalCompleted: 1
+    });
+    expect(checkNightActionsStatus([sorceress], [pass], 2).allCompleted).toBe(false);
+    expect(checkNightActionsStatus([sorceress, { ...sorceress, id: 'sorc-2' }], [pass], 1).allCompleted).toBe(false);
+    expect(checkNightActionsStatus([{ ...sorceress, is_alive: false }], [], 1).allCompleted).toBe(true);
   });
 
   it('does not require dead roles to act', () => {
