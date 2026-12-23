@@ -30,7 +30,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 - No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run (policies are dropped and recreated).
 - `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
-- RLS policies allow all anon reads/writes and there is no auth. Client-side checks are not security boundaries.
+- There is no auth, and RLS allows anon reads and most writes. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. Client-side checks are not security boundaries.
 - Player identity is localStorage `PW_SESSION_ID`; reconnects match existing players by `session_id`.
 - Realtime uses `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, `game_logs`. Do not add a second realtime transport.
 

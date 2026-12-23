@@ -1,28 +1,32 @@
 import { getSupabase } from '@/lib/supabase';
 import { ROLES } from '@/config/roles';
 import { Player, Room, RoleDeckItem, RoomSettings } from '@/types/game';
-import { checkAdminPasswordRequired, verifyAdminPassword } from './adminService';
 import { logger } from '@/utils/logger';
 
+interface RoomMembership {
+  room: Room;
+  player: Player;
+}
+
 /**
- * Generates a random 4-character alphanumeric room code.
+ * Calls a room membership RPC and surfaces database errors as Error instances.
  */
-export function generateRoomCode(): string {
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    const array = new Uint32Array(4);
-    crypto.getRandomValues(array);
-    let code = '';
-    for (let i = 0; i < 4; i++) {
-      code += letters.charAt(array[i] % letters.length);
+async function callRoomRpc(
+  name: 'create_room' | 'join_room',
+  params: Record<string, unknown>
+): Promise<RoomMembership> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error('Supabase is not configured!');
+
+  const { data, error } = await supabase.rpc(name, params);
+  if (error) {
+    // PGRST202: the function does not exist, so the project runs an older schema
+    if (error.code === 'PGRST202') {
+      throw new Error('Your Supabase schema is out of date. Run supabase/schema.sql again in the SQL Editor.');
     }
-    return code;
+    throw new Error(error.message);
   }
-  let code = '';
-  for (let i = 0; i < 4; i++) {
-    code += letters.charAt(Math.floor(Math.random() * letters.length));
-  }
-  return code;
+  return data as RoomMembership;
 }
 
 /**
@@ -87,6 +91,7 @@ export async function cleanupStaleRooms(): Promise<void> {
 
 /**
  * Creates a new room and registers the host player.
+ * The database generates the room code and enforces the admin password.
  */
 export async function createRoom(
   hostSessionId: string,
@@ -95,75 +100,25 @@ export async function createRoom(
   initialDeck: RoleDeckItem[],
   settings: RoomSettings = {},
   adminPassword?: string
-): Promise<{ room: Room; player: Player }> {
-  const supabase = getSupabase();
-  if (!supabase) throw new Error('Supabase is not configured!');
-
-  // Verify admin password if required by Supabase or env
-  const isRequired = await checkAdminPasswordRequired();
-  if (isRequired) {
-    const isValid = await verifyAdminPassword(adminPassword || '');
-    if (!isValid) {
-      throw new Error('Incorrect admin password. Room creation is restricted.');
-    }
-  }
-
+): Promise<RoomMembership> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
 
-  const code = generateRoomCode();
-
-  // Create room record
-  const { data: room, error: roomError } = await supabase
-    .from('rooms')
-    .insert([
-      {
-        code,
-        host_session_id: hostSessionId,
-        status: 'lobby',
-        round: 1,
-        deck: initialDeck,
-        settings: {
-          revealRoleOnDeath: true,
-          nightDuration: 45,
-          dayDuration: 90,
-          votingDuration: 45,
-          allowSelfProtect: true,
-          ...settings,
-        }
-      }
-    ])
-    .select()
-    .single();
-
-  if (roomError) {
-    logger.error('Failed to create room:', roomError);
-    throw roomError;
-  }
-
-  // Add host player to room
-  const { data: player, error: playerError } = await supabase
-    .from('players')
-    .insert([
-      {
-        room_id: room.id,
-        session_id: hostSessionId,
-        name: hostName,
-        avatar: hostAvatar,
-        is_host: true,
-        is_ready: true,
-        is_alive: true
-      }
-    ])
-    .select()
-    .single();
-
-  if (playerError) {
-    logger.error('Failed to insert host player:', playerError);
-    throw playerError;
-  }
-
-  return { room, player };
+  return callRoomRpc('create_room', {
+    p_session_id: hostSessionId,
+    p_name: hostName,
+    p_avatar: hostAvatar,
+    p_deck: initialDeck,
+    p_settings: {
+      revealRoleOnDeath: true,
+      nightDuration: 45,
+      dayDuration: 90,
+      votingDuration: 45,
+      allowSelfProtect: true,
+      ...settings,
+    },
+    p_admin_password: adminPassword || null
+  });
 }
 
 /**
@@ -174,88 +129,16 @@ export async function joinRoom(
   sessionId: string,
   playerName: string,
   playerAvatar: string
-): Promise<{ room: Room; player: Player }> {
-  const supabase = getSupabase();
-  if (!supabase) throw new Error('Supabase is not configured!');
-
+): Promise<RoomMembership> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
 
-  const cleanCode = roomCode.trim().toUpperCase();
-
-  // Find room by code
-  const { data: room, error: roomError } = await supabase
-    .from('rooms')
-    .select('*')
-    .eq('code', cleanCode)
-    .single();
-
-  if (roomError || !room) {
-    throw new Error('Room not found. Please verify the room code.');
-  }
-
-  if (room.status !== 'lobby') {
-    // Check if player is reconnecting
-    const { data: existingPlayer } = await supabase
-      .from('players')
-      .select('*')
-      .eq('room_id', room.id)
-      .eq('session_id', sessionId)
-      .maybeSingle();
-
-    if (existingPlayer) {
-      return { room, player: existingPlayer };
-    }
-    throw new Error('Game is already in progress!');
-  }
-
-  // Check if player previously joined this lobby
-  const { data: existingPlayer } = await supabase
-    .from('players')
-    .select('*')
-    .eq('room_id', room.id)
-    .eq('session_id', sessionId)
-    .maybeSingle();
-
-  if (existingPlayer) {
-    // Update name or avatar
-    const { data: updatedPlayer, error: updateError } = await supabase
-      .from('players')
-      .update({ name: playerName, avatar: playerAvatar })
-      .eq('id', existingPlayer.id)
-      .select()
-      .single();
-
-    if (updateError) {
-      logger.error('Failed to update reconnecting player:', updateError);
-    }
-
-    return { room, player: updatedPlayer || existingPlayer };
-  }
-
-  // Insert new player
-  const { data: newPlayer, error: joinError } = await supabase
-    .from('players')
-    .insert([
-      {
-        room_id: room.id,
-        session_id: sessionId,
-        name: playerName,
-        avatar: playerAvatar,
-        is_host: false,
-        is_ready: false,
-        is_alive: true
-      }
-    ])
-    .select()
-    .single();
-
-  if (joinError) {
-    logger.error('Failed to join room:', joinError);
-    throw joinError;
-  }
-
-  return { room, player: newPlayer };
+  return callRoomRpc('join_room', {
+    p_code: roomCode,
+    p_session_id: sessionId,
+    p_name: playerName,
+    p_avatar: playerAvatar
+  });
 }
 
 /**
