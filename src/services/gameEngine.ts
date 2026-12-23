@@ -5,7 +5,6 @@
  */
 
 export * from './adminService';
-export * from './winCondition';
 export * from './roomService';
 export * from './nightService';
 export * from './voteService';

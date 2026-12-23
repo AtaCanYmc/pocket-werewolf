@@ -8,7 +8,7 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run dev` — Vite at http://localhost:5173.
 - `npm test` — Vitest single run (jsdom).
 - `npm run test:watch`
-- `npx vitest run tests/services/winCondition.test.ts` — one file; add `-t "test name"` for one test.
+- `npx vitest run tests/supabase/gameRules.test.ts` — one file; add `-t "test name"` for one test.
 - `npm run lint` — ESLint (`eslint.config.js`: typescript-eslint recommended + react-hooks). There is no Prettier/format script.
 - `npm run typecheck:tests` — typechecks `tests/` via `tsconfig.test.json`.
 - `npm run build` — `tsc && vite build`; its `tsc` covers `src` only.
@@ -20,9 +20,9 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 
 - `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
 - `GameContext` composes three hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
-- The room host is authoritative for phase control. The phase handlers in `usePhaseActions` (`startGame`, the `advanceTo*` transitions, `resolveNight`, `resolveVoting`, `resetToLobby`) return early unless `isHost`. Don't move this logic into a backend.
-- Game rules live in `src/services/*`; `gameEngine.ts` is a barrel re-export. Services call Supabase directly and early-return or throw when `getSupabase()` is `null`.
-- Keep the pure helpers side-effect free (`checkWinCondition`, `calculateNightCasualties`, `checkNightActionsStatus`, `calculateVoteTally`, `shuffleDeck`); tests cover these without Supabase.
+- Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
+- `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `checkNightActionsStatus` and `isDreamWolfAwake` are pure client helpers that mirror the SQL for display.
 - Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
 
 ## Supabase and data
@@ -30,7 +30,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 - No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run (policies are dropped and recreated).
 - `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
-- Players sign in with Supabase Anonymous Auth, but RLS still allows anon reads and most writes. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. Client-side checks are not security boundaries.
+- Players sign in with Supabase Anonymous Auth. RLS has no write policies on the game tables, so all changes go through the RPCs. It still allows anyone to read everything, including secret roles.
 - Player identity is `auth.uid()`, stored in `players.session_id` by the RPCs; `join_room` matches returning players by it.
 - Realtime uses `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, `game_logs`. Do not add a second realtime transport.
 

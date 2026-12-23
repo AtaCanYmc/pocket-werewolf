@@ -1,0 +1,410 @@
+// @vitest-environment node
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { ROLES } from '@/config/roles';
+import { GameLog, NightActionResult, Player, Room, RoleId } from '@/types/game';
+import { createTestDb, TestDb, userId } from './testDb';
+
+let t: TestDb;
+let roomId: string;
+
+beforeAll(async () => {
+  t = await createTestDb();
+}, 60_000);
+beforeEach(() => t.asAdmin('DELETE FROM rooms'));
+afterAll(() => t.db.close());
+
+const HOST = 0;
+const as = (seat: number, name: string, ...args: unknown[]) => t.rpc(userId(seat + 1), name, roomId, ...args);
+
+const getRoom = async () => (await t.select<Room>('SELECT * FROM rooms WHERE id = $1', [roomId]))[0];
+const getPlayer = async (seat: number) =>
+  (await t.select<Player>('SELECT * FROM players WHERE room_id = $1 AND session_id = $2', [roomId, userId(seat + 1)]))[0];
+const idOf = async (seat: number) => (await getPlayer(seat)).id;
+const getLogs = async () =>
+  (await t.select<GameLog>('SELECT * FROM game_logs WHERE room_id = $1', [roomId])).map(l => l.message);
+
+/** Opens a lobby with one player per role. Seat 0 is the host. */
+async function openLobby(roles: RoleId[], settings: object = {}) {
+  const deck = JSON.stringify(roles.map(role => ({ role, count: 1 })));
+  const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P0', '🐺', deck, JSON.stringify(settings));
+  roomId = room.id;
+  for (let seat = 1; seat < roles.length; seat++) {
+    await t.rpc(userId(seat + 1), 'join_room', room.code, `P${seat}`, '🦇');
+  }
+}
+
+/** Starts a game in the first night, with roles[n] in seat n instead of a random deal. */
+async function startNight(roles: RoleId[], settings: object = {}) {
+  await openLobby(roles, settings);
+  await as(HOST, 'start_game');
+  for (const [seat, role] of roles.entries()) {
+    await t.asAdmin(`UPDATE players SET role = '${role}', team = '${ROLES[role].team}'
+      WHERE room_id = '${roomId}' AND session_id = '${userId(seat + 1)}'`);
+  }
+  await as(HOST, 'advance_phase', 'role_reveal');
+}
+
+const act = async (seat: number, action: string, target: number | null) =>
+  await as(seat, 'submit_night_action', action, target === null ? null : await idOf(target)) as NightActionResult;
+const vote = async (seat: number, target: number | null) =>
+  as(seat, 'submit_vote', target === null ? null : await idOf(target));
+
+/** Goes from dawn to an open vote. */
+async function openVoting() {
+  await as(HOST, 'advance_phase', 'dawn');
+  await as(HOST, 'advance_phase', 'day');
+}
+
+describe('role catalogue', () => {
+  it('matches src/config/roles.ts', async () => {
+    await t.db.exec('RESET ROLE');
+    const rows = await t.select('SELECT id, team, name FROM private.roles ORDER BY id');
+    await t.db.exec('SET ROLE authenticated');
+    const expected = Object.values(ROLES).map(({ id, team, name }) => ({ id, team, name }));
+    expect(rows).toEqual(expected.sort((a, b) => (a.id < b.id ? -1 : 1)));
+  });
+});
+
+describe('start_game', () => {
+  it('deals every role in the deck once', async () => {
+    const roles: RoleId[] = ['Werewolf', 'Seer', 'Doctor', 'Hunter'];
+    await openLobby(roles);
+    await as(HOST, 'start_game');
+    const players = await t.select<Player>('SELECT * FROM players WHERE room_id = $1', [roomId]);
+    expect(players.map(p => p.role).sort()).toEqual([...roles].sort());
+    for (const p of players) expect(p.team).toBe(ROLES[p.role!].team);
+    expect((await getRoom()).status).toBe('role_reveal');
+  });
+
+  it('shuffles', async () => {
+    const roles: RoleId[] = ['Werewolf', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Villager'];
+    await openLobby(roles);
+    const deals = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      await as(HOST, 'start_game');
+      const dealt = await t.select<Player>('SELECT role FROM players WHERE room_id = $1 ORDER BY id', [roomId]);
+      deals.add(dealt.map(p => p.role).join());
+      await t.asAdmin(`UPDATE rooms SET status = 'lobby'`);
+    }
+    expect(deals.size).toBeGreaterThan(1);
+  });
+
+  it('needs the host, a matching deck and valid roles', async () => {
+    await openLobby(['Werewolf', 'Seer', 'Villager']);
+    await expect(as(1, 'start_game')).rejects.toThrow(/Only the host/);
+    await as(HOST, 'update_deck', JSON.stringify([{ role: 'Werewolf', count: 2 }]));
+    await expect(as(HOST, 'start_game')).rejects.toThrow(/one role per player/);
+    await as(HOST, 'update_deck', JSON.stringify([{ role: 'Vampire', count: 3 }]));
+    await expect(as(HOST, 'start_game')).rejects.toThrow(/invalid role/);
+    await as(HOST, 'update_deck', JSON.stringify([{ role: 'Villager', count: 1e9 }]));
+    await expect(as(HOST, 'start_game')).rejects.toThrow(/invalid role/);
+  });
+});
+
+describe('advance_phase', () => {
+  it('ignores a repeated click and refuses other players', async () => {
+    await startNight(['Werewolf', 'Villager', 'Villager', 'Villager']);
+    await as(HOST, 'advance_phase', 'role_reveal');
+    expect((await getLogs()).filter(m => m.startsWith('Night 1'))).toHaveLength(1);
+    await expect(as(HOST, 'advance_phase', 'night')).rejects.toThrow(/cannot be skipped/);
+    await expect(as(1, 'advance_phase', 'night')).rejects.toThrow(/Only the host/);
+  });
+});
+
+describe('submit_night_action', () => {
+  it('accepts an action only from a living player with that role', async () => {
+    await startNight(['Werewolf', 'Seer', 'Doctor', 'Villager', 'Villager']);
+    await expect(act(3, 'werewolf_kill', 1)).rejects.toThrow(/cannot do this/);
+    await expect(act(0, 'seer_inspect', 1)).rejects.toThrow(/cannot do this/);
+    await expect(act(0, 'nonsense', 1)).rejects.toThrow(/cannot do this/);
+    await expect(act(0, 'werewolf_kill', 0)).rejects.toThrow(/cannot choose/);
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE role = 'Doctor'`);
+    await expect(act(2, 'doctor_heal', 1)).rejects.toThrow(/cannot do this/);
+    await expect(act(0, 'werewolf_kill', 2)).rejects.toThrow(/cannot choose/);
+  });
+
+  it('tells the Seer the truth, once per night', async () => {
+    await startNight(['Seer', 'Werewolf', 'Villager', 'Villager']);
+    expect(await act(0, 'seer_inspect', 1)).toMatchObject({ targetName: 'P1', isEvil: true });
+    await expect(act(0, 'seer_inspect', 2)).rejects.toThrow(/already used/);
+  });
+
+  it('follows the self-protect setting', async () => {
+    await startNight(['Doctor', 'Werewolf', 'Villager', 'Villager'], { allowSelfProtect: false });
+    await expect(act(0, 'doctor_heal', 0)).rejects.toThrow(/cannot choose/);
+    await t.asAdmin(`UPDATE rooms SET settings = '{}'`);
+    await expect(act(0, 'doctor_heal', 0)).resolves.toBeNull();
+  });
+
+  it('wakes the Dream Wolf once a Werewolf has died', async () => {
+    await startNight(['DreamWolf', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await expect(act(0, 'werewolf_kill', 2)).rejects.toThrow(/cannot do this/);
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE role = 'Werewolf'`);
+    await expect(act(0, 'werewolf_kill', 2)).resolves.toBeNull();
+  });
+});
+
+describe('resolve_night', () => {
+  it('waits for the pack, the Seer and the Doctor', async () => {
+    await startNight(['Werewolf', 'Seer', 'Doctor', 'Witch', 'Villager', 'Villager']);
+    await act(0, 'werewolf_kill', 4);
+    await act(1, 'seer_inspect', null);
+    await expect(as(HOST, 'resolve_night')).rejects.toThrow(/not finished/);
+    await act(2, 'doctor_heal', null);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+    expect(await getPlayer(4)).toMatchObject({ is_alive: false, is_revealed: true, death_reason: 'night_kill', death_round: 1 });
+  });
+
+  it('does not wait for the Sorceress, who has no action on screen yet', async () => {
+    await startNight(['Werewolf', 'Sorceress', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await act(0, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    expect((await getRoom()).status).toBe('dawn');
+  });
+
+  it('lets the Doctor save the target', async () => {
+    await startNight(['Werewolf', 'Doctor', 'Villager', 'Villager']);
+    await act(0, 'werewolf_kill', 2);
+    await act(1, 'doctor_heal', 2);
+    await as(HOST, 'resolve_night');
+    expect((await getPlayer(2)).is_alive).toBe(true);
+  });
+
+  it('lets the Witch use both potions, each once per game', async () => {
+    await startNight(['Werewolf', 'Witch', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await expect(act(1, 'witch_heal', 2)).rejects.toThrow(/cannot choose/);
+    await act(0, 'werewolf_kill', 2);
+    await act(1, 'witch_heal', 2);
+    await act(1, 'witch_kill', 3);
+    await as(HOST, 'resolve_night');
+    expect((await getPlayer(2)).is_alive).toBe(true);
+    expect(await getPlayer(3)).toMatchObject({ is_alive: false, death_reason: 'witch_poison' });
+    expect(await getPlayer(1)).toMatchObject({ witch_used_save: true, witch_used_kill: true });
+    await t.asAdmin(`UPDATE rooms SET status = 'night', round = 2`);
+    await expect(act(1, 'witch_kill', 2)).rejects.toThrow(/cannot do this/);
+  });
+
+  it('follows the majority of the pack', async () => {
+    await startNight(['Werewolf', 'Werewolf', 'Werewolf', ...Array<RoleId>(6).fill('Villager')]);
+    await act(0, 'werewolf_kill', 4);
+    await act(1, 'werewolf_kill', 5);
+    await act(2, 'werewolf_kill', 5);
+    await as(HOST, 'resolve_night');
+    expect((await getPlayer(4)).is_alive).toBe(true);
+    expect((await getPlayer(5)).is_alive).toBe(false);
+  });
+
+  it('counts only the current night', async () => {
+    await startNight(['Werewolf', ...Array<RoleId>(6).fill('Villager')]);
+    await act(0, 'werewolf_kill', 1);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const seat of [0, 2, 3, 4, 5, 6]) await vote(seat, null);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+    await act(0, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect(await getPlayer(2)).toMatchObject({ is_alive: false, death_round: 2 });
+  });
+
+  it('ends the game when the wolves reach parity', async () => {
+    await startNight(['Werewolf', 'Villager', 'Villager']);
+    await act(0, 'werewolf_kill', 1);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
+  });
+});
+
+describe('voting', () => {
+  async function toVoting(roles: RoleId[], settings: object = {}) {
+    await startNight(roles, settings);
+    await act(roles.indexOf('Werewolf'), 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+  }
+
+  it('executes the top suspect, and the village wins with the last wolf gone', async () => {
+    await toVoting(['Villager', 'Werewolf', 'Villager', 'Villager']);
+    await vote(0, 1);
+    await vote(1, 0);
+    await vote(2, 1);
+    await expect(as(HOST, 'resolve_voting')).rejects.toThrow(/not voted/);
+    await vote(3, 1);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+    expect(await getLogs()).toContain('⚖️ The village made its decision: P1 (Kurtadam) was executed!');
+  });
+
+  it('hides the role when the room is set to', async () => {
+    await toVoting(['Villager', 'Werewolf', 'Villager', 'Villager'], { revealRoleOnDeath: false });
+    for (const seat of [0, 1, 2, 3]) await vote(seat, 1);
+    await as(HOST, 'resolve_voting');
+    expect((await getPlayer(1)).is_revealed).toBe(false);
+    expect(await getLogs()).toContain('⚖️ The village made its decision: P1 was executed!');
+  });
+
+  it('executes nobody on a tie or when skips match the top count', async () => {
+    await toVoting(['Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await vote(0, 1);
+    await vote(1, 0);
+    await vote(2, 0);
+    await vote(3, 1);
+    await vote(4, 2);
+    await as(HOST, 'resolve_voting');
+    expect((await getLogs()).some(m => m.includes('tie'))).toBe(true);
+
+    await act(0, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    await vote(0, 1);
+    await vote(1, 1);
+    await vote(2, null);
+    await vote(3, null);
+    await vote(4, 0);
+    await as(HOST, 'resolve_voting');
+    expect((await getLogs()).some(m => m.includes('2 pass votes'))).toBe(true);
+    const dead = await t.select('SELECT 1 FROM players WHERE NOT is_alive');
+    expect(dead).toHaveLength(0);
+  });
+
+  it('counts one changeable vote per living player, only while voting', async () => {
+    await startNight(['Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await expect(vote(1, 0)).rejects.toThrow(/not open/);
+    await act(0, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    await expect(vote(4, 0)).rejects.toThrow(/Dead players/);
+    await expect(vote(1, 4)).rejects.toThrow(/cannot choose/);
+    await vote(1, 0);
+    await vote(1, 2);
+    expect(await t.select('SELECT target_id FROM votes')).toEqual([{ target_id: await idOf(2) }]);
+    await as(1, 'submit_vote', null, true);
+    expect(await t.select('SELECT 1 FROM votes')).toHaveLength(0);
+  });
+});
+
+describe('resolve_hunter_shot', () => {
+  it('gives a Hunter killed at night the last shot before a winner is decided', async () => {
+    await startNight(['Villager', 'Werewolf', 'Hunter']);
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect((await getRoom()).status).toBe('hunter_shot');
+    await expect(as(1, 'resolve_hunter_shot', await idOf(0))).rejects.toThrow(/Only the Hunter/);
+    await expect(as(HOST, 'resolve_hunter_shot', await idOf(1))).rejects.toThrow(/Only the Hunter/);
+    await as(2, 'resolve_hunter_shot', await idOf(1));
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'ended', winner: 'good' });
+    expect(room.settings.pendingHunter).toBeUndefined();
+  });
+
+  it('lets the host hold fire for an executed Hunter, then night falls', async () => {
+    await startNight(['Villager', 'Werewolf', 'Hunter', 'Villager', 'Villager']);
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const seat of [0, 1, 2, 3, 4]) await vote(seat, 2);
+    await as(HOST, 'resolve_voting');
+    expect((await getRoom()).settings.pendingHunter).toMatchObject({ returnTo: 'night', nextRound: 2 });
+    await as(HOST, 'resolve_hunter_shot', null);
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+  });
+});
+
+describe('lobby and membership', () => {
+  const lobby: RoleId[] = ['Werewolf', 'Villager', 'Villager'];
+
+  it('keeps host controls with the host, and in the lobby', async () => {
+    await openLobby(lobby);
+    const victim = await idOf(2);
+    await expect(as(1, 'kick_player', victim)).rejects.toThrow(/Only the host/);
+    await expect(as(1, 'update_settings', '{}')).rejects.toThrow(/Only the host/);
+    await as(HOST, 'update_settings', JSON.stringify({ anonymousVoting: true, pendingHunter: { hunterId: 'x' } }));
+    const { settings } = await getRoom();
+    expect(settings.anonymousVoting).toBe(true);
+    expect(settings.pendingHunter).toBeUndefined();
+    await as(HOST, 'start_game');
+    await expect(as(HOST, 'kick_player', victim)).rejects.toThrow(/in the lobby/);
+  });
+
+  it('refuses users who are not in the room', async () => {
+    await openLobby(lobby);
+    await expect(as(9, 'set_ready', true)).rejects.toThrow(/not in this room/);
+  });
+
+  it('hands over when the host leaves and deletes the room after the last player', async () => {
+    await openLobby(lobby);
+    await as(HOST, 'leave_room');
+    expect((await getPlayer(1)).is_host).toBe(true);
+    expect((await getRoom()).host_session_id).toBe(userId(2));
+    await as(1, 'leave_room');
+    await as(2, 'leave_room');
+    expect(await getRoom()).toBeUndefined();
+  });
+
+  it('lets another player take over only from a silent host', async () => {
+    await openLobby(lobby);
+    await t.asAdmin(`UPDATE players SET joined_at = now() - interval '1 hour'`);
+    await as(HOST, 'heartbeat');
+    expect(await as(1, 'claim_host')).toBe(false);
+    await t.asAdmin(`UPDATE private.player_heartbeats SET seen_at = now() - interval '1 minute'`);
+    expect(await as(1, 'claim_host')).toBe(true);
+    expect((await getPlayer(HOST)).is_host).toBe(false);
+    expect(await as(2, 'claim_host')).toBe(false);
+  });
+
+  it('resets only a finished game', async () => {
+    await startNight(lobby);
+    await as(HOST, 'reset_to_lobby');
+    expect((await getRoom()).status).toBe('night');
+    await act(0, 'werewolf_kill', 1);
+    await as(HOST, 'resolve_night');
+    await as(HOST, 'reset_to_lobby');
+    expect(await getRoom()).toMatchObject({ status: 'lobby', round: 1, winner: null });
+    expect(await getPlayer(1)).toMatchObject({ role: null, is_alive: true });
+  });
+});
+
+describe('send_chat_message', () => {
+  it('fills in the sender and keeps the ghost and wolf channels apart', async () => {
+    await startNight(['Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await as(1, 'send_chat_message', '  hello  ');
+    await as(0, 'send_chat_message', 'howl', 'Werewolf');
+    await expect(as(1, 'send_chat_message', 'psst', 'Werewolf')).rejects.toThrow(/this channel/);
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE name = 'P1'`);
+    await as(1, 'send_chat_message', 'boo');
+    const chat = await t.select(`SELECT sender_name, message, target_role FROM game_logs WHERE type = 'chat' ORDER BY created_at`);
+    expect(chat).toEqual([
+      { sender_name: 'P1', message: 'hello', target_role: null },
+      { sender_name: 'P0', message: 'howl', target_role: 'Werewolf' },
+      { sender_name: 'P1', message: 'boo', target_role: 'Ghost' }
+    ]);
+  });
+});
+
+describe('direct writes', () => {
+  it('have no effect on any game table', async () => {
+    await startNight(['Werewolf', 'Villager', 'Villager']);
+    const wolf = await idOf(0);
+    await t.db.query(`UPDATE players SET is_alive = false, session_id = 'x'`);
+    await t.db.query(`UPDATE rooms SET winner = 'evil'`);
+    await t.db.query('DELETE FROM players');
+    await t.db.query('DELETE FROM rooms');
+    expect(await getPlayer(0)).toMatchObject({ is_alive: true });
+    expect((await getRoom()).winner).toBeNull();
+    await expect(
+      t.db.query(`INSERT INTO night_actions (room_id, round, actor_id, action_type) VALUES ($1, 1, $2, 'werewolf_kill')`, [roomId, wolf])
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      t.db.query('INSERT INTO votes (room_id, round, voter_id) VALUES ($1, 1, $2)', [roomId, wolf])
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      t.db.query(`INSERT INTO game_logs (room_id, message) VALUES ($1, 'fake')`, [roomId])
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it('cannot reach the private helpers', async () => {
+    await expect(t.db.query(`SELECT private.kill_player($1, 'x')`, [userId(1)])).rejects.toThrow(/permission denied/);
+    await expect(t.db.query('SELECT * FROM private.roles')).rejects.toThrow(/permission denied/);
+  });
+});
