@@ -7,16 +7,17 @@ import DreamMathMinigame from '@/components/game/DreamMathMinigame';
 import TownChat from '@/components/game/TownChat';
 import { checkNightActionsStatus, isDreamWolfAwake } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
+import { NightActionType } from '@/types/game';
 
 /**
  * NightPhase Component
  * 
  * Orchestrates the secret night phase. Players with active night roles (Werewolf, Seer,
- * Doctor, Witch) perform their abilities or choose to pass/skip, while sleeping villagers
+ * Sorceress, Doctor, Witch) perform their abilities or choose to pass/skip, while sleeping villagers
  * play an interactive dream math minigame to stay engaged.
  * 
  * Features:
- * - Role-specific interactive action panels (Werewolf hunt, Seer inspect, Doctor heal, Witch poison/save).
+ * - Role-specific interactive action panels (Werewolf hunt, Seer and Sorceress inspect, Doctor heal, Witch poison/save).
  * - Optional skip/pass action option for all active roles.
  * - Dream math minigame fallback for inactive roles and sleeping villagers.
  * - Real-time action status tracking for the room host.
@@ -50,11 +51,32 @@ export default function NightPhase() {
     submitNightAction('werewolf_kill', targetId);
   };
 
-  // 2. Seer Inspection Action (once per night; the database returns what the Seer learns)
-  const seerResult = myAction?.action_type === 'seer_inspect' ? myAction.result : null;
-  const handleSeerTarget = (targetId: string) => {
+  // 2. Seer and Sorceress Inspection Action (once per night; the database returns what they learn)
+  const inspectionResult = myAction?.result;
+  const inspection = me.role === 'Seer' ? {
+    actionType: 'seer_inspect' as const,
+    title: t('night.seerTitle'),
+    prompt: t('night.seerTargetPrompt'),
+    subtitle: t('night.seerSubtitle'),
+    resultTitle: t('night.seerResultTitle'),
+    resultIs: t('night.seerResultIs'),
+    finding: t(inspectionResult?.isEvil ? 'roleReveal.evilBadge' : 'roleReveal.goodBadge'),
+    hint: t('night.seerHint'),
+    isAlert: Boolean(inspectionResult?.isEvil),
+  } : me.role === 'Sorceress' ? {
+    actionType: 'sorceress_inspect' as const,
+    title: t('night.sorceressTitle'),
+    prompt: t('night.sorceressTargetPrompt'),
+    subtitle: t('night.sorceressSubtitle'),
+    resultTitle: t('night.sorceressResultTitle'),
+    resultIs: null, // Part of the finding, because negation changes the word order in some languages
+    finding: t(inspectionResult?.isSeer ? 'night.sorceressFoundSeer' : 'night.sorceressNotSeer'),
+    hint: t('night.sorceressHint'),
+    isAlert: Boolean(inspectionResult?.isSeer),
+  } : null;
+  const handleInspectionTarget = (actionType: NightActionType, targetId: string) => {
     haptics.selection();
-    submitNightAction('seer_inspect', targetId);
+    submitNightAction(actionType, targetId);
   };
 
   // 3. Doctor Protection Action
@@ -196,19 +218,19 @@ export default function NightPhase() {
             <TownChat channel="werewolf" />
           </div>
         </div>
-      ) : me.role === 'Seer' ? (
-        // 🔮 Seer View
+      ) : inspection ? (
+        // 🔮 Seer and Sorceress View
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-indigo-400" />
-              <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{t('night.seerTitle')}</h3>
+              <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{inspection.title}</h3>
             </div>
-            <span className="text-xs text-indigo-400 font-mono">{t('night.seerTargetPrompt')}</span>
+            <span className="text-xs text-indigo-400 font-mono">{inspection.prompt}</span>
           </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            {t('night.seerSubtitle')}
+            {inspection.subtitle}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
@@ -217,7 +239,7 @@ export default function NightPhase() {
               return (
                 <button
                   key={p.id}
-                  onClick={() => handleSeerTarget(p.id)}
+                  onClick={() => handleInspectionTarget(inspection.actionType, p.id)}
                   disabled={Boolean(myAction)}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
@@ -236,16 +258,16 @@ export default function NightPhase() {
               );
             })}
 
-            {/* Seer Skip / Pass Card */}
+            {/* Inspection Skip / Pass Card */}
             <button
               type="button"
               onClick={() => {
                 haptics.tap();
-                submitNightAction('seer_inspect', null);
+                submitNightAction(inspection.actionType, null);
               }}
               disabled={Boolean(myAction)}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
-                myAction?.action_type === 'seer_inspect' && myAction?.target_id === null
+                myAction?.target_id === null
                   ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
                   : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
               }`}
@@ -263,15 +285,15 @@ export default function NightPhase() {
                 <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
                   {t('night.skipBadge')}
                 </span>
-                {myAction?.action_type === 'seer_inspect' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-400" />}
+                {myAction?.target_id === null && <Check className="w-4 h-4 text-amber-400" />}
               </div>
             </button>
           </div>
 
-          {seerResult && (
+          {inspectionResult && (
             <div
               className={`p-3.5 rounded-xl border mt-3 flex items-center gap-3 animate-slide-up ${
-                seerResult.isEvil
+                inspection.isAlert
                   ? 'bg-rose-950/30 border-rose-500/50 text-rose-200'
                   : 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
               }`}
@@ -279,19 +301,19 @@ export default function NightPhase() {
               <Sparkles className="w-5 h-5 flex-shrink-0" />
               <div>
                 <p className="font-gothic font-bold text-xs sm:text-sm">
-                  {seerResult.targetId ? (
+                  {inspectionResult.targetId ? (
                     <>
-                      <span>{t('night.seerResultTitle')}</span>{' '}
-                      <strong className="text-indigo-300">{seerResult.targetName}</strong>{' '}
-                      <span>{t('night.seerResultIs')}</span>{' '}
-                      <strong className="text-indigo-200">{t(seerResult.isEvil ? 'roleReveal.evilBadge' : 'roleReveal.goodBadge')}</strong>!
+                      <span>{inspection.resultTitle}</span>{' '}
+                      <strong className="text-indigo-300">{inspectionResult.targetName}</strong>{' '}
+                      {inspection.resultIs && <><span>{inspection.resultIs}</span>{' '}</>}
+                      <strong className="text-indigo-200">{inspection.finding}</strong>!
                     </>
                   ) : (
                     <span>{t('night.skipActionTitle')} ({t('night.passSkipped')})</span>
                   )}
                 </p>
                 <p className="text-[11px] opacity-75 mt-0.5">
-                  {t('night.seerHint')}
+                  {inspection.hint}
                 </p>
               </div>
             </div>
