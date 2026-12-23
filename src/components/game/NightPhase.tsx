@@ -360,7 +360,7 @@ export default function NightPhase() {
                       </span>
                       {isMe && (
                         <span className="text-[10px] text-sky-400 font-medium flex-shrink-0">
-                          ({t('lobby.you')})
+                          {t('lobby.you')}
                         </span>
                       )}
                     </div>

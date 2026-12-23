@@ -1,29 +1,49 @@
-# Deployment Guide
+# Deployment guide
 
-Pocket Werewolf is a static PWA built with Vite (`base: './'`) and deployed to GitHub Pages.
+Pocket Werewolf builds to static files, so any static host works. You also need a Supabase project for the rooms.
 
-## 1. Supabase Setup
+## 1. Set up Supabase
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Open the SQL Editor and execute `supabase/schema.sql` to create tables, indexes, RLS policies, and the `supabase_realtime` publication.
-3. Copy the Project URL and `anon` public key from **Project Settings -> API**.
+1. Create a project at [supabase.com](https://supabase.com/dashboard).
+2. Open the SQL Editor and run [`supabase/schema.sql`](../supabase/schema.sql). It creates the tables, policies, cleanup functions and Realtime publication, and is written to be run again after an update.
+3. Copy the project URL and the `anon` public key from the project's API settings.
 
-## 2. GitHub Pages CI/CD
+To require a password for creating rooms, set it in the SQL Editor:
 
-The workflow `.github/workflows/ci-cd.yml` runs on pushes to `main`:
+```sql
+UPDATE public.app_settings SET value = 'your-password' WHERE key = 'admin_password';
+```
 
-1. Runs `npm ci`, `npm test`, and `npm run build`.
-2. Injects repository secrets `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` during build.
-3. Publishes `dist/` to GitHub Pages.
+The app enforces this password, not the database. See the [known limits](../SECURITY.md#known-limits).
 
-Configure both secrets under **Settings -> Secrets and variables -> Actions** in your GitHub repository.
+## 2. Choose a host
 
-## 3. Manual Build
+### GitHub Pages
+
+1. Fork the repository.
+2. In **Settings > Pages**, set the source to **GitHub Actions**.
+3. In **Settings > Secrets and variables > Actions**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+4. Push to `main`. [`ci-cd.yml`](../.github/workflows/ci-cd.yml) lints, typechecks, tests and builds the app, then publishes `dist/`.
+
+### Vercel
+
+1. Import the repository. [`vercel.json`](../vercel.json) already sets the build command, output folder and cache headers.
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables.
+3. Deploy.
+
+### Any other static host
 
 ```bash
 npm ci
-npm test
 npm run build
 ```
 
-Serve `dist/` from any static host. Users can also override Supabase credentials at runtime from the in-app Settings modal (`localStorage` keys `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`).
+Upload `dist/`. Asset paths are relative, so the app also works from a subfolder.
+
+## 3. Point link previews at your copy
+
+Social previews need absolute addresses. In a fork, replace `https://atacanymc.com.tr/pocket-werewolf/` with your own address in `index.html`, `public/robots.txt`, `public/sitemap.xml` and both copies of `security.txt` under `public/`.
+
+## Changing credentials without a rebuild
+
+The values above end up in the public JavaScript bundle, which is normal for an anon key. Anyone can also override them in the app's Settings. The override is kept in that browser's `localStorage` as `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`, and **Copy Setup Link** in Settings creates a link that sets up a friend's browser the same way.

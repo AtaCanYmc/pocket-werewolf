@@ -4,7 +4,7 @@
 
 Pocket Werewolf is a React 19 / Vite 8 / TypeScript PWA for real-time Werewolf/Mafia games. Supabase PostgreSQL and Realtime are the backend; there is no custom application server.
 
-The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> GameProvider -> App`, declared in `src/main.tsx`. `src/App.tsx` chooses the active phase component directly from `room.status`: `lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, or `ended`.
+The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> GameProvider -> App`, declared in `src/main.tsx`. `src/App.tsx` chooses the active phase component directly from `room.status`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
 
 `src/context/GameContext.tsx` is the application state facade. It composes:
 
@@ -49,7 +49,7 @@ Player identity is the localStorage value `PW_SESSION_ID`. Reconnecting players 
 
 The realtime channel is `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms`, `players`, `night_actions`, `votes`, and `game_logs`. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
 
-Apply database changes through `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). The schema scripts are not fully idempotent because policies use plain `CREATE POLICY`. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
+Apply database changes through `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). The schema is written to be re-run: policies are dropped and recreated. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
 
 RLS in the current schema permits anonymous reads and writes. Never treat client-side role or host checks as security boundaries.
 

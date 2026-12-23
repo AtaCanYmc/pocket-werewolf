@@ -11,8 +11,8 @@
   - Open Source Community
 
 /* SITE */
-  Last update: 2026-08-30
+  Last update: 2026-12-24
   Standards: HTML5, CSS3, ES2024, Web Audio API, PWA, WebSockets
-  Components: React 19, TypeScript, Vite 6, Tailwind CSS, Lucide Icons, Canvas Confetti
+  Components: React 19, TypeScript, Vite 8, Tailwind CSS, Lucide Icons, Canvas Confetti
   Architecture: Serverless Realtime PWA (PostgreSQL + Supabase Channels)
   Software: VS Code / WebStorm, Antigravity AI

@@ -21,6 +21,13 @@ const RoleGuideModal = lazy(() => import('@/components/modals/RoleGuideModal'));
 const PwaGuideModal = lazy(() => import('@/components/modals/PwaGuideModal'));
 const ShareModal = lazy(() => import('@/components/modals/ShareModal'));
 
+const REPO_URL = 'https://github.com/AtaCanYmc/pocket-werewolf';
+const FOOTER_LINKS = [
+  { href: REPO_URL, label: 'landing.sourceLink' },
+  { href: 'https://youtu.be/p_DoCfhigFc', label: 'landing.videoLink' },
+  { href: `${REPO_URL}/issues`, label: 'landing.issueLink' },
+];
+
 export default function App() {
   const { room, error } = useGame();
   const { t } = useTranslation();
@@ -91,8 +98,23 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full py-3 sm:py-4 text-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-500 border-t border-surface-border">
-        <p>{t('app.footer')}</p>
+      <footer className="w-full border-t border-surface-border px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
+          <p className="text-center">{t('app.footer')}</p>
+          <nav className="flex flex-wrap justify-center gap-x-5">
+            {FOOTER_LINKS.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="touch-target inline-flex items-center justify-center hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4"
+              >
+                {t(label)}
+              </a>
+            ))}
+          </nav>
+        </div>
       </footer>
 
       {/* Modals wrapped in Suspense */}

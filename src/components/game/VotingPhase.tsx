@@ -185,7 +185,7 @@ export default function VotingPhase() {
                     </span>
                     {isMe && (
                       <span className="text-[10px] text-indigo-400 font-medium flex-shrink-0">
-                        ({t('lobby.you')})
+                        {t('lobby.you')}
                       </span>
                     )}
                   </div>

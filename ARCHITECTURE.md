@@ -30,7 +30,7 @@ Game rules live in `src/services/` (`gameEngine.ts` is the barrel re-export):
 
 A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime:
 
-![Pocket Werewolf Game Phase State Machine](docs/diagrams/game-phase-state-machine.svg)
+![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until a side wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
 
 ---
 

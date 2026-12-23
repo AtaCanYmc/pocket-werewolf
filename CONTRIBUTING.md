@@ -61,12 +61,12 @@ The application starts locally at `http://localhost:5173`.
 Pocket Werewolf is a serverless Progressive Web Application (PWA).
 
 - **Frontend:** React 19 and Vite 8
-- **Language:** TypeScript 7 with strict type checking
+- **Language:** TypeScript 6 with strict type checking
 - **Styling:** Tailwind CSS 3 with CSS custom properties for theme resolution
-- **Backend and Realtime:** Supabase (PostgreSQL with Row Level Security and Realtime Channels)
+- **Backend and Realtime:** Supabase (PostgreSQL and Realtime)
 - **Audio:** Web Audio API procedural synthesis with zero external MP3 assets
 
-Refer to [`ARCHITECTURE.md`](./ARCHITECTURE.md) for detailed sequence diagrams and database specifications.
+Refer to [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the phase diagram and database tables.
 
 ## Branching and Workflow
 
@@ -101,13 +101,12 @@ Format: `<type>(<scope>): <subject>`
 
 ## Verification Requirements
 
-Every pull request must pass the local test suite and production build pipeline with zero TypeScript errors:
+CI runs these checks on every pull request. Run them locally first, or use `make verify` to run them all:
 
 ```bash
-# Run unit tests
+npm run lint
+npm run typecheck:tests
 npm test
-
-# Run strict TypeScript check and production packaging
 npm run build
 ```
 
@@ -123,10 +122,11 @@ npm run build
 
 1. Add the role identifier to `RoleId` in [`src/types/game.ts`](./src/types/game.ts).
 2. Register role configuration and team alignment in [`src/config/roles.ts`](./src/config/roles.ts).
-3. Place vector illustration assets in `public/assets/roles/`.
-4. Implement night action logic in [`src/services/nightService.ts`](./src/services/nightService.ts) and win conditions in [`src/services/winCondition.ts`](./src/services/winCondition.ts).
-5. Add corresponding phase UI components in [`src/components/game/`](./src/components/game/).
-6. Add unit tests under [`tests/services/`](./tests/services/).
+3. Add WebP artwork to `public/assets/roles/` (see [Images](./docs/DEVELOPMENT.md#images)).
+4. Add the role's name and description to all four languages in [`src/i18n/translations.ts`](./src/i18n/translations.ts).
+5. Implement night action logic in [`src/services/nightService.ts`](./src/services/nightService.ts) and win conditions in [`src/services/winCondition.ts`](./src/services/winCondition.ts).
+6. Add corresponding phase UI components in [`src/components/game/`](./src/components/game/).
+7. Add unit tests under [`tests/services/`](./tests/services/).
 
 ## License Terms
 
