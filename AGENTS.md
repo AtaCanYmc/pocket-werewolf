@@ -18,7 +18,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 
 ## Architecture
 
-- `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, `ended`).
+- `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
 - `GameContext` composes three hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
 - The room host is authoritative for phase control. The phase handlers in `usePhaseActions` (`startGame`, the `advanceTo*` transitions, `resolveNight`, `resolveVoting`, `resetToLobby`) return early unless `isHost`. Don't move this logic into a backend.
 - Game rules live in `src/services/*`; `gameEngine.ts` is a barrel re-export. Services call Supabase directly and early-return or throw when `getSupabase()` is `null`.
@@ -27,7 +27,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 
 ## Supabase and data
 
-- No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). Re-running is not fully idempotent (policies use plain `CREATE POLICY`).
+- No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run (policies are dropped and recreated).
 - `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
 - RLS policies allow all anon reads/writes and there is no auth. Client-side checks are not security boundaries.
@@ -42,4 +42,4 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 - `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.
 - Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) plus CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`, default dark). Preserve safe-area classes and `.touch-target` (44px) for mobile controls.
 - Conventional Commits drive release-please. Don't manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.
-- Prose docs drift: `ARCHITECTURE.md` says React 18/Vite 5, and README/`docs/ROLES.md` list a Mason role that is not in `RoleId`. Trust `package.json`, `src/types/game.ts`, and `src/config/roles.ts` over prose.
+- When prose docs disagree with the code, trust `package.json`, `src/types/game.ts`, and `src/config/roles.ts` over prose.

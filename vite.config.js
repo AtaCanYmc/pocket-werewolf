@@ -15,7 +15,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'icons/*.png', 'assets/roles/*.png'],
+      includeAssets: ['favicon.ico', 'icons/*.png', 'assets/roles/*.webp'],
       manifest: {
         name: 'Pocket Werewolf',
         short_name: 'Pocket Werewolf',

@@ -20,7 +20,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
 
 ## Architecture
 
-- `src/main.tsx` nests the providers Theme → Language → Toast → Game. `src/App.tsx` picks the screen only from `room.status` (`lobby`, `role_reveal`, `night`, `dawn`, `day`, `voting`, `ended`).
+- `src/main.tsx` nests the providers Theme → Language → Toast → Game. `src/App.tsx` picks the screen only from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
 - `src/context/GameContext.tsx` is the state facade. It composes three hooks:
   - `useRealtimeRoom`: Supabase `postgres_changes` subscriptions on `rooms`, `players`, `night_actions`, `votes` and `game_logs` (channel `room_realtime:<room-id>`), presence, and a 3-second polling and visibility fallback.
   - `useRoomActions`: room creation, joining and the lobby.
@@ -32,7 +32,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
 
 ## Supabase and data
 
-- Schema changes go in `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). Re-running it is not fully idempotent, because policies use plain `CREATE POLICY`.
+- Schema changes go in `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run: policies are dropped and recreated.
 - `supabase/seed.sql` adds room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (copy `.env.example` to `.env`). The Settings modal can override them through localStorage keys `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`, then reloads the page.
 - There is no auth, and RLS allows all anonymous reads and writes, so client-side checks are not a security boundary.
@@ -43,10 +43,10 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
 - Adding a role:
   1. Add the ID to `RoleId` in `src/types/game.ts`.
   2. Add the role to `ROLES` in `src/config/roles.ts`. Role names and descriptions there are hardcoded Turkish, not i18n.
-  3. Put its art under `public/assets/roles/`.
+  3. Put its art under `public/assets/roles/` as WebP (see `docs/DEVELOPMENT.md`); the service worker precaches all of it.
   4. Write its logic in `src/services/` and add tests.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Turkish is the default language; a missing key falls back to English.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.
 - Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) and CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`) and on by default. Keep the safe-area classes and the `.touch-target` class (44px) on mobile controls.
 - Conventional Commits drive release-please. Don't edit the `package.json` version, `CHANGELOG.md` or `.release-please-manifest.json` by hand.
-- When prose docs disagree with the code, trust `package.json`, `src/types/game.ts` and `src/config/roles.ts`. For example, README and `docs/ROLES.md` list a Mason role that `RoleId` doesn't have.
+- When prose docs disagree with the code, trust `package.json`, `src/types/game.ts` and `src/config/roles.ts`.

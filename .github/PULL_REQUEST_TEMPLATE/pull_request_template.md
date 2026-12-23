@@ -23,6 +23,8 @@
 
 ```bash
 # Verification commands executed locally:
+npm run lint
+npm run typecheck:tests
 npm test
 npm run build
 ```

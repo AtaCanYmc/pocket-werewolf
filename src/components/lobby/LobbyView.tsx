@@ -153,7 +153,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                           <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {p.name}
                           </span>
-                          {isMe && <span className="text-[10px] text-indigo-400 font-medium flex-shrink-0">({t('lobby.you')})</span>}
+                          {isMe && <span className="text-[10px] text-indigo-400 font-medium flex-shrink-0">{t('lobby.you')}</span>}
                           {p.is_host && (
                             <span title={t('lobby.host')} className="flex-shrink-0">
                               <Crown className="w-3.5 h-3.5 text-amber-400" />

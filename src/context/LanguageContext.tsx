@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import { translations, SUPPORTED_LANGUAGES, TranslationTree } from '@/i18n/translations';
 import { LanguageCode, LanguageMeta } from '@/types/game';
 
@@ -27,6 +27,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   };
 
   const [language, setLanguageState] = useState<LanguageCode>(getInitialLanguage);
+
+  // Screen readers and browser translation rely on the document language
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const setLanguage = (langCode: LanguageCode) => {
     if (['en', 'tr', 'fr', 'de'].includes(langCode)) {
