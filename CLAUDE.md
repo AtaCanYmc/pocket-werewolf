@@ -25,7 +25,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
   - `useRealtimeRoom`: Supabase `postgres_changes` subscriptions on `rooms`, `players`, `night_actions`, `votes` and `game_logs` (channel `room_realtime:<room-id>`), presence, and a 3-second polling and visibility fallback.
   - `useRoomActions`: room creation, joining and the lobby.
   - `usePhaseActions`: phase transitions and in-game actions.
-- The room host's client is the authority: phase handlers in `usePhaseActions` return early unless `isHost`. Keep this logic on the client; don't move it into a backend, and don't add a second realtime transport.
+- The room host's client is the authority: phase handlers in `usePhaseActions` return early unless `isHost`. Game logic is moving into Postgres functions in `supabase/schema.sql`, one roadmap item at a time (see `ROADMAP.md`). Don't add a separate game server or a second realtime transport.
 - Game rules live in `src/services/*`; `gameEngine.ts` is a barrel that re-exports them. Services call Supabase directly and return early or throw when `getSupabase()` is `null`.
 - Keep the pure helpers free of side effects (`checkWinCondition`, `calculateNightCasualties`, `checkNightActionsStatus`, `calculateVoteTally`, `shuffleDeck`). The tests in `tests/services/` cover them without Supabase.
 - Imports use the `@/` alias for `src/`, set in `vite.config.js`, `vitest.config.ts` and `tsconfig.json`.
@@ -35,8 +35,8 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
 - Schema changes go in `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run: policies are dropped and recreated.
 - `supabase/seed.sql` adds room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (copy `.env.example` to `.env`). The Settings modal can override them through localStorage keys `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`, then reloads the page.
-- There is no auth, and RLS allows anonymous reads and most writes, so client-side checks are not a security boundary. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. `tests/supabase/` runs the schema in PGlite to check this.
-- A player's identity is localStorage `PW_SESSION_ID`; on reconnect, existing players are matched by `session_id`.
+- Players sign in with Supabase Anonymous Auth, but RLS still allows anonymous reads and most writes, so client-side checks are not a security boundary. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. `tests/supabase/` runs the schema in PGlite to check this.
+- A player's identity is their `auth.uid()`, stored in `players.session_id`. The database sets it, and `join_room` matches returning players by it.
 
 ## Conventions
 

@@ -332,7 +332,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 className={`p-2.5 rounded-xl border text-xs flex items-center gap-2 ${
                   testResult.ok
                     ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
-                    : testResult.schemaMissing
+                    : testResult.schemaMissing || testResult.anonymousSignInOff
                     ? 'bg-amber-950/30 border-amber-500/30 text-amber-300'
                     : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
                 }`}
@@ -342,10 +342,10 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                     <span>{t('modals.testSuccess', { ms: testResult.latencyMs })}</span>
                   </>
-                ) : testResult.schemaMissing ? (
+                ) : testResult.schemaMissing || testResult.anonymousSignInOff ? (
                   <>
                     <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                    <span>{t('modals.testSchemaMissing')}</span>
+                    <span>{t(testResult.schemaMissing ? 'modals.testSchemaMissing' : 'modals.testAnonymousOff')}</span>
                   </>
                 ) : (
                   <>

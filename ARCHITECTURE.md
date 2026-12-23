@@ -39,14 +39,14 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
 1. `public.rooms`:
    - `id (UUID)`: Primary key.
    - `code (VARCHAR 8)`: Unique 4-character room code.
-   - `host_session_id (TEXT)`: Session ID of the room host.
+   - `host_session_id (TEXT)`: Supabase user ID of the room host.
    - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
    - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, phase durations, and `pendingHunter`.
    - `winner (VARCHAR 32)`: `good`, `evil`, `draw`, or `null`.
 2. `public.players`:
-   - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and browser `localStorage` (`PW_SESSION_ID`) identity.
+   - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`.
    - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`).
    - `team (VARCHAR 20)`: `good` or `evil`.

@@ -109,8 +109,8 @@ export function getSupabase(): SupabaseClient | null {
   if (!supabaseInstance) {
     supabaseInstance = createClient(url, key, {
       auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+        persistSession: true,
+        autoRefreshToken: true,
       },
       realtime: {
         params: {
@@ -123,10 +123,42 @@ export function getSupabase(): SupabaseClient | null {
   return supabaseInstance;
 }
 
+/**
+ * Signs the browser in anonymously unless it already has a stored session.
+ * The resulting user ID is the player's identity across reloads.
+ */
+export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return;
+
+  const { error } = await supabase.auth.signInAnonymously();
+  if (!error) return;
+  if (error.code === 'anonymous_provider_disabled') {
+    throw new Error('Anonymous sign-ins are off in your Supabase project. Turn them on in the Authentication settings.');
+  }
+  throw error;
+}
+
+/**
+ * Reads the project's public auth settings. Unknown counts as enabled, so a
+ * failed lookup never blocks an otherwise working connection.
+ */
+async function isAnonymousSignInEnabled(url: string, key: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${url.replace(/\/+$/, '')}/auth/v1/settings`, { headers: { apikey: key } });
+    if (!res.ok) return true;
+    const settings = await res.json() as { external?: { anonymous_users?: boolean } };
+    return settings.external?.anonymous_users !== false;
+  } catch {
+    return true;
+  }
+}
+
 export interface SupabaseTestResult {
   ok: boolean;
   latencyMs: number;
   schemaMissing?: boolean;
+  anonymousSignInOff?: boolean;
   error?: string;
 }
 
@@ -169,6 +201,9 @@ export async function testSupabaseConnection(url: string, key: string): Promise<
         msg.includes('does not exist') ||
         msg.includes('Could not find the table');
       return { ok: false, latencyMs, schemaMissing, error: msg };
+    }
+    if (!(await isAnonymousSignInEnabled(cleanUrl, cleanKey))) {
+      return { ok: false, latencyMs, anonymousSignInOff: true };
     }
     return { ok: true, latencyMs };
   } catch (err: unknown) {

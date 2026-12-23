@@ -76,7 +76,7 @@ All state-mutating RPCs validate `auth.uid()`, room membership, current phase, a
 
 ### First Sprint Checklist (v2.9.0 Security Hardening)
 
-- [ ] `SEC-001`: Enable Supabase Anonymous Authentication (`auth.uid()` identity preserving zero-signup join flow)
+- [x] `SEC-001`: Enable Supabase Anonymous Authentication (`auth.uid()` identity preserving zero-signup join flow)
 - [ ] `SEC-002`: Remove permissive public `USING (true)` RLS policies and enforce deny-by-default rules
 - [ ] `SEC-003`: Create `player_secrets` table and isolate secret role fields from public player reads
 - [ ] `SEC-004`: Enforce private Realtime channel authorization
