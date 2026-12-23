@@ -288,9 +288,12 @@ GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO service_role;
 -- players. Each call is one transaction, so a failure leaves nothing behind.
 -- ==============================================================================
 
+-- Earlier versions took the session ID from the client, which allowed impersonation.
+DROP FUNCTION IF EXISTS public.create_room(text, text, text, jsonb, jsonb, text);
+DROP FUNCTION IF EXISTS public.join_room(text, text, text, text);
+
 -- Creates a room with its host player, enforcing the admin password.
 CREATE OR REPLACE FUNCTION public.create_room(
-    p_session_id text,
     p_name text,
     p_avatar text,
     p_deck jsonb,
@@ -300,12 +303,17 @@ CREATE OR REPLACE FUNCTION public.create_room(
 RETURNS jsonb AS $$
 DECLARE
     -- 32 characters, so "byte % 32" is unbiased. I, O, 0 and 1 are left out.
+    caller_id constant text := auth.uid()::text;
     alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     random_bytes bytea;
     new_code text;
     new_room public.rooms;
     new_player public.players;
 BEGIN
+    IF caller_id IS NULL THEN
+        RAISE EXCEPTION 'You must be signed in to create a room.';
+    END IF;
+
     IF NOT public.verify_admin_password(p_admin_password) THEN
         RAISE EXCEPTION 'Incorrect admin password. Room creation is restricted.';
     END IF;
@@ -319,7 +327,7 @@ BEGIN
         FROM generate_series(0, 3) AS i;
 
         INSERT INTO public.rooms (code, host_session_id, deck, settings)
-        VALUES (new_code, p_session_id, p_deck, p_settings)
+        VALUES (new_code, caller_id, p_deck, p_settings)
         ON CONFLICT (code) DO NOTHING
         RETURNING * INTO new_room;
 
@@ -331,7 +339,7 @@ BEGIN
     END IF;
 
     INSERT INTO public.players (room_id, session_id, name, avatar, is_host, is_ready)
-    VALUES (new_room.id, p_session_id, p_name, p_avatar, true, true)
+    VALUES (new_room.id, caller_id, p_name, p_avatar, true, true)
     RETURNING * INTO new_player;
 
     RETURN jsonb_build_object('room', to_jsonb(new_room), 'player', to_jsonb(new_player));
@@ -342,15 +350,19 @@ SET search_path = public, pg_temp;
 -- Adds a player to a lobby, or reconnects a player who is already in the room.
 CREATE OR REPLACE FUNCTION public.join_room(
     p_code text,
-    p_session_id text,
     p_name text,
     p_avatar text
 )
 RETURNS jsonb AS $$
 DECLARE
+    caller_id constant text := auth.uid()::text;
     found_room public.rooms;
     found_player public.players;
 BEGIN
+    IF caller_id IS NULL THEN
+        RAISE EXCEPTION 'You must be signed in to join a room.';
+    END IF;
+
     -- The row lock serializes joins, so one session cannot join twice at once.
     SELECT * INTO found_room FROM public.rooms
     WHERE code = upper(trim(p_code))
@@ -361,14 +373,14 @@ BEGIN
     END IF;
 
     SELECT * INTO found_player FROM public.players
-    WHERE room_id = found_room.id AND session_id = p_session_id
+    WHERE room_id = found_room.id AND session_id = caller_id
     ORDER BY joined_at
     LIMIT 1;
 
     IF found_room.status = 'lobby' THEN
         IF found_player.id IS NULL THEN
             INSERT INTO public.players (room_id, session_id, name, avatar)
-            VALUES (found_room.id, p_session_id, p_name, p_avatar)
+            VALUES (found_room.id, caller_id, p_name, p_avatar)
             RETURNING * INTO found_player;
         ELSE
             UPDATE public.players SET name = p_name, avatar = p_avatar
@@ -384,8 +396,10 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
-GRANT EXECUTE ON FUNCTION public.create_room(text, text, text, jsonb, jsonb, text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.join_room(text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text) TO authenticated;
 
 -- Make the API pick up the new functions without a restart
 NOTIFY pgrst, 'reload schema';

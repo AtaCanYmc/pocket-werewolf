@@ -16,19 +16,6 @@ export function generateRandomName(): string {
   return `${adj}${noun}${num}`;
 }
 
-export function getSessionId(): string {
-  let sessionId = localStorage.getItem('PW_SESSION_ID');
-  if (!sessionId) {
-    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-      sessionId = 'sess_' + crypto.randomUUID().replace(/-/g, '') + Date.now().toString(36);
-    } else {
-      sessionId = 'sess_' + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
-    }
-    localStorage.setItem('PW_SESSION_ID', sessionId);
-  }
-  return sessionId;
-}
-
 export function getStoredProfile(): UserProfile {
   const name = localStorage.getItem('PW_PLAYER_NAME') || generateRandomName();
   const avatar = localStorage.getItem('PW_PLAYER_AVATAR') || AVATARS[Math.floor(Math.random() * AVATARS.length)];
