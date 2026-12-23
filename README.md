@@ -89,7 +89,7 @@ Whenever someone creates or joins a room, the app deletes lobbies older than 6 h
 <summary><b>Can I stop strangers from creating rooms in my copy?</b></summary>
 <br>
 
-Set an admin password in the `app_settings` table of your Supabase project. The app then asks for it before creating a room. This is a check in the app, not a database rule, so it deters casual visitors only.
+Set an admin password in the `app_settings` table of your Supabase project. The app then asks for it before creating a room, and the database rejects a room without it.
 </details>
 
 ## Documentation

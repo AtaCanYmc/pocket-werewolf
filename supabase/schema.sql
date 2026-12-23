@@ -107,8 +107,8 @@ ALTER TABLE public.game_logs ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Allow public read on rooms" ON public.rooms;
 CREATE POLICY "Allow public read on rooms" ON public.rooms FOR SELECT USING (true);
+-- No INSERT policy: rows are created only by create_room() and join_room().
 DROP POLICY IF EXISTS "Allow public insert on rooms" ON public.rooms;
-CREATE POLICY "Allow public insert on rooms" ON public.rooms FOR INSERT WITH CHECK (true);
 DROP POLICY IF EXISTS "Allow public update on rooms" ON public.rooms;
 CREATE POLICY "Allow public update on rooms" ON public.rooms FOR UPDATE USING (true);
 DROP POLICY IF EXISTS "Allow public delete on rooms" ON public.rooms;
@@ -116,8 +116,8 @@ CREATE POLICY "Allow public delete on rooms" ON public.rooms FOR DELETE USING (t
 
 DROP POLICY IF EXISTS "Allow public read on players" ON public.players;
 CREATE POLICY "Allow public read on players" ON public.players FOR SELECT USING (true);
+-- No INSERT policy: rows are created only by create_room() and join_room().
 DROP POLICY IF EXISTS "Allow public insert on players" ON public.players;
-CREATE POLICY "Allow public insert on players" ON public.players FOR INSERT WITH CHECK (true);
 DROP POLICY IF EXISTS "Allow public update on players" ON public.players;
 CREATE POLICY "Allow public update on players" ON public.players FOR UPDATE USING (true);
 DROP POLICY IF EXISTS "Allow public delete on players" ON public.players;
@@ -277,8 +277,117 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
--- Grant execution to anon and authenticated roles
+-- Clients may ask whether a password is needed; only create_room() may check one.
 GRANT EXECUTE ON FUNCTION public.is_admin_password_required() TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.verify_admin_password(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO service_role;
+
+-- ==============================================================================
+-- 7. Room Creation and Joining
+-- SECURITY DEFINER functions are the only way for clients to insert rooms and
+-- players. Each call is one transaction, so a failure leaves nothing behind.
+-- ==============================================================================
+
+-- Creates a room with its host player, enforcing the admin password.
+CREATE OR REPLACE FUNCTION public.create_room(
+    p_session_id text,
+    p_name text,
+    p_avatar text,
+    p_deck jsonb,
+    p_settings jsonb,
+    p_admin_password text DEFAULT NULL
+)
+RETURNS jsonb AS $$
+DECLARE
+    -- 32 characters, so "byte % 32" is unbiased. I, O, 0 and 1 are left out.
+    alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    random_bytes bytea;
+    new_code text;
+    new_room public.rooms;
+    new_player public.players;
+BEGIN
+    IF NOT public.verify_admin_password(p_admin_password) THEN
+        RAISE EXCEPTION 'Incorrect admin password. Room creation is restricted.';
+    END IF;
+
+    -- Retry when the generated code is already taken.
+    FOR attempt IN 1..10 LOOP
+        -- The first 4 bytes of a v4 UUID are cryptographically random.
+        random_bytes := uuid_send(gen_random_uuid());
+        SELECT string_agg(substr(alphabet, get_byte(random_bytes, i) % 32 + 1, 1), '')
+        INTO new_code
+        FROM generate_series(0, 3) AS i;
+
+        INSERT INTO public.rooms (code, host_session_id, deck, settings)
+        VALUES (new_code, p_session_id, p_deck, p_settings)
+        ON CONFLICT (code) DO NOTHING
+        RETURNING * INTO new_room;
+
+        EXIT WHEN new_room.id IS NOT NULL;
+    END LOOP;
+
+    IF new_room.id IS NULL THEN
+        RAISE EXCEPTION 'Could not generate a unique room code. Please try again.';
+    END IF;
+
+    INSERT INTO public.players (room_id, session_id, name, avatar, is_host, is_ready)
+    VALUES (new_room.id, p_session_id, p_name, p_avatar, true, true)
+    RETURNING * INTO new_player;
+
+    RETURN jsonb_build_object('room', to_jsonb(new_room), 'player', to_jsonb(new_player));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+-- Adds a player to a lobby, or reconnects a player who is already in the room.
+CREATE OR REPLACE FUNCTION public.join_room(
+    p_code text,
+    p_session_id text,
+    p_name text,
+    p_avatar text
+)
+RETURNS jsonb AS $$
+DECLARE
+    found_room public.rooms;
+    found_player public.players;
+BEGIN
+    -- The row lock serializes joins, so one session cannot join twice at once.
+    SELECT * INTO found_room FROM public.rooms
+    WHERE code = upper(trim(p_code))
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Room not found. Please verify the room code.';
+    END IF;
+
+    SELECT * INTO found_player FROM public.players
+    WHERE room_id = found_room.id AND session_id = p_session_id
+    ORDER BY joined_at
+    LIMIT 1;
+
+    IF found_room.status = 'lobby' THEN
+        IF found_player.id IS NULL THEN
+            INSERT INTO public.players (room_id, session_id, name, avatar)
+            VALUES (found_room.id, p_session_id, p_name, p_avatar)
+            RETURNING * INTO found_player;
+        ELSE
+            UPDATE public.players SET name = p_name, avatar = p_avatar
+            WHERE id = found_player.id
+            RETURNING * INTO found_player;
+        END IF;
+    ELSIF found_player.id IS NULL THEN
+        RAISE EXCEPTION 'Game is already in progress!';
+    END IF;
+
+    RETURN jsonb_build_object('room', to_jsonb(found_room), 'player', to_jsonb(found_player));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+GRANT EXECUTE ON FUNCTION public.create_room(text, text, text, jsonb, jsonb, text) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text) TO anon, authenticated, service_role;
+
+-- Make the API pick up the new functions without a restart
+NOTIFY pgrst, 'reload schema';
 
 

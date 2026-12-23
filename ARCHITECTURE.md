@@ -16,13 +16,13 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 Game rules live in `src/services/` (`gameEngine.ts` is the barrel re-export):
 
-- `roomService.ts`: Room codes, Fisher-Yates `shuffleDeck`, room creation/join, role assignment, and stale room cleanup.
+- `roomService.ts`: Room creation and joining through the `create_room` and `join_room` RPCs, Fisher-Yates `shuffleDeck`, role assignment, and stale room cleanup.
 - `nightService.ts`: Night action submission, `isDreamWolfAwake`, `checkNightActionsStatus`, `calculateNightCasualties`, Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`), and `resolveNightPhase`.
 - `voteService.ts`: Vote submission/retraction, `calculateVoteTally`, and `resolveVotingPhase`.
 - `hunterService.ts`: `findDyingHunter` and `resolveHunterShot` for the `hunter_shot` interrupt phase.
 - `winCondition.ts`: Pure `checkWinCondition` evaluation (`good`, `evil`, `draw`, or `null`).
 - `chatService.ts`: Town, Ghost (`target_role: 'Ghost'`), and Werewolf (`target_role: 'Werewolf'`) chat persistence.
-- `adminService.ts`: Optional admin password verification via Supabase RPC.
+- `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
 ---
 

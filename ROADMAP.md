@@ -80,14 +80,14 @@ All state-mutating RPCs validate `auth.uid()`, room membership, current phase, a
 - [ ] `SEC-002`: Remove permissive public `USING (true)` RLS policies and enforce deny-by-default rules
 - [ ] `SEC-003`: Create `player_secrets` table and isolate secret role fields from public player reads
 - [ ] `SEC-004`: Enforce private Realtime channel authorization
-- [ ] `SEC-005`: Implement atomic `create_room` RPC
-- [ ] `SEC-006`: Implement atomic `join_room` RPC
+- [x] `SEC-005`: Implement atomic `create_room` RPC
+- [x] `SEC-006`: Implement atomic `join_room` RPC
 - [ ] `SEC-007`: Move role shuffling and assignment to server-side cryptographic randomness
 - [ ] `SEC-008`: Enforce server-side authorization and phase/alive checks for night actions
 - [ ] `SEC-009`: Enforce server-side authorization and duplicate/dead-voter checks for voting
 - [ ] `SEC-010`: Enforce backend host authorization for phase control and room management
 - [ ] `SEC-011`: Add rate limiting and abuse protection on room creation and actions
-- [ ] `SEC-012`: Move admin and room password verification from client code to backend RPCs
+- [x] `SEC-012`: Move admin password verification from client code to the `create_room` RPC (room passwords arrive with private rooms in v3.1.0)
 - [ ] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`)
 - [ ] `SEC-014`: Build RLS and security integration test suite (pgTAP and Supabase CLI)
 - [ ] `SEC-015`: Update [README.md](./README.md) version badge, security guarantees, and measured latency disclaimers

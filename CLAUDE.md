@@ -35,7 +35,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
 - Schema changes go in `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run: policies are dropped and recreated.
 - `supabase/seed.sql` adds room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (copy `.env.example` to `.env`). The Settings modal can override them through localStorage keys `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`, then reloads the page.
-- There is no auth, and RLS allows all anonymous reads and writes, so client-side checks are not a security boundary.
+- There is no auth, and RLS allows anonymous reads and most writes, so client-side checks are not a security boundary. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. `tests/supabase/` runs the schema in PGlite to check this.
 - A player's identity is localStorage `PW_SESSION_ID`; on reconnect, existing players are matched by `session_id`.
 
 ## Conventions

@@ -14,8 +14,8 @@ The following versions of Pocket Werewolf receive security updates:
 These are known and planned for [v2.9.0](./ROADMAP.md), so they do not need a report:
 
 - There is no login. A player is identified by a random ID kept in their browser.
-- Row Level Security is on, but the policies on the game tables allow public access. Anyone with the anon key can read secret roles and change rooms, players, actions and votes.
-- Phase control and the room creation password are enforced by the app, not by the database.
+- Row Level Security is on, but the policies on the game tables allow public access. Anyone with the anon key can read secret roles, change or delete existing rooms and players, and write actions and votes. New rooms and players can only be added through the `create_room` and `join_room` database functions.
+- Phase control is enforced by the app, not by the database.
 
 Host the game for people you trust, and do not store anything sensitive in the same Supabase project.
 

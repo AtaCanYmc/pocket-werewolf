@@ -1,20 +1,32 @@
-import { describe, it, expect } from 'vitest';
-import { generateRoomCode, shuffleDeck } from '@/services/roomService';
+import { describe, it, expect, vi } from 'vitest';
+import { createRoom, joinRoom, shuffleDeck } from '@/services/roomService';
 import { RoleDeckItem } from '@/types/game';
 
-describe('generateRoomCode', () => {
-  it('generates a 4-character uppercase alphanumeric code', () => {
-    const code = generateRoomCode();
-    expect(code).toHaveLength(4);
-    expect(/^[A-Z0-9]{4}$/.test(code)).toBe(true);
+const rpc = vi.fn();
+vi.mock('@/lib/supabase', () => ({
+  getSupabase: () => ({
+    rpc,
+    from: () => ({ delete: () => ({ eq: () => ({ lt: async () => ({}) }), lt: async () => ({}) }) })
+  })
+}));
+
+describe('createRoom and joinRoom', () => {
+  it('returns the room and player from the database', async () => {
+    const membership = { room: { id: 'r' }, player: { id: 'p' } };
+    rpc.mockResolvedValueOnce({ data: membership, error: null });
+    await expect(joinRoom('ABCD', 'session', 'Name', '🐺')).resolves.toEqual(membership);
   });
 
-  it('generates non-identical codes across consecutive calls', () => {
-    const code1 = generateRoomCode();
-    const code2 = generateRoomCode();
-    const code3 = generateRoomCode();
-    const set = new Set([code1, code2, code3]);
-    expect(set.size).toBeGreaterThanOrEqual(2);
+  it('throws database errors as Error instances, which Home relies on', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Incorrect admin password.' } });
+    const err = await createRoom('session', 'Name', '🐺', []).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toBe('Incorrect admin password.');
+  });
+
+  it('asks for a schema update when the functions are missing', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } });
+    await expect(joinRoom('ABCD', 'session', 'Name', '🐺')).rejects.toThrow(/schema is out of date/);
   });
 });
 

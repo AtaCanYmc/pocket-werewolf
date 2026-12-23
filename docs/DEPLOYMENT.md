@@ -14,7 +14,9 @@ To require a password for creating rooms, set it in the SQL Editor:
 UPDATE public.app_settings SET value = 'your-password' WHERE key = 'admin_password';
 ```
 
-The app enforces this password, not the database. See the [known limits](../SECURITY.md#known-limits).
+The database checks this password whenever a room is created. Other [known limits](../SECURITY.md#known-limits) still apply.
+
+When you update the app, run `supabase/schema.sql` again before you deploy. The app creates and joins rooms through functions in that file, and an older schema does not have them.
 
 ## 2. Choose a host
 

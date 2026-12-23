@@ -51,7 +51,7 @@ The realtime channel is `room_realtime:<room-id>` and listens to `postgres_chang
 
 Apply database changes through `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). The schema is written to be re-run: policies are dropped and recreated. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
 
-RLS in the current schema permits anonymous reads and writes. Never treat client-side role or host checks as security boundaries.
+RLS in the current schema permits anonymous reads and most writes. The exception is inserting `rooms` and `players`, which only the `create_room` and `join_room` RPCs can do. Never treat client-side role or host checks as security boundaries.
 
 The room host is authoritative for phase control. Preserve host guards for `startGame`, `resolveNight`, `resolveVoting`, and `resetToLobby`; other phase transitions currently have looser guards. Realtime state and database updates should remain the source of synchronization.
 
