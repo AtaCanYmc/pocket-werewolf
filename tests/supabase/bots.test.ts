@@ -358,7 +358,7 @@ describe('a Jester bot', () => {
     await startNight(['Werewolf', 'Jester', 'Villager', 'Villager', 'Villager', 'Seer', 'Villager']);
     const [, jester, villager, trusted, suspect, seer] = await players();
     await t.asAdmin(`UPDATE rooms SET status = 'voting', round = 9;
-      UPDATE players SET is_alive = false, is_revealed = true WHERE id = '${seer.id}'`);
+      UPDATE players SET is_alive = false, is_revealed = true, death_round = 8 WHERE id = '${seer.id}'`);
     for (let round = 1; round < 9; round++) {
       await t.asAdmin(`INSERT INTO votes (room_id, round, voter_id, target_id) VALUES
         ('${room.id}', ${round}, '${seer.id}', '${suspect.id}'), ('${room.id}', ${round}, '${suspect.id}', '${seer.id}')`);
@@ -372,6 +372,27 @@ describe('a Jester bot', () => {
 });
 
 describe('a whole game', () => {
+  it('ends although old suspicions make every vote a tie', async () => {
+    await startNight(['Seer', 'Sorceress', 'Jester', 'Hunter', 'Werewolf']);
+    const [seer, sorceress, jester, , wolf] = await players();
+    await t.asAdmin(`UPDATE players SET is_alive = false, is_revealed = true, death_reason = 'lynched', death_round = 1
+      WHERE id IN ('${seer.id}', '${wolf.id}'); UPDATE rooms SET round = 30`);
+    // The dead Seer makes the Sorceress look worst and the Hunter best, so the Hunter
+    // votes for the Sorceress, she for the Jester, and the Jester for the Hunter
+    for (let round = 1; round < 30; round++) {
+      await t.asAdmin(`INSERT INTO votes (room_id, round, voter_id, target_id)
+        VALUES ('${room.id}', ${round}, '${seer.id}', '${round < 20 ? sorceress.id : jester.id}')`);
+    }
+    for (let step = 0; step < 120 && await status() !== 'ended'; step++) {
+      await t.asAdmin(`DELETE FROM private.rate_limits;
+        UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second'`);
+      const now = await status();
+      if (now === 'dawn') await as(HOST, 'advance_phase', now);
+      else await as(HOST, 'expire_phase');
+    }
+    expect(await status()).toBe('ended');
+  }, 60_000);
+
   it('reaches a winner with one person, who only moves the phases on, and can be played again', async () => {
     await openLobby(['Villager', 'Werewolf', 'Werewolf', 'DreamWolf', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'Bodyguard', 'Mayor']);
     for (let game = 0; game < 8; game++) {

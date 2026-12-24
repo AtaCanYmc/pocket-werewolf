@@ -801,6 +801,11 @@ RETURNS uuid AS $$
               WHERE r.status = 'voting' AND v.round = r.round AND v.target_id = p.id)
             + CASE
                 WHEN r.settings->>'botLevel' = 'easy' THEN 0
+                -- Old suspicions can make every vote a tie. After three rounds
+                -- without a death, start over and follow the others.
+                WHEN r.status = 'voting' AND r.round > 3 + COALESCE((
+                    SELECT max(death_round) FROM public.players WHERE room_id = r.id
+                ), 0) THEN 0
                 WHEN r.status = 'night' AND private.can_hunt(p_bot)
                 THEN (p.role = 'Mayor' AND p.is_revealed)::int - private.suspicion(p)
                 WHEN p_bot.role = 'Jester' THEN -private.suspicion(p)
