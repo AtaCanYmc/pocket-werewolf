@@ -111,7 +111,7 @@ npm test
 npm run build
 ```
 
-CI also starts a real Supabase, runs `make test-stack` against it and plays a game in two browsers with `make test-e2e`. Run them yourself after `make supabase-start` if you change access rules, Realtime or the screens of the game. The browser test needs `npx playwright install chromium` once.
+CI also starts a real Supabase, runs `make test-stack` against it and plays whole games in browsers with `make test-e2e`, among them three in which seven phones play every role. Run them yourself after `make supabase-start` if you change access rules, Realtime or the screens of the game. The browser test needs `npx playwright install chromium` once.
 
 ## Adding Roles or Translations
 

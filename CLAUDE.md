@@ -28,7 +28,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
   - `usePhaseActions`: phase transitions and in-game actions.
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
-- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase (`make test-stack`), and `tests/e2e/` plays a game there in two browsers (`make test-e2e`, after `npx playwright install chromium`). CI runs both.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase (`make test-stack`), and `tests/e2e/` plays whole games there in browsers, with every role (`make test-e2e`, after `npx playwright install chromium`). CI runs both.
 - Imports use the `@/` alias for `src/`, set in `vite.config.js`, `vitest.config.ts` and `tsconfig.json`.
 
 ## Supabase and data
@@ -47,6 +47,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
   3. Draw its picture in `src/woodcut/RoleCut.tsx` (see `docs/DEVELOPMENT.md`).
   4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, write its logic in the functions there, and add tests in `tests/supabase/`.
   5. Add `roles.<Id>` to all four locales, and describe the role in `docs/ROLES.md`.
+  6. Play it on its pages in `tests/e2e/everyRole.spec.ts`, which fails for a role that is in none of its decks.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/locales/`. The app loads only the language in use, so a missing key shows as the key itself; `tests/i18n/` fails on one. Turkish is the default language. Database functions log events with a key from `events`, and the English texts in `src/i18n/errorTexts.ts` must match their `RAISE EXCEPTION` messages; `tests/i18n/` checks both.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.
 - Screens and dialogs are woodcut pages: use the parts in `src/woodcut/` and read `docs/design/DESIGN_SYSTEM.md` first. Colors are the CSS variables `--ink`, `--paper` and `--red`, which follow the phase of the game. There is no theme setting. Parts with older Tailwind colors sit inside `.woodcut-recut`, which overrides them. Keep touch targets at 44px.
