@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
-import { sound } from '@/utils/audio';
+import { nightFeedback } from '@/utils/nightFeedback';
 import { Sparkles, Brain, Check, X, Award } from 'lucide-react';
 
 interface MathQuestion {
@@ -91,7 +91,7 @@ export default function DreamMathMinigame() {
   const handleSelect = (option: number) => {
     if (selectedOption !== null) return; // Prevent spamming while animating
 
-    sound.playClick();
+    nightFeedback();
     setSelectedOption(option);
 
     const correct = option === question.correctAnswer;

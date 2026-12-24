@@ -2,6 +2,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService';
 import { sound } from '@/utils/audio';
+import { playsRoomSound } from '@/utils/roomSound';
 import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
 import { logger } from '@/utils/logger';
 import { Room, Player, PlayerView } from '@/types/game';
@@ -37,8 +38,9 @@ function playChanges(previous: PlayerView, next: PlayerView): void {
     else if (next.room.status === 'ended') sound.playVictory();
   }
 
-  const knownLogs = new Set(previous.logs.map(l => l.id));
-  if (next.logs.some(l => !knownLogs.has(l.id) && (l.type === 'lynch' || l.type === 'night_result'))) {
+  // The log also has entries for a quiet night and a vote that spares everyone
+  const wasAlive = new Set(previous.players.filter(p => p.is_alive).map(p => p.id));
+  if (next.players.some(p => !p.is_alive && wasAlive.has(p.id))) {
     sound.playDeathGong();
   }
 }
@@ -83,7 +85,8 @@ export function useRealtimeRoom({
         state.again = false;
         const view = await getPlayerView(roomId);
         if (activeRoomId.current !== roomId) return;
-        if (lastView.current?.room.id === roomId) playChanges(lastView.current, view);
+        const isHost = view.players.some(p => p.is_host && p.session_id === sessionId);
+        if (lastView.current?.room.id === roomId && playsRoomSound(isHost)) playChanges(lastView.current, view);
         lastView.current = view;
         state.failures = 0;
         setConnectionLost(false);
@@ -104,7 +107,7 @@ export function useRealtimeRoom({
     } finally {
       state.running = false;
     }
-  }, [applyView, clearRoom, setError, setConnectionLost]);
+  }, [sessionId, applyView, clearRoom, setError, setConnectionLost]);
 
   // Supabase Realtime Channel Subscription
   useEffect(() => {

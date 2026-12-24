@@ -8,6 +8,7 @@ import { getSupabaseCredentials, saveSupabaseCredentials, testSupabaseConnection
 import { copySchema } from '@/utils/copySchema';
 import { sound } from '@/utils/audio';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
+import RoomSoundSwitch from '@/components/common/RoomSoundSwitch';
 import { haptics } from '@/utils/haptics';
 
 interface SettingsModalProps {
@@ -208,6 +209,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             )}
           </div>
 
+          <RoomSoundSwitch />
           <NarratorSwitch />
 
           {/* Language Selection */}

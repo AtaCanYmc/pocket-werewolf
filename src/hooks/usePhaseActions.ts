@@ -69,7 +69,6 @@ export function usePhaseActions({
     targetId: string | null
   ): Promise<void> => {
     if (!room || !me) return;
-    sound.playClick();
     setError(null); // So the same refusal is shown again
 
     const isThisAction = (a: NightAction) =>

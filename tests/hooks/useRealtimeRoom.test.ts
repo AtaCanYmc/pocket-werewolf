@@ -2,8 +2,9 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { pollDelay, useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { getPlayerView } from '@/services/roomService';
-import { GameLog, PlayerView, Room, RoomStatus } from '@/types/game';
+import { Player, PlayerView, Room, RoomStatus } from '@/types/game';
 import { sound } from '@/utils/audio';
+import { setPlaysRoomSound } from '@/utils/roomSound';
 
 const { channel, supabase } = vi.hoisted(() => {
   const channel = { on: vi.fn(), subscribe: vi.fn() };
@@ -26,8 +27,13 @@ vi.mock('@/services/roomService', () => ({
 }));
 
 const room = { id: 'room-1', status: 'day' } as Room;
-const viewOf = (status: RoomStatus, logs: Partial<GameLog>[] = []) =>
-  ({ room: { ...room, status }, logs }) as PlayerView;
+const viewOf = (status: RoomStatus, { host = 'me', dead = false } = {}) => ({
+  room: { ...room, status },
+  players: [
+    { id: 'p1', session_id: 'me', is_host: host === 'me', is_alive: true },
+    { id: 'p2', session_id: 'other', is_host: host === 'other', is_alive: !dead }
+  ] as Player[]
+}) as PlayerView;
 
 const callbacks = {
   applyView: vi.fn(),
@@ -70,11 +76,37 @@ describe('useRealtimeRoom', () => {
     const gong = vi.spyOn(sound, 'playDeathGong');
     const { result } = await enterRoom();
 
-    vi.mocked(getPlayerView).mockResolvedValue(viewOf('night', [{ id: 'l1', type: 'lynch' }]));
+    vi.mocked(getPlayerView).mockResolvedValue(viewOf('night', { dead: true }));
     await act(() => result.current.refreshRoomData('room-1'));
     await act(() => result.current.refreshRoomData('room-1'));
     expect(nightFall).toHaveBeenCalledOnce();
     expect(gong).toHaveBeenCalledOnce();
+  });
+
+  it('sounds no gong when the night was quiet', async () => {
+    const bell = vi.spyOn(sound, 'playMorningBell');
+    const gong = vi.spyOn(sound, 'playDeathGong');
+    const { result } = await enterRoom();
+    vi.mocked(getPlayerView).mockResolvedValue(viewOf('dawn'));
+    await act(() => result.current.refreshRoomData('room-1'));
+    expect(bell).toHaveBeenCalledOnce();
+    expect(gong).not.toHaveBeenCalled();
+  });
+
+  it('leaves the sounds of the room to the host’s phone, unless this one was chosen', async () => {
+    const nightFall = vi.spyOn(sound, 'playNightFall');
+    const { result } = await enterRoom();
+    const change = async (status: RoomStatus) => {
+      vi.mocked(getPlayerView).mockResolvedValue(viewOf(status, { host: 'other' }));
+      await act(() => result.current.refreshRoomData('room-1'));
+    };
+    await change('night');
+    expect(nightFall).not.toHaveBeenCalled();
+
+    setPlaysRoomSound(true);
+    await change('day');
+    await change('night');
+    expect(nightFall).toHaveBeenCalledOnce();
   });
 
   it('asks less often while requests fail, and at once when the network is back', async () => {

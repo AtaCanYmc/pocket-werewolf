@@ -66,6 +66,10 @@ const en: TranslationTree = {
     desc: 'Reads the game\'s events aloud. Playing in one room? Turn it on for one phone only.',
     sample: 'I will tell you what happens in the village.',
   },
+  roomSound: {
+    title: 'Sound for the room',
+    desc: 'Plays the bell, the gong and the ending. In one room, one phone is enough: the host\'s, unless you change it.',
+  },
   roomPassword: {
     title: 'Room password',
     on: 'This room has a password',
