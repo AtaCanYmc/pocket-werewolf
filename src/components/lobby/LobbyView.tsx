@@ -6,6 +6,7 @@ import { ROLES, DEFAULT_PRESETS } from '@/config/roles';
 import { RoleId } from '@/types/game';
 import { PACES, PACE_IDS, paceOf } from '@/config/pace';
 import { haptics } from '@/utils/haptics';
+import BlockedPlayers from '@/components/lobby/BlockedPlayers';
 import RoomPassword from '@/components/lobby/RoomPassword';
 
 interface LobbyViewProps {
@@ -195,8 +196,9 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                     {isHost && !p.is_host && (
                       <button
                         onClick={() => handleKickPlayerWithHaptics(p.id)}
-                        title={t('lobby.kick')}
-                        className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/20 rounded-lg transition-colors flex-shrink-0"
+                        title={t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}
+                        aria-label={`${t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}: ${p.name}`}
+                        className="touch-target inline-flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/20 rounded-lg transition-colors flex-shrink-0"
                       >
                         <UserMinus className="w-3.5 h-3.5" />
                       </button>
@@ -205,6 +207,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                 );
               })}
             </div>
+
+            <BlockedPlayers />
 
             {/* Bots (Host only) */}
             {isHost && (

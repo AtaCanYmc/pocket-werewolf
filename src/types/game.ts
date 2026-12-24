@@ -208,6 +208,11 @@ export interface GameEvent {
  * What get_player_view() returns: everything this player may know about the room.
  * Roles they may not know are null, and night_actions holds only their own.
  */
+export interface BlockedPlayer {
+  id: string;
+  name: string;
+}
+
 export interface PlayerView {
   room: Room;
   /** The database's clock, to count down to room.phase_end_time */
@@ -223,6 +228,8 @@ export interface PlayerView {
   pack_target_id: string | null;
   /** For the host during the night */
   night_progress: { required: number; completed: number } | null;
+  /** For the host: who was removed from the lobby and cannot come back */
+  blocked_players: BlockedPlayer[];
 }
 
 export interface UserProfile {
