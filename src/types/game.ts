@@ -151,13 +151,6 @@ export type NightActionResult = {
   isSeer?: boolean;
 } | null;
 
-export interface PresenceUser {
-  sessionId: string;
-  name: string;
-  avatar: string;
-  onlineAt: string;
-}
-
 export interface NightAction {
   id: string;
   room_id: string;

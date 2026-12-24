@@ -4,42 +4,26 @@ import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService'
 import { sound } from '@/utils/audio';
 import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
 import { logger } from '@/utils/logger';
-import { Room, Player, PlayerView, UserProfile } from '@/types/game';
-import { RealtimePresenceState } from '@supabase/supabase-js';
+import { Room, Player, PlayerView } from '@/types/game';
 
 interface UseRealtimeRoomProps {
   room: Room | null;
   players: Player[];
   isSpectator: boolean;
-  onlinePresence: RealtimePresenceState;
   sessionId: string;
-  profile: UserProfile;
   applyView: (view: PlayerView) => void;
   clearRoom: () => void;
   setError: (err: string | null) => void;
   setConnectionLost: (lost: boolean) => void;
-  setOnlinePresence: React.Dispatch<React.SetStateAction<RealtimePresenceState>>;
 }
 
 /**
- * Whether this player is first in line to replace a host who is not online.
+ * Whether this player is first in line to replace a host whose phone is gone. The
+ * database knows that from the heartbeats, so it also works without Realtime.
  */
-export function isNextHost(
-  players: Player[],
-  onlinePresence: RealtimePresenceState,
-  sessionId: string
-): boolean {
-  const onlineSessionIds = new Set(
-    Object.values(onlinePresence).flatMap(entries =>
-      (entries as Array<{ sessionId?: string }>).map(entry => entry.sessionId)
-    )
-  );
-  if (onlineSessionIds.size === 0) return false;
-
-  const currentHost = players.find(p => p.is_host);
-  if (!currentHost || onlineSessionIds.has(currentHost.session_id)) return false;
-
-  const nextHost = players.find(p => !p.is_host && onlineSessionIds.has(p.session_id));
+export function isNextHost(players: Player[], sessionId: string): boolean {
+  if (!players.find(p => p.is_host)?.is_away) return false;
+  const nextHost = players.find(p => !p.is_host && !p.is_bot && !p.is_away);
   return nextHost?.session_id === sessionId;
 }
 
@@ -73,14 +57,11 @@ export function useRealtimeRoom({
   room,
   players,
   isSpectator,
-  onlinePresence,
   sessionId,
-  profile,
   applyView,
   clearRoom,
   setError,
-  setConnectionLost,
-  setOnlinePresence
+  setConnectionLost
 }: UseRealtimeRoomProps) {
   // The room on screen, so an answer that arrives after leaving is dropped
   const activeRoomId = useRef<string | null>(null);
@@ -141,12 +122,7 @@ export function useRealtimeRoom({
 
     // Only the room's members may join this channel
     const channel = supabase.channel(`room_realtime:${roomId}`, {
-      config: {
-        private: true,
-        presence: {
-          key: sessionId,
-        },
-      },
+      config: { private: true }
     });
 
     channel
@@ -155,28 +131,15 @@ export function useRealtimeRoom({
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` },
         () => { refreshRoomData(roomId); }
-      )
-      .on('presence', { event: 'sync' }, () => {
-        const state = channel.presenceState();
-        setOnlinePresence(state);
-      });
+      );
 
     // The channel checks the player's token, so it has to be set before joining
     let cancelled = false;
     supabase.realtime.setAuth()
       .then(() => {
         if (cancelled) return;
-        channel.subscribe(async (status, err) => {
-          if (status === 'SUBSCRIBED') {
-            await channel.track({
-              sessionId,
-              name: profile.name,
-              avatar: profile.avatar,
-              onlineAt: new Date().toISOString()
-            });
-          } else if (err) {
-            logger.error('Realtime channel error:', err);
-          }
+        channel.subscribe((_status, err) => {
+          if (err) logger.error('Realtime channel error:', err);
         });
       })
       .catch((err: unknown) => logger.error('Failed to authorize Realtime:', err));
@@ -188,7 +151,7 @@ export function useRealtimeRoom({
       activeRoomId.current = null;
       supabase.removeChannel(channel);
     };
-  }, [room?.id, isSpectator, sessionId, profile.name, profile.avatar, refreshRoomData, setOnlinePresence]);
+  }, [room?.id, isSpectator, refreshRoomData]);
 
   // Background Heartbeat & Visibility Recovery
   useEffect(() => {
@@ -237,9 +200,9 @@ export function useRealtimeRoom({
     return () => clearInterval(interval);
   }, [room?.id]);
 
-  // Automatic host migration when the current host disappears from Presence for 12s.
-  // The database agrees only once the host's heartbeat is stale, so keep asking.
-  const shouldClaimHost = isNextHost(players, onlinePresence, sessionId);
+  // Automatic host migration, 12 seconds after the database has called the host away,
+  // so that a phone that was only locked for a moment keeps the role
+  const shouldClaimHost = isNextHost(players, sessionId);
   useEffect(() => {
     if (!room?.id || !shouldClaimHost) return;
 
