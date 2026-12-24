@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { Users, Crown, CheckCircle2, Circle, Play, Plus, Minus, Share2, Sparkles, UserMinus, Loader2, SlidersHorizontal, Bot } from 'lucide-react';
+import DeckVerdict from '@/components/lobby/DeckVerdict';
+import { surpriseDeck } from '@/utils/deckBalance';
 import { ROLES, DEFAULT_PRESETS } from '@/config/roles';
 import { RoleId } from '@/types/game';
 import { PACES, PACE_IDS, paceOf } from '@/config/pace';
@@ -17,7 +19,6 @@ interface LobbyViewProps {
 export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const { room, players, me, isHost, toggleReady, addBots, kickPlayer, updateDeck, updateSettings, startGame, loading, error } = useGame();
   const { t, language } = useTranslation();
-  const [selectedPreset, setSelectedPreset] = useState<string>('classic_6');
   const [isTogglingReady, setIsTogglingReady] = useState<boolean>(false);
   const [isAddingBots, setIsAddingBots] = useState<boolean>(false);
 
@@ -28,6 +29,11 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const totalPlayers = players.length;
   const isDeckBalanced = totalDeckRoles === totalPlayers;
   const emptySeats = totalDeckRoles - totalPlayers;
+  // The games behind the balance weights were classic ones
+  const isMeasuredMode = room.settings?.mode !== 'one_night';
+  const countInDeck = (role: RoleId) => currentDeck.find(item => item.role === role)?.count ?? 0;
+  const selectedPreset = DEFAULT_PRESETS.find(preset =>
+    totalDeckRoles === preset.minPlayers && preset.deck.every(item => countInDeck(item.role) === item.count))?.id;
 
   // Increment / Decrement Role Count in Deck (Host only)
   const handleModifyRoleCount = (roleId: RoleId, delta: number) => {
@@ -56,9 +62,14 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
     haptics.selection();
     const preset = DEFAULT_PRESETS.find(p => p.id === presetId);
     if (preset) {
-      setSelectedPreset(presetId);
       updateDeck(preset.deck);
     }
+  };
+
+  // For the people in the room, or for the planned size while they are still arriving
+  const handleSurpriseDeck = () => {
+    haptics.selection();
+    updateDeck(surpriseDeck(totalPlayers >= 4 ? totalPlayers : Math.max(4, totalDeckRoles)));
   };
 
   const handleToggleReadyWithHaptics = async () => {
@@ -334,9 +345,20 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                         {t(`lobby.presets.${pr.id}`, { count: pr.minPlayers })}
                       </button>
                     ))}
+                    {isMeasuredMode && (
+                      <button
+                        type="button"
+                        onClick={handleSurpriseDeck}
+                        className="col-span-2 touch-target px-2.5 rounded-lg text-xs font-medium bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300 hover:border-indigo-500/60 transition-all active:scale-95"
+                      >
+                        🎲 {t('deckBalance.surprise')}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
+
+              {isMeasuredMode && <DeckVerdict deck={currentDeck} />}
 
               {/* Role Configuration List */}
               <div tabIndex={0} role="group" aria-label={t('lobby.deckTitle')} className="space-y-1.5 sm:space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1">

@@ -154,10 +154,12 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 ### New Game Modes and Balance Tooling
 
 - [x] **One Night Mode**: Single night and single vote for 5 to 10 minute sessions (done early, after v2.12.0)
-- [ ] **Chaos Mode**: Randomized decks, dynamic events, and variable rulesets
+- [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, after v2.16.0)
+- [ ] **Chaos Mode**: Dynamic events and variable rulesets
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
 - [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules
-- [ ] **Role Balance Simulator**: Automated multi-thousand-match simulation producing team win rates, role survival rates, first-night elimination rates, average round counts, and deadlock detection, surfaced in a Lobby Deck Analyzer
+- [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, after v2.16.0)
+- [ ] **Role Balance Simulator**: Role survival rates, first-night elimination rates and average round counts from the same simulation, and weights for One Night games
 
 ## Milestone 5: v3.3.0 Solo Experience and AI
 
