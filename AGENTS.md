@@ -14,15 +14,15 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run build` — `tsc && vite build`; its `tsc` covers `src` only.
 - Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
 
-CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and deploys `dist` to GitHub Pages on `main`. `dist/` is generated.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and deploys `dist` to GitHub Pages on `main`. `dist/` is generated.
 
 ## Architecture
 
 - `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
-- `GameContext` composes three hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
+- `GameContext` composes four hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useResumeRoom` (return to the room after a reload), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
-- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase.
 - Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
 
 ## Supabase and data
@@ -37,7 +37,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 ## Conventions and gotchas
 
 - `tsconfig.json` has `strict: true` with `noUnused*` off. It only includes `src`; tests are typechecked separately by `npm run typecheck:tests`.
-- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, add art under `public/assets/roles/`, implement logic in `src/services/`, and add tests. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
+- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, add art under `public/assets/roles/`, add it to `private.roles` and write its logic in the functions of `supabase/schema.sql` and a new migration, and add tests in `tests/supabase/`. Add its name and description to all four locales. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
 - UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Default language is Turkish; missing keys fall back to English.
 - `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.
 - Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) plus CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`, default dark). Preserve safe-area classes and `.touch-target` (44px) for mobile controls.

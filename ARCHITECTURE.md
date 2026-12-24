@@ -8,11 +8,12 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 `src/main.tsx` nests four providers: `ThemeProvider` -> `LanguageProvider` -> `ToastProvider` -> `GameProvider`. `src/App.tsx` renders the active view solely from `room.status`.
 
-`GameContext` composes three hooks:
+`GameContext` composes four hooks:
 
 - `useRealtimeRoom`: Fetches the player's view of the room whenever Realtime reports a change to `rooms`, with a 3-second polling fallback, and tracks Supabase Presence.
-- `useRoomActions`: Handles room creation, joining, leaving, host transfer on leave, lobby ready toggles, player kicking, deck updates, and room settings updates.
-- `usePhaseActions`: Calls the phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), night actions, voting, `submitHunterShot` and chat.
+- `useResumeRoom`: Returns to the room this browser was in before a reload, and keeps trying while the server cannot be reached.
+- `useRoomActions`: Handles room creation, joining, leaving, lobby ready toggles, bots, player kicking, deck updates, and room settings updates.
+- `usePhaseActions`: Calls the phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), the phase timer, night actions, voting, `submitHunterShot` and chat.
 
 Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/services/` holds thin wrappers that call them through `callRpc()` (`gameEngine.ts` is the barrel re-export):
 
@@ -20,6 +21,7 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 - `nightService.ts`: Night actions and ending the night.
 - `voteService.ts`: Voting and counting the votes.
 - `hunterService.ts`: The Hunter's last shot in the `hunter_shot` phase.
+- `timerService.ts`: Pausing the phase timer and ending a phase whose time is up.
 - `chatService.ts`: Town, Ghost and Werewolf chat.
 - `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
@@ -29,7 +31,16 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 
 A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime:
 
-![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until a side wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
+![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until someone wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
+
+After every night, vote and Hunter's shot the database checks, in this order, whether the game is over:
+
+1. The vote executed the Jester: the Jester wins alone.
+2. Nobody is alive: a draw.
+3. No evil player is alive: the village wins.
+4. Living evil players equal or outnumber everyone else, a living Jester included: the evil team wins.
+
+A dead Hunter shoots before steps 2 to 4 are checked.
 
 ---
 
@@ -44,14 +55,15 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
    - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
-   - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, phase durations, and `pendingHunter`.
+   - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `botLevel`, phase durations, and `pendingHunter`.
+   - `phase_end_time (TIMESTAMPTZ)`, `is_timer_paused (BOOLEAN)`, `timer_remaining_ms (INT)`: The [phase timer](#phase-timers).
    - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `draw`, or `null`.
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
-   - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`.
+   - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
    - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`).
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
-   - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`.
+   - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`. `death_round (INT)` holds the round.
    - `witch_used_save (BOOLEAN)`, `witch_used_kill (BOOLEAN)`: One-time Witch potion flags.
 3. `public.night_actions`:
    - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`).
@@ -107,7 +119,7 @@ A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can
 | :--- | :--- |
 | A player's role | That player; everyone once it is revealed at death or the game has ended |
 | The Werewolves' roles | Also the wolves who can hunt, and the Knowing Minion, who sees the Dream Wolf too |
-| Night actions and their results | The player who acted |
+| Night actions and their results | The player who acted; everyone once the game has ended |
 | The pack's target | A living Witch with her save potion left |
 | How many night actions are in | The host |
 | Votes | Everyone, or only the voter if the room votes anonymously. The number of votes cast is always visible |

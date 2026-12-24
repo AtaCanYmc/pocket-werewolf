@@ -21,8 +21,9 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
 ## Architecture
 
 - `src/main.tsx` nests the providers Theme → Language → Toast → Game. `src/App.tsx` picks the screen only from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
-- `src/context/GameContext.tsx` is the state facade. It composes three hooks:
+- `src/context/GameContext.tsx` is the state facade. It composes four hooks:
   - `useRealtimeRoom`: fetches the player's view with `get_player_view()`. It does so on each `rooms` update from Supabase Realtime (private channel `room_realtime:<room-id>`), every 3 seconds, and when the tab becomes visible. It also tracks presence. Only `rooms` is published, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this.
+  - `useResumeRoom`: returns to the room this browser was in before a reload.
   - `useRoomActions`: room creation, joining and the lobby.
   - `usePhaseActions`: phase transitions and in-game actions.
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
@@ -45,6 +46,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
   2. Add the role to `ROLES` in `src/config/roles.ts`. Role names and descriptions there are hardcoded Turkish, not i18n.
   3. Put its art under `public/assets/roles/` as WebP (see `docs/DEVELOPMENT.md`); the service worker precaches all of it.
   4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, write its logic in the functions there, and add tests in `tests/supabase/`.
+  5. Add `roles.<Id>` to all four locales, and describe the role in `docs/ROLES.md`.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Turkish is the default language; a missing key falls back to English. Database functions log events with a key from `events`, and the English texts under `errors` must match their `RAISE EXCEPTION` messages; `tests/i18n/` checks both.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.
 - Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) and CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`) and on by default. Give every text and tinted background a color for both themes, such as `text-slate-700 dark:text-slate-300`. Keep the safe-area classes and the `.touch-target` class (44px) on mobile controls.
