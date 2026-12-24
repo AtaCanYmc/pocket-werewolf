@@ -13,6 +13,13 @@ export const PACES: Record<PaceId, Durations> = {
 
 export const PACE_IDS = Object.keys(PACES) as PaceId[];
 
+/** What the host can choose for each phase, in seconds. */
+export const TIME_CHOICES: { setting: keyof Durations; label: string; seconds: number[] }[] = [
+  { setting: 'nightDuration', label: 'lobby.paceNight', seconds: [30, 45, 60, 90, 120, 180, 0] },
+  { setting: 'dayDuration', label: 'lobby.paceDay', seconds: [60, 90, 120, 180, 240, 300, 420, 600, 0] },
+  { setting: 'votingDuration', label: 'lobby.paceVoting', seconds: [30, 45, 60, 90, 120, 180, 0] }
+];
+
 /** The preset these settings match, if any. */
 export const paceOf = (settings: RoomSettings = {}): PaceId | undefined =>
   PACE_IDS.find(id => (Object.keys(PACES[id]) as (keyof Durations)[])
