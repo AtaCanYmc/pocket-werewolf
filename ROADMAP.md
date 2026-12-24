@@ -137,7 +137,7 @@ Harden live session stability, automate phase progression, and expand testing be
 - [x] **Random Game Tests**: `tests/supabase/randomGames.test.ts` plays whole games with random moves, allowed or not, and checks the rules and the secrets after every move (done early, after v2.16.0)
 - [x] **Two-Browser Test**: CI plays a whole One Night game in two mobile browsers on a real Supabase, with an invitation link, a reload at night and the chat (done early, after v2.16.0)
 - [x] **Lost Connections**: Two-browser tests for a phone that goes offline and for a host whose phone is gone. Host takeover no longer needs Realtime (done early, after v2.16.0)
-- [ ] **App Update Test**: An automated browser test for installing a new version
+- [x] **App Update Test**: A browser test that a new version waits for the end of a running game (done early, after v2.16.0)
 - [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests; color contrast is checked by hand in a browser (done early, after v2.16.0)
 - [ ] **Load Checks**: Run `k6` concurrency benchmarks
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
