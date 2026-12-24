@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   timeout: 120_000,
   expect: { timeout: 15_000 },
+  fullyParallel: true,
+  workers: 3,
   forbidOnly: Boolean(process.env.CI),
   use: {
     ...devices['Pixel 7'],
