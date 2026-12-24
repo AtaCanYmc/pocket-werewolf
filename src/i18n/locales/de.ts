@@ -222,6 +222,15 @@ const de: TranslationTree = {
     goodTeam: 'Dorf-Team',
     neutralTeam: 'Unabhängig',
   },
+  savedDecks: {
+    title: 'Meine Decks',
+    name: 'Name des Decks',
+    save: 'Deck speichern',
+    replace: 'Ersetzen',
+    delete: 'Deck löschen: {name}',
+    full: 'Mehr Decks lassen sich nicht speichern. Lösche eines für ein neues.',
+    hint: 'Nur in diesem Browser gespeichert.',
+  },
   deckBalance: {
     wolves: 'Dieses Deck begünstigt die Wölfe',
     balanced: 'Dieses Deck ist ausgeglichen',

@@ -10,6 +10,7 @@ import Spectators from '@/components/game/Spectators';
 import TutorialTip from '@/components/game/TutorialTip';
 import { Notebook } from '@/components/game/PlayerNotes';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
+import { followGame } from '@/utils/appUpdate';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
 const Home = lazy(() => import('@/components/Home'));
@@ -49,6 +50,8 @@ export default function App() {
       showError(error);
     }
   }, [error, showError]);
+
+  useEffect(() => followGame(room?.status), [room?.status]);
 
   const isPlaying = room && room.status !== 'lobby' && room.status !== 'ended';
 

@@ -223,6 +223,15 @@ const en: TranslationTree = {
     goodTeam: 'Village Team',
     neutralTeam: 'Independent',
   },
+  savedDecks: {
+    title: 'My decks',
+    name: 'Deck name',
+    save: 'Save this deck',
+    replace: 'Replace',
+    delete: 'Delete deck: {name}',
+    full: 'You have saved the most decks possible. Delete one to save another.',
+    hint: 'Saved only in this browser.',
+  },
   deckBalance: {
     wolves: 'This deck favors the wolves',
     balanced: 'This deck is balanced',
