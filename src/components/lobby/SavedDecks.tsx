@@ -43,7 +43,6 @@ export default function SavedDecks() {
   return (
     <details className="mb-3 rounded-xl bg-surface-light border border-surface-border">
       <summary className="touch-target px-3 flex items-center text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
-        <span aria-hidden="true" className="mr-1.5">📁</span>
         {t('savedDecks.title')} ({decks.length})
       </summary>
       <div className="px-3 pb-3 space-y-2">

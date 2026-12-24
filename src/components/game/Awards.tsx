@@ -1,9 +1,10 @@
-import React from 'react';
-import { Medal } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { AWARD_ICONS, findAwards } from '@/utils/awards';
+import { AwardId, findAwards } from '@/utils/awards';
 import { findHighlight } from '@/utils/highlight';
+import Sign, { SignName } from '@/woodcut/Sign';
+
+const SIGNS: Record<AwardId, SignName> = { moment: 'star', eye: 'seer_inspect', mask: 'mask', suspect: 'vote', first: 'candle' };
 
 /** Titles for the players who stood out in a finished game. */
 export default function Awards() {
@@ -16,21 +17,16 @@ export default function Awards() {
   if (awards.length === 0) return null;
 
   return (
-    <section className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat text-left space-y-3">
-      <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
-        <Medal className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-        <span>{t('awards.title')}</span>
-      </h3>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <section>
+      <h3 className="woodcut-subtitle">{t('awards.title')}</h3>
+      <ul className="woodcut-register">
         {awards.map(({ id, playerId, count }) => (
-          <li key={id} className="p-3 rounded-xl bg-surface-light border border-surface-border flex items-start gap-3">
-            <span className="text-2xl leading-none" aria-hidden="true">{AWARD_ICONS[id]}</span>
-            <span className="min-w-0">
-              <span className="block text-[11px] font-semibold text-amber-800 dark:text-amber-300">{t(`awards.${id}.name`)}</span>
-              <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-                {players.find(p => p.id === playerId)?.name}
-              </span>
-              <span className="block text-xs text-slate-600 dark:text-slate-400">
+          <li key={id} className="woodcut-line">
+            <Sign name={SIGNS[id]} />
+            <span className="min-w-0 py-2">
+              <span className="block text-base font-normal">{t(`awards.${id}.name`)}</span>
+              <span className="block break-words">{players.find(p => p.id === playerId)?.name}</span>
+              <span className="block text-base font-normal">
                 {id === 'moment' && highlight ? t(`resultCard.${highlight.key}`, { ...highlight }) : t(`awards.${id}.text`, { count })}
               </span>
             </span>

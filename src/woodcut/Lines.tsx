@@ -23,8 +23,10 @@ export function Choice({ head, label, isChosen, isSending = false, disabled, onC
   return (
     <button type="button" className="woodcut-line" aria-pressed={isChosen} aria-busy={isSending} disabled={disabled} onClick={onChoose}>
       {head ? <Head id={head.id} avatar={head.avatar} isAlive={head.is_alive} /> : <span className="woodcut-head" />}
-      <span className="min-w-0 truncate">{label}</span>
-      {children}
+      <span className="woodcut-name">
+        <span>{label}</span>
+        {children}
+      </span>
     </button>
   );
 }

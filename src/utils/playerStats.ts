@@ -26,16 +26,16 @@ const winsOf = (stats: PlayerStats, team: 'good' | 'evil') =>
 
 /** Names and descriptions are under `stats.badges` in the translations. */
 export const BADGES = [
-  { id: 'firstGame', icon: '🌙', goal: 1, count: (s: PlayerStats) => s.played },
-  { id: 'firstWin', icon: '🏆', goal: 1, count: (s: PlayerStats) => s.won },
-  { id: 'streak', icon: '🔥', goal: 3, count: (s: PlayerStats) => s.bestStreak },
-  { id: 'village', icon: '🏡', goal: 5, count: (s: PlayerStats) => winsOf(s, 'good') },
-  { id: 'pack', icon: '🐺', goal: 5, count: (s: PlayerStats) => winsOf(s, 'evil') },
-  { id: 'jester', icon: '🃏', goal: 1, count: (s: PlayerStats) => s.roles.Jester?.won ?? 0 },
-  { id: 'survivor', icon: '🛡️', goal: 10, count: (s: PlayerStats) => s.survived },
-  { id: 'moment', icon: '✨', goal: 1, count: (s: PlayerStats) => s.moments },
-  { id: 'roles', icon: '🎭', goal: 6, count: (s: PlayerStats) => Object.keys(s.roles).length },
-  { id: 'veteran', icon: '🎖️', goal: 25, count: (s: PlayerStats) => s.played }
+  { id: 'firstGame', goal: 1, count: (s: PlayerStats) => s.played },
+  { id: 'firstWin', goal: 1, count: (s: PlayerStats) => s.won },
+  { id: 'streak', goal: 3, count: (s: PlayerStats) => s.bestStreak },
+  { id: 'village', goal: 5, count: (s: PlayerStats) => winsOf(s, 'good') },
+  { id: 'pack', goal: 5, count: (s: PlayerStats) => winsOf(s, 'evil') },
+  { id: 'jester', goal: 1, count: (s: PlayerStats) => s.roles.Jester?.won ?? 0 },
+  { id: 'survivor', goal: 10, count: (s: PlayerStats) => s.survived },
+  { id: 'moment', goal: 1, count: (s: PlayerStats) => s.moments },
+  { id: 'roles', goal: 6, count: (s: PlayerStats) => Object.keys(s.roles).length },
+  { id: 'veteran', goal: 25, count: (s: PlayerStats) => s.played }
 ] as const;
 
 export type BadgeId = (typeof BADGES)[number]['id'];

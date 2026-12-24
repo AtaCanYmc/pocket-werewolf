@@ -7,10 +7,10 @@ import { LanguageCode, LanguageMeta } from '@/types/game';
  * later deploy has removed.
  */
 export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
-  { code: 'en', name: 'English', flag: '🇬🇧' },
-  { code: 'tr', name: 'Türkçe', flag: '🇹🇷' },
-  { code: 'fr', name: 'Français', flag: '🇫🇷' },
-  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+  { code: 'en', name: 'English' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'fr', name: 'Français' },
+  { code: 'de', name: 'Deutsch' },
 ];
 
 export type TranslationTree = {

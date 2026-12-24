@@ -10,8 +10,6 @@ export interface Award {
   count: number;
 }
 
-export const AWARD_ICONS: Record<AwardId, string> = { moment: '🌟', eye: '🎯', mask: '🎭', suspect: '👀', first: '🕯️' };
-
 /**
  * Titles for a finished game, at most one per player. A tie gives no title, so that
  * nobody feels passed over. Pass no votes when the room votes in secret.
