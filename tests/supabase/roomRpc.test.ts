@@ -179,6 +179,61 @@ describe('a room password', () => {
   });
 });
 
+describe('a player the host removed', () => {
+  type View = { players: Player[]; blocked_players: { id: string; name: string }[] };
+  const view = (user: string, roomId: string) => t.rpc<View>(user, 'get_player_view', roomId);
+
+  it('cannot come back until the host allows it', async () => {
+    const { room } = await createRoom();
+    const { player } = await joinRoom(room.code, GUEST);
+    await joinRoom(room.code, userId(3));
+    await t.rpc(HOST, 'kick_player', room.id, player.id);
+
+    await expect(joinRoom(room.code, GUEST, 'New name')).rejects.toThrow('The host removed you from this room.');
+    // Another room, and other players, are not affected
+    await joinRoom((await createRoom(userId(4))).room.code, GUEST);
+    await joinRoom(room.code, userId(5));
+
+    const { blocked_players: blocked } = await view(HOST, room.id);
+    expect(blocked).toEqual([{ id: expect.any(String), name: 'Guest' }]);
+    expect((await view(userId(3), room.id)).blocked_players).toEqual([]);
+    await expect(t.rpc(userId(3), 'unblock_player', room.id, blocked[0].id)).rejects.toThrow('Only the host can do this.');
+    // The host of another room cannot lift it either
+    const other = await createRoom(userId(6));
+    await t.rpc(userId(6), 'unblock_player', other.room.id, blocked[0].id);
+    await expect(joinRoom(room.code, GUEST)).rejects.toThrow('removed you');
+
+    await t.rpc(HOST, 'unblock_player', room.id, blocked[0].id);
+    expect((await view(HOST, room.id)).blocked_players).toEqual([]);
+    expect(await joinRoom(room.code, GUEST)).toHaveProperty('player');
+  });
+
+  it('stays out even with the password, and the block list stays private', async () => {
+    const { room } = await createRoom();
+    const { player } = await joinRoom(room.code, GUEST);
+    await t.rpc(HOST, 'set_room_password', room.id, 'moon');
+    await t.rpc(HOST, 'kick_player', room.id, player.id);
+    await expect(t.rpc(GUEST, 'join_room', room.code, 'Guest', '🦇', 'moon')).rejects.toThrow('removed you');
+    await expect(t.db.query('SELECT * FROM private.room_blocks')).rejects.toThrow(/permission denied/);
+    expect(JSON.stringify((await view(HOST, room.id)).blocked_players)).not.toContain(GUEST);
+  });
+
+  it('is not blocked for leaving, for being replaced during a game, or for being a bot', async () => {
+    const { room } = await createRoom();
+    await joinRoom(room.code, GUEST);
+    await t.rpc(GUEST, 'leave_room', room.id);
+    const { player } = await joinRoom(room.code, GUEST);
+    await t.rpc(HOST, 'add_bots', room.id, 1);
+    const bot = (await view(HOST, room.id)).players.find(p => p.is_bot)!;
+    await t.rpc(HOST, 'kick_player', room.id, bot.id);
+    await t.asAdmin(`UPDATE rooms SET status = 'day'`);
+    await t.rpc(HOST, 'kick_player', room.id, player.id);
+    expect((await view(HOST, room.id)).blocked_players).toEqual([]);
+    await t.asAdmin(`UPDATE rooms SET status = 'lobby'`);
+    expect(await joinRoom(room.code, GUEST)).toHaveProperty('player');
+  });
+});
+
 describe('direct access by a client', () => {
   it('cannot insert rooms or players around the functions', async () => {
     const { room } = await createRoom();

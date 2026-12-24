@@ -417,6 +417,12 @@ BEGIN
 
     IF found_room.status = 'lobby' THEN
         IF found_player.id IS NULL THEN
+            IF EXISTS (
+                SELECT 1 FROM private.room_blocks WHERE room_id = found_room.id AND session_id = caller_id
+            ) THEN
+                RAISE EXCEPTION 'The host removed you from this room.';
+            END IF;
+
             SELECT hash INTO password_hash FROM private.room_passwords WHERE room_id = found_room.id;
             IF password_hash IS NOT NULL THEN
                 IF COALESCE(trim(p_room_password), '') = '' THEN
@@ -494,6 +500,17 @@ CREATE TABLE IF NOT EXISTS private.player_heartbeats (
 CREATE TABLE IF NOT EXISTS private.room_passwords (
     room_id UUID PRIMARY KEY REFERENCES public.rooms(id) ON DELETE CASCADE,
     hash BYTEA NOT NULL
+);
+
+-- Users the host removed from the lobby. They cannot join that room again until
+-- the host lifts the block. The name is for the host's list.
+CREATE TABLE IF NOT EXISTS private.room_blocks (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (room_id, session_id)
 );
 
 -- How often each user did something lately. See private.limit_rate().
@@ -1054,7 +1071,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
--- Removes a player from the lobby. Once the game has begun, a bot takes the seat.
+-- Removes a player from the lobby and keeps them from coming back. Once the game
+-- has begun, a bot takes the seat instead, and nobody is blocked: the person may
+-- only have lost their connection.
 CREATE OR REPLACE FUNCTION public.kick_player(p_room_id uuid, p_player_id uuid)
 RETURNS void AS $$
 DECLARE
@@ -1065,10 +1084,24 @@ BEGIN
     WHERE id = p_player_id AND room_id = p_room_id AND NOT is_host;
 
     IF room.status = 'lobby' THEN
+        IF NOT target.is_bot THEN
+            INSERT INTO private.room_blocks (room_id, session_id, name)
+            VALUES (p_room_id, target.session_id, target.name)
+            ON CONFLICT (room_id, session_id) DO NOTHING;
+        END IF;
         DELETE FROM public.players WHERE id = target.id;
     ELSIF NOT target.is_bot THEN
         PERFORM private.hand_to_bot(target);
     END IF;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Lets a removed player join again. p_block_id comes from get_player_view().
+CREATE OR REPLACE FUNCTION public.unblock_player(p_room_id uuid, p_block_id uuid)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.lock_room_as_host(p_room_id);
+    DELETE FROM private.room_blocks WHERE id = p_block_id AND room_id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -1780,7 +1813,13 @@ BEGIN
         'night_progress', CASE
             WHEN room.status = 'night' AND caller.is_host
             THEN (SELECT to_jsonb(n) FROM private.night_progress(p_room_id, room.round) n)
-        END
+        END,
+
+        'blocked_players', (
+            SELECT COALESCE(jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name) ORDER BY b.created_at), '[]')
+            FROM private.room_blocks b
+            WHERE b.room_id = p_room_id AND caller.is_host
+        )
     );
 END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1796,6 +1835,7 @@ BEGIN
         'update_settings(uuid, jsonb)',
         'set_room_password(uuid, text)',
         'kick_player(uuid, uuid)',
+        'unblock_player(uuid, uuid)',
         'add_bots(uuid, int)',
         'leave_room(uuid)',
         'heartbeat(uuid)',

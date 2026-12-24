@@ -4,7 +4,7 @@ import { logger } from '@/utils/logger';
 import { formatErrorMessage, needsRoomPassword } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { PRACTICE_BOTS, PRACTICE_DECK, PRACTICE_SETTINGS } from '@/config/tutorial';
-import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, setRoomPassword, startGame, updateDeck, updateSettings } from '@/services/roomService';
+import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, unblockPlayer, leaveRoom, setReady, setRoomPassword, startGame, updateDeck, updateSettings } from '@/services/roomService';
 import { Room, Player, PlayerView, RoleDeckItem, RoomSettings, UserProfile } from '@/types/game';
 
 interface UseRoomActionsProps {
@@ -172,6 +172,18 @@ export function useRoomActions({
     }
   };
 
+  const handleUnblockPlayer = async (blockId: string): Promise<void> => {
+    if (!isHost || !room) return;
+
+    try {
+      await unblockPlayer(room.id, blockId);
+      applyView(await getPlayerView(room.id));
+    } catch (err: unknown) {
+      logger.error('Failed to unblock player:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   /** Resolves to whether the password was saved. */
   const handleSetRoomPassword = async (password: string): Promise<boolean> => {
     if (!isHost || !room) return false;
@@ -220,6 +232,7 @@ export function useRoomActions({
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
+    unblockPlayer: handleUnblockPlayer,
     setRoomPassword: handleSetRoomPassword,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings

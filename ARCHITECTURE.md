@@ -85,7 +85,8 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `create_room`, `join_room` | Any signed-in user |
 | `leave_room`, `set_ready`, `heartbeat`, `send_chat_message` | Room members |
 | `update_deck`, `update_settings`, `set_room_password`, `add_bots` | The host, in the lobby |
-| `kick_player` | The host. In the lobby it removes the player; later a bot takes the seat |
+| `kick_player` | The host. In the lobby it removes and [blocks](#removed-players) the player; later a bot takes the seat |
+| `unblock_player` | The host |
 | `start_game` | The host, in the lobby or as a rematch after a finished game |
 | `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
 | `submit_night_action` | Living players whose role has that action, at night |
@@ -102,6 +103,10 @@ Shared helpers, the role list and heartbeats are in the `private` schema, which 
 The host can set a password that new players need. `private.room_passwords` stores it as a salted SHA-256 hash, because members can read their room's row in `rooms`. `get_player_view()` only says whether there is one (`room.has_password`). Players who are already in the room reconnect without it.
 
 A user may try five times in 10 minutes. `join_room()` returns `{"error": ...}` for a wrong password instead of raising an exception, which would roll back the count.
+
+### Removed players
+
+When the host removes a person from the lobby, `private.room_blocks` keeps their user ID, and `join_room()` refuses them until the host calls `unblock_player()`. Only the host's `get_player_view()` lists them, by name and block ID (`blocked_players`). Leaving a room or being replaced by a bot during a game does not block anyone.
 
 ### Phase timers
 

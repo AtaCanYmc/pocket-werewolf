@@ -16,7 +16,7 @@ import {
   PlayerView,
   NightAction,
   Vote,
-  GameLog,
+  BlockedPlayer, GameLog,
   UserProfile,
   SupabaseCredentials,
   RoleDefinition,
@@ -42,6 +42,7 @@ interface GameContextValue {
   canHunt: boolean;
   packTargetId: string | null;
   nightProgress: PlayerView['night_progress'];
+  blockedPlayers: BlockedPlayer[];
   /** Milliseconds to add to this device's clock to get the database's */
   clockOffset: number;
   logs: GameLog[];
@@ -62,6 +63,7 @@ interface GameContextValue {
   toggleReady: () => Promise<void>;
   addBots: (count: number) => Promise<void>;
   kickPlayer: (playerId: string) => Promise<void>;
+  unblockPlayer: (blockId: string) => Promise<void>;
   /** An empty password removes it. Resolves to whether it was saved. */
   setRoomPassword: (password: string) => Promise<boolean>;
   updateDeck: (newDeck: RoleDeckItem[]) => Promise<void>;
@@ -88,7 +90,8 @@ const NO_FACTS = {
   votesCast: 0,
   canHunt: false,
   packTargetId: null as string | null,
-  nightProgress: null as PlayerView['night_progress']
+  nightProgress: null as PlayerView['night_progress'],
+  blockedPlayers: [] as BlockedPlayer[]
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -150,7 +153,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       votesCast: view.votes_cast,
       canHunt: view.can_hunt,
       packTargetId: view.pack_target_id,
-      nightProgress: view.night_progress
+      nightProgress: view.night_progress,
+      // Missing until the database has the function's new version
+      blockedPlayers: view.blocked_players ?? []
     });
   }, []);
 
@@ -203,6 +208,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
+    unblockPlayer: handleUnblockPlayer,
     setRoomPassword: handleSetRoomPassword,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings
@@ -275,6 +281,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
+    unblockPlayer: handleUnblockPlayer,
     setRoomPassword: handleSetRoomPassword,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings,

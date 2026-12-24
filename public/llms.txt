@@ -11,7 +11,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Bots:** Fill empty seats, so even one person can play. Easy and normal levels. A bot also takes over from a player who leaves a running game.
 - **Practice Game:** A game with five bots, no time limits and a tip for every step.
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
-- **Room Passwords:** The host can require a password from new players.
+- **Room Passwords:** The host can require a password from new players, and block players they remove.
 - **Phase Timers:** One countdown for the whole room, with quick, normal, relaxed and unlimited pace.
 - **Secret Roles Stay Secret:** Each player receives only what they may know.
 - **PWA & Mobile-First:** Installable on iOS/Android with haptic vibration feedback, procedural Web Audio sound synthesis, and responsive card layouts.

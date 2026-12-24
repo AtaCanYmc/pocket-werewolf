@@ -81,6 +81,12 @@ export const setReady = (roomId: string, ready: boolean): Promise<void> =>
 export const kickPlayer = (roomId: string, playerId: string): Promise<void> =>
   callRpc('kick_player', { p_room_id: roomId, p_player_id: playerId });
 
+/**
+ * Lets a player the host removed join again. The ID comes from PlayerView.blocked_players.
+ */
+export const unblockPlayer = (roomId: string, blockId: string): Promise<void> =>
+  callRpc('unblock_player', { p_room_id: roomId, p_block_id: blockId });
+
 export const addBots = (roomId: string, count: number): Promise<void> =>
   callRpc('add_bots', { p_room_id: roomId, p_count: count });
 
