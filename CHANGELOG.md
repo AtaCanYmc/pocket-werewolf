@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.14.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.13.0...pocket-werewolf-v2.14.0) (2026-12-24)
+
+
+### ✨ Features
+
+* let a bot take over from a player who leaves or is away ([#120](https://github.com/AtaCanYmc/pocket-werewolf/issues/120)) ([ee7913e](https://github.com/AtaCanYmc/pocket-werewolf/commit/ee7913e921e667638e78712295327e5d00ca4434))
+
+
+### 🐛 Bug Fixes
+
+* keep a Witch's potion and offer to replace a dead Hunter ([#122](https://github.com/AtaCanYmc/pocket-werewolf/issues/122)) ([e888f80](https://github.com/AtaCanYmc/pocket-werewolf/commit/e888f80cf47391c5c7d333fc9d198b2b338c2682))
+
 ## [2.13.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.12.0...pocket-werewolf-v2.13.0) (2026-12-24)
 
 
