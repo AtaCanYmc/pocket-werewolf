@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { createEmptyProject } from './testDb';
 
 const FOLDER = 'supabase/migrations';
@@ -64,7 +64,15 @@ async function build(...scripts: string[]): Promise<string[]> {
   return description;
 }
 
-describe('migrations', () => {
+// Each check starts a new Postgres, which can take seconds on a busy CI runner
+const TIMEOUT = 30_000;
+
+describe('migrations', { timeout: TIMEOUT }, () => {
+  let expected: string[];
+  beforeAll(async () => {
+    expected = await build(schema);
+  }, TIMEOUT);
+
   it('have unique, ordered versions the Supabase CLI accepts', () => {
     for (const file of files) expect(file).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);
     const versions = files.map((file) => file.slice(0, 14));
@@ -72,13 +80,12 @@ describe('migrations', () => {
   });
 
   it('build the same database as schema.sql', async () => {
-    const expected = await build(schema);
     expect(expected.length).toBeGreaterThan(100);
     expect(await build(...migrations)).toEqual(expected);
   });
 
   // A project set up in the SQL Editor has no migration history, so its first push runs them all
   it('can run on a project that was set up with schema.sql', async () => {
-    expect(await build(schema, ...migrations)).toEqual(await build(schema));
+    expect(await build(schema, ...migrations)).toEqual(expected);
   });
 });
