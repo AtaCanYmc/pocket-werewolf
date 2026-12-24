@@ -112,7 +112,7 @@ Decouple game rules from UI components and monolithic role conditionals so new r
 ### Frontend Architecture and Code Quality
 
 - [ ] **Component Decomposition**: Replace role conditionals in `NightPhase.tsx` with a role-specific component registry; split `LobbyView.tsx` (`PlayerList`, `DeckBuilder`, `RoomControls`) and `SettingsModal.tsx` by category
-- [ ] **State and Validation**: Measure and adopt selector-based subscriptions for `GameContext`, split `translations.ts` by locale and namespace, generate typed Supabase database models, add runtime schema validation (Zod), and standardize typed domain errors
+- [ ] **State and Validation**: Measure and adopt selector-based subscriptions for `GameContext`, generate typed Supabase database models, add runtime schema validation (Zod), and standardize typed domain errors
 
 ## Milestone 3: v3.1.0 Multiplayer Reliability, Testing, and DevOps
 

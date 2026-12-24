@@ -75,12 +75,12 @@ When adding a role:
 2. Add the role definition, Turkish name/description, team, assets, and night behavior to `src/config/roles.ts`.
 3. Add artwork under `public/assets/roles/`.
 4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, and write its night or win behavior in the functions there.
-5. Add its name and description to all four locales in `src/i18n/translations.ts`.
+5. Add its name and description to all four locales in `src/i18n/locales/`.
 6. Add tests in `tests/supabase/`.
 
 Use `getAssetPath()` for public role assets in TSX and TypeScript. Do not hardcode a root `/assets/...` path because `vite.config.js` uses `base: './'` for GitHub Pages subpaths.
 
-UI text uses `t('section.key', replacements)` from `LanguageContext`. Add new keys to all locales in `src/i18n/translations.ts`: `en`, `tr`, `fr`, and `de`. Missing keys fall back to English, and Turkish is the default when no stored or browser locale matches.
+UI text uses `t('section.key', replacements)` from `LanguageContext`. Add new keys to all locales in `src/i18n/locales/`: `en`, `tr`, `fr`, and `de`. English error texts are in `src/i18n/errorTexts.ts`. Tests fail on a missing key. Turkish is the default when no stored or browser locale matches.
 
 Role names and descriptions in `ROLES` are Turkish fallbacks. The interface shows the `roles.<Id>` texts from the i18n dictionary.
 

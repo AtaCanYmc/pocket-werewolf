@@ -119,14 +119,14 @@ CI also starts a real Supabase and runs `make test-stack` against it. Run that y
 
 1. Add the language code to `LanguageCode` in [`src/types/game.ts`](./src/types/game.ts).
 2. Register the language entry in `SUPPORTED_LANGUAGES` inside [`src/i18n/translations.ts`](./src/i18n/translations.ts).
-3. Provide dictionary translations matching the English reference schema.
+3. Add its texts in [`src/i18n/locales/`](./src/i18n/locales) with the same keys as `en.ts`, including `errors`, and list the file under `locales` in `translations.ts`.
 
 ### Adding a New Game Role
 
 1. Add the role identifier to `RoleId` in [`src/types/game.ts`](./src/types/game.ts).
 2. Register role configuration and team alignment in [`src/config/roles.ts`](./src/config/roles.ts).
 3. Add WebP artwork to `public/assets/roles/` (see [Images](./docs/DEVELOPMENT.md#images)).
-4. Add the role's name and description to all four languages in [`src/i18n/translations.ts`](./src/i18n/translations.ts).
+4. Add the role's name and description to all four languages in [`src/i18n/locales/`](./src/i18n/locales).
 5. Add the role to `private.roles` in [`supabase/schema.sql`](./supabase/schema.sql), implement its night action and win condition in the functions there, and cover them in [`tests/supabase/`](./tests/supabase/). If the role knows other players' roles, add that to `get_player_view()` and `private.bot_knows()`. Put the same change in a [new migration](./docs/DEVELOPMENT.md#schema-changes).
 6. If the role acts at night, add its screen to [`NightPhase.tsx`](./src/components/game/NightPhase.tsx).
 7. Describe the role in [`docs/ROLES.md`](./docs/ROLES.md).

@@ -5,7 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useGame } from '@/context/GameContext';
 import { X, Database, Key, Check, AlertCircle, RefreshCw, Globe, Sun, Moon, ExternalLink, FileCode, Volume2, VolumeX, Play, Loader2, Plug, Copy, Link2 } from 'lucide-react';
 import { getSupabaseCredentials, saveSupabaseCredentials, testSupabaseConnection, SupabaseTestResult, parseProjectRef, buildSetupShareUrl } from '@/lib/supabase';
-import schemaSql from '../../../supabase/schema.sql?raw';
+import { copySchema } from '@/utils/copySchema';
 import { sound } from '@/utils/audio';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import { haptics } from '@/utils/haptics';
@@ -37,7 +37,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const handleCopySql = async () => {
     haptics.tap();
     try {
-      await navigator.clipboard.writeText(schemaSql);
+      await copySchema();
       setSqlCopied(true);
       setTimeout(() => setSqlCopied(false), 2000);
     } catch {

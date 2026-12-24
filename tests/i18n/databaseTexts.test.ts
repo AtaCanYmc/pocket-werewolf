@@ -22,7 +22,7 @@ const log = (event: GameLog['event']): GameLog =>
 describe('texts from the database', () => {
   it('has a translation for exactly the events the database logs', () => {
     const logged = new Set(matches(schema, /jsonb_build_object\('key', '(\w+)'/g));
-    expect(Object.keys(translations.en.events).sort()).toEqual([...logged].sort());
+    expect(Object.keys(translations.en!.events).sort()).toEqual([...logged].sort());
   });
 
   it('has a translation for every error the database and the client throw', () => {
@@ -32,7 +32,7 @@ describe('texts from the database', () => {
       ...matches(client, /throw new Error\('([^']+)'/g)
     ];
     expect(thrown.length).toBeGreaterThan(20);
-    const known = Object.values(translations.en.errors);
+    const known = Object.values(translations.en!.errors);
     expect(thrown.filter((text) => !known.includes(text))).toEqual([]);
   });
 

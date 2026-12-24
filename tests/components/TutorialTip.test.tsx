@@ -7,7 +7,7 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import { translations } from '@/i18n/translations';
 import { NightAction, Player, RoleId, Room, RoomStatus, Vote } from '@/types/game';
 
-const texts = translations.en.tutorial as unknown as { steps: Record<string, string> };
+const texts = translations.en!.tutorial as unknown as { steps: Record<string, string> };
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});

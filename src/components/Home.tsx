@@ -10,7 +10,7 @@ import { ROLES } from '@/config/roles';
 import { playerStats } from '@/utils/playerStats';
 import StatsModal from '@/components/modals/StatsModal';
 import { parseProjectRef } from '@/lib/supabase';
-import schemaSql from '../../supabase/schema.sql?raw';
+import { copySchema } from '@/utils/copySchema';
 
 interface HomeProps {
   onOpenSettings: () => void;
@@ -47,7 +47,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const handleCopySql = async () => {
     haptics.tap();
     try {
-      await navigator.clipboard.writeText(schemaSql);
+      await copySchema();
       setSqlCopied(true);
       setTimeout(() => setSqlCopied(false), 2000);
     } catch {
