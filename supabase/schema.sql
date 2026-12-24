@@ -1191,7 +1191,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter'), updated_at = now()
+    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent'), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1407,7 +1407,7 @@ BEGIN
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
-        settings = settings - 'pendingHunter', updated_at = now()
+        settings = settings - 'pendingHunter' - 'dayEvent', updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1420,6 +1420,31 @@ BEGIN
         jsonb_build_object('key', 'votingOpens'));
     UPDATE public.rooms SET status = 'voting', updated_at = now() WHERE id = p_room.id;
     PERFORM private.play_bots(p_room.id);
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Picks the rule that changes today's vote, never the same one twice in a row.
+-- apply_votes() applies it.
+CREATE OR REPLACE FUNCTION private.pick_day_event(p_room public.rooms)
+RETURNS void AS $$
+DECLARE
+    picked record;
+BEGIN
+    SELECT * INTO picked FROM (VALUES
+        (jsonb_build_object('key', 'dayMajority'),
+            '📜 By decree, only a majority of the living can execute someone today.'),
+        (jsonb_build_object('key', 'dayNoPass'),
+            '🔥 The village is furious: passes do not count today.'),
+        (jsonb_build_object('key', 'dayLot'),
+            '🎲 Fate decides: a tie is broken by lot today.')
+    ) AS choices (event, message)
+    WHERE event->>'key' IS DISTINCT FROM p_room.settings->>'dayEvent'
+    ORDER BY random()
+    LIMIT 1;
+
+    UPDATE public.rooms SET settings = settings || jsonb_build_object('dayEvent', picked.event->>'key')
+    WHERE id = p_room.id;
+    PERFORM private.add_log(p_room.id, p_room.round, picked.message, 'info', picked.event);
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -1441,6 +1466,9 @@ BEGIN
             PERFORM private.add_log(p_room_id, room.round,
                 format('Day %s: Villagers gather in the town square to discuss suspicions!', room.round), 'info',
                 jsonb_build_object('key', 'dayBegins'));
+            IF (room.settings->>'villageEvents')::boolean THEN
+                PERFORM private.pick_day_event(room);
+            END IF;
             UPDATE public.rooms SET status = 'day', updated_at = now() WHERE id = p_room_id;
             PERFORM private.play_bots(p_room_id);
         WHEN 'day' THEN
@@ -1691,6 +1719,7 @@ DECLARE
     top_targets uuid[];
     executed public.players;
     role_suffix text;
+    day_event text := p_room.settings->>'dayEvent';
 BEGIN
     -- Time can run out before the people have voted
     PERFORM private.cast_bot_votes(p_room);
@@ -1707,6 +1736,17 @@ BEGIN
     GROUP BY votes
     ORDER BY votes DESC
     LIMIT 1;
+
+    -- The rule of the day, in a room that plays with village events
+    IF day_event = 'dayNoPass' THEN
+        skips := 0;
+    ELSIF day_event = 'dayLot' THEN
+        SELECT ARRAY[id] INTO top_targets FROM unnest(top_targets) AS id ORDER BY random() LIMIT 1;
+    ELSIF day_event = 'dayMajority' AND top_votes * 2 <= (
+        SELECT sum(private.vote_weight(id)) FROM public.players WHERE room_id = p_room.id AND is_alive
+    ) THEN
+        top_targets := NULL;
+    END IF;
 
     IF skips > 0 AND skips >= COALESCE(top_votes, 0) THEN
         PERFORM private.add_log(p_room.id, p_room.round,

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import DayEvent from '@/components/game/DayEvent';
 import PhaseTimer from '@/components/game/PhaseTimer';
 import { Vote, Check, Skull, Ban, MessageSquare, Loader2 } from 'lucide-react';
 import TownChat from '@/components/game/TownChat';
@@ -123,6 +124,8 @@ export default function VotingPhase() {
           <PhaseTimer />
         </div>
       </div>
+
+      <DayEvent />
 
       {/* Special Blank / Skip Vote Option */}
       <div className="w-full">

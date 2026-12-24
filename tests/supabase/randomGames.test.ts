@@ -85,6 +85,7 @@ async function playGame() {
     mode: chance(0.25) ? 'one_night' : 'classic',
     anonymousVoting: chance(0.3),
     revealRoleOnDeath: chance(0.7),
+    villageEvents: chance(0.5),
     botLevel: pick(['easy', 'normal'])
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);

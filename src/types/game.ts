@@ -79,6 +79,10 @@ export interface RoomSettings {
   votingDuration?: number;
   allowSelfProtect?: boolean;
   anonymousVoting?: boolean;
+  /** A new rule changes the vote every day */
+  villageEvents?: boolean;
+  /** Today's rule: a key under `events` */
+  dayEvent?: string;
   /** Normal if absent */
   botLevel?: 'easy' | 'normal';
   /** A practice game that explains itself */

@@ -53,6 +53,16 @@ The host can pick One Night in the lobby. The night works as usual, then the vil
 
 A Dream Wolf sleeps through the only night.
 
+### Village events
+
+The host can turn on village events. Every day then begins with one of these rules, never the same one twice in a row:
+
+- **Decree:** An execution needs the votes of more than half of the living. A known Mayor counts as two.
+- **Fury:** Passes do not count.
+- **Fate:** A tie between suspects is broken by lot. Passes that tie with the top suspect still stop the execution.
+
+The win rates below and the lobby's verdict on a deck were measured without these rules.
+
 ## Ready-made decks
 
 | Players | Deck | Village wins | In One Night |

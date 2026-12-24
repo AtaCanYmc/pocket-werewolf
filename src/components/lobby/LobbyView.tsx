@@ -486,7 +486,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
           </div>
         </fieldset>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {[
             {
               key: 'revealRoleOnDeath' as const,
@@ -505,6 +505,12 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
               enabled: Boolean(room.settings?.anonymousVoting),
               label: t('lobby.settingAnonVoting'),
               desc: t('lobby.settingAnonVotingDesc')
+            },
+            {
+              key: 'villageEvents' as const,
+              enabled: Boolean(room.settings?.villageEvents),
+              label: t('lobby.settingEvents'),
+              desc: t('lobby.settingEventsDesc')
             }
           ].map(item => (
             <button
