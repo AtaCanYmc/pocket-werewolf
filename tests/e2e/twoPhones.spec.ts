@@ -1,21 +1,5 @@
 import { Browser, expect, Page, test } from '@playwright/test';
-
-/** A phone of its own: other storage, so another anonymous user. */
-async function openPhone(browser: Browser, name: string, path = '/') {
-  const context = await browser.newContext();
-  await context.addInitScript(player => {
-    localStorage.setItem('PW_LANGUAGE', 'en');
-    localStorage.setItem('PW_PLAYER_NAME', player);
-  }, name);
-  const page = await context.newPage();
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.goto(path);
-  await page.getByLabel('Player Name').fill(name);
-  return { page, context, errors };
-}
-
-const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first();
+import { button, openPhone } from './phone';
 
 /** Chooses the last option, which is to pass, if this player still has to choose. */
 async function passIfAsked(page: Page) {
