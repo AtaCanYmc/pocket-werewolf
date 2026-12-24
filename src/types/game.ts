@@ -195,7 +195,7 @@ export interface GameLog {
   sender_name?: string | null;
   sender_avatar?: string | null;
   target_role?: string | null;
-  /** What happened, to show in the player's language. Null for chat and for logs from before this existed. */
+  /** What happened, or what a bot said, to show in the player's language. Null for the chat of people. */
   event?: GameEvent | null;
   created_at?: string;
 }
@@ -207,6 +207,8 @@ export interface GameEvent {
   /** Null when the room hides roles on death */
   role?: RoleId | null;
   votes?: number;
+  /** The player a bot speaks against, by ID */
+  accused?: string;
 }
 
 /**
