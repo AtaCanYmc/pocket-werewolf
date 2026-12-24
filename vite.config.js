@@ -14,7 +14,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // src/utils/appUpdate.ts decides when a new version is installed
+      registerType: 'prompt',
       includeAssets: ['favicon.ico', 'icons/*.png', 'assets/roles/*.webp'],
       manifest: {
         name: 'Pocket Werewolf',
