@@ -80,7 +80,7 @@ A living Survivor shares the win in steps 3 to 5. `rooms.winner` names only the 
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`).
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`. `death_round (INT)` holds the round.
@@ -170,7 +170,7 @@ Every browser calls `heartbeat()` every 10 seconds. `private.is_away()` is true 
 | Data | Who sees it |
 | :--- | :--- |
 | A player's role | That player; everyone once it is revealed at death or the game has ended |
-| The Werewolves' roles | Also the wolves who can hunt, and the Knowing Minion, who sees the Dream Wolf too |
+| The roles of the Werewolves and Shadow Wolves | Also the wolves who can hunt, and the Knowing Minion, who sees the Dream Wolf too |
 | Night actions and their results | The player who acted; everyone once the game has ended |
 | The pack's target | A living Witch with her save potion left |
 | How many night actions are in | The host |

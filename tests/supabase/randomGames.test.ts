@@ -71,7 +71,7 @@ async function checkSecrets({ room, players }: State) {
       if (seen.id === me.id || real.is_revealed) expect(seen.role).toBe(real.role);
       else if (seen.role) {
         expect(me.team, `${me.role} sees ${real.role}`).toBe('evil');
-        expect(['Werewolf', 'DreamWolf']).toContain(real.role);
+        expect(['Werewolf', 'ShadowWolf', 'DreamWolf']).toContain(real.role);
       }
     }
     expect(view.night_actions.every(a => a.actor_id === me.id)).toBe(true);

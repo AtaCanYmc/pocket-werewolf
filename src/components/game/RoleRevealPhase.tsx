@@ -9,7 +9,7 @@ export default function RoleRevealPhase() {
   const { me, players, isHost, advanceToNight, loading } = useGame();
   const { t } = useTranslation();
 
-  const wolves = players.filter(p => p.role === 'Werewolf' || p.role === 'DreamWolf');
+  const wolves = players.filter(p => p.role === 'Werewolf' || p.role === 'ShadowWolf' || p.role === 'DreamWolf');
 
   const handleAdvanceToNightWithHaptics = () => {
     haptics.impact();
