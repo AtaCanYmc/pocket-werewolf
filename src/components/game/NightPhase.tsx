@@ -58,8 +58,7 @@ export default function NightPhase() {
     prompt: t('night.seerTargetPrompt'),
     subtitle: t('night.seerSubtitle'),
     resultTitle: t('night.seerResultTitle'),
-    resultIs: t('night.seerResultIs'),
-    finding: t(inspectionResult?.isEvil ? 'roleReveal.evilBadge' : 'roleReveal.goodBadge'),
+    finding: t(inspectionResult?.isEvil ? 'night.seerFoundEvil' : 'night.seerNotEvil'),
     hint: t('night.seerHint'),
     isAlert: Boolean(inspectionResult?.isEvil),
   } : me.role === 'Sorceress' ? {
@@ -68,7 +67,6 @@ export default function NightPhase() {
     prompt: t('night.sorceressTargetPrompt'),
     subtitle: t('night.sorceressSubtitle'),
     resultTitle: t('night.sorceressResultTitle'),
-    resultIs: null, // Part of the finding, because negation changes the word order in some languages
     finding: t(inspectionResult?.isSeer ? 'night.sorceressFoundSeer' : 'night.sorceressNotSeer'),
     hint: t('night.sorceressHint'),
     isAlert: Boolean(inspectionResult?.isSeer),
@@ -308,7 +306,6 @@ export default function NightPhase() {
                     <>
                       <span>{inspection.resultTitle}</span>{' '}
                       <strong className="text-indigo-800 dark:text-indigo-300">{inspectionResult.targetName}</strong>{' '}
-                      {inspection.resultIs && <><span>{inspection.resultIs}</span>{' '}</>}
                       <strong className="text-indigo-900 dark:text-indigo-200">{inspection.finding}</strong>!
                     </>
                   ) : (

@@ -28,6 +28,9 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Blind Minion:** Aligned with werewolves but does not know their identities.
 - **Dream Wolf:** Werewolf that stays asleep until another pack member dies.
 
+### Independent
+- **Jester:** Belongs to no side. Wins alone if the village votes to execute them.
+
 ## Technical Architecture
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 3.4 (Flat Dark Theme), Lucide Icons.

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
-import { X, BookOpen, Shield, Skull, Sparkles, Search } from 'lucide-react';
+import { X, BookOpen, Shield, Skull, Sparkles, Search, Drama } from 'lucide-react';
 import { ROLES } from '@/config/roles';
+import { Team } from '@/types/game';
 import { haptics } from '@/utils/haptics';
 
 interface RoleGuideModalProps {
@@ -11,7 +12,7 @@ interface RoleGuideModalProps {
 
 export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps) {
   const { t } = useTranslation();
-  const [filterTeam, setFilterTeam] = useState<'all' | 'good' | 'evil'>('all');
+  const [filterTeam, setFilterTeam] = useState<'all' | Team>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   if (!isOpen) return null;
@@ -97,6 +98,20 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               <Skull className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
               <span>{t('modals.evilTeamFilter')}</span>
             </button>
+            <button
+              onClick={() => {
+                haptics.tap();
+                setFilterTeam('neutral');
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
+                filterTeam === 'neutral'
+                  ? 'bg-amber-100 dark:bg-amber-950/40 border border-amber-500/40 text-amber-900 dark:text-amber-300 shadow-flat-sm'
+                  : 'bg-surface-light border border-surface-border text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+            >
+              <Drama className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
+              <span>{t('modals.neutralTeamFilter')}</span>
+            </button>
           </div>
 
           {/* Search Filter Input */}
@@ -117,7 +132,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
           {roleList.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               {roleList.map((role) => {
-                const isEvil = role.team === 'evil';
+                const TeamIcon = { evil: Skull, good: Shield, neutral: Drama }[role.team];
                 const localizedRoleName = t(`roles.${role.id}.name`) || role.name;
                 const localizedRoleDesc = t(`roles.${role.id}.desc`) || role.description;
 
@@ -125,9 +140,11 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                   <div
                     key={role.id}
                     className={`p-3 sm:p-3.5 rounded-xl border flex flex-col justify-between transition-all ${
-                      isEvil
-                        ? 'bg-rose-50 dark:bg-rose-950/15 border-rose-500/30'
-                        : 'bg-surface-light border-surface-border'
+                      {
+                        evil: 'bg-rose-50 dark:bg-rose-950/15 border-rose-500/30',
+                        good: 'bg-surface-light border-surface-border',
+                        neutral: 'bg-amber-50 dark:bg-amber-950/15 border-amber-500/30'
+                      }[role.team]
                     }`}
                   >
                     <div>
@@ -155,13 +172,15 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                           </h4>
                           <span
                             className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md mt-0.5 border ${
-                              isEvil
-                                ? 'bg-rose-100 dark:bg-rose-950/40 border-rose-500/30 text-rose-700 dark:text-rose-400'
-                                : 'bg-emerald-100 dark:bg-emerald-950/40 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                              {
+                                evil: 'bg-rose-100 dark:bg-rose-950/40 border-rose-500/30 text-rose-700 dark:text-rose-400',
+                                good: 'bg-emerald-100 dark:bg-emerald-950/40 border-emerald-500/30 text-emerald-700 dark:text-emerald-400',
+                                neutral: 'bg-amber-100 dark:bg-amber-950/40 border-amber-500/30 text-amber-900 dark:text-amber-400'
+                              }[role.team]
                             }`}
                           >
-                            {isEvil ? <Skull className="w-2.5 h-2.5" /> : <Shield className="w-2.5 h-2.5" />}
-                            {isEvil ? t('modals.evilTeamFilter') : t('modals.goodTeamFilter')}
+                            <TeamIcon className="w-2.5 h-2.5" />
+                            {t(`modals.${role.team}TeamFilter`)}
                           </span>
                         </div>
                       </div>

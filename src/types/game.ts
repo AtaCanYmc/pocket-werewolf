@@ -12,7 +12,8 @@ export type RoleId =
   | 'Sorceress'
   | 'BlindMinion'
   | 'KnowingMinion'
-  | 'DreamWolf';
+  | 'DreamWolf'
+  | 'Jester';
 
 export type Team = 'good' | 'evil' | 'neutral';
 
@@ -54,7 +55,7 @@ export type RoomStatus =
   | 'voting'
   | 'ended';
 
-export type WinnerTeam = 'good' | 'evil' | 'draw' | null;
+export type WinnerTeam = 'good' | 'evil' | 'jester' | 'draw' | null;
 
 export interface PendingHunter {
   hunterId: string;

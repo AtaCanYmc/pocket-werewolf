@@ -141,10 +141,11 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 
 ### Faction Model and New Roles
 
-- [ ] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions
+- [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions
 - [ ] **Villager Roles**: `Mayor` (revealed double vote), `Bodyguard` (intercepts attacks), `Medium` (limited dead communication), `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
 - [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition), `Shadow Wolf` (evades selected inspection abilities)
-- [ ] **Independent Roles**: `Jester` (highest priority; wins when lynched during day voting), `Serial Killer` (independent nightly killer), `Survivor` (wins if alive at game end regardless of winning team)
+- [x] **Jester**: Independent role that wins alone when lynched during day voting
+- [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer), `Survivor` (wins if alive at game end regardless of winning team)
 
 ### New Game Modes and Balance Tooling
 

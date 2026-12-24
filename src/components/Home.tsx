@@ -18,6 +18,7 @@ interface HomeProps {
 const ROLE_LIST = Object.values(ROLES);
 const VILLAGE_ROLES = ROLE_LIST.filter((role) => role.team === 'good');
 const PACK_ROLES = ROLE_LIST.filter((role) => role.team === 'evil');
+const SOLO_ROLES = ROLE_LIST.filter((role) => role.team === 'neutral');
 
 export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: HomeProps) {
   const { profile, updateProfile, createRoom, joinRoom, credentials, loading, error } = useGame();
@@ -344,6 +345,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
         {[
           { id: 'village', roles: VILLAGE_ROLES, title: t('landing.villageTitle'), desc: t('landing.villageDesc'), tone: 'text-village-dark dark:text-village-light' },
           { id: 'pack', roles: PACK_ROLES, title: t('landing.packTitle'), desc: t('landing.packDesc'), tone: 'text-wolf-dark dark:text-wolf-light' },
+          { id: 'solo', roles: SOLO_ROLES, title: t('landing.soloTitle'), desc: t('landing.soloDesc'), tone: 'text-amber-800 dark:text-amber-400' },
         ].map((side) => (
           <div key={side.id} className="space-y-3 sm:space-y-4">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

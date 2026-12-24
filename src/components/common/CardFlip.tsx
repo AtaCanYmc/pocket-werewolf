@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
-import { Eye, EyeOff, Shield, Skull } from 'lucide-react';
+import { Eye, EyeOff, Shield, Skull, Drama } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { RoleId, Team } from '@/types/game';
 
@@ -24,7 +24,8 @@ export default function CardFlip({ roleId, team, playerName, onReveal }: CardFli
     }
   };
 
-  const isEvil = team === 'evil' || role.team === 'evil';
+  const side = team ?? role.team;
+  const TeamIcon = { evil: Skull, good: Shield, neutral: Drama }[side];
   const localizedRoleName = t(`roles.${role.id}.name`) || role.name;
   const localizedRoleDesc = t(`roles.${role.id}.desc`) || role.description;
 
@@ -65,20 +66,26 @@ export default function CardFlip({ roleId, team, playerName, onReveal }: CardFli
           {/* Card Front (Revealed role card) */}
           <div
             className={`absolute inset-0 w-full h-full rounded-2xl p-6 flex flex-col items-center justify-between backface-hidden rotate-y-180 shadow-2xl border-2 ${
-              isEvil
-                ? 'bg-gradient-to-b from-red-950/60 via-slate-900 to-[#07090e] border-red-600/70 shadow-blood-glow'
-                : 'bg-gradient-to-b from-indigo-950/60 via-slate-900 to-[#07090e] border-indigo-500/70 shadow-mystic-glow'
+              {
+                evil: 'bg-gradient-to-b from-red-950/60 via-slate-900 to-[#07090e] border-red-600/70 shadow-blood-glow',
+                good: 'bg-gradient-to-b from-indigo-950/60 via-slate-900 to-[#07090e] border-indigo-500/70 shadow-mystic-glow',
+                neutral: 'bg-gradient-to-b from-amber-950/60 via-slate-900 to-[#07090e] border-amber-500/70'
+              }[side]
             }`}
           >
             {/* Header & Team Badge */}
             <div className="flex items-center justify-between w-full">
               <span
                 className={`text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1 ${
-                  isEvil ? 'bg-red-600/30 text-red-400 border border-red-500/40' : 'bg-emerald-600/30 text-emerald-400 border border-emerald-500/40'
+                  {
+                    evil: 'bg-red-600/30 text-red-400 border border-red-500/40',
+                    good: 'bg-emerald-600/30 text-emerald-400 border border-emerald-500/40',
+                    neutral: 'bg-amber-600/30 text-amber-300 border border-amber-500/40'
+                  }[side]
                 }`}
               >
-                {isEvil ? <Skull className="w-3.5 h-3.5" /> : <Shield className="w-3.5 h-3.5" />}
-                {isEvil ? t('roleReveal.evilBadge') : t('roleReveal.goodBadge')}
+                <TeamIcon className="w-3.5 h-3.5" />
+                {t(`roleReveal.${side}Badge`)}
               </span>
               <div className="w-7 h-7 rounded-full overflow-hidden border border-surface-border bg-surface flex-shrink-0">
                 <img src={role.image} alt={localizedRoleName} className="w-full h-full object-cover" />
