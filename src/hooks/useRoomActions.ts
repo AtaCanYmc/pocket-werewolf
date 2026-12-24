@@ -3,7 +3,7 @@ import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
-import { createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, updateDeck, updateSettings } from '@/services/roomService';
+import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, updateDeck, updateSettings } from '@/services/roomService';
 import { Room, Player, PlayerView, RoleDeckItem, RoomSettings, UserProfile } from '@/types/game';
 
 interface UseRoomActionsProps {
@@ -113,6 +113,18 @@ export function useRoomActions({
     }
   };
 
+  const handleAddBots = async (count: number): Promise<void> => {
+    if (!isHost || !room) return;
+
+    try {
+      await addBots(room.id, count);
+      applyView(await getPlayerView(room.id));
+    } catch (err: unknown) {
+      logger.error('Failed to add bots:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   // The three host actions below update the screen first. If the database
   // refuses, the error is shown and the next poll restores the real state.
   const handleKickPlayer = async (playerId: string): Promise<void> => {
@@ -157,6 +169,7 @@ export function useRoomActions({
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,
+    addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings

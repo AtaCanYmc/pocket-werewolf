@@ -23,7 +23,8 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 ## What is in the game
 
 - **Ten roles on two sides.** The village has the Villager, Seer, Doctor, Witch and Hunter. The pack has the Werewolf, Dream Wolf, Sorceress, Blind Minion and Knowing Minion. [What each one does](./docs/ROLES.md).
-- **Ready-made or custom decks.** Presets for 4, 6, 8 and 10 players, or build your own. A game needs at least three players.
+- **Ready-made or custom decks.** Presets for 4, 6, 8 and 10 players, or build your own. A game needs at least three players, bots included.
+- **Bots for empty seats.** Too few people? The host fills the lobby with bots, so even one person can play. They act at night and vote, but do not chat, and they know no more than a person in their seat would. They play simply: with a wolf-heavy deck the pack usually wins.
 - **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous.
 - **Rematch and match summary.** After a game, see what everyone did each night, then deal the same deck again with one tap.
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.

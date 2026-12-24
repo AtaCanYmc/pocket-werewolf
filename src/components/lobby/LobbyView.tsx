@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { Users, Crown, CheckCircle2, Circle, Play, Plus, Minus, Share2, Sparkles, UserMinus, Loader2, SlidersHorizontal } from 'lucide-react';
+import { Users, Crown, CheckCircle2, Circle, Play, Plus, Minus, Share2, Sparkles, UserMinus, Loader2, SlidersHorizontal, Bot } from 'lucide-react';
 import { ROLES, DEFAULT_PRESETS } from '@/config/roles';
 import { RoleId } from '@/types/game';
 import { PACES, PACE_IDS, paceOf } from '@/config/pace';
@@ -12,10 +12,11 @@ interface LobbyViewProps {
 }
 
 export default function LobbyView({ onOpenShare }: LobbyViewProps) {
-  const { room, players, me, isHost, toggleReady, kickPlayer, updateDeck, updateSettings, startGame, loading, error } = useGame();
+  const { room, players, me, isHost, toggleReady, addBots, kickPlayer, updateDeck, updateSettings, startGame, loading, error } = useGame();
   const { t, language } = useTranslation();
   const [selectedPreset, setSelectedPreset] = useState<string>('classic_6');
   const [isTogglingReady, setIsTogglingReady] = useState<boolean>(false);
+  const [isAddingBots, setIsAddingBots] = useState<boolean>(false);
 
   if (!room) return null;
 
@@ -23,6 +24,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const totalDeckRoles = currentDeck.reduce((sum, item) => sum + (item.count || 0), 0);
   const totalPlayers = players.length;
   const isDeckBalanced = totalDeckRoles === totalPlayers;
+  const emptySeats = totalDeckRoles - totalPlayers;
 
   // Increment / Decrement Role Count in Deck (Host only)
   const handleModifyRoleCount = (roleId: RoleId, delta: number) => {
@@ -70,6 +72,16 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const handleStartGameWithHaptics = async () => {
     haptics.impact();
     await startGame();
+  };
+
+  const handleAddBots = async (count: number) => {
+    haptics.tap();
+    setIsAddingBots(true);
+    try {
+      await addBots(count);
+    } finally {
+      setIsAddingBots(false);
+    }
   };
 
   const handleKickPlayerWithHaptics = (playerId: string) => {
@@ -155,6 +167,11 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                             {p.name}
                           </span>
                           {isMe && <span className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium flex-shrink-0">{t('lobby.you')}</span>}
+                          {p.is_bot && (
+                            <span className="px-1.5 rounded-full border border-surface-border text-[10px] text-slate-600 dark:text-slate-400 font-medium flex-shrink-0">
+                              {t('lobby.bot')}
+                            </span>
+                          )}
                           {p.is_host && (
                             <span title={t('lobby.host')} className="flex-shrink-0">
                               <Crown className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
@@ -182,6 +199,33 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                 );
               })}
             </div>
+
+            {/* Bots (Host only) */}
+            {isHost && (
+              <div className="mt-3 space-y-1.5">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => handleAddBots(1)}
+                    disabled={isAddingBots}
+                    className="touch-target flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-surface-light hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-50 text-slate-800 dark:text-slate-200 border border-surface-border text-xs font-medium transition-colors"
+                  >
+                    <Bot className="w-4 h-4" />
+                    <span>{t('lobby.addBot')}</span>
+                  </button>
+                  {emptySeats > 1 && (
+                    <button
+                      onClick={() => handleAddBots(emptySeats)}
+                      disabled={isAddingBots}
+                      className="touch-target flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-medium transition-colors"
+                    >
+                      <Users className="w-4 h-4" />
+                      <span>{t('lobby.fillWithBots', { count: emptySeats })}</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('lobby.botHint')}</p>
+              </div>
+            )}
 
             {/* Ready Toggle Button (Desktop & Inline) */}
             <div className="mt-4 pt-3 border-t border-surface-border hidden md:flex justify-center">

@@ -71,7 +71,7 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | :--- | :--- |
 | `create_room`, `join_room` | Any signed-in user |
 | `leave_room`, `set_ready`, `heartbeat`, `send_chat_message` | Room members |
-| `update_deck`, `update_settings`, `kick_player` | The host, in the lobby |
+| `update_deck`, `update_settings`, `kick_player`, `add_bots` | The host, in the lobby |
 | `start_game` | The host, in the lobby or as a rematch after a finished game |
 | `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
 | `submit_night_action` | Living players whose role has that action, at night |
@@ -88,6 +88,15 @@ Shared helpers, the role list and heartbeats are in the `private` schema, which 
 The night, day, vote and Hunter's shot can have a time limit, taken from the room settings (`nightDuration`, `dayDuration`, `votingDuration`; the shot uses the last one, and 0 means no limit). A trigger on `rooms` sets `phase_end_time` whenever the status changes.
 
 Each phone counts down to that time, corrected by `server_time` from `get_player_view()`. At zero the host's phone calls `expire_phase()`, and the others do so two seconds later if the phase is still open. The database checks the deadline and ends the phase without waiting for anyone: whoever has not acted passes, and only the votes already cast count.
+
+### Bots
+
+A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can sign in with. There is no bot process: `private.play_bots()` runs inside the calls of the people in the room.
+
+- At night the bots act as soon as the night starts, through the same `private.take_night_action()` as people. If a person hunts with the pack, the bots leave the choice of prey to them. A bot Witch acts when the night ends.
+- Bots vote once every living person has voted, or when the time is up. Those that know an enemy vote first, and the others lean towards whoever already has votes, unless voting is anonymous.
+- `private.bot_knows()` is the only place where a bot looks at other players' roles. `tests/supabase/bots.test.ts` checks that it returns nothing the bot's own `get_player_view()` would hide. Keep to that when you make bots smarter.
+- A bot never becomes host, and the room is deleted when the last person leaves.
 
 ### Reading a game
 
