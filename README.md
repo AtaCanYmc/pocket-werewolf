@@ -18,7 +18,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 | Gather in the lobby | Learn your role | Act at night | Vote by day |
 | :---: | :---: | :---: | :---: |
-| ![Lobby with six players ready](./docs/images/lobby.webp) | ![Role card showing the Seer](./docs/images/role.webp) | ![Werewolf choosing a target](./docs/images/night.webp) | ![Players voting on a suspect](./docs/images/vote.webp) |
+| ![Lobby with one person and five bots ready](./docs/images/lobby.webp) | ![Role card showing the Seer](./docs/images/role.webp) | ![Werewolf choosing a target while the time runs](./docs/images/night.webp) | ![Players voting on a suspect](./docs/images/vote.webp) |
 
 ## What is in the game
 
