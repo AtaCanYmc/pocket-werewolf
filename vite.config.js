@@ -41,8 +41,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        // The game no longer shows these paintings
-        globIgnores: ['**/node_modules/**/*', '**/roles/*']
+        globIgnores: ['**/node_modules/**/*']
       }
     })
   ],

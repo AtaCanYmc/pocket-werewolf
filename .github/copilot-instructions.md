@@ -73,7 +73,7 @@ When adding a role:
 
 1. Add the identifier to `RoleId` in `src/types/game.ts`.
 2. Add the role definition, Turkish name/description, team, assets, and night behavior to `src/config/roles.ts`.
-3. Add artwork under `public/assets/roles/`.
+3. Draw its picture in `src/woodcut/RoleCut.tsx`.
 4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, and write its night or win behavior in the functions there.
 5. Add its name and description to all four locales in `src/i18n/locales/`.
 6. Add tests in `tests/supabase/`.
