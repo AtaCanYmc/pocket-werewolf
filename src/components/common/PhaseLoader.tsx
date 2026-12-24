@@ -1,7 +1,15 @@
 import React from 'react';
 import { Moon } from 'lucide-react';
+import { useTranslation } from '@/context/LanguageContext';
 
-export default function PhaseLoader() {
+interface PhaseLoaderProps {
+  label?: string;
+  children?: React.ReactNode;
+}
+
+export default function PhaseLoader({ label, children }: PhaseLoaderProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center min-h-[350px] p-6 text-center animate-in fade-in duration-300">
       <div className="relative">
@@ -9,8 +17,9 @@ export default function PhaseLoader() {
         <Moon className="w-6 h-6 text-rose-700 dark:text-rose-400/70 absolute inset-0 m-auto animate-pulse" />
       </div>
       <p className="mt-4 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
-        Loading phase...
+        {label ?? t('connection.loading')}
       </p>
+      {children}
     </div>
   );
 }

@@ -1,11 +1,12 @@
-import React, { createContext, useContext, useState, useMemo, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useMemo, useCallback, useEffect, ReactNode } from 'react';
 import { getSupabaseCredentials } from '@/lib/supabase';
-import { getStoredProfile, saveStoredProfile } from '@/utils/session';
+import { forgetActiveRoom, getStoredProfile, saveActiveRoom, saveStoredProfile } from '@/utils/session';
 import { sound } from '@/utils/audio';
 import { translateError } from '@/utils/errors';
 import { useTranslation } from '@/context/LanguageContext';
 import { ROLES } from '@/config/roles';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import { useResumeRoom } from '@/hooks/useResumeRoom';
 import { useRoomActions } from '@/hooks/useRoomActions';
 import { usePhaseActions } from '@/hooks/usePhaseActions';
 import { RealtimePresenceState } from '@supabase/supabase-js';
@@ -46,6 +47,11 @@ interface GameContextValue {
   logs: GameLog[];
   loading: boolean;
   error: string | null;
+  /** The last requests failed, so the screen may be out of date */
+  connectionLost: boolean;
+  /** Returning to the room from before a reload */
+  resuming: boolean;
+  cancelResume: () => void;
   soundEnabled: boolean;
   toggleSound: () => void;
   onlinePresence: RealtimePresenceState;
@@ -94,6 +100,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [votes, setVotes] = useState<Vote[]>([]);
   const [logs, setLogs] = useState<GameLog[]>([]);
   const [facts, setFacts] = useState(NO_FACTS);
+  const [connectionLost, setConnectionLost] = useState<boolean>(false);
   const [clockOffset, setClockOffset] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const { t } = useTranslation();
@@ -150,7 +157,23 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setVotes([]);
     setLogs([]);
     setFacts(NO_FACTS);
+    forgetActiveRoom();
   }, []);
+
+  // Return to the same room after a reload. The status is a dependency so that a
+  // game in progress stays recent.
+  const roomId = room?.id;
+  const roomCode = room?.code;
+  const roomStatus = room?.status;
+  useEffect(() => {
+    if (roomId && roomCode && sessionId) saveActiveRoom({ id: roomId, code: roomCode, sessionId });
+  }, [roomId, roomCode, roomStatus, sessionId]);
+
+  const handleResume = useCallback((view: PlayerView, savedSessionId: string) => {
+    setSessionId(savedSessionId);
+    applyView(view);
+  }, [applyView]);
+  const { resuming, cancelResume } = useResumeRoom(handleResume);
 
   // Hook 1: Realtime Synchronization & Polling
   const { refreshRoomData } = useRealtimeRoom({
@@ -162,6 +185,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     applyView,
     clearRoom,
     setError,
+    setConnectionLost,
     setOnlinePresence
   });
 
@@ -230,6 +254,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     clockOffset,
     logs,
     loading: roomLoading || phaseLoading,
+    connectionLost,
+    resuming,
+    cancelResume,
     error: error && translateError(error, t),
     soundEnabled,
     toggleSound,

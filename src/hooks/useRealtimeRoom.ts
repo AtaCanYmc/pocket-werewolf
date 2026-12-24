@@ -2,6 +2,7 @@ import { useEffect, useCallback, useRef } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService';
 import { sound } from '@/utils/audio';
+import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
 import { logger } from '@/utils/logger';
 import { Room, Player, PlayerView, UserProfile } from '@/types/game';
 import { RealtimePresenceState } from '@supabase/supabase-js';
@@ -15,6 +16,7 @@ interface UseRealtimeRoomProps {
   applyView: (view: PlayerView) => void;
   clearRoom: () => void;
   setError: (err: string | null) => void;
+  setConnectionLost: (lost: boolean) => void;
   setOnlinePresence: React.Dispatch<React.SetStateAction<RealtimePresenceState>>;
 }
 
@@ -65,12 +67,13 @@ export function useRealtimeRoom({
   applyView,
   clearRoom,
   setError,
+  setConnectionLost,
   setOnlinePresence
 }: UseRealtimeRoomProps) {
   // The room on screen, so an answer that arrives after leaving is dropped
   const activeRoomId = useRef<string | null>(null);
   const lastView = useRef<PlayerView | null>(null);
-  const refresh = useRef({ running: false, again: false });
+  const refresh = useRef({ running: false, again: false, failures: 0 });
 
   // Fetches what this player may know. One request runs at a time, so an older
   // answer cannot overwrite a newer one; calls made meanwhile cause one more.
@@ -89,19 +92,26 @@ export function useRealtimeRoom({
         if (activeRoomId.current !== roomId) return;
         if (lastView.current?.room.id === roomId) playChanges(lastView.current, view);
         lastView.current = view;
+        state.failures = 0;
+        setConnectionLost(false);
         applyView(view);
       } while (state.again);
     } catch (err: unknown) {
       logger.error('Error refreshing room data:', err);
+      if (activeRoomId.current !== roomId) return;
       // Kicked, or the room was deleted
-      if (activeRoomId.current === roomId && err instanceof Error && err.message.includes('not in this room')) {
+      if (isNotInRoom(err)) {
         clearRoom();
-        setError(err.message);
+        setError(formatErrorMessage(err));
+        return;
       }
+      // One failed request is common on a phone; the next one usually works
+      state.failures += 1;
+      if (state.failures >= 2) setConnectionLost(true);
     } finally {
       state.running = false;
     }
-  }, [applyView, clearRoom, setError]);
+  }, [applyView, clearRoom, setError, setConnectionLost]);
 
   // Supabase Realtime Channel Subscription
   useEffect(() => {
@@ -180,11 +190,13 @@ export function useRealtimeRoom({
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('focus', handleVisibilityChange);
+    window.addEventListener('online', handleVisibilityChange);
 
     return () => {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleVisibilityChange);
+      window.removeEventListener('online', handleVisibilityChange);
     };
   }, [room?.id, refreshRoomData]);
 
