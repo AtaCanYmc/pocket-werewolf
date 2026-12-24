@@ -28,6 +28,7 @@ describe('texts from the database', () => {
   it('has a translation for every error the database and the client throw', () => {
     const thrown = [
       ...matches(schema, /RAISE EXCEPTION '([^']+)'/g).filter((text) => !text.includes('%')),
+      ...matches(schema, /jsonb_build_object\('error', '([^']+)'/g),
       ...matches(client, /throw new Error\('([^']+)'/g)
     ];
     expect(thrown.length).toBeGreaterThan(20);

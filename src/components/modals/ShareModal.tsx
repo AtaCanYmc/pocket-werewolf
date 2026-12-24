@@ -87,6 +87,9 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
           <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed font-medium">
             {t('modals.scanQr')}
           </p>
+          {room.has_password && (
+            <p className="text-xs text-amber-800 dark:text-amber-300">{t('roomPassword.shareHint')}</p>
+          )}
 
           {/* Action Buttons */}
           <div className="w-full space-y-2 pt-1">

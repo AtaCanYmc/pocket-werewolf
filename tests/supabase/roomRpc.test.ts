@@ -129,6 +129,56 @@ describe('join_room', () => {
   });
 });
 
+describe('a room password', () => {
+  const join = (code: string, user: string, password: string | null = null) =>
+    t.rpc<Membership | { error: string }>(user, 'join_room', code, 'Guest', '🦇', password);
+  const WRONG = { error: 'The room password is wrong.' };
+
+  it('is needed by new players only', async () => {
+    const { room } = await createRoom();
+    await join(room.code, GUEST);
+    await t.rpc(HOST, 'set_room_password', room.id, ' moon ');
+
+    await expect(join(room.code, userId(3))).rejects.toThrow('This room needs a password.');
+    await expect(join(room.code, userId(3), '  ')).rejects.toThrow('This room needs a password.');
+    expect(await join(room.code, userId(3), 'sun')).toEqual(WRONG);
+    expect(await count('players')).toBe(2);
+    expect(await join(room.code, userId(3), 'moon ')).toHaveProperty('player');
+    // Someone who is in the room already comes back without it
+    expect(await join(room.code, GUEST)).toHaveProperty('player');
+
+    await t.rpc(HOST, 'set_room_password', room.id, '');
+    expect(await join(room.code, userId(4))).toHaveProperty('player');
+  });
+
+  it('counts wrong attempts of a user, and then refuses even the right one', async () => {
+    const { room } = await createRoom();
+    await t.rpc(HOST, 'set_room_password', room.id, 'moon');
+    for (let i = 0; i < 5; i++) expect(await join(room.code, GUEST, `guess ${i}`)).toEqual(WRONG);
+    await expect(join(room.code, GUEST, 'moon')).rejects.toThrow('too often');
+    expect(await join(room.code, userId(3), 'moon')).toHaveProperty('player');
+    await t.asAdmin(`UPDATE private.rate_limits SET window_start = window_start - interval '10 minutes'`);
+    expect(await join(room.code, GUEST, 'moon')).toHaveProperty('player');
+  });
+
+  it('is set by the host in the lobby, and never shown', async () => {
+    const { room } = await createRoom();
+    await join(room.code, GUEST);
+    await expect(t.rpc(GUEST, 'set_room_password', room.id, 'x')).rejects.toThrow('Only the host can do this.');
+    const view = async () => await t.rpc<{ room: Room }>(GUEST, 'get_player_view', room.id);
+    expect((await view()).room.has_password).toBe(false);
+    await t.rpc(HOST, 'set_room_password', room.id, 'moonlight');
+    const seen = await view();
+    expect(seen.room.has_password).toBe(true);
+    expect(JSON.stringify(seen)).not.toMatch(/moonlight|hash/);
+    expect(JSON.stringify(await t.select('SELECT * FROM private.room_passwords'))).not.toContain('moonlight');
+    await expect(t.db.query('SELECT * FROM private.room_passwords')).rejects.toThrow(/permission denied/);
+
+    await t.asAdmin(`UPDATE rooms SET status = 'night'`);
+    await expect(t.rpc(HOST, 'set_room_password', room.id, 'x')).rejects.toThrow('This can only be changed in the lobby.');
+  });
+});
+
 describe('direct access by a client', () => {
   it('cannot insert rooms or players around the functions', async () => {
     const { room } = await createRoom();

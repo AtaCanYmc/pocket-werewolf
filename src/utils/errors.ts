@@ -11,6 +11,11 @@ export function isNotInRoom(err: unknown): boolean {
   return err instanceof Error && err.message === errors.notInRoom;
 }
 
+/** Whether joining failed because the room's password is missing or wrong. */
+export function needsRoomPassword(err: unknown): boolean {
+  return err instanceof Error && [errors.roomPasswordNeeded, errors.roomPasswordWrong].includes(err.message);
+}
+
 export interface PostgrestErrorLike {
   message: string;
   details?: string;

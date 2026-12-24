@@ -322,6 +322,8 @@ GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO service_role;
 -- Earlier versions took the session ID from the client, which allowed impersonation.
 DROP FUNCTION IF EXISTS public.create_room(text, text, text, jsonb, jsonb, text);
 DROP FUNCTION IF EXISTS public.join_room(text, text, text, text);
+-- Before rooms could have a password
+DROP FUNCTION IF EXISTS public.join_room(text, text, text);
 
 -- Creates a room with its host player, enforcing the admin password.
 CREATE OR REPLACE FUNCTION public.create_room(
@@ -380,16 +382,20 @@ $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
 -- Adds a player to a lobby, or reconnects a player who is already in the room.
+-- A wrong room password is returned as {"error": ...}, not raised: raising would
+-- undo the count of the attempt.
 CREATE OR REPLACE FUNCTION public.join_room(
     p_code text,
     p_name text,
-    p_avatar text
+    p_avatar text,
+    p_room_password text DEFAULT NULL
 )
 RETURNS jsonb AS $$
 DECLARE
     caller_id constant text := auth.uid()::text;
     found_room public.rooms;
     found_player public.players;
+    password_hash bytea;
 BEGIN
     IF caller_id IS NULL THEN
         RAISE EXCEPTION 'You must be signed in to join a room.';
@@ -411,6 +417,17 @@ BEGIN
 
     IF found_room.status = 'lobby' THEN
         IF found_player.id IS NULL THEN
+            SELECT hash INTO password_hash FROM private.room_passwords WHERE room_id = found_room.id;
+            IF password_hash IS NOT NULL THEN
+                IF COALESCE(trim(p_room_password), '') = '' THEN
+                    RAISE EXCEPTION 'This room needs a password.';
+                END IF;
+                PERFORM private.limit_rate('room_password', 5, INTERVAL '10 minutes');
+                IF private.hash_room_password(found_room.id, p_room_password) <> password_hash THEN
+                    RETURN jsonb_build_object('error', 'The room password is wrong.');
+                END IF;
+            END IF;
+
             INSERT INTO public.players (room_id, session_id, name, avatar)
             VALUES (found_room.id, caller_id, p_name, p_avatar)
             RETURNING * INTO found_player;
@@ -431,9 +448,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
 REVOKE ALL ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.join_room(text, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.join_room(text, text, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.join_room(text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text) TO authenticated;
 
 -- ==============================================================================
 -- 8. Game Rules
@@ -472,6 +489,13 @@ CREATE TABLE IF NOT EXISTS private.player_heartbeats (
     seen_at TIMESTAMPTZ NOT NULL
 );
 
+-- Passwords of rooms that have one. Kept out of public.rooms, which members can
+-- read, and stored as a salted hash.
+CREATE TABLE IF NOT EXISTS private.room_passwords (
+    room_id UUID PRIMARY KEY REFERENCES public.rooms(id) ON DELETE CASCADE,
+    hash BYTEA NOT NULL
+);
+
 -- How often each user did something lately. See private.limit_rate().
 CREATE TABLE IF NOT EXISTS private.rate_limits (
     user_id UUID NOT NULL,
@@ -504,6 +528,11 @@ BEGIN
     END IF;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION private.hash_room_password(p_room_id uuid, p_password text)
+RETURNS bytea AS $$
+    SELECT sha256(convert_to(p_room_id::text || ':' || trim(p_password), 'UTF8'));
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- Locks the room and returns the caller's player row in it. The update takes the
 -- lock and is also the Realtime event that tells the room something changed.
@@ -1007,6 +1036,21 @@ BEGIN
     UPDATE public.rooms
     SET settings = settings || (p_changes - 'pendingHunter'), updated_at = now()
     WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Sets the password that new players need to join, or removes it when it is empty.
+CREATE OR REPLACE FUNCTION public.set_room_password(p_room_id uuid, p_password text)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
+    IF COALESCE(trim(p_password), '') = '' THEN
+        DELETE FROM private.room_passwords WHERE room_id = p_room_id;
+    ELSE
+        INSERT INTO private.room_passwords (room_id, hash)
+        VALUES (p_room_id, private.hash_room_password(p_room_id, p_password))
+        ON CONFLICT (room_id) DO UPDATE SET hash = EXCLUDED.hash;
+    END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -1673,7 +1717,9 @@ BEGIN
     hunts := COALESCE(private.can_hunt(caller), false);
 
     RETURN jsonb_build_object(
-        'room', to_jsonb(room),
+        'room', to_jsonb(room) || jsonb_build_object('has_password', EXISTS (
+            SELECT 1 FROM private.room_passwords WHERE room_id = p_room_id
+        )),
         -- Lets a phone with a wrong clock count down to phase_end_time correctly
         'server_time', clock_timestamp(),
 
@@ -1748,6 +1794,7 @@ BEGIN
         'set_ready(uuid, boolean)',
         'update_deck(uuid, jsonb)',
         'update_settings(uuid, jsonb)',
+        'set_room_password(uuid, text)',
         'kick_player(uuid, uuid)',
         'add_bots(uuid, int)',
         'leave_room(uuid)',

@@ -56,11 +56,13 @@ interface GameContextValue {
   toggleSound: () => void;
   onlinePresence: RealtimePresenceState;
   createRoom: (customDeck?: RoleDeckItem[] | null, settings?: RoomSettings, adminPassword?: string) => Promise<Room>;
-  joinRoom: (code: string) => Promise<Room>;
+  joinRoom: (code: string, password?: string) => Promise<Room>;
   leaveRoom: () => Promise<void>;
   toggleReady: () => Promise<void>;
   addBots: (count: number) => Promise<void>;
   kickPlayer: (playerId: string) => Promise<void>;
+  /** An empty password removes it. Resolves to whether it was saved. */
+  setRoomPassword: (password: string) => Promise<boolean>;
   updateDeck: (newDeck: RoleDeckItem[]) => Promise<void>;
   updateSettings: (partial: Partial<RoomSettings>) => Promise<void>;
   startGame: () => Promise<void>;
@@ -199,6 +201,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
+    setRoomPassword: handleSetRoomPassword,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings
   } = useRoomActions({
@@ -269,6 +272,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
+    setRoomPassword: handleSetRoomPassword,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings,
     startGame: handleStartGame,

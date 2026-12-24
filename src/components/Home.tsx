@@ -5,6 +5,7 @@ import { Play, Plus, ArrowRight, Sparkles, Users, Lock, Loader2, BookOpen, Downl
 import { AVATARS } from '@/utils/session';
 import { checkAdminPasswordRequired } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
+import { formatErrorMessage, needsRoomPassword, translateError } from '@/utils/errors';
 import { ROLES } from '@/config/roles';
 import { parseProjectRef } from '@/lib/supabase';
 import schemaSql from '../../supabase/schema.sql?raw';
@@ -27,6 +28,9 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [name, setName] = useState<string>(profile.name);
   const [avatar, setAvatar] = useState<string>(profile.avatar);
   const [joinCode, setJoinCode] = useState<string>(initialJoinCode);
+  // Set once the database has asked for a password for this code
+  const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
+  const [roomPassword, setRoomPassword] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'create' | 'join'>(initialJoinCode ? 'join' : 'create');
   const [showAvatarPicker, setShowAvatarPicker] = useState<boolean>(false);
   const [sqlCopied, setSqlCopied] = useState<boolean>(false);
@@ -103,8 +107,15 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
       return;
     }
     updateProfile(name, avatar);
-    await joinRoom(joinCode);
-    haptics.success();
+    try {
+      await joinRoom(joinCode, roomPassword);
+      haptics.success();
+    } catch (err: unknown) {
+      if (needsRoomPassword(err)) {
+        setPasswordNotice(translateError(formatErrorMessage(err), t));
+        setRoomPassword('');
+      }
+    }
   };
 
   const matchSteps = [
@@ -313,7 +324,11 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                   <input
                     type="text"
                     value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    onChange={(e) => {
+                      setJoinCode(e.target.value.toUpperCase());
+                      setPasswordNotice(null);
+                      setRoomPassword('');
+                    }}
                     placeholder={t('home.codePlaceholder')}
                     maxLength={8}
                     autoCapitalize="characters"
@@ -322,9 +337,31 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                     className="w-full py-3 px-4 text-center font-mono font-black text-xl sm:text-2xl tracking-widest uppercase rounded-xl bg-surface-light border border-surface-border text-rose-700 dark:text-rose-400 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-slate-500"
                   />
                 </div>
+                {passwordNotice && (
+                  <div className="space-y-1.5 animate-slide-up">
+                    <label htmlFor="room-password" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <Lock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-500" aria-hidden="true" />
+                      {t('roomPassword.title')}
+                    </label>
+                    <input
+                      id="room-password"
+                      type="password"
+                      autoFocus
+                      value={roomPassword}
+                      onChange={(e) => setRoomPassword(e.target.value)}
+                      maxLength={50}
+                      autoComplete="off"
+                      aria-describedby="room-password-notice"
+                      className="touch-target w-full px-3.5 rounded-xl bg-surface-light border border-surface-border text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:border-slate-500"
+                    />
+                    <p id="room-password-notice" role="alert" className="text-xs text-rose-700 dark:text-rose-400 font-medium">
+                      {passwordNotice}
+                    </p>
+                  </div>
+                )}
                 <button
                   type="submit"
-                  disabled={loading || !joinCode.trim()}
+                  disabled={loading || !joinCode.trim() || (passwordNotice !== null && !roomPassword.trim())}
                   className="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-gothic font-bold text-sm tracking-wider uppercase transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
