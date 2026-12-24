@@ -17,6 +17,7 @@ function show({ deck = DEFAULT_PRESETS[1].deck, settings = {}, isHost = true, pe
     players, me: players[0], isHost, updateDeck, onlineUsers: [], spectators: [], blockedPlayers: [], logs: []
   } as unknown as ReturnType<typeof useGame>);
   render(<LanguageProvider><LobbyView onOpenShare={vi.fn()} /></LanguageProvider>);
+  fireEvent.click(screen.getByRole('button', { name: /^Roles/ }));
 }
 
 describe('the deck in the lobby', () => {

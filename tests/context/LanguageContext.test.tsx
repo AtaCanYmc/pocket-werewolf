@@ -8,7 +8,7 @@ function Probe() {
   const { t, setLanguage } = useTranslation();
   return (
     <>
-      <p>{t('gameOver.aliveBadge')} / {t('no.such.key')}</p>
+      <p>{t('gameOver.deadBadge')} / {t('no.such.key')}</p>
       <button onClick={() => { setLanguage('de'); setLanguage('fr'); }}>switch</button>
     </>
   );
@@ -20,14 +20,14 @@ beforeEach(() => {
 });
 
 it('shows a missing text as its key', () => {
-  expect(screen.getByText('Alive / no.such.key')).toBeInTheDocument();
+  expect(screen.getByText('Deceased / no.such.key')).toBeInTheDocument();
 });
 
 it('downloads a language when it is chosen, and keeps the last choice', async () => {
   delete translations.de;
   delete translations.fr;
   await userEvent.click(screen.getByRole('button'));
-  expect(await screen.findByText(/^Vivant/)).toBeInTheDocument();
+  expect(await screen.findByText(/^Décédé/)).toBeInTheDocument();
   expect(document.documentElement.lang).toBe('fr');
   expect(localStorage.getItem('PW_LANGUAGE')).toBe('fr');
 });

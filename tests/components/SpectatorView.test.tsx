@@ -6,7 +6,6 @@ import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
-vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 beforeEach(() => localStorage.setItem('PW_LANGUAGE', 'en'));
 
 const show = (ui: React.ReactElement, game: object) => {

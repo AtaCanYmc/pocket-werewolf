@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { GraduationCap, X } from 'lucide-react';
 import { tutorialStep } from '@/config/tutorial';
 import { useGame } from '@/context/GameContext';
@@ -14,13 +14,6 @@ export default function TutorialTip() {
   const step = room?.settings?.tutorial && me && closedRoomId !== room.id
     ? tutorialStep({ room, me, nightActions, votes })
     : null;
-
-  // The buttons are at the end of the page and the tip is at the top. Within a phase
-  // the page stays put, so that the Seer sees what they learned.
-  const phase = step ? room?.status : undefined;
-  useEffect(() => {
-    if (phase) window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [phase]);
 
   if (!room || !step) return null;
 

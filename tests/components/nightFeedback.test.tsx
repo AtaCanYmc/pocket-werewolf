@@ -31,6 +31,21 @@ function renderNight(role: RoleId) {
   render(<LanguageProvider><NightPhase /></LanguageProvider>);
 }
 
+describe('the night page', () => {
+  // Nor see it from across the table: the same title and the same heads in lines of the same number
+  it('looks alike for whoever sleeps and whoever hunts, sees or guards', () => {
+    localStorage.setItem('PW_LANGUAGE', 'en');
+    const shapes = (['Villager', 'Mayor', 'Werewolf', 'Seer', 'Sorceress', 'Bodyguard'] as RoleId[]).map(role => {
+      renderNight(role);
+      const lines = screen.getAllByRole('button').filter(b => b.className === 'woodcut-line');
+      const shape = [screen.getByRole('heading').textContent, ...lines.map(line => line.querySelectorAll('svg').length)];
+      cleanup();
+      return JSON.stringify(shape);
+    });
+    expect(new Set(shapes)).toEqual(new Set([JSON.stringify(['The village sleeps', 1, 1, 0])]));
+  });
+});
+
 describe('a tap at night', () => {
   beforeEach(() => {
     localStorage.setItem('PW_LANGUAGE', 'en');

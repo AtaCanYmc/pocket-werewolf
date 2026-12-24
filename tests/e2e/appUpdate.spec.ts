@@ -47,10 +47,10 @@ test('a new version waits for the end of the game', async ({ page }) => {
     await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await page.reload();
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
-    await page.locator('form').getByRole('button', { name: 'CREATE ROOM' }).click();
+    await page.locator('form').getByRole('button', { name: 'Create room' }).click();
     await page.getByRole('button', { name: /^Fill \d+ seats with bots$/ }).click();
-    await page.getByRole('button', { name: 'START GAME' }).first().click();
-    await expect(page.getByText('TAP TO REVEAL')).toBeVisible();
+    await page.getByRole('button', { name: 'Start game' }).first().click();
+    await expect(page.getByText('Tap to reveal')).toBeVisible();
     await page.evaluate(() => { (window as Marked).oldPage = true; });
 
     await app.publishNewVersion();
@@ -60,10 +60,11 @@ test('a new version waits for the end of the game', async ({ page }) => {
     expect(await isOldPage(page)).toBe(true);
 
     page.on('dialog', dialog => dialog.accept());
-    await page.getByRole('button', { name: /leave/i }).first().click();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: /leave/i }).click();
     // The page may be loading just now
     await expect.poll(() => isOldPage(page).catch(() => true)).toBe(false);
-    await expect(page.locator('form').getByRole('button', { name: 'CREATE ROOM' })).toBeVisible();
+    await expect(page.locator('form').getByRole('button', { name: 'Create room' })).toBeVisible();
   } finally {
     await app.close();
   }

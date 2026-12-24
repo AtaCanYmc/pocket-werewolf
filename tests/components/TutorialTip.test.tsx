@@ -10,11 +10,7 @@ import { NightAction, Player, RoleId, Room, RoomStatus, Vote } from '@/types/gam
 const texts = translations.en!.tutorial as unknown as { steps: Record<string, string> };
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
-const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-beforeEach(() => {
-  localStorage.setItem('PW_LANGUAGE', 'en');
-  scrollTo.mockClear();
-});
+beforeEach(() => localStorage.setItem('PW_LANGUAGE', 'en'));
 
 const state = (status: RoomStatus, role: RoleId = 'Villager', { alive = true, done = false } = {}) => ({
   room: { id: 'r', status, round: 2, settings: { tutorial: true } } as Room,
@@ -58,28 +54,14 @@ describe('the tip', () => {
 
   it('names the button on the screen, and can be closed', () => {
     show(state('dawn'));
-    expect(screen.getByRole('status').textContent).toContain('Next: START DAY DISCUSSION');
-    expect(scrollTo).toHaveBeenCalledOnce();
+    expect(screen.getByRole('status').textContent).toContain('Next: Start day discussion');
     fireEvent.click(screen.getByRole('button', { name: 'Close the tips' }));
     expect(screen.queryByRole('status')).toBeNull();
-  });
-
-  it('scrolls into view for a new phase, but not after an action', () => {
-    const { rerender } = show(state('night', 'Seer'));
-    const update = (game: object) => {
-      vi.mocked(useGame).mockReturnValue(game as ReturnType<typeof useGame>);
-      rerender(<LanguageProvider><TutorialTip /></LanguageProvider>);
-    };
-    update(state('night', 'Seer', { done: true }));
-    expect(scrollTo).toHaveBeenCalledTimes(1);
-    update(state('dawn', 'Seer'));
-    expect(scrollTo).toHaveBeenCalledTimes(2);
   });
 
   it('stays out of other games', () => {
     const game = state('dawn');
     show({ ...game, room: { ...game.room, settings: {} } });
-    expect(scrollTo).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).toBeNull();
   });
 });

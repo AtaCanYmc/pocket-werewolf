@@ -4,6 +4,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import LobbyView from '@/components/lobby/LobbyView';
 import DayPhase from '@/components/game/DayPhase';
+import DeckSheet from '@/components/lobby/DeckSheet';
+import RulesSheet from '@/components/lobby/RulesSheet';
+import RoleRevealPhase from '@/components/game/RoleRevealPhase';
+import GameFrame from '@/components/game/GameFrame';
+import GameOverPhase from '@/components/game/GameOverPhase';
+import HunterShotPhase from '@/components/game/HunterShotPhase';
+import SpectatorView from '@/components/game/SpectatorView';
 import DawnPhase from '@/components/game/DawnPhase';
 import NightPhase from '@/components/game/NightPhase';
 import VotingPhase from '@/components/game/VotingPhase';
@@ -12,6 +19,7 @@ import RoleGuideModal from '@/components/modals/RoleGuideModal';
 import SettingsModal from '@/components/modals/SettingsModal';
 import StatsModal from '@/components/modals/StatsModal';
 import ShareModal from '@/components/modals/ShareModal';
+import Home from '@/components/Home';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
@@ -19,6 +27,7 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { Player, RoleId } from '@/types/game';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
+vi.mock('@/services/gameEngine', () => ({ checkAdminPasswordRequired: () => Promise.resolve(false) }));
 
 const player = (name: string, role: RoleId | null, is_alive = true) => ({ id: name, name, role, is_alive }) as Player;
 
@@ -26,7 +35,7 @@ function show(ui: ReactElement, myRole: RoleId = 'Werewolf') {
   const players = [player('Me', myRole), player('Ada', null), player('Bora', null), player('Cem', 'Villager', false)];
   vi.mocked(useGame).mockReturnValue({
     room: { id: 'r', code: 'ABCD', round: 1, status: 'day', settings: {}, deck: DEFAULT_PRESETS[0].deck },
-    players, me: players[0], isHost: true, soundEnabled: true, onlineUsers: [], spectators: [], blockedPlayers: [],
+    players, me: players[0], isHost: true, profile: { name: 'Me', avatar: '🐺' }, credentials: { isConfigured: true }, soundEnabled: true, onlineUsers: [], spectators: [], blockedPlayers: [],
     votes: [{ round: 1, voter_id: 'Me', target_id: 'Ada' }], votesCast: 1, nightActions: [],
     logs: [{ id: 'l', type: 'chat', message: 'hello', sender_id: 'Ada', sender_name: 'Ada' }]
   } as unknown as ReturnType<typeof useGame>);
@@ -42,7 +51,13 @@ describe('accessibility', () => {
   });
 
   it.each<[string, ReactElement, RoleId?]>([
+    ['menu', <Home onOpenSettings={close} onOpenGuide={close} onOpenPwaGuide={close} />],
     ['lobby', <LobbyView onOpenShare={close} />],
+    ['roles of the room', <DeckSheet onClose={close} />],
+    ['house rules', <RulesSheet onClose={close} />],
+    ['role reveal', <RoleRevealPhase />],
+    ['frame of a game', <GameFrame onOpenSettings={close} onOpenGuide={close} onOpenShare={close}><p>page</p></GameFrame>],
+    ['night of a Villager', <NightPhase />, 'Villager'],
     ['night of a Werewolf', <NightPhase />],
     ['night of a Seer', <NightPhase />, 'Seer'],
     ['night of a Doctor', <NightPhase />, 'Doctor'],
@@ -51,6 +66,9 @@ describe('accessibility', () => {
     ['dawn', <DawnPhase />],
     ['day', <DayPhase />],
     ['vote', <VotingPhase />],
+    ['last shot', <HunterShotPhase />],
+    ['end of a game', <GameOverPhase />],
+    ['watching', <SpectatorView />],
     ['settings', <SettingsModal isOpen onClose={close} />],
     ['role guide', <RoleGuideModal isOpen onClose={close} />],
     ['install guide', <PwaGuideModal isOpen onClose={close} />],

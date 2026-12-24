@@ -213,6 +213,18 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               {t('modals.noRolesFound')}
             </div>
           )}
+
+          <section className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-400">
+            <h3 className="font-gothic font-bold text-sm text-slate-900 dark:text-slate-100">{t('landing.flowTitle')}</h3>
+            <ol className="space-y-2">
+              {[1, 2, 3, 4].map(step => (
+                <li key={step}>
+                  <strong className="text-slate-900 dark:text-slate-100">{step}. {t(`landing.step${step}Title`)}</strong>{' '}
+                  {t(`landing.step${step}Desc`)}
+                </li>
+              ))}
+            </ol>
+          </section>
         </div>
 
         {/* Modal Footer (Sticky Bottom) */}

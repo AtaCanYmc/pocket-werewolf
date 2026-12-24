@@ -5,7 +5,6 @@ import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
-vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 beforeEach(() => localStorage.setItem('PW_LANGUAGE', 'en'));
 
 it.each([['good', true, true], ['evil', true, true], ['good', false, false], ['jester', true, false]])(
@@ -19,10 +18,10 @@ it.each([['good', true, true], ['evil', true, true], ['good', false, false], ['j
   });
 
 it.each([
-  ['good', 'VILLAGERS TRIUMPH!'],
-  ['evil', 'WEREWOLVES TRIUMPH!'],
-  ['jester', 'THE JESTER WINS!'],
-  ['draw', 'NOBODY WON!']
+  ['good', 'The village wins'],
+  ['evil', 'The werewolves win'],
+  ['jester', 'The Jester wins'],
+  ['draw', 'Nobody wins']
 ])('announces the winner: %s', (winner, title) => {
   vi.mocked(useGame).mockReturnValue({
     room: { winner, deck: [] }, nightActions: [], votes: [], logs: [],

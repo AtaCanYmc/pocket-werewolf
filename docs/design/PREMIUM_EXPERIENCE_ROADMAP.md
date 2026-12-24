@@ -19,11 +19,11 @@ One folder, `src/woodcut/`:
 | `Page.tsx` | Content and actions of a screen. Sets `data-phase` from `room.status`; CSS does day and night. |
 | `Head.tsx`, `headParts.ts` | Draws a player from public data only |
 | `SecretPage.tsx` | Turn to look, replaces `CardFlip` (PX-02) |
-| `RoleCut.tsx` | The woodcut of each role (first ones in PX-02) |
+| `RoleCut.tsx` | The woodcut of each role |
 | `Sheet.tsx` | Page for chat, notes, deck and rules, built on the existing `Modal` (PX-02) |
 | `woodcut.css` | Fonts, colors as CSS variables, and the few shared styles |
 
-Phase components keep their logic and get new markup. `App.tsx` keeps choosing the screen from `room.status`. No new runtime dependency; `canvas-confetti` can go in PX-05.
+Phase components keep their logic and get new markup. `App.tsx` keeps choosing the screen from `room.status`. No new runtime dependency.
 
 ### Rules that keep secrets safe
 
@@ -87,7 +87,7 @@ The brief's ten milestones become seven. Sound and motion are part of each. Time
 
 ### PX-02: Vertical slice
 
-See below.
+Built; the review on a phone is open. See below for its scope. The lobby pages of PX-03 were part of it.
 
 ### PX-03: Menu, lobby and settings
 
@@ -97,6 +97,8 @@ See below.
 - **Risk:** the lobby has the most functions, so the most to forget.
 
 ### PX-04: Every phase and role
+
+The pages for the day, the Hunter, the end and spectators are built, and all 17 role pictures are drawn. Still open: a test that plays each role.
 
 - The remaining night roles, day with marks, notes and chat, Hunter, Mayor, lovers, village events, spectators, ties and skipped votes, away players, and the end with its reveal and Rematch.
 - **Done when:** each of the 17 roles is played through in a test; no time-limited phase needs scrolling at 360 x 740 with 10 players; anonymous votes show only the count; winners and losers get different endings.

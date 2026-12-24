@@ -69,7 +69,6 @@ export default defineConfig({
             matchesPackage(normalizedId, 'lucide-react') ||
             matchesPackage(normalizedId, 'clsx') ||
             matchesPackage(normalizedId, 'tailwind-merge') ||
-            matchesPackage(normalizedId, 'canvas-confetti') ||
             matchesPackage(normalizedId, 'qrcode.react')
           ) {
             return 'vendor-ui';

@@ -136,24 +136,19 @@ export function usePhaseActions({
     sound.playClick();
     setError(null); // So the same refusal is shown again
 
-    // Instant optimistic update
-    if (isRetract) {
-      setVotes(prev => prev.filter(v => !(v.voter_id === me.id && v.round === room.round)));
-    } else {
+    try {
+      await engineSubmitVote(room.id, targetId, isRetract);
+      // Only now: a vote that the database refuses must never look as if it had been cast
       setVotes(prev => {
-        const filtered = prev.filter(v => !(v.voter_id === me.id && v.round === room.round));
-        return [...filtered, {
-          id: 'opt_' + Date.now(),
+        const others = prev.filter(v => !(v.voter_id === me.id && v.round === room.round));
+        return isRetract ? others : [...others, {
+          id: 'sent_' + Date.now(),
           room_id: room.id,
           round: room.round,
           voter_id: me.id,
           target_id: targetId
         }];
       });
-    }
-
-    try {
-      await engineSubmitVote(room.id, targetId, isRetract);
     } catch (err: unknown) {
       logger.error('Failed to submit vote:', err);
       setError(formatErrorMessage(err));

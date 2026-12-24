@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
 import { nightFeedback } from '@/utils/nightFeedback';
-import { Sparkles, Brain, Check, X, Award } from 'lucide-react';
+import { Player } from '@/types/game';
+import { Choice, Lines } from '@/woodcut/Lines';
 
 interface MathQuestion {
   questionText: string;
@@ -12,7 +13,7 @@ interface MathQuestion {
 /**
  * Generates an intermediate level arithmetic question with plausible multiple-choice options.
  */
-function generateQuestion(): MathQuestion {
+function generateQuestion(optionCount: number): MathQuestion {
   const operations = ['+', '-', '*', '/'] as const;
   const op = operations[Math.floor(Math.random() * operations.length)];
 
@@ -52,7 +53,7 @@ function generateQuestion(): MathQuestion {
     }
   }
 
-  // Generate 3 plausible distractors
+  // Generate plausible distractors
   const distractors = new Set<number>();
   distractors.add(correctAnswer);
 
@@ -65,13 +66,13 @@ function generateQuestion(): MathQuestion {
     if (candidate > 0 && candidate !== correctAnswer) {
       distractors.add(candidate);
     }
-    if (distractors.size === 4) break;
+    if (distractors.size >= optionCount) break;
   }
 
-  // If still fewer than 4, generate random offsets
-  let offset = 1;
-  while (distractors.size < 4) {
-    distractors.add(Math.max(1, correctAnswer + (offset % 2 === 0 ? offset : -offset)));
+  // A large village needs more
+  let offset = 21;
+  while (distractors.size < optionCount) {
+    distractors.add(correctAnswer + offset);
     offset++;
   }
 
@@ -80,124 +81,47 @@ function generateQuestion(): MathQuestion {
   return { questionText, correctAnswer, options };
 }
 
-export default function DreamMathMinigame() {
+/**
+ * Sums for those who sleep. Their lines carry the same heads as the lines of those who are
+ * awake, and as many of them, so that a glance at the phone does not tell who has a task.
+ */
+export default function DreamMathMinigame({ sleepers }: { sleepers: Player[] }) {
   const { t } = useTranslation();
-  const [question, setQuestion] = useState<MathQuestion>(() => generateQuestion());
+  const optionCount = Math.max(2, sleepers.length);
+  const [question, setQuestion] = useState<MathQuestion>(() => generateQuestion(optionCount));
   const [score, setScore] = useState<number>(0);
-  const [streak, setStreak] = useState<number>(0);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
 
-  const handleSelect = (option: number) => {
-    if (selectedOption !== null) return; // Prevent spamming while animating
-
+  const next = () => {
+    setQuestion(generateQuestion(optionCount));
+    setSelected(null);
+  };
+  const choose = (option: number) => {
+    if (selected !== null) return;
     nightFeedback();
-    setSelectedOption(option);
-
-    const correct = option === question.correctAnswer;
-    setIsCorrect(correct);
-
-    if (correct) {
-      setScore(prev => prev + 1);
-      setStreak(prev => prev + 1);
-    } else {
-      setStreak(0);
-    }
-
-    // Auto advance to next question after 400ms
-    setTimeout(() => {
-      setQuestion(generateQuestion());
-      setSelectedOption(null);
-      setIsCorrect(null);
-    }, 450);
+    setSelected(option);
+    if (option === question.correctAnswer) setScore(prev => prev + 1);
+    setTimeout(next, 450);
   };
 
   return (
-    <div className="bg-surface border border-indigo-500/30 dark:border-indigo-900/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 animate-fade-in">
-      {/* Header & Dream Badge */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-500">
-            <Brain className="w-5 h-5" />
-          </div>
-          <div className="text-left">
-            <div className="flex items-center gap-1.5">
-              <h3 className="font-gothic font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
-                {t('night.dreamMinigameTitle')}
-              </h3>
-              <span className="text-xs">💤</span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {t('night.dreamMinigameSubtitle')}
-            </p>
-          </div>
-        </div>
-
-        {/* Score Counter */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300 shadow-sm">
-          <Award className="w-4 h-4 text-amber-700 dark:text-amber-500" />
-          <span>{t('night.dreamScore')}: {score}</span>
-          {streak > 2 && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px]">
-              🔥 x{streak}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Question Card */}
-      <div className="p-5 sm:p-6 bg-surface-light border border-slate-200 dark:border-slate-800 rounded-2xl text-center space-y-4 shadow-inner relative overflow-hidden">
-        <div className="text-[11px] uppercase tracking-widest font-mono text-indigo-600 dark:text-indigo-400 font-semibold flex items-center justify-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{t('night.dreamQuestionPrompt')}</span>
-        </div>
-
-        {/* Math Operation Expression */}
-        <div className="font-mono text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-wider py-1 select-none">
-          {question.questionText} = ?
-        </div>
-
-        {/* Options Grid */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 max-w-md mx-auto pt-1">
-          {question.options.map((option, idx) => {
-            const isSelected = selectedOption === option;
-            const isTargetCorrect = option === question.correctAnswer;
-
-            let buttonStyle = 'bg-surface border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800/80';
-
-            if (selectedOption !== null) {
-              if (isSelected && isCorrect) {
-                buttonStyle = 'bg-emerald-600 text-white border-emerald-500 shadow-emerald-glow scale-102';
-              } else if (isSelected && !isCorrect) {
-                buttonStyle = 'bg-red-600 text-white border-red-500 shadow-blood-glow animate-shake';
-              } else if (isTargetCorrect) {
-                buttonStyle = 'bg-emerald-700/80 text-white border-emerald-600';
-              } else {
-                buttonStyle = 'bg-surface opacity-40 border-slate-300 dark:border-slate-800 text-slate-600 dark:text-slate-400';
-              }
-            }
-
-            return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleSelect(option)}
-                disabled={selectedOption !== null}
-                className={`py-3 px-4 rounded-xl border font-mono font-bold text-lg sm:text-xl transition-all duration-150 flex items-center justify-center gap-2 active:scale-95 shadow-sm ${buttonStyle}`}
-              >
-                <span>{option}</span>
-                {isSelected && isCorrect && <Check className="w-4 h-4" />}
-                {isSelected && !isCorrect && <X className="w-4 h-4" />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Camouflage Strategy Notice */}
-      <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 italic">
-        🤫 {t('night.dreamCamouflageHint')}
-      </p>
-    </div>
+    <>
+      <p className="woodcut-ask">{t('night.dreamAsk', { sum: question.questionText })}</p>
+      <Lines count={question.options.length + 1} label={question.questionText}>
+        {question.options.map((option, i) => (
+          <Choice key={option} head={sleepers[i]} label={String(option)} isChosen={selected === option} onChoose={() => choose(option)} />
+        ))}
+        <Choice
+          label={t('night.dreamSkip')}
+          isChosen={false}
+          onChoose={() => {
+            if (selected !== null) return;
+            nightFeedback();
+            next();
+          }}
+        />
+      </Lines>
+      <p className="woodcut-hint">{t('night.dreamHint', { score })}</p>
+    </>
   );
 }

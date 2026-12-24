@@ -125,58 +125,42 @@ class SoundFX {
     }
   }
 
-  // 🌙 Night Fall Ambient Tone
-  public playNightFall(): void {
+  // The knuckles of the night watch on a wooden door
+  private knock(frequency: number, delay: number): void {
     if (!this.enabled) return;
     const ctx = this.getContext();
     if (!ctx) return;
 
     try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(65, now + 1.5);
-
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-
-      osc.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 1.8);
-    } catch {}
-  }
-
-  // ☀️ Morning Bell / Dawn Chime
-  public playMorningBell(): void {
-    if (!this.enabled) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    try {
-      const now = ctx.currentTime;
-      const freqs = [523.25, 659.25, 783.99, 1046.5]; // C Major arpeggio
-      freqs.forEach((f, idx) => {
-        if (!ctx) return;
+      const start = ctx.currentTime + delay;
+      // A short falling tone is the body of the wood, a higher one the knuckle
+      for (const [ratio, volume, length] of [[1, 0.6, 0.16], [2.7, 0.25, 0.05]]) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now + idx * 0.12);
-
-        gain.gain.setValueAtTime(0.2, now + idx * 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 1.2);
-
+        osc.frequency.setValueAtTime(frequency * ratio, start);
+        osc.frequency.exponentialRampToValueAtTime(frequency * ratio * 0.7, start + length);
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + length);
         osc.connect(gain);
         gain.connect(this.masterGain || ctx.destination);
+        osc.start(start);
+        osc.stop(start + length);
+      }
+    } catch (e) {
+      console.warn('Audio error:', e);
+    }
+  }
 
-        osc.start(now + idx * 0.12);
-        osc.stop(now + idx * 0.12 + 1.3);
-      });
-    } catch {}
+  // Night: one low knock
+  public playNightFall(): void {
+    this.knock(150, 0);
+  }
+
+  // Morning: two high knocks
+  public playMorningBell(): void {
+    this.knock(420, 0);
+    this.knock(420, 0.22);
   }
 
   // ⚡ Click / Vote Ping

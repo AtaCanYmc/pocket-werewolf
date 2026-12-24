@@ -111,3 +111,363 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--paper);
 }
+
+/* What the knife leaves standing, and what it takes away */
+.cut-ink { fill: var(--ink); }
+.cut-paper { fill: var(--paper); }
+.cut-red { fill: var(--red); }
+.cut-line, .cut-ink-line { fill: none; stroke: var(--ink); stroke-width: 4; }
+.cut-paper-line { fill: none; stroke: var(--paper); stroke-width: 4; }
+.cut-edge { stroke: var(--ink); stroke-width: 9; }
+.cut-gap { stroke: var(--paper); stroke-width: 9; }
+.cut-gap-thin { stroke: var(--paper); stroke-width: 4; }
+.cut-frame { stroke: var(--ink); stroke-width: 8; }
+.cut-none { fill: none; }
+.woodcut-role {
+  display: block;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* The title page */
+.woodcut-title-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 100%;
+}
+.woodcut-cover {
+  flex: 1 1 9rem;
+  min-height: 9rem;
+  width: 100%;
+  overflow: visible;
+}
+.woodcut-title-page > :not(.woodcut-cover) {
+  position: relative;
+  background: var(--paper);
+}
+.woodcut-me {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+.woodcut-form {
+  display: grid;
+  gap: 0.625rem;
+}
+.woodcut-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 4px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.woodcut-input::placeholder {
+  color: var(--ink);
+  font-weight: 400;
+}
+.woodcut-notice {
+  padding: 0.625rem 0.75rem;
+  border: 4px solid var(--red);
+  text-align: left;
+}
+.woodcut-heads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+}
+.woodcut-heads button {
+  display: grid;
+  place-items: center;
+  border: 4px solid transparent;
+}
+.woodcut-heads [aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.woodcut-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+.woodcut-links button {
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .woodcut-title-page > :not(.woodcut-cover) {
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .woodcut-actions {
+    width: 100%;
+    max-width: 32.5rem;
+    margin-inline: auto;
+  }
+}
+@media (max-height: 700px) {
+  .woodcut-lead { display: none; }
+  .woodcut-body { padding-block: 0.75rem; }
+  .woodcut-title-page { gap: 0.5rem; }
+  .woodcut-cover { flex-basis: 4.5rem; min-height: 4.5rem; }
+}
+/* Beside each other on a phone held sideways */
+@media (orientation: landscape) and (max-height: 500px) {
+  .woodcut { flex-direction: row; }
+  .woodcut-body { flex: 1 1 55%; }
+  .woodcut-actions {
+    flex: 1 1 45%;
+    align-content: center;
+    overflow-y: auto;
+  }
+}
+
+/* Around the pages of a game */
+.woodcut { position: relative; }
+.woodcut-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: max(0.25rem, env(safe-area-inset-top)) 1.25rem 0;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.woodcut-bar-end { display: flex; gap: 0.75rem; margin-left: auto; }
+.woodcut-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.woodcut-timer {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.woodcut-timer button {
+  display: grid;
+  place-items: center;
+}
+.woodcut-timer [data-urgent] {
+  padding-inline: 0.375rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.woodcut-notices {
+  flex: none;
+  max-height: 38%;
+  overflow-y: auto;
+}
+.woodcut-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+.woodcut dialog:has(> .woodcut-sheet) {
+  padding: 0;
+  background: var(--paper);
+  animation: none;
+}
+.woodcut-sheet .woodcut-title { margin-bottom: 1rem; }
+
+/* The next page in four strokes of the knife */
+.woodcut-cut {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--ink);
+  pointer-events: none;
+  animation: woodcut-cut 0.4s steps(4, end) forwards;
+}
+@keyframes woodcut-cut {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(0 0 100% 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .woodcut-cut { display: none; }
+}
+
+/* A page of a game: a title, one sentence, the lines */
+.woodcut-ask { margin-block: 0.5rem 0.75rem; font-weight: 700; }
+.woodcut-hint { margin-top: 0.75rem; font-size: 1rem; }
+.woodcut-hint button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.woodcut-list {
+  --line: clamp(46px, calc((100dvh - 18.5rem) / var(--lines)), 60px);
+  border-bottom: 4px solid var(--ink);
+}
+.woodcut-list .woodcut-line { min-height: var(--line); }
+.woodcut-list .woodcut-head { height: calc(var(--line) - 6px); }
+.woodcut-line[aria-busy='true']::after {
+  content: '…';
+  margin-left: auto;
+  padding-right: 0.875rem;
+}
+.woodcut-tag {
+  flex: none;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.woodcut-tag:last-child { margin-left: auto; }
+.woodcut-list .woodcut-tag:last-child { padding-right: 0.875rem; }
+.woodcut-line[aria-pressed='true'] .woodcut-tag:last-child { margin-left: 0; }
+.woodcut-line > .woodcut-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.woodcut-line > .woodcut-icon:disabled { opacity: 0.4; }
+.woodcut-count {
+  min-width: 1.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.woodcut-faction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 1rem;
+}
+.woodcut-faction svg { width: 1.125rem; height: 1.125rem; }
+
+.woodcut-secret {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: center;
+}
+.woodcut-secret > .woodcut-role { height: clamp(8rem, calc(100dvh - 32rem), 27rem); }
+.woodcut-sun {
+  height: 32dvh;
+  overflow: hidden;
+  margin-inline: -1.25rem;
+}
+.woodcut-sun > svg { height: 100%; }
+
+/*
+ * Parts that the old screens still use bring their own colors for a light and a dark theme.
+ * On these pages they get the ink and the paper instead. Goes away with the last old screen.
+ */
+.woodcut-recut :where(*) { max-width: none; }
+.woodcut-recut * {
+  background-color: transparent !important;
+  border-color: var(--ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-family: inherit !important;
+}
+.woodcut-recut :is(.text-xs, .text-sm, [class*='text-[1'], [class*='text-[9']) { font-size: 1rem !important; line-height: 1.4 !important; }
+.woodcut-recut :is(input, textarea, select, option) { background-color: var(--paper) !important; }
+.woodcut-recut ::placeholder { color: inherit !important; }
+.woodcut-recut :is([aria-pressed='true'], [aria-checked='true']) {
+  background-color: var(--ink) !important;
+  color: var(--paper) !important;
+}
+.woodcut-menu-extras { border-top: 4px solid var(--ink); }
+
+@media (max-height: 700px) {
+  .woodcut-list { --line: clamp(46px, calc((100dvh - 15.5rem) / var(--lines)), 60px); }
+  .woodcut-bar ~ .woodcut-body .woodcut-title { font-size: 2.5rem; }
+  .woodcut-actions { padding-block: 0.5rem max(0.75rem, env(safe-area-inset-bottom)); }
+  .woodcut-bar ~ .woodcut-actions .woodcut-button { min-height: 48px; }
+}
+@media (min-width: 640px) {
+  .woodcut-bar, .woodcut-notices, .woodcut-bar ~ .woodcut-body, .woodcut-sheet > .woodcut-body {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .woodcut-bar ~ .woodcut-actions { max-width: 40rem; }
+}
+/* Sideways, the bar needs a row of its own above the two columns */
+@media (orientation: landscape) and (max-height: 500px) {
+  .woodcut:has(> .woodcut-bar) {
+    display: grid;
+    grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .woodcut > .woodcut-bar { grid-area: 1 / 1 / 2 / -1; max-width: none; }
+  .woodcut > .woodcut-notice { grid-area: 2 / 1 / 3 / -1; }
+  .woodcut > .woodcut-notices { grid-area: 3 / 1 / 4 / -1; max-width: none; }
+  .woodcut > .woodcut-bar ~ .woodcut-body { grid-area: 4 / 1; }
+  .woodcut > .woodcut-bar ~ .woodcut-actions { grid-area: 4 / 2; width: 17rem; }
+}
+
+/* The conversation takes what the page has left */
+.woodcut-chat > div { height: calc(100dvh - 12.5rem) !important; min-height: 17rem; }
+.woodcut-chat button { min-width: 44px; min-height: 44px; }
+
+.woodcut-dead { margin-top: 0.75rem; border-bottom: 4px solid var(--ink); }
+.woodcut-dead li {
+  display: flex;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 4px solid var(--ink);
+}
+.woodcut-dead .woodcut-head { width: 6.5rem; height: 6.25rem; }
+.woodcut-dead h3 { font-size: 1.5rem; font-weight: 700; }
+.woodcut-pair { display: flex; gap: 0.625rem; }
+.woodcut-pair > * { flex: 1 1 0; }
+.woodcut-pair > [data-main] { flex-grow: 2; }
+.woodcut-line .woodcut-recut > :first-child:last-child { flex: none; }
+
+/* The lobby */
+.woodcut-register { border-bottom: 4px solid var(--ink); }
+.woodcut-register + .woodcut-register, .woodcut-bots, .woodcut-choices, .woodcut-sheet .woodcut-register, .woodcut-recut:not(:empty) + .woodcut-register { margin-block: 1.25rem; }
+.woodcut-ready { margin-left: auto; }
+.woodcut-ready + .woodcut-icon { margin-left: -0.5rem; }
+.woodcut-small {
+  width: auto;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.woodcut-bots > * { flex: 1; }
+.woodcut-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.625rem;
+}
+.woodcut-choices legend { margin-bottom: 0.5rem; font-weight: 700; }
+.woodcut-choices button {
+  min-height: 48px;
+  padding: 0.375rem 0.625rem;
+  border: 4px solid var(--ink);
+  font-size: 1rem;
+  text-align: left;
+}
+.woodcut-choices :is(strong, span) { display: block; }
+.woodcut-choices [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The day, the shot and the last page */
+.woodcut-subtitle { margin-block: 1.5rem 0.5rem; font-weight: 700; }
+.woodcut-aim { width: min(70%, 40dvh); margin: 8dvh auto 0; }
+.woodcut-chronicle > section {
+  margin-top: 1.5rem;
+  padding: 1rem 0 0;
+  border-width: 4px 0 0;
+}

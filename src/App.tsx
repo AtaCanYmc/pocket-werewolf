@@ -2,19 +2,14 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
-import Header from '@/components/common/Header';
 import Narrator from '@/components/common/Narrator';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
-import Spectators from '@/components/game/Spectators';
-import LoverNote from '@/components/game/LoverNote';
-import TutorialTip from '@/components/game/TutorialTip';
-import { Notebook } from '@/components/game/PlayerNotes';
-import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 import { useTabTitle } from '@/hooks/useTabTitle';
 import { followGame } from '@/utils/appUpdate';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
+const GameFrame = lazy(() => import('@/components/game/GameFrame'));
 const Home = lazy(() => import('@/components/Home'));
 const LobbyView = lazy(() => import('@/components/lobby/LobbyView'));
 const RoleRevealPhase = lazy(() => import('@/components/game/RoleRevealPhase'));
@@ -38,7 +33,7 @@ const FOOTER_LINKS = [
 ];
 
 export default function App() {
-  const { room, isSpectator, error, connectionLost, resuming, cancelResume } = useGame();
+  const { room, isSpectator, error, resuming, cancelResume } = useGame();
   const { t } = useTranslation();
   const { showError } = useToast();
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -56,7 +51,7 @@ export default function App() {
   useEffect(() => followGame(room?.status), [room?.status]);
   useTabTitle(room);
 
-  const isPlaying = room && room.status !== 'lobby' && room.status !== 'ended';
+  const isMenu = !room && !resuming;
 
   // Dynamic phase renderer based on active room status
   const renderGameContent = () => {
@@ -114,34 +109,23 @@ export default function App() {
       <ToastContainer />
       <Narrator />
 
-      {/* Top Header Navigation */}
-      <Header
-        onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenGuide={() => setIsGuideOpen(true)}
-        onOpenShare={() => setIsShareOpen(true)}
-      />
-
-      {room && connectionLost && (
-        <div role="status" className="sticky top-0 z-40 px-4 py-2 text-center text-xs font-medium bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border-b border-amber-500/40">
-          {t('connection.lost')}
-        </div>
-      )}
-
-      {/* Main Game Phase Content with Suspense Loading */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col">
-        <TutorialTip />
-        {isPlaying && <LoverNote />}
-        {isPlaying && <AwayPlayers />}
+      {/* The pages bring their own menu */}
+      <main className="h-[100dvh] flex flex-col">
         <Suspense fallback={<PhaseLoader />}>
-          {renderGameContent()}
-          {isPlaying && !isSpectator && <Notebook />}
-          {isPlaying && <ManagePlayers />}
-          <Spectators />
+          {room ? (
+            <GameFrame
+              onOpenSettings={() => setIsSettingsOpen(true)}
+              onOpenGuide={() => setIsGuideOpen(true)}
+              onOpenShare={() => setIsShareOpen(true)}
+            >
+              {renderGameContent()}
+            </GameFrame>
+          ) : renderGameContent()}
         </Suspense>
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-surface-border px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+      {isMenu && <footer className="w-full border-t border-surface-border px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
           <p className="text-center">{t('app.footer')}</p>
           <nav className="flex flex-wrap justify-center gap-x-5">
@@ -158,7 +142,7 @@ export default function App() {
             ))}
           </nav>
         </div>
-      </footer>
+      </footer>}
 
       {/* Modals wrapped in Suspense */}
       <Suspense fallback={null}>

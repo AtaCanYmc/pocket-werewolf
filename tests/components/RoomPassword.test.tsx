@@ -24,7 +24,7 @@ describe('joining a room with a password', () => {
       profile: { name: 'Ada', avatar: '🐺' }, updateProfile: vi.fn(), joinRoom,
       credentials: { url: 'http://x', anonKey: 'k', isConfigured: true }, loading: false, error: null
     });
-    fireEvent.click(screen.getByRole('button', { name: 'JOIN ROOM' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Join room' }));
     fireEvent.change(screen.getByPlaceholderText('e.g. 9X4B'), { target: { value: 'abcd' } });
     const form = document.querySelector('form')!;
     expect(screen.queryByLabelText('Room password')).toBeNull();
