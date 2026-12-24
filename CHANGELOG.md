@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.10.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.9.0...pocket-werewolf-v2.10.0) (2026-12-24)
+
+
+### ✨ Features
+
+* fill empty seats with bots ([#110](https://github.com/AtaCanYmc/pocket-werewolf/issues/110)) ([be19025](https://github.com/AtaCanYmc/pocket-werewolf/commit/be19025907dfcbfc1dba715795256922c249cf3a))
+
 ## [2.9.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.8.0...pocket-werewolf-v2.9.0) (2026-12-24)
 
 
