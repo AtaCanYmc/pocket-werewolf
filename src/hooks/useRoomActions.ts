@@ -3,8 +3,8 @@ import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
-import { createRoom, joinRoom, kickPlayer, leaveRoom, setReady, updateDeck, updateSettings } from '@/services/roomService';
-import { Room, Player, RoleDeckItem, RoomSettings, UserProfile, NightAction, Vote, GameLog } from '@/types/game';
+import { createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, updateDeck, updateSettings } from '@/services/roomService';
+import { Room, Player, PlayerView, RoleDeckItem, RoomSettings, UserProfile } from '@/types/game';
 
 interface UseRoomActionsProps {
   profile: UserProfile;
@@ -14,9 +14,9 @@ interface UseRoomActionsProps {
   setSessionId: React.Dispatch<React.SetStateAction<string>>;
   setRoom: React.Dispatch<React.SetStateAction<Room | null>>;
   setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
-  setNightActions: React.Dispatch<React.SetStateAction<NightAction[]>>;
-  setVotes: React.Dispatch<React.SetStateAction<Vote[]>>;
-  setLogs: React.Dispatch<React.SetStateAction<GameLog[]>>;
+  applyView: (view: PlayerView) => void;
+  clearRoom: () => void;
+  setError: (err: string | null) => void;
 }
 
 export function useRoomActions({
@@ -27,12 +27,11 @@ export function useRoomActions({
   setSessionId,
   setRoom,
   setPlayers,
-  setNightActions,
-  setVotes,
-  setLogs
+  applyView,
+  clearRoom,
+  setError
 }: UseRoomActionsProps) {
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
 
   const handleCreateRoom = async (
     customDeck: RoleDeckItem[] | null = null,
@@ -51,8 +50,7 @@ export function useRoomActions({
         adminPassword
       );
       setSessionId(newPlayer.session_id);
-      setRoom(newRoom);
-      setPlayers([newPlayer]);
+      applyView(await getPlayerView(newRoom.id));
       return newRoom;
     } catch (err: unknown) {
       const formatted = formatErrorMessage(err);
@@ -74,7 +72,7 @@ export function useRoomActions({
         profile.avatar
       );
       setSessionId(joinedPlayer.session_id);
-      setRoom(joinedRoom);
+      applyView(await getPlayerView(joinedRoom.id));
       return joinedRoom;
     } catch (err: unknown) {
       const formatted = formatErrorMessage(err);
@@ -94,11 +92,7 @@ export function useRoomActions({
         logger.error('Error during leave room:', err);
       }
     }
-    setRoom(null);
-    setPlayers([]);
-    setNightActions([]);
-    setVotes([]);
-    setLogs([]);
+    clearRoom();
   };
 
   const handleToggleReady = async (): Promise<void> => {
@@ -159,8 +153,6 @@ export function useRoomActions({
 
   return {
     loading,
-    error,
-    setError,
     createRoom: handleCreateRoom,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,

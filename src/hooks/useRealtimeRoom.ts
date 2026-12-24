@@ -1,10 +1,10 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { getSupabase } from '@/lib/supabase';
-import { claimHost, sendHeartbeat } from '@/services/roomService';
+import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
-import { Room, Player, NightAction, Vote, GameLog, UserProfile } from '@/types/game';
-import { RealtimePostgresChangesPayload, RealtimePresenceState } from '@supabase/supabase-js';
+import { Room, Player, PlayerView, UserProfile } from '@/types/game';
+import { RealtimePresenceState } from '@supabase/supabase-js';
 
 interface UseRealtimeRoomProps {
   room: Room | null;
@@ -12,11 +12,9 @@ interface UseRealtimeRoomProps {
   onlinePresence: RealtimePresenceState;
   sessionId: string;
   profile: UserProfile;
-  setRoom: React.Dispatch<React.SetStateAction<Room | null>>;
-  setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
-  setNightActions: React.Dispatch<React.SetStateAction<NightAction[]>>;
-  setVotes: React.Dispatch<React.SetStateAction<Vote[]>>;
-  setLogs: React.Dispatch<React.SetStateAction<GameLog[]>>;
+  applyView: (view: PlayerView) => void;
+  clearRoom: () => void;
+  setError: (err: string | null) => void;
   setOnlinePresence: React.Dispatch<React.SetStateAction<RealtimePresenceState>>;
 }
 
@@ -42,48 +40,68 @@ export function isNextHost(
   return nextHost?.session_id === sessionId;
 }
 
+/**
+ * Plays the sounds for what changed between two views of the same room.
+ */
+function playChanges(previous: PlayerView, next: PlayerView): void {
+  if (next.room.status !== previous.room.status) {
+    if (next.room.status === 'night') sound.playNightFall();
+    else if (next.room.status === 'day' || next.room.status === 'dawn') sound.playMorningBell();
+    else if (next.room.status === 'ended') sound.playVictory();
+  }
+
+  const knownLogs = new Set(previous.logs.map(l => l.id));
+  if (next.logs.some(l => !knownLogs.has(l.id) && (l.type === 'lynch' || l.type === 'night_result'))) {
+    sound.playDeathGong();
+  }
+}
+
 export function useRealtimeRoom({
   room,
   players,
   onlinePresence,
   sessionId,
   profile,
-  setRoom,
-  setPlayers,
-  setNightActions,
-  setVotes,
-  setLogs,
+  applyView,
+  clearRoom,
+  setError,
   setOnlinePresence
 }: UseRealtimeRoomProps) {
-  // Refresh all room data from Supabase
+  // The room on screen, so an answer that arrives after leaving is dropped
+  const activeRoomId = useRef<string | null>(null);
+  const lastView = useRef<PlayerView | null>(null);
+  const refresh = useRef({ running: false, again: false });
+
+  // Fetches what this player may know. One request runs at a time, so an older
+  // answer cannot overwrite a newer one; calls made meanwhile cause one more.
   const refreshRoomData = useCallback(async (roomId: string) => {
-    const supabase = getSupabase();
-    if (!supabase || !roomId) return;
+    const state = refresh.current;
+    if (state.running) {
+      state.again = true;
+      return;
+    }
 
+    state.running = true;
     try {
-      const [
-        { data: roomData },
-        { data: playersData },
-        { data: actionsData },
-        { data: votesData },
-        { data: logsData }
-      ] = await Promise.all([
-        supabase.from('rooms').select('*').eq('id', roomId).single(),
-        supabase.from('players').select('*').eq('room_id', roomId).order('joined_at', { ascending: true }),
-        supabase.from('night_actions').select('*').eq('room_id', roomId),
-        supabase.from('votes').select('*').eq('room_id', roomId),
-        supabase.from('game_logs').select('*').eq('room_id', roomId).order('created_at', { ascending: true })
-      ]);
-
-      if (roomData) setRoom(roomData);
-      if (playersData) setPlayers(playersData);
-      if (actionsData) setNightActions(actionsData);
-      if (votesData) setVotes(votesData);
-      if (logsData) setLogs(logsData);
+      do {
+        state.again = false;
+        const view = await getPlayerView(roomId);
+        if (activeRoomId.current !== roomId) return;
+        if (lastView.current?.room.id === roomId) playChanges(lastView.current, view);
+        lastView.current = view;
+        applyView(view);
+      } while (state.again);
     } catch (err: unknown) {
       logger.error('Error refreshing room data:', err);
+      // Kicked, or the room was deleted
+      if (activeRoomId.current === roomId && err instanceof Error && err.message.includes('not in this room')) {
+        clearRoom();
+        setError(err.message);
+      }
+    } finally {
+      state.running = false;
     }
-  }, [setRoom, setPlayers, setNightActions, setVotes, setLogs]);
+  }, [applyView, clearRoom, setError]);
 
   // Supabase Realtime Channel Subscription
   useEffect(() => {
@@ -91,10 +109,12 @@ export function useRealtimeRoom({
     if (!supabase || !room?.id) return;
 
     const roomId = room.id;
-    const channelName = `room_realtime:${roomId}`;
+    activeRoomId.current = roomId;
 
-    const channel = supabase.channel(channelName, {
+    // Only the room's members may join this channel
+    const channel = supabase.channel(`room_realtime:${roomId}`, {
       config: {
+        private: true,
         presence: {
           key: sessionId,
         },
@@ -102,114 +122,45 @@ export function useRealtimeRoom({
     });
 
     channel
+      // Every change to the game updates the room row, so this one event is enough
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` },
-        (payload: RealtimePostgresChangesPayload<Room>) => {
-          if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            const updatedRoom = payload.new as Room;
-            setRoom(updatedRoom);
-            if (updatedRoom.status === 'night') sound.playNightFall();
-            else if (updatedRoom.status === 'day' || updatedRoom.status === 'dawn') sound.playMorningBell();
-            else if (updatedRoom.status === 'ended') sound.playVictory();
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'players', filter: `room_id=eq.${roomId}` },
-        (payload: RealtimePostgresChangesPayload<Player>) => {
-          if (payload.eventType === 'INSERT') {
-            const newPlayer = payload.new as Player;
-            setPlayers(prev => {
-              const exists = prev.some(p => p.id === newPlayer.id);
-              if (exists) return prev.map(p => p.id === newPlayer.id ? { ...p, ...newPlayer } : p);
-              return [...prev, newPlayer];
-            });
-          } else if (payload.eventType === 'UPDATE') {
-            const updatedPlayer = payload.new as Player;
-            setPlayers(prev => prev.map(p => p.id === updatedPlayer.id ? { ...p, ...updatedPlayer } : p));
-          } else if (payload.eventType === 'DELETE') {
-            const deletedPlayer = payload.old as Partial<Player>;
-            setPlayers(prev => prev.filter(p => p.id !== deletedPlayer.id));
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'night_actions', filter: `room_id=eq.${roomId}` },
-        (payload: RealtimePostgresChangesPayload<NightAction>) => {
-          if (payload.eventType === 'INSERT') {
-            const newAction = payload.new as NightAction;
-            setNightActions(prev => {
-              const exists = prev.some(a => a.id === newAction.id);
-              if (exists) return prev.map(a => a.id === newAction.id ? { ...a, ...newAction } : a);
-              return [...prev, newAction];
-            });
-          } else if (payload.eventType === 'UPDATE') {
-            const updatedAction = payload.new as NightAction;
-            setNightActions(prev => prev.map(a => a.id === updatedAction.id ? { ...a, ...updatedAction } : a));
-          } else if (payload.eventType === 'DELETE') {
-            const deletedAction = payload.old as Partial<NightAction>;
-            setNightActions(prev => prev.filter(a => a.id !== deletedAction.id));
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'votes', filter: `room_id=eq.${roomId}` },
-        (payload: RealtimePostgresChangesPayload<Vote>) => {
-          if (payload.eventType === 'INSERT') {
-            const newVote = payload.new as Vote;
-            setVotes(prev => {
-              const exists = prev.some(v => v.id === newVote.id);
-              if (exists) return prev.map(v => v.id === newVote.id ? { ...v, ...newVote } : v);
-              return [...prev, newVote];
-            });
-          } else if (payload.eventType === 'UPDATE') {
-            const updatedVote = payload.new as Vote;
-            setVotes(prev => prev.map(v => v.id === updatedVote.id ? { ...v, ...updatedVote } : v));
-          } else if (payload.eventType === 'DELETE') {
-            const deletedVote = payload.old as Partial<Vote>;
-            setVotes(prev => prev.filter(v => v.id !== deletedVote.id));
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'game_logs', filter: `room_id=eq.${roomId}` },
-        (payload: RealtimePostgresChangesPayload<GameLog>) => {
-          const newLog = payload.new as GameLog;
-          setLogs(prev => {
-            if (prev.some(l => l.id === newLog.id)) return prev;
-            return [...prev, newLog];
-          });
-          if (newLog.type === 'lynch' || newLog.type === 'night_result') {
-            sound.playDeathGong();
-          }
-        }
+        { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` },
+        () => { refreshRoomData(roomId); }
       )
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         setOnlinePresence(state);
-      })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await channel.track({
-            sessionId,
-            name: profile.name,
-            avatar: profile.avatar,
-            onlineAt: new Date().toISOString()
-          });
-        }
       });
+
+    // The channel checks the player's token, so it has to be set before joining
+    let cancelled = false;
+    supabase.realtime.setAuth()
+      .then(() => {
+        if (cancelled) return;
+        channel.subscribe(async (status, err) => {
+          if (status === 'SUBSCRIBED') {
+            await channel.track({
+              sessionId,
+              name: profile.name,
+              avatar: profile.avatar,
+              onlineAt: new Date().toISOString()
+            });
+          } else if (err) {
+            logger.error('Realtime channel error:', err);
+          }
+        });
+      })
+      .catch((err: unknown) => logger.error('Failed to authorize Realtime:', err));
 
     refreshRoomData(roomId);
 
     return () => {
-      channel.unsubscribe();
+      cancelled = true;
+      activeRoomId.current = null;
+      supabase.removeChannel(channel);
     };
-  }, [room?.id, sessionId, profile.name, profile.avatar, refreshRoomData, setRoom, setPlayers, setNightActions, setVotes, setLogs, setOnlinePresence]);
+  }, [room?.id, sessionId, profile.name, profile.avatar, refreshRoomData, setOnlinePresence]);
 
   // Background Heartbeat & Visibility Recovery
   useEffect(() => {

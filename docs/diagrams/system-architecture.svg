@@ -22,7 +22,7 @@
   <text x="630" y="231" text-anchor="middle" font-size="12" fill="#2e5aa8">live updates</text>
   <rect x="24" y="56" width="164" height="220" rx="6" fill="#fbeeea" stroke="#bf4520" stroke-width="1.5" />
   <text x="106" y="152" text-anchor="middle" font-size="15" font-weight="600" fill="#2d3142">Host's browser</text>
-  <text x="106" y="172" text-anchor="middle" font-size="12" fill="#5a6580">Runs the game rules</text>
+  <text x="106" y="172" text-anchor="middle" font-size="12" fill="#5a6580">Moves the game on</text>
   <text x="106" y="190" text-anchor="middle" font-size="12" fill="#5a6580">and plays as well</text>
   <rect x="692" y="56" width="164" height="220" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.5" />
   <text x="774" y="161" text-anchor="middle" font-size="15" font-weight="600" fill="#2d3142">Players' browsers</text>

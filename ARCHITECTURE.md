@@ -10,14 +10,14 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 `GameContext` composes three hooks:
 
-- `useRealtimeRoom`: Subscribes to `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, and `game_logs`, tracks Supabase Presence, and runs a 3-second polling fallback.
+- `useRealtimeRoom`: Fetches the player's view of the room whenever Realtime reports a change to `rooms`, with a 3-second polling fallback, and tracks Supabase Presence.
 - `useRoomActions`: Handles room creation, joining, leaving, host transfer on leave, lobby ready toggles, player kicking, deck updates, and room settings updates.
 - `usePhaseActions`: Calls the phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), night actions, voting, `submitHunterShot` and chat.
 
 Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/services/` holds thin wrappers that call them through `callRpc()` (`gameEngine.ts` is the barrel re-export):
 
-- `roomService.ts`: Creating, joining and leaving rooms, lobby changes, heartbeats, host takeover, starting and resetting a game.
-- `nightService.ts`: Night actions, plus `isDreamWolfAwake` and `checkNightActionsStatus`, which mirror the database rules for display.
+- `roomService.ts`: Reading the player's view, creating, joining and leaving rooms, lobby changes, heartbeats, host takeover, starting and resetting a game.
+- `nightService.ts`: Night actions and ending the night.
 - `voteService.ts`: Voting and counting the votes.
 - `hunterService.ts`: The Hunter's last shot in the `hunter_shot` phase.
 - `chatService.ts`: Town, Ghost and Werewolf chat.
@@ -62,7 +62,7 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
 
 ## 4. Game Functions
 
-Clients can read the tables but not write to them. Every change is a call to a `SECURITY DEFINER` function, which finds the caller with `auth.uid()`, locks the room row and runs in one transaction.
+Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINER` function, which finds the caller with `auth.uid()`, locks the room row and runs in one transaction.
 
 | Function | Who may call it |
 | :--- | :--- |
@@ -76,3 +76,19 @@ Clients can read the tables but not write to them. Every change is a call to a `
 | `claim_host` | Room members, once the host has sent no heartbeat for 25 seconds |
 
 Shared helpers, the role list and heartbeats are in the `private` schema, which the API does not expose.
+
+### Reading a game
+
+`get_player_view(room)` returns the room as one player may see it. Clients cannot read `night_actions`, `votes` or `game_logs` directly, and can read only their own row in `players`.
+
+| Data | Who sees it |
+| :--- | :--- |
+| A player's role | That player; everyone once it is revealed at death or the game has ended |
+| The Werewolves' roles | Also the wolves who can hunt, and the Knowing Minion, who sees the Dream Wolf too |
+| Night actions and their results | The player who acted |
+| The pack's target | A living Witch with her save potion left |
+| How many night actions are in | The host |
+| Votes | Everyone, or only the voter if the room votes anonymously. The number of votes cast is always visible |
+| Werewolf chat, Ghost chat | Wolves who can hunt; dead players |
+
+Realtime publishes only `rooms`. Each function that changes a game also updates the room row, and that event makes every client fetch its view again. The channel `room_realtime:<room-id>` is private: policies on `realtime.messages` let only the room's members join it.

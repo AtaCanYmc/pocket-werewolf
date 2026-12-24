@@ -17,6 +17,13 @@ export async function createTestDb() {
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
       $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     CREATE PUBLICATION supabase_realtime;
+    CREATE SCHEMA realtime;
+    GRANT USAGE ON SCHEMA realtime TO PUBLIC;
+    CREATE FUNCTION realtime.topic() RETURNS text LANGUAGE sql STABLE AS
+      $$ SELECT nullif(current_setting('realtime.topic', true), '') $$;
+    CREATE TABLE realtime.messages (topic text, extension text);
+    ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
+    GRANT SELECT, INSERT ON realtime.messages TO anon, authenticated;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon, authenticated, service_role;
   `);
@@ -42,11 +49,23 @@ export async function createTestDb() {
     }
   }
 
+  /** Reads as the database owner, to check the real state behind the policies. */
   async function select<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+    await db.exec('RESET ROLE');
+    try {
+      return (await db.query<T>(sql, params)).rows;
+    } finally {
+      await db.exec('SET ROLE authenticated');
+    }
+  }
+
+  /** Runs a query the way the given user could through the API. */
+  async function queryAs<T>(userId: string, sql: string, params: unknown[] = []): Promise<T[]> {
+    await db.query(`SELECT set_config('request.jwt.claim.sub', $1, false)`, [userId]);
     return (await db.query<T>(sql, params)).rows;
   }
 
-  return { db, rpc, asAdmin, select };
+  return { db, rpc, asAdmin, select, queryAs, applySchema: () => asAdmin(schema) };
 }
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>;

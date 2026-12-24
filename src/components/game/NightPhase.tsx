@@ -5,7 +5,6 @@ import { Moon, Skull, Eye, Heart, Sparkles, Check, Sun, Ban, Loader2 } from 'luc
 import { ROLES } from '@/config/roles';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
 import TownChat from '@/components/game/TownChat';
-import { checkNightActionsStatus, isDreamWolfAwake } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
 import { NightActionType } from '@/types/game';
 
@@ -24,7 +23,7 @@ import { NightActionType } from '@/types/game';
  * - Host control to calculate casualties and transition the village to Dawn.
  */
 export default function NightPhase() {
-  const { room, players, me, isHost, nightActions, submitNightAction, resolveNight, loading } = useGame();
+  const { room, players, me, isHost, nightActions, canHunt, packTargetId, nightProgress, submitNightAction, resolveNight, loading } = useGame();
   const { t } = useTranslation();
   const [witchPoisonTarget, setWitchPoisonTarget] = useState<string | null>(null);
 
@@ -43,7 +42,6 @@ export default function NightPhase() {
   // Living players
   const alivePlayers = players.filter(p => p.is_alive);
   const otherAlivePlayers = alivePlayers.filter(p => p.id !== me.id);
-  const canActAsWolf = me.role === 'Werewolf' || (me.role === 'DreamWolf' && isDreamWolfAwake(players));
 
   // 1. Werewolf Attack Action
   const handleWerewolfTarget = (targetId: string) => {
@@ -137,7 +135,7 @@ export default function NightPhase() {
             {t('night.deadSubtitle')}
           </p>
         </div>
-      ) : canActAsWolf ? (
+      ) : canHunt ? (
         // 🐺 Werewolf View
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
@@ -416,10 +414,7 @@ export default function NightPhase() {
             {(() => {
               const hasUsedSave = Boolean(me.witch_used_save);
               const hasUsedKill = Boolean(me.witch_used_kill);
-              const wolfKillAction = nightActions.find(
-                a => a.round === currentRound && a.action_type === 'werewolf_kill' && a.target_id
-              );
-              const wolfVictim = wolfKillAction ? players.find(p => p.id === wolfKillAction.target_id) : null;
+              const wolfVictim = players.find(p => p.id === packTargetId);
               const isSavingThisRound = myAction?.action_type === 'witch_heal' && Boolean(myAction?.target_id);
 
               return (
@@ -508,9 +503,9 @@ export default function NightPhase() {
       )}
 
       {/* Host Controls for Resolving Night */}
-      {isHost && (() => {
-        const nightStatus = checkNightActionsStatus(players, nightActions, currentRound);
-        const canAdvance = nightStatus.allCompleted && !loading;
+      {isHost && nightProgress && (() => {
+        const allCompleted = nightProgress.completed >= nightProgress.required;
+        const canAdvance = allCompleted && !loading;
 
         return (
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
@@ -518,15 +513,15 @@ export default function NightPhase() {
               <div className="flex items-center gap-2">
                 <h4 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{t('night.hostControlTitle')}</h4>
                 <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
-                  nightStatus.allCompleted
+                  allCompleted
                     ? 'bg-emerald-950/40 text-emerald-400 border-emerald-500/30'
                     : 'bg-amber-950/40 text-amber-400 border-amber-500/30'
                 }`}>
-                  {nightStatus.totalCompleted} / {nightStatus.totalRequired}
+                  {nightProgress.completed} / {nightProgress.required}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                {nightStatus.allCompleted ? t('night.allActionsReady') : t('night.hostControlSubtitle')}
+                {allCompleted ? t('night.allActionsReady') : t('night.hostControlSubtitle')}
               </p>
             </div>
             <button
@@ -545,8 +540,8 @@ export default function NightPhase() {
                   : canAdvance
                   ? t('night.advanceDawnBtn')
                   : t('night.advanceDawnBtnDisabled', {
-                      completed: nightStatus.totalCompleted,
-                      total: nightStatus.totalRequired,
+                      completed: nightProgress.completed,
+                      total: nightProgress.required,
                     })}
               </span>
             </button>

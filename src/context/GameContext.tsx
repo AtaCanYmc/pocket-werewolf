@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useMemo, useCallback, ReactNode } from 'react';
 import { getSupabaseCredentials } from '@/lib/supabase';
 import { getStoredProfile, saveStoredProfile } from '@/utils/session';
 import { sound } from '@/utils/audio';
@@ -10,6 +10,7 @@ import { RealtimePresenceState } from '@supabase/supabase-js';
 import {
   Room,
   Player,
+  PlayerView,
   NightAction,
   Vote,
   GameLog,
@@ -33,6 +34,11 @@ interface GameContextValue {
   myRole: RoleDefinition | null;
   nightActions: NightAction[];
   votes: Vote[];
+  /** What the database worked out for this player; see PlayerView */
+  votesCast: number;
+  canHunt: boolean;
+  packTargetId: string | null;
+  nightProgress: PlayerView['night_progress'];
   logs: GameLog[];
   loading: boolean;
   error: string | null;
@@ -62,6 +68,13 @@ interface GameContextValue {
 
 const GameContext = createContext<GameContextValue | null>(null);
 
+const NO_FACTS = {
+  votesCast: 0,
+  canHunt: false,
+  packTargetId: null as string | null,
+  nightProgress: null as PlayerView['night_progress']
+};
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [credentials] = useState<SupabaseCredentials>(getSupabaseCredentials());
   const [profile, setProfile] = useState<UserProfile>(getStoredProfile());
@@ -74,6 +87,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [nightActions, setNightActions] = useState<NightAction[]>([]);
   const [votes, setVotes] = useState<Vote[]>([]);
   const [logs, setLogs] = useState<GameLog[]>([]);
+  const [facts, setFacts] = useState(NO_FACTS);
+  const [error, setError] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(sound.enabled);
   const [onlinePresence, setOnlinePresence] = useState<RealtimePresenceState>({});
 
@@ -102,6 +117,29 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return ROLES[me.role] || null;
   }, [me]);
 
+  const applyView = useCallback((view: PlayerView) => {
+    setRoom(view.room);
+    setPlayers(view.players);
+    setNightActions(view.night_actions);
+    setVotes(view.votes);
+    setLogs(view.logs);
+    setFacts({
+      votesCast: view.votes_cast,
+      canHunt: view.can_hunt,
+      packTargetId: view.pack_target_id,
+      nightProgress: view.night_progress
+    });
+  }, []);
+
+  const clearRoom = useCallback(() => {
+    setRoom(null);
+    setPlayers([]);
+    setNightActions([]);
+    setVotes([]);
+    setLogs([]);
+    setFacts(NO_FACTS);
+  }, []);
+
   // Hook 1: Realtime Synchronization & Polling
   const { refreshRoomData } = useRealtimeRoom({
     room,
@@ -109,19 +147,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     onlinePresence,
     sessionId,
     profile,
-    setRoom,
-    setPlayers,
-    setNightActions,
-    setVotes,
-    setLogs,
+    applyView,
+    clearRoom,
+    setError,
     setOnlinePresence
   });
 
   // Hook 2: Room Lifecycle Actions
   const {
     loading: roomLoading,
-    error: roomError,
-    setError: setRoomError,
     createRoom: handleCreateRoom,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
@@ -137,9 +171,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSessionId,
     setRoom,
     setPlayers,
-    setNightActions,
-    setVotes,
-    setLogs
+    applyView,
+    clearRoom,
+    setError
   });
 
   // Hook 3: Phase Progression & In-game Actions
@@ -163,7 +197,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setNightActions,
     setVotes,
     setLogs,
-    setError: setRoomError
+    setError
   });
 
   const value: GameContextValue = {
@@ -178,9 +212,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     myRole,
     nightActions,
     votes,
+    ...facts,
     logs,
     loading: roomLoading || phaseLoading,
-    error: roomError,
+    error,
     soundEnabled,
     toggleSound,
     onlinePresence,

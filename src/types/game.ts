@@ -178,6 +178,25 @@ export interface GameLog {
   created_at?: string;
 }
 
+/**
+ * What get_player_view() returns: everything this player may know about the room.
+ * Roles they may not know are null, and night_actions holds only their own.
+ */
+export interface PlayerView {
+  room: Room;
+  players: Player[];
+  night_actions: NightAction[];
+  /** Only the player's own vote when the room votes anonymously */
+  votes: Vote[];
+  votes_cast: number;
+  logs: GameLog[];
+  can_hunt: boolean;
+  /** For a Witch who can still save: whom the pack is attacking tonight */
+  pack_target_id: string | null;
+  /** For the host during the night */
+  night_progress: { required: number; completed: number } | null;
+}
+
 export interface UserProfile {
   name: string;
   avatar: string;

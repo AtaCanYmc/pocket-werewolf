@@ -20,7 +20,7 @@ import { haptics } from '@/utils/haptics';
  * - Collapsible Town Square chat drawer during voting.
  */
 export default function VotingPhase() {
-  const { room, players, me, isHost, votes, submitVote, resolveVoting, loading } = useGame();
+  const { room, players, me, isHost, votes, votesCast, submitVote, resolveVoting, loading } = useGame();
   const { t } = useTranslation();
   const [showChat, setShowChat] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -102,7 +102,7 @@ export default function VotingPhase() {
         <div className="text-[11px] sm:text-xs font-mono text-slate-400 mt-1 sm:mt-2 flex items-center justify-center gap-2 flex-wrap">
           <div>
             <span>{t('voting.totalVotes')}</span>{' '}
-            <strong className="text-rose-400 font-bold">{roundVotes.length}</strong>
+            <strong className="text-rose-400 font-bold">{votesCast}</strong>
             {' / '}
             <span>{alivePlayers.length}</span>
           </div>
@@ -211,9 +211,8 @@ export default function VotingPhase() {
 
       {/* Host Resolve Voting Button */}
       {isHost ? (() => {
-        const livingVotedCount = roundVotes.length;
         const totalLivingCount = alivePlayers.length;
-        const allVoted = livingVotedCount >= totalLivingCount && totalLivingCount > 0;
+        const allVoted = votesCast >= totalLivingCount && totalLivingCount > 0;
         const canExecute = allVoted && !loading;
 
         return (
@@ -226,7 +225,7 @@ export default function VotingPhase() {
                     ? 'bg-emerald-950/40 text-emerald-400 border-emerald-500/30'
                     : 'bg-amber-950/40 text-amber-400 border-amber-500/30'
                 }`}>
-                  {livingVotedCount} / {totalLivingCount}
+                  {votesCast} / {totalLivingCount}
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
@@ -249,7 +248,7 @@ export default function VotingPhase() {
                   : canExecute
                   ? t('voting.resolveVotingBtn')
                   : t('voting.resolveVotingBtnDisabled', {
-                      count: livingVotedCount,
+                      count: votesCast,
                       total: totalLivingCount,
                     })}
               </span>

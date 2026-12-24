@@ -16,7 +16,7 @@ const players = [
   { id: 'p2', name: 'Bora', role: 'Villager', team: 'good', is_alive: false }
 ] as Player[];
 
-function renderNight(result?: NightActionResult) {
+function renderNight(result?: NightActionResult, overrides: object = {}) {
   vi.mocked(useGame).mockReturnValue({
     room: { id: 'room-1', round: 1, status: 'night', settings: {} },
     players,
@@ -26,9 +26,13 @@ function renderNight(result?: NightActionResult) {
       id: 'a1', room_id: 'room-1', round: 1, actor_id: me.id,
       action_type: 'sorceress_inspect', target_id: result?.targetId ?? null, result
     }],
+    canHunt: false,
+    packTargetId: null,
+    nightProgress: null,
     submitNightAction,
     resolveNight: vi.fn(),
-    loading: false
+    loading: false,
+    ...overrides
   } as unknown as ReturnType<typeof useGame>);
   render(<LanguageProvider><NightPhase /></LanguageProvider>);
 }
@@ -58,5 +62,24 @@ describe('NightPhase for the Sorceress', () => {
     for (const button of screen.getAllByRole('button', { name: /Ada|Pass/ })) {
       expect((button as HTMLButtonElement).disabled).toBe(true);
     }
+  });
+});
+
+describe('NightPhase with what the database worked out', () => {
+  beforeEach(() => {
+    localStorage.setItem('PW_LANGUAGE', 'en');
+    submitNightAction.mockClear();
+  });
+
+  it('lets the Witch save the player under attack', async () => {
+    const user = userEvent.setup();
+    renderNight(undefined, { me: { ...me, role: 'Witch', team: 'good' }, packTargetId: 'p1' });
+    await user.click(screen.getByRole('button', { name: /save.*Ada|Ada.*save/i }));
+    expect(submitNightAction).toHaveBeenLastCalledWith('witch_heal', 'p1');
+  });
+
+  it('keeps the host waiting until every action is in', () => {
+    renderNight(undefined, { isHost: true, nightProgress: { required: 3, completed: 2 } });
+    expect(screen.getByText('2 / 3')).toBeTruthy();
   });
 });

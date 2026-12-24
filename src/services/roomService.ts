@@ -1,5 +1,5 @@
 import { callRpc, getSupabase } from '@/lib/supabase';
-import { Player, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
+import { Player, PlayerView, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
 import { logger } from '@/utils/logger';
 
 interface RoomMembership {
@@ -116,3 +116,9 @@ export const advancePhase = (
  */
 export const resetToLobby = (roomId: string): Promise<void> =>
   callRpc('reset_to_lobby', { p_room_id: roomId });
+
+/**
+ * Reads everything this player may know about the room.
+ */
+export const getPlayerView = (roomId: string): Promise<PlayerView> =>
+  callRpc<PlayerView>('get_player_view', { p_room_id: roomId });

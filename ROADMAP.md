@@ -51,7 +51,7 @@ Replace permissive `USING (true)` policies in [supabase/schema.sql](./supabase/s
 | :--- | :--- | :--- |
 | `rooms` | Public match state, phase, settings | Room members |
 | `room_members` | Display name, avatar, ready state, alive status | Room members |
-| `player_secrets` | Secret role, faction, remaining abilities | Owning player and trusted RPC engine |
+| `players` (secret columns) | Secret role, faction, remaining abilities | Owning player and trusted RPC engine, through `get_player_view()` |
 | `night_actions` | Secret night targets and action results | Authorized actor and trusted RPC engine |
 | `votes` | Ballot selections | Visibility enforced by room voting rules |
 | `private_messages` | Werewolf and Ghost team chats | Authorized faction or dead players only |
@@ -77,9 +77,9 @@ All state-mutating RPCs validate `auth.uid()`, room membership, current phase, a
 ### First Sprint Checklist (v2.9.0 Security Hardening)
 
 - [x] `SEC-001`: Enable Supabase Anonymous Authentication (`auth.uid()` identity preserving zero-signup join flow)
-- [ ] `SEC-002`: Remove permissive public `USING (true)` RLS policies and enforce deny-by-default rules
-- [ ] `SEC-003`: Create `player_secrets` table and isolate secret role fields from public player reads
-- [ ] `SEC-004`: Enforce private Realtime channel authorization
+- [x] `SEC-002`: Remove permissive public `USING (true)` RLS policies and enforce deny-by-default rules
+- [x] `SEC-003`: Isolate secret role fields from other players (done by closing the tables and filtering reads in `get_player_view()`, so no separate `player_secrets` table is needed)
+- [x] `SEC-004`: Enforce private Realtime channel authorization
 - [x] `SEC-005`: Implement atomic `create_room` RPC
 - [x] `SEC-006`: Implement atomic `join_room` RPC
 - [x] `SEC-007`: Move role shuffling and assignment to server-side cryptographic randomness
