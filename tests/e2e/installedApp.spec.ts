@@ -25,4 +25,10 @@ test('the installed app fits between the notch and the home bar', async ({ brows
   await expect(page.locator('.woodcut-cut')).toBeHidden();
   await button(page, 'Menu').click();
   await expectToFit(page, 'Close');
+
+  // Held sideways, the notch is beside the page
+  await page.setViewportSize({ width: 844, height: 390 });
+  await devTools.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 47, right: 47, bottom: 21 } });
+  await expect.poll(() => button(page, 'Close').evaluate(element => innerWidth - element.getBoundingClientRect().right))
+    .toBeGreaterThanOrEqual(47);
 });
