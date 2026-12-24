@@ -415,6 +415,8 @@ const fr: TranslationTree = {
     witch_heal: '{actor} a utilisé la potion de soin sur {target}',
     witch_kill: '{actor} a empoisonné {target}',
     sorceress_inspect: '{actor} a vérifié si {target} est la Voyante',
+    votes: 'Contre {target} : {voters}',
+    passes: 'Votes blancs : {voters}',
   },
   notes: {
     title: 'Mes notes',

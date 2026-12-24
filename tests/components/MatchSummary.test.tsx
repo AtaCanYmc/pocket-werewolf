@@ -8,8 +8,8 @@ vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 
 const players = ['Ada', 'Bob', 'Cem'].map((name, i) => ({ id: String(i), name }));
 
-function renderSummary(nightActions: object[], logs: object[]) {
-  vi.mocked(useGame).mockReturnValue({ players, nightActions, logs } as unknown as ReturnType<typeof useGame>);
+function renderSummary(nightActions: object[], logs: object[], votes: object[] = [], settings: object = {}) {
+  vi.mocked(useGame).mockReturnValue({ room: { settings }, players, nightActions, votes, logs } as unknown as ReturnType<typeof useGame>);
   return render(<LanguageProvider><MatchSummary /></LanguageProvider>);
 }
 
@@ -32,6 +32,29 @@ describe('MatchSummary', () => {
     expect(screen.queryByText(/Ada looked/)).toBeNull();
     expect(screen.getByText('💉 Cem protected Ada')).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 4 }).map(h => h.textContent)).toEqual(['Round 1', 'Round 2']);
+  });
+
+  const lynch = { id: 'c', round: 1, type: 'lynch', message: '', event: { key: 'executed', player: 'Cem' } };
+  const votes = [
+    { round: 1, voter_id: '2', target_id: null },
+    { round: 1, voter_id: '0', target_id: '2' },
+    { round: 1, voter_id: '1', target_id: '2' }
+  ];
+
+  it('tells who voted for whom between the night and the execution', () => {
+    renderSummary([], [
+      lynch,
+      { id: 'a', round: 1, type: 'night_result', message: '', event: { key: 'quietNight' } }
+    ], votes);
+    const lines = screen.getAllByRole('listitem').slice(1).map(li => li.textContent);
+    expect(lines).toHaveLength(4);
+    expect(lines.slice(1, 3)).toEqual(['🗳️ Against Cem: Ada, Bob', '🤐 Passed: Cem']);
+    expect(lines[3]).toMatch(/Cem was executed/);
+  });
+
+  it('keeps a secret vote secret', () => {
+    const { container } = renderSummary([], [lynch], votes, { anonymousVoting: true });
+    expect(container.textContent).not.toMatch(/Against|Passed/);
   });
 
   it('shows nothing for a game without events', () => {

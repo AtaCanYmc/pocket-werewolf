@@ -161,7 +161,7 @@ export default function VotingPhase() {
 
           <div className="flex items-center gap-2">
             {!isAnonymous && skipVoteCount > 0 && (
-              <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/50 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-mono font-semibold">
+              <span className="whitespace-nowrap px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/50 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-mono font-semibold">
                 {t('voting.votesBadge', { count: skipVoteCount })}
               </span>
             )}
@@ -215,7 +215,7 @@ export default function VotingPhase() {
               <div className="flex items-center gap-2 flex-shrink-0 ml-2">
                 <MarkBadge mark={isMe ? undefined : marks[p.id]} />
                 {!isAnonymous && voteCount > 0 && (
-                  <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs font-mono font-semibold">
+                  <span className="whitespace-nowrap px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs font-mono font-semibold">
                     {t('voting.votesBadge', { count: voteCount })}
                   </span>
                 )}
