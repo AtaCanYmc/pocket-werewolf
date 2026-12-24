@@ -12,7 +12,7 @@ async function openPhone(browser: Browser, name: string, path = '/') {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(path);
   await page.getByLabel('Player Name').fill(name);
-  return { page, errors };
+  return { page, context, errors };
 }
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first();
@@ -24,18 +24,23 @@ async function passIfAsked(page: Page) {
   await options.last().click();
 }
 
-test('two phones and four bots play a game to the end', async ({ browser }) => {
+/** Two phones in the lobby of the same room. The guest came by the invitation link. */
+async function openRoom(browser: Browser) {
   const host = await openPhone(browser, 'Ada');
   await host.page.locator('form').getByRole('button', { name: 'CREATE ROOM' }).click();
-  await host.page.getByText('One Night').first().click();
+  await expect(button(host.page, 'START GAME')).toBeVisible();
   const code = await host.page.evaluate(() => JSON.parse(localStorage.getItem('PW_ACTIVE_ROOM')!).code as string);
 
-  // The invitation link fills in the code
   const guest = await openPhone(browser, 'Bora', `/?code=${code}`);
   await guest.page.locator('form').getByRole('button', { name: 'ENTER ROOM' }).click();
   await expect(guest.page.getByText('Ada').first()).toBeVisible();
   await expect(host.page.getByText('Bora').first()).toBeVisible();
+  return { host, guest };
+}
 
+test('two phones and four bots play a game to the end', async ({ browser }) => {
+  const { host, guest } = await openRoom(browser);
+  await host.page.getByText('One Night').first().click();
   await button(guest.page, 'I AM READY').click();
   await button(host.page, /^Fill \d+ seats with bots$/).click();
   await button(host.page, 'START GAME').click();
@@ -73,4 +78,26 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
     await expect(page.getByText('MATCH CONCLUDED')).toBeVisible();
     expect(errors).toEqual([]);
   }
+});
+
+test('a phone that loses its connection says so and catches up', async ({ browser }) => {
+  const { host, guest } = await openRoom(browser);
+  await guest.context.setOffline(true);
+  const notice = guest.page.getByText('Connection lost. Reconnecting...');
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+
+  await button(host.page, /^Fill \d+ seats with bots$/).click();
+  await expect(host.page.getByText('6 Players').first()).toBeVisible();
+
+  await guest.context.setOffline(false);
+  await expect(notice).toBeHidden({ timeout: 40_000 });
+  await expect(guest.page.getByText('6 Players').first()).toBeVisible();
+});
+
+test('the guest becomes the host when the phone of the host is gone', async ({ browser }) => {
+  const { host, guest } = await openRoom(browser);
+  await expect(button(guest.page, 'START GAME')).toBeHidden();
+  // Closing the browser says no goodbye, like a phone without battery
+  await host.context.close();
+  await expect(button(guest.page, 'START GAME')).toBeVisible({ timeout: 60_000 });
 });

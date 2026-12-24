@@ -22,7 +22,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
 
 - `src/main.tsx` nests the providers Theme → Language → Toast → Game. `src/App.tsx` picks the screen only from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
 - `src/context/GameContext.tsx` is the state facade. It composes four hooks:
-  - `useRealtimeRoom`: fetches the player's view with `get_player_view()`. It does so on each `rooms` update from Supabase Realtime (private channel `room_realtime:<room-id>`), every 3 seconds (less often in a hidden tab or while requests fail), and when the tab becomes visible. It also tracks presence. Only `rooms` is published, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this.
+  - `useRealtimeRoom`: fetches the player's view with `get_player_view()`. It does so on each `rooms` update from Supabase Realtime (private channel `room_realtime:<room-id>`), every 3 seconds (less often in a hidden tab or while requests fail), and when the tab becomes visible. It also sends the heartbeats and takes over from a host who is away. Only `rooms` is published, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this.
   - `useResumeRoom`: returns to the room this browser was in before a reload.
   - `useRoomActions`: room creation, joining and the lobby.
   - `usePhaseActions`: phase transitions and in-game actions.

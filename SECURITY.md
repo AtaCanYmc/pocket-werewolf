@@ -15,7 +15,6 @@ These are known, so they do not need a report:
 
 - There is no login. Each browser signs in anonymously, and a player who clears their browser data loses their place in the game.
 - When a Hunter dies, the room's data names them so they can take their last shot. In a room that hides roles at death, a technically minded player could look that up.
-- Presence is reported by each browser. A player could pretend that someone else is online, but not take over as host or see more of the game.
 - A room password keeps out strangers who guess the code. Each anonymous user gets five tries in 10 minutes, but someone who keeps signing in as a new user gets more, limited by what Supabase applies per IP address. Use a password that is hard to guess, and not one you use elsewhere.
 - A player whom the host removed from the lobby is blocked by their anonymous user. Someone who clears their browser data becomes a new user and can join again. Set a new room password to keep them out.
 - Anyone with the room code, and the password if there is one, can watch a running game. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.

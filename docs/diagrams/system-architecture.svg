@@ -33,5 +33,5 @@
   <text x="440" y="128" text-anchor="middle" font-size="12" fill="#5a6580">votes, logs</text>
   <rect x="330" y="204" width="220" height="72" rx="6" fill="#ffffff" stroke="#2e5aa8" stroke-width="1.5" />
   <text x="440" y="235" text-anchor="middle" font-size="15" font-weight="600" fill="#2d3142">Realtime</text>
-  <text x="440" y="255" text-anchor="middle" font-size="12" fill="#5a6580">Change feed and presence</text>
+  <text x="440" y="255" text-anchor="middle" font-size="12" fill="#5a6580">Change feed</text>
 </svg>
