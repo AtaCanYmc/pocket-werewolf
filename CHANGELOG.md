@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.13.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.12.0...pocket-werewolf-v2.13.0) (2026-12-24)
+
+
+### ✨ Features
+
+* add One Night mode ([#118](https://github.com/AtaCanYmc/pocket-werewolf/issues/118)) ([c5e377e](https://github.com/AtaCanYmc/pocket-werewolf/commit/c5e377e7a282faaafc7f102d1c0d1b450c67400f))
+
 ## [2.12.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.11.0...pocket-werewolf-v2.12.0) (2026-12-24)
 
 
