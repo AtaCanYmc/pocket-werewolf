@@ -332,7 +332,10 @@ describe('a spectator', () => {
     await t.rpc(WATCHER, 'heartbeat', room.id);
     expect(await names(room.id)).toEqual(['Watcher']);
 
+    // The room row has to change, because that is what tells the players' phones
+    await t.asAdmin(`UPDATE rooms SET updated_at = 'epoch'`);
     await t.rpc(WATCHER, 'leave_room', room.id);
+    expect(await t.select(`SELECT 1 FROM rooms WHERE updated_at > 'epoch'`)).toHaveLength(1);
     await expect(view(WATCHER, room.id)).rejects.toThrow('You are not in this room.');
     expect(await count('players')).toBe(4);
 

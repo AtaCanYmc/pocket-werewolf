@@ -108,8 +108,12 @@ DECLARE
     caller public.players;
     next_host uuid;
 BEGIN
-    DELETE FROM private.spectators WHERE room_id = p_room_id AND session_id = auth.uid()::text;
-    IF FOUND THEN
+    IF EXISTS (
+        SELECT 1 FROM private.spectators WHERE room_id = p_room_id AND session_id = auth.uid()::text
+    ) THEN
+        -- Locks the room, and tells the players that the list of spectators changed
+        UPDATE public.rooms SET updated_at = now() WHERE id = p_room_id;
+        DELETE FROM private.spectators WHERE room_id = p_room_id AND session_id = auth.uid()::text;
         RETURN;
     END IF;
 

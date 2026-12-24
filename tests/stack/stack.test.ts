@@ -102,6 +102,22 @@ describe('Realtime', () => {
     expect(spy.heard).toMatchObject({ updates: [], online: expect.not.arrayContaining(['host']) });
   });
 
+  it('keeps spectators out of the channel, but tells the players when they come and go', async () => {
+    const room = await startNight();
+    const { heard } = await host.listen(room.id);
+    await pokeUntilHeard(room.id, heard);
+
+    await join(outsider, room.code);
+    expect(await outsider.view(room.id)).toMatchObject({ spectating: true, spectators: [{ name: 'outsider' }] });
+    expect((await outsider.listen(room.id)).heard.status).toBe('CHANNEL_ERROR');
+
+    await wait(500);
+    const before = heard.updates.length;
+    await outsider.rpc('leave_room', { p_room_id: room.id });
+    await until(() => heard.updates.length > before);
+    expect((await host.view(room.id)).spectators).toEqual([]);
+  });
+
   it('does not pass on messages that a member broadcasts', async () => {
     const room = await createRoom();
     await join(guests[0], room.code);
