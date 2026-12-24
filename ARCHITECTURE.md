@@ -120,6 +120,10 @@ A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can
 - When a person leaves a running game or the host replaces them, `private.hand_to_bot()` turns their row into a bot. The seat keeps its name, role, votes and night actions, so the deck stays complete. The person cannot come back to that room until it returns to the lobby.
 - A bot never becomes host, and the room is deleted when the last person leaves.
 
+### Practice game
+
+The practice game is an ordinary room: `startPractice` in `useRoomActions` creates it with `settings.tutorial`, adds five bots and starts it. `tutorialStep()` in `src/config/tutorial.ts` picks the tip from the player's own view, and `TutorialTip` shows it. It covers only the roles in `PRACTICE_DECK`, so add texts when you add a role there.
+
 ### Who is away
 
 Every browser calls `heartbeat()` every 10 seconds. `private.is_away()` is true for a person who has been silent for 25 seconds. `get_player_view()` returns it as `is_away` for each player, and `claim_host()` uses the same rule.

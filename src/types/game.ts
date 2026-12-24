@@ -76,6 +76,8 @@ export interface RoomSettings {
   anonymousVoting?: boolean;
   /** Normal if absent */
   botLevel?: 'easy' | 'normal';
+  /** A practice game that explains itself */
+  tutorial?: boolean;
   pendingHunter?: PendingHunter | null;
 }
 
