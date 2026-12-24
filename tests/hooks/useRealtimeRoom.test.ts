@@ -41,9 +41,9 @@ const players: never[] = [];
 const presence = {};
 
 /** Renders the hook in room-1 and waits for the first view. */
-async function enterRoom() {
+async function enterRoom(isSpectator = false) {
   const hook = renderHook(({ current }: { current: Room | null }) => useRealtimeRoom({
-    room: current, players, onlinePresence: presence, sessionId: 'me', profile, ...callbacks
+    room: current, players, isSpectator, onlinePresence: presence, sessionId: 'me', profile, ...callbacks
   }), { initialProps: { current: room as Room | null } });
   await act(async () => {});
   return hook;
@@ -62,6 +62,12 @@ describe('useRealtimeRoom', () => {
     });
     expect(supabase.realtime.setAuth.mock.invocationCallOrder[0])
       .toBeLessThan(channel.subscribe.mock.invocationCallOrder[0]);
+  });
+
+  it('only polls for a spectator, whom the channel would refuse', async () => {
+    await enterRoom(true);
+    expect(supabase.channel).not.toHaveBeenCalled();
+    expect(callbacks.applyView).toHaveBeenCalledOnce();
   });
 
   it('plays a sound only when something changed', async () => {

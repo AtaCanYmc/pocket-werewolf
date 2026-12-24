@@ -28,6 +28,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Bots for empty seats.** Too few people? The host fills the lobby with bots, so even one person can play. They act at night and vote, but do not chat, and they know no more than a person in their seat would. Easy bots mostly guess; normal ones learn from who voted against whom. With a wolf-heavy deck the pack still wins more often.
 - **Games survive a dropout.** Everyone sees who lost their connection, and the host can put a bot in that seat. The bot keeps the name and the role. Leaving a running game does the same.
 - **One Night mode.** One night, one vote, done in 5 to 10 minutes. The village wins if it catches a single evil player.
+- **Watch and join later.** Friends who come after the game has begun can watch it, without seeing any secrets, and take a seat in the next one.
 - **Private rooms.** Set a room password, and only friends who know it can join. Anyone the host removes from the lobby stays out until the host lets them back in.
 - **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous.
 - **Rematch and match summary.** After a game, see what everyone did each night, then deal the same deck again with one tap.

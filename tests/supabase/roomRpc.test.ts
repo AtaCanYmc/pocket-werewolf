@@ -117,11 +117,12 @@ describe('join_room', () => {
     expect(await count('players')).toBe(2);
   });
 
-  it('lets only existing players into a running game', async () => {
+  it('gives nobody else a seat in a running game', async () => {
     const { room, player } = await createRoom();
     await t.asAdmin(`UPDATE rooms SET status = 'night'`);
     expect((await joinRoom(room.code, HOST, 'Renamed')).player).toMatchObject({ id: player.id, name: 'Host' });
-    await expect(joinRoom(room.code, GUEST)).rejects.toThrow(/already in progress/);
+    expect((await joinRoom(room.code, GUEST)).player).toBeNull();
+    expect(await count('players')).toBe(1);
   });
 
   it('rejects an unknown code', async () => {
@@ -231,6 +232,117 @@ describe('a player the host removed', () => {
     expect((await view(HOST, room.id)).blocked_players).toEqual([]);
     await t.asAdmin(`UPDATE rooms SET status = 'lobby'`);
     expect(await joinRoom(room.code, GUEST)).toHaveProperty('player');
+  });
+});
+
+describe('a spectator', () => {
+  const WATCHER = userId(9);
+  type View = {
+    players: Player[]; spectating: boolean; spectators: { id: string; name: string }[];
+    logs: { message: string }[]; votes: unknown[]; night_actions: unknown[]; blocked_players: { id: string }[];
+    can_hunt: boolean; pack_target_id: string | null; night_progress: unknown;
+  };
+  const view = (user: string, roomId: string) => t.rpc<View>(user, 'get_player_view', roomId);
+  const names = async (roomId: string) => (await view(HOST, roomId)).spectators.map(s => s.name);
+
+  /** A running night with every role in play and one spectator. */
+  async function watchedNight() {
+    const { room } = await createRoom();
+    for (const n of [2, 3, 4]) await joinRoom(room.code, userId(n), `P${n}`);
+    await t.asAdmin(`UPDATE rooms SET status = 'night', round = 1;
+      UPDATE players SET role = 'Werewolf', team = 'evil' WHERE session_id = '${userId(1)}';
+      UPDATE players SET role = 'Witch', team = 'good' WHERE session_id = '${userId(2)}';
+      UPDATE players SET role = 'Seer', team = 'good' WHERE session_id = '${userId(3)}';
+      UPDATE players SET role = 'KnowingMinion', team = 'evil' WHERE session_id = '${userId(4)}'`);
+    await joinRoom(room.code, WATCHER, 'Watcher');
+    return room;
+  }
+
+  it('learns nothing the village does not know', async () => {
+    const room = await watchedNight();
+    const target = (await view(HOST, room.id)).players.find(p => p.name === 'P3')!.id;
+    await t.rpc(HOST, 'submit_night_action', room.id, 'werewolf_kill', target);
+    await t.rpc(HOST, 'send_chat_message', room.id, 'pack secret', 'Werewolf');
+    await t.asAdmin(`INSERT INTO game_logs (room_id, round, message, type, target_role) SELECT id, 1, 'ghost secret', 'chat', 'Ghost' FROM rooms`);
+
+    const seen = await view(WATCHER, room.id);
+    expect(seen).toMatchObject({
+      spectating: true, night_actions: [], can_hunt: false, pack_target_id: null, night_progress: null, blocked_players: []
+    });
+    expect(seen.players).toHaveLength(4);
+    for (const player of seen.players) {
+      expect(player).toMatchObject({ role: null, team: null, witch_used_save: null, witch_used_kill: null });
+    }
+    expect(JSON.stringify(seen)).not.toContain('secret');
+
+    // Public once the village sees it
+    await t.asAdmin(`UPDATE players SET is_alive = false, is_revealed = true WHERE id = '${target}'`);
+    const roles = (await view(WATCHER, room.id)).players.map(p => [p.name, p.role]).sort();
+    expect(roles).toEqual([['Host', null], ['P2', null], ['P3', 'Seer'], ['P4', null]]);
+  });
+
+  it('sees who voted for whom only when the village does', async () => {
+    const room = await watchedNight();
+    await t.asAdmin(`UPDATE rooms SET status = 'voting'`);
+    await t.rpc(HOST, 'submit_vote', room.id, null, false);
+    expect((await view(WATCHER, room.id)).votes).toHaveLength(1);
+    await t.asAdmin(`UPDATE rooms SET settings = settings || '{"anonymousVoting": true}'`);
+    expect((await view(WATCHER, room.id)).votes).toEqual([]);
+  });
+
+  it('cannot act in the game', async () => {
+    const room = await watchedNight();
+    for (const [name, ...args] of [
+      ['submit_night_action', 'werewolf_kill', null], ['submit_vote', null, false], ['send_chat_message', 'hi', null],
+      ['claim_host'], ['expire_phase'], ['kick_player', (await view(HOST, room.id)).players.find(p => !p.is_host)!.id], ['start_game']
+    ] as [string, ...unknown[]][]) {
+      await expect(t.rpc(WATCHER, name, room.id, ...args), name).rejects.toThrow('You are not in this room.');
+    }
+    // The tables stay closed too
+    expect(await t.queryAs(WATCHER, 'SELECT id FROM rooms')).toEqual([]);
+    await expect(t.db.query('SELECT * FROM private.spectators')).rejects.toThrow(/permission denied/);
+  });
+
+  it('takes a seat in the next lobby, without entering the password again', async () => {
+    const room = await watchedNight();
+    await t.asAdmin(`UPDATE rooms SET status = 'ended'`);
+    expect((await joinRoom(room.code, WATCHER, 'Watcher')).player).toBeNull();
+    expect(await names(room.id)).toEqual(['Watcher']);
+    await t.rpc(HOST, 'reset_to_lobby', room.id);
+    await t.rpc(HOST, 'set_room_password', room.id, 'moon');
+    expect((await joinRoom(room.code, WATCHER, 'Watcher')).player).toMatchObject({ name: 'Watcher', is_host: false });
+    expect(await names(room.id)).toEqual([]);
+    expect((await view(WATCHER, room.id)).spectating).toBe(false);
+  });
+
+  it('needs the password to come in', async () => {
+    const { room } = await createRoom();
+    await t.rpc(HOST, 'set_room_password', room.id, 'moon');
+    await t.asAdmin(`UPDATE rooms SET status = 'day'`);
+    await expect(joinRoom(room.code, WATCHER)).rejects.toThrow('This room needs a password.');
+    await expect(view(WATCHER, room.id)).rejects.toThrow('You are not in this room.');
+    await t.rpc(WATCHER, 'join_room', room.code, 'Watcher', '🦇', 'moon');
+    expect((await view(WATCHER, room.id)).spectating).toBe(true);
+  });
+
+  it('is listed while present, and can leave or be removed', async () => {
+    const room = await watchedNight();
+    await t.asAdmin(`UPDATE private.spectators SET seen_at = seen_at - interval '25 seconds'`);
+    expect(await names(room.id)).toEqual([]);
+    await t.rpc(WATCHER, 'heartbeat', room.id);
+    expect(await names(room.id)).toEqual(['Watcher']);
+
+    // The room row has to change, because that is what tells the players' phones
+    await t.asAdmin(`UPDATE rooms SET updated_at = 'epoch'`);
+    await t.rpc(WATCHER, 'leave_room', room.id);
+    expect(await t.select(`SELECT 1 FROM rooms WHERE updated_at > 'epoch'`)).toHaveLength(1);
+    await expect(view(WATCHER, room.id)).rejects.toThrow('You are not in this room.');
+    expect(await count('players')).toBe(4);
+
+    await joinRoom(room.code, WATCHER, 'Watcher');
+    await t.rpc(HOST, 'kick_player', room.id, (await view(HOST, room.id)).spectators[0].id);
+    await expect(joinRoom(room.code, WATCHER)).rejects.toThrow('The host removed you from this room.');
+    expect((await view(HOST, room.id)).blocked_players).toHaveLength(1);
   });
 });
 

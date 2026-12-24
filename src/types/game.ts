@@ -213,6 +213,11 @@ export interface BlockedPlayer {
   name: string;
 }
 
+export interface Spectator {
+  id: string;
+  name: string;
+}
+
 export interface PlayerView {
   room: Room;
   /** The database's clock, to count down to room.phase_end_time */
@@ -230,6 +235,9 @@ export interface PlayerView {
   night_progress: { required: number; completed: number } | null;
   /** For the host: who was removed from the lobby and cannot come back */
   blocked_players: BlockedPlayer[];
+  /** Whether this user only watches, and has no row in players */
+  spectating: boolean;
+  spectators: Spectator[];
 }
 
 export interface UserProfile {
