@@ -12,6 +12,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Spectators:** Late arrivals can watch a running game without seeing secrets, and join the next one.
 - **Practice Game:** A game with five bots, no time limits and a tip for every step.
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
+- **Narrator:** A phone can read the public events aloud with its own voice, for people playing in one room.
 - **Room Passwords:** The host can require a password from new players, and block players they remove.
 - **Phase Timers:** One countdown for the whole room, with quick, normal, relaxed and unlimited pace.
 - **Secret Roles Stay Secret:** Each player receives only what they may know.
@@ -44,7 +45,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 3.4 (dark and light themes), Lucide Icons.
 - **Database & Realtime:** Supabase (PostgreSQL functions, Row Level Security, anonymous sign-in, private Realtime channels, Presence).
-- **Audio & Haptics:** Procedural Web Audio API sound synthesis and Navigator Vibration API.
+- **Audio & Haptics:** Procedural Web Audio API sound synthesis, Web Speech API narrator and Navigator Vibration API.
 - **Testing:** Vitest, React Testing Library, PGlite for the database rules, and a real local Supabase in CI.
 
 ## Developer Links & Resources

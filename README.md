@@ -34,6 +34,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Rematch and match summary.** After a game, see what everyone did each night, then deal the same deck again with one tap.
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.
 - **Four languages.** English, Turkish, French and German.
+- **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
 - **Sound without downloads.** Howls, bells and gongs are synthesized in the browser with the Web Audio API.
 
 ## How a match flows

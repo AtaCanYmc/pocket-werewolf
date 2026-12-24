@@ -1,4 +1,4 @@
-import { GameLog } from '@/types/game';
+import { GameLog, Room } from '@/types/game';
 
 type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 
@@ -16,4 +16,15 @@ export function describeLog(log: GameLog, t: Translate): string {
   });
   // An event newer than this version of the app
   return text === key ? log.message : text;
+}
+
+/** The key under `gameOver` for the sentence that says why the game ended. */
+export function outcomeKey(room: Room | null): string {
+  const oneNight = room?.settings?.mode === 'one_night';
+  switch (room?.winner) {
+    case 'evil': return oneNight ? 'werewolvesWonOneNight' : 'werewolvesWonSub';
+    case 'good': return oneNight ? 'villagersWonOneNight' : 'villagersWonSub';
+    case 'jester': return 'jesterWonSub';
+    default: return 'nobodyWonSub';
+  }
 }

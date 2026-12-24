@@ -25,6 +25,10 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 - `chatService.ts`: Town, Ghost and Werewolf chat.
 - `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
+### Narrator
+
+`Narrator` reads new entries of `logs` aloud through the Web Speech API (`src/utils/narrator.ts`), plus the Hunter's last shot and the result. It reads only entries that have an `event` and no `target_role`, so chat and private messages stay silent. It is off by default and stored per phone, skips events older than 15 seconds, and keeps the screen on while it is in a room.
+
 ---
 
 ## 2. Game Phase State Machine

@@ -3,6 +3,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
 import Header from '@/components/common/Header';
+import Narrator from '@/components/common/Narrator';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
 import Spectators from '@/components/game/Spectators';
@@ -104,6 +105,7 @@ export default function App() {
     <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between bg-background text-slate-900 dark:text-slate-100 selection:bg-blood selection:text-white transition-colors duration-300">
       {/* Global Toast Notifications */}
       <ToastContainer />
+      <Narrator />
 
       {/* Top Header Navigation */}
       <Header

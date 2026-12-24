@@ -154,7 +154,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 
 - [x] **One Night Mode**: Single night and single vote for 5 to 10 minute sessions (done early, after v2.12.0)
 - [ ] **Chaos Mode**: Randomized decks, dynamic events, and variable rulesets
-- [ ] **Local Party Mode**: Single-device or multi-device in-person play with guided voice narration
+- [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
 - [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules
 - [ ] **Role Balance Simulator**: Automated multi-thousand-match simulation producing team win rates, role survival rates, first-night elimination rates, average round counts, and deadlock detection, surfaced in a Lobby Deck Analyzer
 
@@ -167,7 +167,8 @@ Enable solo play and fill under-populated lobbies without requiring paid LLM API
 - [ ] **Hard Bots**: Role deduction, alliances and strategic voting
 - [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, in v2.10.0)
 - [x] **Tutorial and Practice Mode**: One tap opens a game with five bots, no time limits and a tip for every step (done early, in v2.16.0)
-- [ ] **AI Narrator**: Dynamic voice narration adapting to night and day game events
+- [x] **Narrator**: Reads the public events of the game aloud with the phone's own voice, in all four languages (done early, after v2.16.0)
+- [ ] **AI Narrator**: Generated stories and voices that adapt to what happens in the game
 - [ ] **Optional AI Personality Layer**: Opt-in LLM-backed bot dialogue layered on top of the rule-based engine
 
 ## Milestone 6: v3.4.0 Social and Progression
