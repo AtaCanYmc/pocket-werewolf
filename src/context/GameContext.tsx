@@ -59,6 +59,7 @@ interface GameContextValue {
   joinRoom: (code: string) => Promise<Room>;
   leaveRoom: () => Promise<void>;
   toggleReady: () => Promise<void>;
+  addBots: (count: number) => Promise<void>;
   kickPlayer: (playerId: string) => Promise<void>;
   updateDeck: (newDeck: RoleDeckItem[]) => Promise<void>;
   updateSettings: (partial: Partial<RoomSettings>) => Promise<void>;
@@ -196,6 +197,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,
+    addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings
@@ -265,6 +267,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,
+    addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings,

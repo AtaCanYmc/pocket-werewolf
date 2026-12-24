@@ -453,6 +453,8 @@ describe('lobby and membership', () => {
 
   it('hands over when the host leaves and deletes the room after the last player', async () => {
     await openLobby(lobby);
+    // PGlite's clock is too coarse to tell apart players who join right after each other
+    await t.asAdmin(`UPDATE players SET joined_at = now() + right(name, 1)::int * interval '1 second'`);
     await as(HOST, 'leave_room');
     expect((await getPlayer(1)).is_host).toBe(true);
     expect((await getRoom()).host_session_id).toBe(userId(2));

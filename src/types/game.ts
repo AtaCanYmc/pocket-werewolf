@@ -113,6 +113,8 @@ export interface Player {
   witch_used_save?: boolean;
   witch_used_kill?: boolean;
   joined_at?: string;
+  /** Played by the database */
+  is_bot?: boolean;
 }
 
 export type NightActionType =

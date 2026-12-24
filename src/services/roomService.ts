@@ -76,6 +76,9 @@ export const setReady = (roomId: string, ready: boolean): Promise<void> =>
 export const kickPlayer = (roomId: string, playerId: string): Promise<void> =>
   callRpc('kick_player', { p_room_id: roomId, p_player_id: playerId });
 
+export const addBots = (roomId: string, count: number): Promise<void> =>
+  callRpc('add_bots', { p_room_id: roomId, p_count: count });
+
 export const updateDeck = (roomId: string, deck: RoleDeckItem[]): Promise<void> =>
   callRpc('update_deck', { p_room_id: roomId, p_deck: deck });
 
