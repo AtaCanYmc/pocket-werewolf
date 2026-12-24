@@ -772,8 +772,12 @@ DECLARE
     victim constant uuid := private.pack_target(p_room.id, p_room.round);
 BEGIN
     FOR bot IN
-        SELECT * FROM public.players
-        WHERE room_id = p_room.id AND is_bot AND is_alive AND role = 'Witch'
+        SELECT * FROM public.players p
+        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND p.role = 'Witch'
+          -- A person may have used a potion tonight before the bot took the seat
+          AND NOT EXISTS (
+              SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_room.round
+          )
     LOOP
         IF victim IS NOT NULL AND NOT bot.witch_used_save AND (victim = bot.id OR random() < 0.5) THEN
             PERFORM private.take_night_action(bot, 'witch_heal', victim);
