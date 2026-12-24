@@ -8,6 +8,7 @@ import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
 import Spectators from '@/components/game/Spectators';
 import TutorialTip from '@/components/game/TutorialTip';
+import { Notebook } from '@/components/game/PlayerNotes';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
@@ -126,6 +127,7 @@ export default function App() {
         {isPlaying && <AwayPlayers />}
         <Suspense fallback={<PhaseLoader />}>
           {renderGameContent()}
+          {isPlaying && !isSpectator && <Notebook />}
           {isPlaying && <ManagePlayers />}
           <Spectators />
         </Suspense>
