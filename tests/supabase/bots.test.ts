@@ -352,6 +352,53 @@ describe('a Mayor among bots', () => {
   });
 });
 
+describe('what bots say', () => {
+  const lines = async () => (await view()).logs.filter((l) => l.type === 'chat');
+  const toDay = async () => {
+    await as(HOST, 'resolve_night');
+    await as(HOST, 'advance_phase', 'dawn');
+  };
+
+  it('is at most three lines a day, only from living bots, and never against a friend', async () => {
+    for (let game = 0; game < 8; game++) {
+      await t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits');
+      await startNight(['Villager', 'Werewolf', 'Werewolf', 'KnowingMinion', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager']);
+      await toDay();
+      await t.asAdmin(`SELECT private.play_bots('${room.id}')`);
+      const said = await lines();
+      expect(said).toHaveLength(3);
+      const small = said.map((l) => l.event?.key).filter((key) => key === 'botWatches' || key === 'botMourns');
+      expect(new Set(small).size).toBe(small.length);
+      const everyone = await players();
+      const pack = everyone.filter((p) => ['Werewolf', 'KnowingMinion'].includes(p.role!)).map((p) => p.id);
+      for (const { sender_id, event } of said) {
+        expect(everyone.find((p) => p.id === sender_id)).toMatchObject({ is_bot: true, is_alive: true });
+        if (event?.accused === undefined) continue;
+        const accused = everyone.find((p) => p.id === event.accused)!;
+        expect(accused).toMatchObject({ is_alive: true, name: event.player });
+        // The wolves do not know the minion
+        const friends = everyone.filter((p) => p.role === 'Werewolf').map((p) => p.id);
+        if (pack.includes(sender_id!)) expect(friends).not.toContain(accused.id);
+      }
+    }
+  });
+
+  it('includes what a Seer found, who then votes for that player', async () => {
+    await startNight(['Villager', 'Seer', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager'], 1, { botLevel: 'easy' });
+    const [, seer, wolf] = await players();
+    // The Doctor's work, and a Seer who looked at the wolf
+    await t.asAdmin(`UPDATE night_actions SET target_id = NULL WHERE action_type = 'werewolf_kill';
+      UPDATE night_actions SET target_id = '${wolf.id}', result = '{"isEvil": true}' WHERE actor_id = '${seer.id}'`);
+    await toDay();
+    const claims = (await lines()).filter((l) => l.event?.key === 'botClaimsSeer');
+    expect(claims).toHaveLength(1);
+    expect(claims[0]).toMatchObject({ sender_id: seer.id, event: { accused: wolf.id, player: wolf.name } });
+    await as(HOST, 'advance_phase', 'day');
+    await as(HOST, 'submit_vote', null);
+    expect((await votes()).find((v) => v.voter_id === seer.id)?.target_id).toBe(wolf.id);
+  });
+});
+
 describe('a Jester bot', () => {
   it('votes for whoever looks least like a wolf, unlike the village', async () => {
     // Bots in seats 1 and 2; the Seer in seat 3 is trusted, seat 4 voted for the dead Seer in seat 5
