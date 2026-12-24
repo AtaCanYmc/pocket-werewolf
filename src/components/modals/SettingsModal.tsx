@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Modal from '@/components/common/Modal';
 import { useTranslation } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useGame } from '@/context/GameContext';
@@ -78,7 +79,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const githubSchemaUrl = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+    <Modal label={t('modals.settingsTitle')} onClose={onClose}>
       <div className="bg-surface border border-surface-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-surface-border bg-surface-light">
@@ -88,6 +89,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           </div>
           <button
             onClick={onClose}
+            aria-label={t('modals.close')}
             className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
@@ -106,6 +108,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
+                aria-pressed={theme === 'dark'}
                 className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border ${
                   theme === 'dark'
                     ? 'bg-blood/10 dark:bg-blood/20 border-blood text-rose-700 dark:text-rose-400 shadow-blood-glow'
@@ -118,6 +121,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <button
                 type="button"
                 onClick={() => setTheme('light')}
+                aria-pressed={theme === 'light'}
                 className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border ${
                   theme === 'light'
                     ? 'bg-blood/10 dark:bg-blood/20 border-blood text-rose-700 dark:text-rose-400 shadow-blood-glow'
@@ -218,6 +222,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   key={l.code}
                   type="button"
                   onClick={() => setLanguage(l.code)}
+                  aria-pressed={language === l.code}
                   className={`p-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all border ${
                     language === l.code
                       ? 'bg-blood/10 dark:bg-blood/20 border-blood text-rose-700 dark:text-rose-400 shadow-blood-glow'
@@ -279,6 +284,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <input
                 type="password"
                 value={url}
+                aria-label={t('modals.projectUrl')}
                 onChange={(e) => {
                   setUrl(e.target.value);
                   if (testResult) setTestResult(null);
@@ -299,6 +305,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <input
                 type="password"
                 value={key}
+                aria-label={t('modals.anonKey')}
                 onChange={(e) => {
                   setKey(e.target.value);
                   if (testResult) setTestResult(null);
@@ -421,6 +428,6 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

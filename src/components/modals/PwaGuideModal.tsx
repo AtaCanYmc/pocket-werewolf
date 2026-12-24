@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Modal from '@/components/common/Modal';
 import { useTranslation } from '@/context/LanguageContext';
 import { X, Smartphone, Download, MoreVertical, Monitor, CheckCircle2, Zap } from 'lucide-react';
 import { haptics } from '@/utils/haptics';
@@ -64,7 +65,7 @@ export default function PwaGuideModal({ isOpen, onClose }: PwaGuideModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+    <Modal label={t('pwa.title')} onClose={handleClose}>
       <div className="bg-surface border border-surface-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-3.5 border-b border-surface-border bg-surface-light flex-shrink-0">
@@ -195,6 +196,6 @@ export default function PwaGuideModal({ isOpen, onClose }: PwaGuideModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

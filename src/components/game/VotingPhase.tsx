@@ -129,6 +129,7 @@ export default function VotingPhase() {
         <button
           type="button"
           onClick={handleCastSkipVote}
+          aria-pressed={isMyVoteSkip}
           disabled={!isAlive || isSubmitting}
           className={`w-full p-3.5 sm:p-4 rounded-xl border text-left flex items-center justify-between transition-all select-none active:scale-[0.98] ${
             isMyVoteSkip
@@ -177,6 +178,7 @@ export default function VotingPhase() {
             <button
               key={p.id}
               onClick={() => handleCastPlayerVote(p.id)}
+              aria-pressed={isSelected}
               disabled={!isAlive || isSubmitting}
               className={`p-3 sm:p-3.5 rounded-xl border text-left flex items-center justify-between transition-all select-none active:scale-[0.98] ${
                 isSelected
@@ -231,7 +233,7 @@ export default function VotingPhase() {
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('voting.hostTitle')}</h4>
+                <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('voting.hostTitle')}</h3>
                 <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                   allVoted
                     ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'

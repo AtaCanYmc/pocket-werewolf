@@ -175,6 +175,7 @@ export default function NightPhase() {
                 <button
                   key={p.id}
                   onClick={() => handleWerewolfTarget(p.id)}
+                  aria-pressed={isSelected}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
                       ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-100 border-rose-500/60 shadow-flat-sm'
@@ -204,6 +205,7 @@ export default function NightPhase() {
                 haptics.tap();
                 submitNightAction('werewolf_kill', null);
               }}
+              aria-pressed={myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null
                   ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
@@ -255,6 +257,7 @@ export default function NightPhase() {
                   key={p.id}
                   onClick={() => handleInspectionTarget(inspection.actionType, p.id)}
                   disabled={Boolean(myAction)}
+                  aria-pressed={isSelected}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
                       ? 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-100 border-indigo-500/60 shadow-flat-sm'
@@ -280,6 +283,7 @@ export default function NightPhase() {
                 submitNightAction(inspection.actionType, null);
               }}
               disabled={Boolean(myAction)}
+              aria-pressed={myAction?.target_id === null}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.target_id === null
                   ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
@@ -356,6 +360,7 @@ export default function NightPhase() {
                 <button
                   key={p.id}
                   onClick={() => handleProtectionTarget(protection.actionType, p.id)}
+                  aria-pressed={isSelected}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
                       ? 'bg-sky-50 dark:bg-sky-950/30 text-sky-900 dark:text-sky-100 border-sky-500/60 shadow-flat-sm'
@@ -389,6 +394,7 @@ export default function NightPhase() {
                 haptics.tap();
                 submitNightAction(protection.actionType, null);
               }}
+              aria-pressed={myAction?.action_type === protection.actionType && myAction?.target_id === null}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === protection.actionType && myAction?.target_id === null
                   ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
@@ -445,6 +451,7 @@ export default function NightPhase() {
                           haptics.selection();
                           submitNightAction('witch_heal', wolfVictim.id);
                         }}
+                        aria-pressed={isSavingThisRound}
                         className={`w-full p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
                           isSavingThisRound
                             ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/60 text-emerald-900 dark:text-emerald-200'
@@ -471,6 +478,7 @@ export default function NightPhase() {
                           <button
                             key={p.id}
                             onClick={() => handleWitchPoison(p.id)}
+                            aria-pressed={witchPoisonTarget === p.id}
                             className={`p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
                               witchPoisonTarget === p.id
                                 ? 'bg-purple-50 dark:bg-purple-950/30 border-purple-500/60 text-purple-900 dark:text-purple-200 shadow-flat-sm'
@@ -490,6 +498,7 @@ export default function NightPhase() {
                             setWitchPoisonTarget(null);
                             submitNightAction('witch_kill', null);
                           }}
+                          aria-pressed={myAction?.action_type === 'witch_kill' && myAction?.target_id === null}
                           className={`p-2.5 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                             myAction?.action_type === 'witch_kill' && myAction?.target_id === null
                               ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
@@ -526,7 +535,7 @@ export default function NightPhase() {
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.hostControlTitle')}</h4>
+                <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.hostControlTitle')}</h3>
                 <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                   allCompleted
                     ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'

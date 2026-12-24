@@ -324,6 +324,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                       <button
                         key={pr.id}
                         onClick={() => handleApplyPreset(pr.id)}
+                        aria-pressed={selectedPreset === pr.id}
                         className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-left truncate transition-all active:scale-95 ${
                           selectedPreset === pr.id
                             ? 'bg-blood/15 border border-blood/40 text-rose-700 dark:text-rose-400 font-semibold'
@@ -338,7 +339,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
               )}
 
               {/* Role Configuration List */}
-              <div className="space-y-1.5 sm:space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1">
+              <div tabIndex={0} role="group" aria-label={t('lobby.deckTitle')} className="space-y-1.5 sm:space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1">
                 {Object.values(ROLES).map((role) => {
                   const currentRoleInDeck = currentDeck.find(d => d.role === role.id);
                   const count = currentRoleInDeck?.count || 0;
@@ -366,14 +367,16 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                         <div className="flex items-center gap-1.5 sm:gap-2">
                           <button
                             onClick={() => handleModifyRoleCount(role.id, -1)}
+                            aria-label={t('lobby.removeRole', { role: localizedName })}
                             disabled={count === 0}
                             className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 disabled:opacity-20 text-slate-700 dark:text-slate-300 border border-surface-border flex items-center justify-center transition-all active:scale-90"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-5 text-center text-xs font-mono font-bold text-slate-900 dark:text-slate-100">{count}</span>
+                          <span role="status" className="w-5 text-center text-xs font-mono font-bold text-slate-900 dark:text-slate-100">{count}</span>
                           <button
                             onClick={() => handleModifyRoleCount(role.id, 1)}
+                            aria-label={t('lobby.addRole', { role: localizedName })}
                             className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-surface-border flex items-center justify-center transition-all active:scale-90"
                           >
                             <Plus className="w-3.5 h-3.5" />
