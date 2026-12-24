@@ -80,8 +80,4 @@ npx vitest run tests/supabase/gameRules.test.ts -t "test name"
 
 ## Images
 
-Role art lives in `public/assets/roles/` as 1024 px WebP. The service worker downloads all of it on the first visit, so keep new files near 150 KB:
-
-```bash
-cwebp -q 80 -m 6 NewRole.png -o public/assets/roles/NewRole.webp
-```
+Role pictures are SVG, drawn in `src/woodcut/RoleCut.tsx` on a block of 330 x 460 with the `cut-*` classes of `woodcut.css`. Each one needs a shape with `cut-red`: a picture without red would tell a neighbor something about the role. `tests/components/RoleCut.test.tsx` checks it.

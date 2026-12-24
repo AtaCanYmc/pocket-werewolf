@@ -23,7 +23,6 @@ import Home from '@/components/Home';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
-import { ThemeProvider } from '@/context/ThemeContext';
 import { Player, RoleId } from '@/types/game';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
@@ -39,7 +38,7 @@ function show(ui: ReactElement, myRole: RoleId = 'Werewolf') {
     votes: [{ round: 1, voter_id: 'Me', target_id: 'Ada' }], votesCast: 1, nightActions: [],
     logs: [{ id: 'l', type: 'chat', message: 'hello', sender_id: 'Ada', sender_name: 'Ada' }]
   } as unknown as ReturnType<typeof useGame>);
-  return render(<ThemeProvider><LanguageProvider><main><h1>Game</h1>{ui}</main></LanguageProvider></ThemeProvider>);
+  return render(<LanguageProvider><main><h1>Game</h1>{ui}</main></LanguageProvider>);
 }
 
 const close = vi.fn();
@@ -69,11 +68,11 @@ describe('accessibility', () => {
     ['last shot', <HunterShotPhase />],
     ['end of a game', <GameOverPhase />],
     ['watching', <SpectatorView />],
-    ['settings', <SettingsModal isOpen onClose={close} />],
-    ['role guide', <RoleGuideModal isOpen onClose={close} />],
-    ['install guide', <PwaGuideModal isOpen onClose={close} />],
+    ['settings', <SettingsModal onClose={close} />],
+    ['role guide', <RoleGuideModal onClose={close} />],
+    ['install guide', <PwaGuideModal onClose={close} />],
     ['my record', <StatsModal onClose={close} />],
-    ['invitation', <ShareModal isOpen onClose={close} />]
+    ['invitation', <ShareModal onClose={close} />]
   ])('has no known violation: %s', async (_name, ui, role) => {
     const { container } = show(ui, role);
     // jsdom has no layout, so colors can only be checked in a browser
@@ -89,7 +88,7 @@ describe('accessibility', () => {
 
   it('opens dialogs as modal dialogs with a name', () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
-    show(<RoleGuideModal isOpen onClose={close} />);
+    show(<RoleGuideModal onClose={close} />);
     expect(showModal).toHaveBeenCalledOnce();
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAccessibleName();

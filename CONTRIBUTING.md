@@ -63,7 +63,7 @@ Pocket Werewolf is a serverless Progressive Web Application (PWA).
 
 - **Frontend:** React 19 and Vite 8
 - **Language:** TypeScript 6 with strict type checking
-- **Styling:** Tailwind CSS 3 with CSS custom properties for theme resolution
+- **Styling:** Tailwind CSS 3 and the woodcut styles in `src/woodcut/` (see [Design system](./docs/design/DESIGN_SYSTEM.md))
 - **Backend and Realtime:** Supabase (PostgreSQL and Realtime)
 - **Audio:** Web Audio API procedural synthesis with zero external MP3 assets
 
@@ -125,7 +125,7 @@ CI also starts a real Supabase, runs `make test-stack` against it and plays a ga
 
 1. Add the role identifier to `RoleId` in [`src/types/game.ts`](./src/types/game.ts).
 2. Register role configuration and team alignment in [`src/config/roles.ts`](./src/config/roles.ts).
-3. Add WebP artwork to `public/assets/roles/` (see [Images](./docs/DEVELOPMENT.md#images)).
+3. Draw its picture in `src/woodcut/RoleCut.tsx` (see [Images](./docs/DEVELOPMENT.md#images)).
 4. Add the role's name and description to all four languages in [`src/i18n/locales/`](./src/i18n/locales).
 5. Add the role to `private.roles` in [`supabase/schema.sql`](./supabase/schema.sql), implement its night action and win condition in the functions there, and cover them in [`tests/supabase/`](./tests/supabase/). If the role knows other players' roles, add that to `get_player_view()` and `private.bot_knows()`. Put the same change in a [new migration](./docs/DEVELOPMENT.md#schema-changes).
 6. If the role acts at night, add its screen to [`NightPhase.tsx`](./src/components/game/NightPhase.tsx).

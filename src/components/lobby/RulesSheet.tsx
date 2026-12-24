@@ -5,6 +5,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
 import Sheet from '@/woodcut/Sheet';
+import Switch from '@/woodcut/Switch';
 
 /** The house rules. The host sets them, everyone may read them. */
 export default function RulesSheet({ onClose }: { onClose: () => void }) {
@@ -41,31 +42,24 @@ export default function RulesSheet({ onClose }: { onClose: () => void }) {
       </fieldset>
       <div className="woodcut-register">
         {rules.map(({ key, isOn, text }) => (
-          <button
+          <Switch
             key={key}
-            type="button"
-            role="switch"
-            aria-checked={isOn}
-            className="woodcut-line"
+            title={t(`lobby.${text}`)}
+            description={t(`lobby.${text}Desc`)}
+            isOn={isOn}
             disabled={!isHost}
-            onClick={() => {
+            onToggle={() => {
               haptics.tap();
               updateSettings({ [key]: !isOn });
             }}
-          >
-            <span className="min-w-0 py-2">
-              <span className="block">{t(`lobby.${text}`)}</span>
-              <span className="block text-base font-normal">{t(`lobby.${text}Desc`)}</span>
-            </span>
-            <strong className="ml-auto flex-none">{t(isOn ? 'lobby.settingOn' : 'lobby.settingOff')}</strong>
-          </button>
+          />
         ))}
       </div>
       <div className="woodcut-recut space-y-5">
         <PaceSettings />
         <RoomPassword />
-        <NarratorSwitch />
       </div>
+      <div className="woodcut-register"><NarratorSwitch /></div>
     </Sheet>
   );
 }

@@ -7,6 +7,8 @@ import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
 import { useTabTitle } from '@/hooks/useTabTitle';
 import { followGame } from '@/utils/appUpdate';
+import { pagePhase } from '@/woodcut/pagePhase';
+import '@/woodcut/woodcut.css';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
 const GameFrame = lazy(() => import('@/components/game/GameFrame'));
@@ -61,7 +63,7 @@ export default function App() {
           <button
             type="button"
             onClick={cancelResume}
-            className="touch-target mt-4 px-4 py-2 rounded-xl bg-surface-light border border-surface-border text-xs font-medium text-slate-700 dark:text-slate-300"
+            className="woodcut-button woodcut-small"
           >
             {t('connection.giveUp')}
           </button>
@@ -104,7 +106,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen min-h-[100dvh] flex flex-col justify-between bg-background text-slate-900 dark:text-slate-100 selection:bg-blood selection:text-white transition-colors duration-300">
+    <div className="woodcut-root min-h-[100dvh] flex flex-col justify-between" data-phase={pagePhase(room)}>
       {/* Global Toast Notifications */}
       <ToastContainer />
       <Narrator />
@@ -125,7 +127,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      {isMenu && <footer className="w-full border-t border-surface-border px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+      {isMenu && <footer className="w-full px-5 py-3 text-base">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
           <p className="text-center">{t('app.footer')}</p>
           <nav className="flex flex-wrap justify-center gap-x-5">
@@ -135,7 +137,7 @@ export default function App() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="touch-target inline-flex items-center justify-center hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4"
+                className="touch-target inline-flex items-center justify-center underline underline-offset-4"
               >
                 {t(label)}
               </a>
@@ -146,10 +148,10 @@ export default function App() {
 
       {/* Modals wrapped in Suspense */}
       <Suspense fallback={null}>
-        {isSettingsOpen && <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />}
-        {isGuideOpen && <RoleGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />}
-        {isPwaGuideOpen && <PwaGuideModal isOpen={isPwaGuideOpen} onClose={() => setIsPwaGuideOpen(false)} />}
-        {isShareOpen && <ShareModal isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} />}
+        {isSettingsOpen && <SettingsModal onClose={() => setIsSettingsOpen(false)} />}
+        {isGuideOpen && <RoleGuideModal onClose={() => setIsGuideOpen(false)} />}
+        {isPwaGuideOpen && <PwaGuideModal onClose={() => setIsPwaGuideOpen(false)} />}
+        {isShareOpen && <ShareModal onClose={() => setIsShareOpen(false)} />}
       </Suspense>
     </div>
   );

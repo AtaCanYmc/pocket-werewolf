@@ -1,9 +1,8 @@
-import { AudioLines } from 'lucide-react';
-import PhoneSwitch from '@/components/common/PhoneSwitch';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
 import { narrator, useNarratorEnabled } from '@/utils/narrator';
+import Switch from '@/woodcut/Switch';
 
 /** Turns the spoken narrator on or off, on this phone only. */
 export default function NarratorSwitch() {
@@ -22,6 +21,6 @@ export default function NarratorSwitch() {
   };
 
   return (
-    <PhoneSwitch icon={AudioLines} title={t('narrator.title')} description={t('narrator.desc')} isOn={isOn} onToggle={toggle} />
+    <Switch title={t('narrator.title')} description={t('narrator.desc')} isOn={isOn} onToggle={toggle} />
   );
 }

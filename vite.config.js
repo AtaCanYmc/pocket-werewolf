@@ -21,8 +21,8 @@ export default defineConfig({
         name: 'Pocket Werewolf',
         short_name: 'Pocket Werewolf',
         description: 'Real-time, mobile-first Pocket Werewolf PWA game',
-        theme_color: '#0b0f19',
-        background_color: '#0b0f19',
+        theme_color: '#0f1a1b',
+        background_color: '#0f1a1b',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
@@ -34,15 +34,20 @@ export default defineConfig({
           {
             src: './icons/icon-512.png',
             sizes: '512x512',
+            type: 'image/png'
+          },
+          {
+            // Android cuts its own shape out of this one
+            src: './icons/icon-maskable-512.png',
+            sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable'
+            purpose: 'maskable'
           }
         ]
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        // No role uses these pictures
-        globIgnores: ['**/node_modules/**/*', '**/roles/{BrutalHunter,ParityHunter,Mason,Villager2}.webp']
+        globIgnores: ['**/node_modules/**/*']
       }
     })
   ],

@@ -20,7 +20,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
 
 ## Architecture
 
-- `src/main.tsx` nests the providers Theme → Language → Toast → Game. `src/App.tsx` picks the screen only from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
+- `src/main.tsx` nests the providers Language → Toast → Game. `src/App.tsx` picks the screen only from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
 - `src/context/GameContext.tsx` is the state facade. It composes four hooks:
   - `useRealtimeRoom`: fetches the player's view with `get_player_view()`. It does so on each `rooms` update from Supabase Realtime (private channel `room_realtime:<room-id>`), every 3 seconds (less often in a hidden tab or while requests fail), and when the tab becomes visible. It also sends the heartbeats and takes over from a host who is away. Only `rooms` is published, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this.
   - `useResumeRoom`: returns to the room this browser was in before a reload.
@@ -44,11 +44,11 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
 - Adding a role:
   1. Add the ID to `RoleId` in `src/types/game.ts`.
   2. Add the role to `ROLES` in `src/config/roles.ts`. Role names and descriptions there are hardcoded Turkish, not i18n.
-  3. Put its art under `public/assets/roles/` as WebP (see `docs/DEVELOPMENT.md`); the service worker precaches all of it.
+  3. Draw its picture in `src/woodcut/RoleCut.tsx` (see `docs/DEVELOPMENT.md`).
   4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, write its logic in the functions there, and add tests in `tests/supabase/`.
   5. Add `roles.<Id>` to all four locales, and describe the role in `docs/ROLES.md`.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/locales/`. The app loads only the language in use, so a missing key shows as the key itself; `tests/i18n/` fails on one. Turkish is the default language. Database functions log events with a key from `events`, and the English texts in `src/i18n/errorTexts.ts` must match their `RAISE EXCEPTION` messages; `tests/i18n/` checks both.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.
-- Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) and CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`) and on by default. Give every text and tinted background a color for both themes, such as `text-slate-700 dark:text-slate-300`. Keep the safe-area classes and the `.touch-target` class (44px) on mobile controls.
+- Screens and dialogs are woodcut pages: use the parts in `src/woodcut/` and read `docs/design/DESIGN_SYSTEM.md` first. Colors are the CSS variables `--ink`, `--paper` and `--red`, which follow the phase of the game. There is no theme setting. Parts with older Tailwind colors sit inside `.woodcut-recut`, which overrides them. Keep touch targets at 44px.
 - Conventional Commits drive release-please. Don't edit the `package.json` version, `CHANGELOG.md` or `.release-please-manifest.json` by hand.
 - When prose docs disagree with the code, trust `package.json`, `src/types/game.ts` and `src/config/roles.ts`.

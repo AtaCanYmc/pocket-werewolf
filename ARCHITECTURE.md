@@ -6,7 +6,7 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 ## 1. Frontend & State Architecture
 
-`src/main.tsx` nests four providers: `ThemeProvider` -> `LanguageProvider` -> `ToastProvider` -> `GameProvider`. `src/App.tsx` renders the active view solely from `room.status`.
+`src/main.tsx` nests three providers: `LanguageProvider` -> `ToastProvider` -> `GameProvider`. `src/App.tsx` renders the active view solely from `room.status`.
 
 `GameContext` composes four hooks:
 

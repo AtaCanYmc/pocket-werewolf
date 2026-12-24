@@ -77,7 +77,7 @@ export default function MatchSummary() {
 
   return (
     <section className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat text-left space-y-3">
-      <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
+      <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
         <ScrollText className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
         <span>{t('summary.title')}</span>
       </h3>

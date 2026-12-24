@@ -1,6 +1,6 @@
 <div align="center">
 
-![Pocket Werewolf: a werewolf under a full moon](./docs/images/banner.webp)
+![Pocket Werewolf: a pale wolf in front of a red sun](./docs/images/banner.webp)
 
 **Werewolf (Mafia) for a group of friends, played on everyone's phone.**
 
@@ -18,7 +18,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 | Gather in the lobby | Learn your role | Act at night | Vote by day |
 | :---: | :---: | :---: | :---: |
-| ![Lobby with one person and five bots ready](./docs/images/lobby.webp) | ![Role card showing the Seer](./docs/images/role.webp) | ![Werewolf choosing a target while the time runs](./docs/images/night.webp) | ![Players voting on a suspect](./docs/images/vote.webp) |
+| ![Lobby with one person and five bots ready](./docs/images/lobby.webp) | ![The page of the Seer, with a red eye](./docs/images/role.webp) | ![Werewolf choosing a target while the time runs](./docs/images/night.webp) | ![Players voting on a suspect](./docs/images/vote.webp) |
 
 ## What is in the game
 

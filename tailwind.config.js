@@ -38,8 +38,7 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        gothic: ['Cinzel', 'Georgia', 'serif']
+        sans: ['Atkinson Hyperlegible', 'system-ui', 'sans-serif']
       },
       animation: {
         'fade-in': 'fadeIn 0.2s ease-out',
