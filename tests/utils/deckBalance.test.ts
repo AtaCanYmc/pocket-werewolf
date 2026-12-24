@@ -15,6 +15,10 @@ describe('judgeDeck', () => {
     expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 2 }, { role: 'Villager', count: 7 }])).toBe('village');
   });
 
+  it('knows that the first kill can already decide the game', () => {
+    expect(judgeDeck([{ role: 'Werewolf', count: 2 }, { role: 'Seer', count: 3 }])).toBe('wolves');
+  });
+
   it('says nothing about decks it was not measured with', () => {
     expect(judgeDeck([])).toBeNull();
     expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Villager', count: 2 }])).toBeNull();

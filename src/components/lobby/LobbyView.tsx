@@ -29,6 +29,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const totalPlayers = players.length;
   const isDeckBalanced = totalDeckRoles === totalPlayers;
   const emptySeats = totalDeckRoles - totalPlayers;
+  // The games behind the balance weights were classic ones
+  const isMeasuredMode = room.settings?.mode !== 'one_night';
   const countInDeck = (role: RoleId) => currentDeck.find(item => item.role === role)?.count ?? 0;
   const selectedPreset = DEFAULT_PRESETS.find(preset =>
     totalDeckRoles === preset.minPlayers && preset.deck.every(item => countInDeck(item.role) === item.count))?.id;
@@ -343,19 +345,20 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                         {t(`lobby.presets.${pr.id}`, { count: pr.minPlayers })}
                       </button>
                     ))}
-                    <button
-                      type="button"
-                      onClick={handleSurpriseDeck}
-                      className="col-span-2 touch-target px-2.5 rounded-lg text-xs font-medium bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300 hover:border-indigo-500/60 transition-all active:scale-95"
-                    >
-                      🎲 {t('deckBalance.surprise')}
-                    </button>
+                    {isMeasuredMode && (
+                      <button
+                        type="button"
+                        onClick={handleSurpriseDeck}
+                        className="col-span-2 touch-target px-2.5 rounded-lg text-xs font-medium bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300 hover:border-indigo-500/60 transition-all active:scale-95"
+                      >
+                        🎲 {t('deckBalance.surprise')}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
 
-              {/* The games behind the verdict were classic ones */}
-              {room.settings?.mode !== 'one_night' && <DeckVerdict deck={currentDeck} />}
+              {isMeasuredMode && <DeckVerdict deck={currentDeck} />}
 
               {/* Role Configuration List */}
               <div tabIndex={0} role="group" aria-label={t('lobby.deckTitle')} className="space-y-1.5 sm:space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1">

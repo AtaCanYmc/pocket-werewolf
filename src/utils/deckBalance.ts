@@ -30,6 +30,10 @@ const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.c
 /** The share of bot games that the village wins against the wolves with this deck. */
 export function villageChance(deck: RoleDeckItem[]): number {
   const size = sizeOf(deck);
+  const evil = sizeOf(deck.filter(item => ROLES[item.role].team === 'evil'));
+  // The first kill would already leave the evil team in the majority. The weights
+  // describe games with a vote, so they do not see this.
+  if (evil >= size - evil - 1) return 0;
   const score = deck.reduce(
     (sum, { role, count }) => sum + (role === 'Villager' ? 0 : (WEIGHTS[role] ?? 0) * count / Math.sqrt(size)),
     BASE + LOG_SIZE * Math.log(size)
