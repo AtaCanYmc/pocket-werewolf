@@ -1,0 +1,141 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { NightAction, Player, PlayerView, Room, Vote } from '@/types/game';
+import { surpriseDeck } from '@/utils/deckBalance';
+import { createTestDb, TestDb, userId } from './testDb';
+
+/**
+ * Plays whole games with random moves, many of them not allowed, and checks after
+ * every move what must hold in any game. The database deals the roles, so a run
+ * cannot be repeated exactly; a failure lists the players and every move instead.
+ * For a longer search: RANDOM_GAMES=2000 npx vitest run tests/supabase/randomGames.test.ts
+ */
+const GAMES = Number(process.env.RANDOM_GAMES ?? 24);
+const PEOPLE = 5;
+const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect'];
+
+let t: TestDb;
+beforeAll(async () => { t = await createTestDb(); }, 60_000);
+afterAll(() => t.db.close());
+
+const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+const chance = (p: number) => Math.random() < p;
+
+interface State { room: Room; players: Player[]; actions: NightAction[]; votes: Vote[] }
+
+async function readState(roomId: string): Promise<State> {
+  const [room] = await t.select<Room>('SELECT * FROM rooms WHERE id = $1', [roomId]);
+  const of = <T,>(table: string) => t.select<T>(`SELECT * FROM ${table} WHERE room_id = $1`, [roomId]);
+  return { room, players: await of('players'), actions: await of('night_actions'), votes: await of('votes') };
+}
+
+function checkRules({ room, players, votes }: State, before: State) {
+  const alive = players.filter(p => p.is_alive);
+  const evil = alive.filter(p => p.team === 'evil').length;
+
+  expect(players.filter(p => p.is_host)).toHaveLength(1);
+  expect(players).toHaveLength(before.players.length);
+  for (const player of players) {
+    const old = before.players.find(p => p.id === player.id)!;
+    expect(player.is_alive && !old.is_alive, 'the dead stay dead').toBe(false);
+    expect(player.role, 'roles never change').toBe(old.role);
+    expect(player.death_reason === null, 'only the dead have a cause of death').toBe(player.is_alive);
+  }
+  expect(room.winner !== null, 'a game has a winner exactly when it is over').toBe(room.status === 'ended');
+  expect(room.round).toBeGreaterThanOrEqual(before.room.round);
+  expect(new Set(votes.map(v => `${v.round} ${v.voter_id}`)).size).toBe(votes.length);
+
+  if (room.settings.mode === 'one_night') {
+    expect(room.round).toBe(1);
+  } else if (['night', 'day', 'voting'].includes(room.status)) {
+    expect(evil, 'the village has not won yet').toBeGreaterThan(0);
+    expect(alive.length - evil, 'the wolves have not won yet').toBeGreaterThan(evil);
+  } else if (room.winner === 'good') {
+    expect(evil).toBe(0);
+  } else if (room.winner === 'evil') {
+    expect(evil).toBeGreaterThan(0);
+  }
+  if (room.winner === 'jester') {
+    expect(players.some(p => p.role === 'Jester' && p.death_reason === 'lynched')).toBe(true);
+  }
+}
+
+/** Nobody may learn a secret from the data their browser gets. */
+async function checkSecrets({ room, players }: State) {
+  if (room.status === 'ended') return;
+  for (const viewer of players.filter(p => !p.is_bot)) {
+    const view = await t.rpc<PlayerView>(viewer.session_id, 'get_player_view', room.id);
+    const me = players.find(p => p.id === viewer.id)!;
+    for (const seen of view.players) {
+      const real = players.find(p => p.id === seen.id)!;
+      if (seen.id === me.id || real.is_revealed) expect(seen.role).toBe(real.role);
+      else if (seen.role) {
+        expect(me.team, `${me.role} sees ${real.role}`).toBe('evil');
+        expect(['Werewolf', 'DreamWolf']).toContain(real.role);
+      }
+    }
+    expect(view.night_actions.every(a => a.actor_id === me.id)).toBe(true);
+    if (room.settings.anonymousVoting) expect(view.votes.every(v => v.voter_id === me.id)).toBe(true);
+  }
+}
+
+async function playGame() {
+  await t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits');
+  const settings = {
+    mode: chance(0.25) ? 'one_night' : 'classic',
+    anonymousVoting: chance(0.3),
+    revealRoleOnDeath: chance(0.7),
+    botLevel: pick(['easy', 'normal'])
+  };
+  const size = PEOPLE + Math.floor(Math.random() * 6);
+  const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P1', '🐺', JSON.stringify(surpriseDeck(size)), JSON.stringify(settings));
+  for (let n = 2; n <= PEOPLE; n++) await t.rpc(userId(n), 'join_room', room.code, `P${n}`, '🦇');
+  if (size > PEOPLE) await t.rpc(userId(1), 'add_bots', room.id, size - PEOPLE);
+  await t.rpc(userId(1), 'start_game', room.id);
+
+  let state = await readState(room.id);
+  const history = [JSON.stringify(settings), ...state.players.map(p => `${p.id} ${p.role}${p.is_bot ? ' (bot)' : ''}`)];
+  try {
+    for (let step = 0; step < 600 && state.room.status !== 'ended'; step++) {
+      const { status } = state.room;
+      const someone = userId(1 + Math.floor(Math.random() * PEOPLE));
+      const target = chance(0.1) ? null : pick(state.players).id;
+      // Mostly what fits the phase, sometimes anything at all
+      const move = chance(0.1) ? pick(['act', 'vote', 'mayor', 'shoot', 'advance', 'resolve', 'expire'])
+        : { night: pick(['act', 'act', 'act', 'resolve', 'expire']), day: pick(['mayor', 'advance']), voting: pick(['vote', 'vote', 'vote', 'resolve', 'expire']),
+          hunter_shot: pick(['shoot', 'expire']) }[status as string] ?? 'advance';
+      const [user, name, ...args] = {
+        act: [someone, 'submit_night_action', room.id, pick(ACTIONS), target],
+        vote: [someone, 'submit_vote', room.id, target],
+        mayor: [someone, 'reveal_mayor', room.id],
+        shoot: [someone, 'resolve_hunter_shot', room.id, target],
+        advance: [chance(0.9) ? userId(1) : someone, 'advance_phase', room.id, status],
+        resolve: [chance(0.9) ? userId(1) : someone, status === 'voting' ? 'resolve_voting' : 'resolve_night', room.id],
+        expire: [someone, 'expire_phase', room.id]
+      }[move] as [string, string, ...unknown[]];
+
+      await t.asAdmin(`DELETE FROM private.rate_limits;
+        ${move === 'expire' ? `UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second'` : ''}`);
+      try {
+        await t.rpc(user, name, ...args);
+        history.push(`${state.room.round} ${status}: ${user.slice(-2)} ${name} ${args.slice(1).join(' ')}`);
+      } catch (err) {
+        // P0001 is our own RAISE EXCEPTION: a move that is not allowed. Anything else is a bug.
+        expect((err as { code?: string }).code, `${name}: ${(err as Error).message}`).toBe('P0001');
+      }
+      const before = state;
+      state = await readState(room.id);
+      checkRules(state, before);
+      if (state.room.status !== before.room.status) await checkSecrets(state);
+    }
+    expect(state.room.status, 'the game ends').toBe('ended');
+  } catch (err) {
+    throw new Error(`${(err as Error).message}\n\nThe game:\n${history.join('\n')}`, { cause: err });
+  }
+}
+
+describe('random games', () => {
+  it('keep every rule and every secret', async () => {
+    for (let game = 0; game < GAMES; game++) await playGame();
+  }, 600_000);
+});
