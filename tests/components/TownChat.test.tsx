@@ -21,3 +21,15 @@ it('opens at the newest message, with the words of a bot in the language of the 
   expect(screen.getByText('İçimden bir ses Ada diyor.')).toBeInTheDocument();
   expect(screen.getByRole('log').scrollTop).toBe(500);
 });
+
+it('shows the Medium what the dead write, and says so', () => {
+  localStorage.setItem('PW_LANGUAGE', 'en');
+  vi.mocked(useGame).mockReturnValue({
+    room: { id: 'r' }, me: { id: 'me', is_alive: true, role: 'Medium' }, sendChatMessage: vi.fn(),
+    logs: [{ id: '1', type: 'chat', sender_id: 'a', sender_name: 'Ada', message: 'It was Bora', target_role: 'Ghost' }]
+  } as unknown as ReturnType<typeof useGame>);
+  render(<LanguageProvider><TownChat /></LanguageProvider>);
+  expect(screen.getByText('It was Bora')).toBeInTheDocument();
+  expect(screen.getByText('👻 Ada')).toBeInTheDocument();
+  expect(screen.getByText(/You hear the dead/)).toBeInTheDocument();
+});

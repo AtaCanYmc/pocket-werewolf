@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium'
     team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
     death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot'
     death_round INT DEFAULT NULL,
@@ -501,7 +501,8 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('Bodyguard', 'good', 'Muhafız'),
     ('Mayor', 'good', 'Muhtar'),
     ('Survivor', 'neutral', 'Hayatta Kalan'),
-    ('ShadowWolf', 'evil', 'Gölge Kurt')
+    ('ShadowWolf', 'evil', 'Gölge Kurt'),
+    ('Medium', 'good', 'Medyum')
 ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
 
 -- When each player's browser last reported in. Kept out of public.players so a
@@ -1999,7 +2000,8 @@ BEGIN
             WHERE l.room_id = p_room_id AND (
                 l.target_role IS NULL
                 OR (l.target_role = 'Werewolf' AND hunts)
-                OR (l.target_role = 'Ghost' AND NOT caller.is_alive)
+                -- The Medium hears the dead, but cannot answer them
+                OR (l.target_role = 'Ghost' AND (NOT caller.is_alive OR caller.role = 'Medium'))
             )
         ),
 

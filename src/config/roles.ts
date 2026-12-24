@@ -230,6 +230,20 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     hasNightAction: false,
     actionPrompt: null,
     actionType: null,
+  },
+  Medium: {
+    id: 'Medium',
+    name: 'Medyum',
+    team: 'good',
+    image: getAssetPath('assets/roles/Medium.webp'),
+    fallbackIcon: '🕯️',
+    color: 'text-emerald-400 border-emerald-500/30 bg-emerald-950/20',
+    glowColor: 'emerald',
+    description: 'Ölülerin sohbette yazdıklarını okur, ama onlara cevap veremez.',
+    nightOrder: null,
+    hasNightAction: false,
+    actionPrompt: null,
+    actionType: null,
   }
 };
 

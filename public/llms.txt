@@ -34,6 +34,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Witch:** Holds one healing potion (saves werewolf target) and one lethal poison potion.
 - **Hunter:** When eliminated (by vote or night attack), takes down another player of choice.
 - **Mayor:** Can come forward during the day; their vote then counts twice.
+- **Medium:** Reads what the dead write in the chat, but cannot answer them.
 
 ### Werewolf Team (Evil)
 - **Werewolf:** Wakes each night with the wolf pack to choose a villager to eliminate.

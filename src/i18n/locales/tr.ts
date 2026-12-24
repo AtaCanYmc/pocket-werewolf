@@ -374,6 +374,7 @@ const tr: TranslationTree = {
     subtitle: 'Canlı tartışma & şüphe paylaşımları',
     empty: 'Henüz mesaj yok. Sessizliği bozup şüphelerinizi paylaşın!',
     placeholder: 'Köye bir mesaj yaz...',
+    mediumHint: 'Ölüleri duyuyorsun 👻',
     ghostBadge: 'Ruh',
     ghostPlaceholder: 'Ruhlar aleminden fısılda...',
   },
@@ -690,6 +691,11 @@ const tr: TranslationTree = {
       name: 'Muhtar',
       teamName: 'İyi',
       desc: 'Gündüz kimliğini açıklayabilir. Açıkladıktan sonra oyu iki sayılır, ama kurtlar da kim olduğunu öğrenir.',
+    },
+    Medium: {
+      name: 'Medyum',
+      teamName: 'İyi',
+      desc: 'Ölülerin sohbette yazdıklarını okur, ama onlara cevap veremez.',
     },
   }
 };
