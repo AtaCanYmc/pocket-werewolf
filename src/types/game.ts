@@ -63,7 +63,11 @@ export interface PendingHunter {
   nextRound: number;
 }
 
+export type GameMode = 'classic' | 'one_night';
+
 export interface RoomSettings {
+  /** Classic if absent */
+  mode?: GameMode;
   revealRoleOnDeath?: boolean;
   nightDuration?: number;
   dayDuration?: number;

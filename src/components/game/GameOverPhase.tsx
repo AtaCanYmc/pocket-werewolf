@@ -12,11 +12,12 @@ export default function GameOverPhase() {
   const { t } = useTranslation();
 
   const jester = players.find(p => p.role === 'Jester' && p.death_reason === 'lynched');
+  const oneNight = room?.settings?.mode === 'one_night';
   const result = {
-    evil: { image: ROLES.Werewolf.image, title: 'werewolvesWon', tone: 'bg-rose-50 dark:bg-rose-950/20 border-rose-500/40' },
-    good: { image: ROLES.Villager.image, title: 'villagersWon', tone: 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/40' },
-    jester: { image: ROLES.Jester.image, title: 'jesterWon', tone: 'bg-amber-50 dark:bg-amber-950/20 border-amber-500/40' },
-    draw: { image: null, title: 'nobodyWon', tone: 'bg-surface border-surface-border' }
+    evil: { image: ROLES.Werewolf.image, title: 'werewolvesWon', sub: oneNight ? 'werewolvesWonOneNight' : 'werewolvesWonSub', tone: 'bg-rose-50 dark:bg-rose-950/20 border-rose-500/40' },
+    good: { image: ROLES.Villager.image, title: 'villagersWon', sub: oneNight ? 'villagersWonOneNight' : 'villagersWonSub', tone: 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/40' },
+    jester: { image: ROLES.Jester.image, title: 'jesterWon', sub: 'jesterWonSub', tone: 'bg-amber-50 dark:bg-amber-950/20 border-amber-500/40' },
+    draw: { image: null, title: 'nobodyWon', sub: 'nobodyWonSub', tone: 'bg-surface border-surface-border' }
   }[room?.winner ?? 'draw'];
   // The same deck fits only while nobody has left
   const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;
@@ -63,7 +64,7 @@ export default function GameOverPhase() {
         </h2>
 
         <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          {t(`gameOver.${result.title}Sub`, { name: jester?.name ?? '' })}
+          {t(`gameOver.${result.sub}`, { name: jester?.name ?? '' })}
         </p>
       </div>
 

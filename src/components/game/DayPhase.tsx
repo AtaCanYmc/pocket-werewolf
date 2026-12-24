@@ -57,7 +57,7 @@ export default function DayPhase() {
             </div>
             <h2 className="font-gothic text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{t('day.title')}</h2>
             <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              {t('day.subtitle')}
+              {t(room.settings?.mode === 'one_night' ? 'voting.oneNightSubtitle' : 'day.subtitle')}
             </p>
           </div>
         </div>
