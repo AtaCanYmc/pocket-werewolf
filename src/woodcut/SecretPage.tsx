@@ -4,7 +4,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { nightFeedback } from '@/utils/nightFeedback';
 import Faction from '@/woodcut/Faction';
-import RoleCut, { ROLE_CUTS } from '@/woodcut/RoleCut';
+import RoleCut from '@/woodcut/RoleCut';
 
 const PACK = ['Werewolf', 'ShadowWolf', 'DreamWolf'];
 
@@ -44,9 +44,7 @@ export default function SecretPage() {
     >
       {isTurned && role ? (
         <>
-          {ROLE_CUTS[role.id]
-            ? <RoleCut role={role.id} />
-            : <img className="woodcut-painting" src={role.image} alt="" />}
+          <RoleCut role={role.id} />
           <span className="woodcut-title">{t(`roles.${role.id}.name`)}</span>
           <Faction team={me.team ?? role.team} />
           <span>{t(`roles.${role.id}.desc`)}</span>

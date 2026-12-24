@@ -15,7 +15,7 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 | `SecretPage` | The player's own role, in the document only while it is turned |
 | `Faction` | Tooth for the pack, roof for the village, bell for those who play alone, always with the word |
 | `Head` | A player as everyone sees them. Hidden from screen readers, so always show the name next to it. |
-| `RoleCut` | The picture of a role, for now Seer, Werewolf, Doctor and Villager. Secret: render it only for its owner, or once the role is public. |
+| `RoleCut` | The [picture of a role](./prototypes/px04-role-pictures.webp). Every one has red in it, so the color never gives away a side. Secret: render it only for its owner, or once the role is public. |
 | `WolfAndSun` | The title picture, and without the wolf the sunrise |
 | `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
 | `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |

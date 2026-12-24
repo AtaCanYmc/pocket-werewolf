@@ -358,12 +358,7 @@
   width: 100%;
   text-align: center;
 }
-.woodcut-secret > .woodcut-role, .woodcut-painting { height: clamp(8rem, calc(100dvh - 32rem), 27rem); }
-.woodcut-painting {
-  aspect-ratio: 330 / 460;
-  border: 6px solid var(--ink);
-  object-fit: cover;
-}
+.woodcut-secret > .woodcut-role { height: clamp(8rem, calc(100dvh - 32rem), 27rem); }
 .woodcut-sun {
   height: 32dvh;
   overflow: hidden;
