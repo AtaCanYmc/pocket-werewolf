@@ -1,22 +1,25 @@
 # Pocket Werewolf 🐺
 
-> Pocket Werewolf is a free, real-time, mobile-first Progressive Web App (PWA) social deduction board game (Werewolf / Mafia) powered by Supabase Realtime (PostgreSQL) and React 19.
+> Pocket Werewolf is a free, real-time, mobile-first Progressive Web App (PWA) social deduction game (Werewolf / Mafia) built with React 19 and Supabase (PostgreSQL and Realtime).
 
-Pocket Werewolf eliminates the need for physical cards, paper notes, or a human moderator. The game engine orchestrates night actions, secret roles, day discussions, and synchronized voting trials.
+Pocket Werewolf eliminates the need for physical cards, paper notes, or a human moderator. The game deals secret roles, collects night actions, times each phase, and counts the votes.
 
 ## Key Features
 
-- **Real-Time Multiplayer:** Instant state synchronization via Supabase PostgreSQL changes and presence channels.
+- **Real-Time Multiplayer:** Moves reach the other players in about half a second through Supabase Realtime.
 - **Automated Game Engine:** Eliminates the moderator role; resolves night kills, doctor protections, witch potions, seer visions, and daytime lynch votes.
+- **Bots:** Fill empty seats, so even one person can play. Easy and normal levels.
+- **Phase Timers:** One countdown for the whole room, with quick, normal, relaxed and unlimited pace.
+- **Secret Roles Stay Secret:** Each player receives only what they may know.
 - **PWA & Mobile-First:** Installable on iOS/Android with haptic vibration feedback, procedural Web Audio sound synthesis, and responsive card layouts.
-- **No Mandatory Backend:** Fully client-orchestrated with serverless Supabase PostgreSQL backing.
+- **No Game Server:** A static site plus Supabase. The game rules run in PostgreSQL functions.
 - **Multi-Language Support:** English, Turkish, French, German.
 
 ## Game Roles & Teams
 
 ### Village Team (Good)
 - **Villager:** Sleeps at night; identifies and votes out werewolves during the day.
-- **Seer:** Inspects one player each night to determine if they are Good or Evil (Werewolf).
+- **Seer:** Inspects one player each night to learn whether they are on the side of the wolves.
 - **Doctor:** Selects one player each night to protect from werewolf attacks.
 - **Witch:** Holds one healing potion (saves werewolf target) and one lethal poison potion.
 - **Hunter:** When eliminated (by vote or night attack), takes down another player of choice.
@@ -33,10 +36,10 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 
 ## Technical Architecture
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 3.4 (Flat Dark Theme), Lucide Icons.
-- **Database & Realtime:** Supabase (PostgreSQL, Realtime replication, Presence channels).
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 3.4 (dark and light themes), Lucide Icons.
+- **Database & Realtime:** Supabase (PostgreSQL functions, Row Level Security, anonymous sign-in, private Realtime channels, Presence).
 - **Audio & Haptics:** Procedural Web Audio API sound synthesis and Navigator Vibration API.
-- **Testing:** Vitest and React Testing Library.
+- **Testing:** Vitest, React Testing Library, PGlite for the database rules, and a real local Supabase in CI.
 
 ## Developer Links & Resources
 

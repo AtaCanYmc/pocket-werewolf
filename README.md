@@ -33,9 +33,9 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 ## How a match flows
 
-![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until a side wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
+![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until someone wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
 
-The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. The night, the day and the vote have a time limit that the host picks in the lobby. When it runs out the game moves on by itself, and whoever has not acted is skipped. The host can also move on early, pause, or play without limits.
+The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. The Jester wins alone if the vote executes them, and the game ends there. The night, the day and the vote have a time limit that the host picks in the lobby. When it runs out the game moves on by itself, and whoever has not acted is skipped. The host can also move on early, pause, or play without limits.
 
 ## Run it locally
 

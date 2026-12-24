@@ -1,6 +1,6 @@
 # Pocket Werewolf Roadmap
 
-Completed milestones and planned releases for Pocket Werewolf. Version targets build on the current `v2.9.0` release in [package.json](./package.json).
+Completed milestones and planned releases for Pocket Werewolf. The current release is in [package.json](./package.json). Work from later milestones that shipped early is marked below.
 
 ## Strategic Direction
 
@@ -17,11 +17,12 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | Version | Milestone | Priority | Target Scope | Est. Effort |
 | :--- | :--- | :--- | :--- | :--- |
 | `v2.8.0` | Foundation | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
-| `v2.9.0` | Security and Integrity (current release) | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
+| `v2.9.0` | Security and Integrity | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
+| `v2.10.0` to `v2.12.0` | Bots and the Jester | Shipped | Easy and normal bots, balanced decks, first independent role | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
-| `v3.2.0` | Gameplay Expansion | P1 | Neutral faction, 11 new roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
-| `v3.3.0` | Solo Experience and AI | P2 | Rule-based bots, tutorial, practice mode, AI Narrator | 2 to 4 weeks |
+| `v3.2.0` | Gameplay Expansion | P1 | 10 more roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
+| `v3.3.0` | Solo Experience and AI | P2 | Hard bots, tutorial, practice mode, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
 | `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
 
@@ -43,7 +44,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 
 ## Milestone 1: v2.9.0 Security and Integrity (P0)
 
-Move authorization and secret data from the client to Supabase PostgreSQL, without adding a separate game server. Game rules and reads now run in [supabase/schema.sql](./supabase/schema.sql). Rate limiting and tests against a real Supabase stack are still open.
+Move authorization and secret data from the client to Supabase PostgreSQL, without adding a separate game server. Game rules and reads now run in [supabase/schema.sql](./supabase/schema.sql).
 
 ### Data Isolation Model
 
@@ -63,8 +64,8 @@ Clients read a game only through `get_player_view()`. [ARCHITECTURE.md](./ARCHIT
 All of these identify the caller with `auth.uid()`. The ones that change a game also check membership, phase, alive status and role where they apply:
 
 - `create_room()`, `join_room()`, `leave_room()`, `heartbeat()`, `claim_host()`
-- `set_ready()`, `update_deck()`, `update_settings()`, `kick_player()`
-- `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`, `resolve_hunter_shot()`, `reset_to_lobby()`
+- `set_ready()`, `update_deck()`, `update_settings()`, `kick_player()`, `add_bots()`
+- `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`, `resolve_hunter_shot()`, `reset_to_lobby()`, `expire_phase()`, `set_timer_paused()`
 - `submit_night_action()`, `submit_vote()`, `send_chat_message()`, `get_player_view()`
 
 ### Concurrency and Consistency Safeguards
@@ -141,10 +142,10 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 
 ### Faction Model and New Roles
 
-- [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions
+- [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions (done early, in v2.12.0)
 - [ ] **Villager Roles**: `Mayor` (revealed double vote), `Bodyguard` (intercepts attacks), `Medium` (limited dead communication), `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
 - [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition), `Shadow Wolf` (evades selected inspection abilities)
-- [x] **Jester**: Independent role that wins alone when lynched during day voting
+- [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
 - [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer), `Survivor` (wins if alive at game end regardless of winning team)
 
 ### New Game Modes and Balance Tooling
@@ -159,10 +160,10 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 
 Enable solo play and fill under-populated lobbies without requiring paid LLM APIs in the initial release.
 
-- [x] **Easy Bots**: Fill empty seats from the lobby with bots that act at night, vote and follow the lead of others (done early, after v2.9.0)
-- [x] **Normal Bots**: Suspect players from the vote history and the roles that deaths reveal (done early, after v2.10.0)
+- [x] **Easy Bots**: Fill empty seats from the lobby with bots that act at night, vote and follow the lead of others (done early, in v2.10.0)
+- [x] **Normal Bots**: Suspect players from the vote history and the roles that deaths reveal (done early, in v2.11.0)
 - [ ] **Hard Bots**: Role deduction, alliances and strategic voting
-- [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, after v2.9.0)
+- [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, in v2.10.0)
 - [ ] **Tutorial and Practice Mode**: Guided interactive onboarding match with bots
 - [ ] **AI Narrator**: Dynamic voice narration adapting to night and day game events
 - [ ] **Optional AI Personality Layer**: Opt-in LLM-backed bot dialogue layered on top of the rule-based engine
@@ -196,6 +197,6 @@ These items are explicitly deferred until prerequisite milestones are complete:
 - Replacing Supabase with a custom standalone game backend
 - Adding dozens of new roles before the modular Role Engine exists
 - Building ranked matchmaking before an active player base exists
-- Depending on paid LLM APIs for the first AI bot implementation
+- Depending on paid LLM APIs for bots
 - Rewriting into native mobile apps before validating the PWA experience
 - Opening public matchmaking before `v2.9.0` security hardening is shipped

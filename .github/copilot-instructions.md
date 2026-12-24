@@ -9,6 +9,7 @@ The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> Gam
 `src/context/GameContext.tsx` is the application state facade. It composes:
 
 - `src/hooks/useRealtimeRoom.ts` for Supabase subscriptions, presence, initial refreshes, and 3-second polling/visibility recovery.
+- `src/hooks/useResumeRoom.ts` for returning to the room after a reload.
 - `src/hooks/useRoomActions.ts` for room and lobby lifecycle operations.
 - `src/hooks/usePhaseActions.ts` for phase progression and game actions.
 - `src/services/*.ts` as thin wrappers around the Postgres functions that hold the game rules.
@@ -37,7 +38,7 @@ npm run build
 - `npm run typecheck:tests` typechecks `tests/` via `tsconfig.test.json`.
 - `npm run build` runs `tsc && vite build`; its `tsc` covers `src` only.
 - Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
-- CI runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, and `npm run build` with Node 22.
+- CI runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, and `npm run build` with Node 22. Another job runs `make test-stack` against a real Supabase.
 
 Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global setup mocks Web Audio at `tests/setup.ts`. The build's TypeScript check includes `src` only, so test files are typechecked by `npm run typecheck:tests`, not by `npm run build`.
 
@@ -62,9 +63,9 @@ The database checks that only the host changes phases. Keep the `isHost` guards 
 - Room, player, action, vote, log, settings, role, and language types come from that file.
 - `tsconfig.json` has `strict: true`; `noUnusedLocals` and `noUnusedParameters` are off.
 - React components and hooks use semicolon-terminated code and existing named hook/context patterns.
-- Services access Supabase through `getSupabase()` from `src/lib/supabase.ts`. Handle a missing client consistently: some services early-return, while phase hooks report errors.
+- Services call the database functions through `callRpc()` from `src/lib/supabase.ts`, which throws when a call is refused or fails.
 - Use `logger` for service/hook diagnostics and `formatErrorMessage` when surfacing user-facing hook errors.
-- Preserve optimistic updates in `usePhaseActions`: local state changes first, then the Supabase mutation, while Realtime remains authoritative for reconciliation.
+- Preserve optimistic updates in `usePhaseActions` for votes, night actions and chat: local state changes first, then the RPC, while the next player view remains authoritative.
 
 ## Roles and localization
 
@@ -73,14 +74,15 @@ When adding a role:
 1. Add the identifier to `RoleId` in `src/types/game.ts`.
 2. Add the role definition, Turkish name/description, team, assets, and night behavior to `src/config/roles.ts`.
 3. Add artwork under `public/assets/roles/`.
-4. Implement required night or win behavior in `src/services/`.
-5. Add unit coverage under `tests/services/`.
+4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, and write its night or win behavior in the functions there.
+5. Add its name and description to all four locales in `src/i18n/translations.ts`.
+6. Add tests in `tests/supabase/`.
 
 Use `getAssetPath()` for public role assets in TSX and TypeScript. Do not hardcode a root `/assets/...` path because `vite.config.js` uses `base: './'` for GitHub Pages subpaths.
 
 UI text uses `t('section.key', replacements)` from `LanguageContext`. Add new keys to all locales in `src/i18n/translations.ts`: `en`, `tr`, `fr`, and `de`. Missing keys fall back to English, and Turkish is the default when no stored or browser locale matches.
 
-Role metadata in `ROLES` is currently Turkish and is separate from the general i18n dictionary.
+Role names and descriptions in `ROLES` are Turkish fallbacks. The interface shows the `roles.<Id>` texts from the i18n dictionary.
 
 ## Styling and PWA behavior
 
