@@ -2,6 +2,7 @@ import React from 'react';
 import { Eye, Loader2, Skull } from 'lucide-react';
 import DawnPhase from '@/components/game/DawnPhase';
 import GameOverPhase from '@/components/game/GameOverPhase';
+import DayEvent from '@/components/game/DayEvent';
 import PhaseTimer from '@/components/game/PhaseTimer';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -39,6 +40,7 @@ export default function SpectatorView() {
           {t(`spectator.${HINTS[room.status] ?? 'hint'}`)}
         </p>
         <div className="empty:hidden"><PhaseTimer /></div>
+        <DayEvent />
         {room.status === 'lobby' && (
           <button
             type="button"

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import DayEvent from '@/components/game/DayEvent';
 import PhaseTimer from '@/components/game/PhaseTimer';
 import TownChat from '@/components/game/TownChat';
 import { Users, Vote, Shield, Skull } from 'lucide-react';
@@ -70,6 +71,7 @@ export default function DayPhase() {
         </div>
       </div>
 
+      <DayEvent />
       <MayorReveal />
 
       {/* Main Discussion Layout: Players & Live Chat (Responsive Grid) */}

@@ -169,6 +169,8 @@ const tr: TranslationTree = {
     settingSelfProtectDesc: 'Doktorun gece kendini seçmesine izin ver.',
     settingAnonVoting: 'Gizli Oylama',
     settingAnonVotingDesc: 'Oylama sırasında anlık oy sayılarını gizle.',
+    settingEvents: 'Köy Olayları',
+    settingEventsDesc: 'Her gün yeni bir kural oylamayı değiştirir.',
     settingOn: 'Açık',
     settingOff: 'Kapalı',
     presets: {
@@ -561,6 +563,9 @@ const tr: TranslationTree = {
     gameStarted: 'Yeni oyun başladı. Roller dağıtıldı!',
     nightFalls: '{round}. gece çöktü. Bütün köy derin uykuya daldı...',
     dayBegins: '{round}. gün: Köylüler şüphelerini konuşmak için meydanda toplandı!',
+    dayMajority: '📜 Ferman: Bugün infaz için yaşayanların yarısından fazlasının oyu gerekir.',
+    dayNoPass: '🔥 Köy öfkeli: Bugün pas oyları sayılmaz.',
+    dayLot: '🎲 Kader günü: Bugün oylar eşit çıkarsa kura çekilir.',
     votingOpens: 'Oylama başladı. Şüphelini seç!',
     killedAtNight: '☀️ Şafak söktü... {player} gece öldürüldü!',
     quietNight: '☀️ Şafak söktü... Sakin bir geceydi, kimse ölmedi!',

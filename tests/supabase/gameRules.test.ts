@@ -403,6 +403,77 @@ describe('voting', () => {
   });
 });
 
+describe('village events', () => {
+  const deck: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'];
+
+  /** Opens a vote of five living players on a day with this rule. */
+  async function voteOn(dayEvent: string | null) {
+    await startNight(deck, { villageEvents: true });
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    await t.asAdmin(`UPDATE rooms SET settings = settings || '${JSON.stringify({ dayEvent })}'`);
+  }
+  async function castAll(targets: (number | null)[]) {
+    for (const [seat, target] of targets.entries()) await vote(seat, target);
+    await as(HOST, 'resolve_voting');
+  }
+  const deadSeats = async () =>
+    (await Promise.all(deck.map((_, seat) => getPlayer(seat)))).flatMap((p, seat) => (p.is_alive ? [] : [seat]));
+
+  it('announces a rule each day, never the same twice in a row', async () => {
+    await startNight(deck, { villageEvents: true });
+    const seen: string[] = [];
+    for (let day = 0; day < 6; day++) {
+      await t.asAdmin(`UPDATE rooms SET status = 'dawn'`);
+      await as(HOST, 'advance_phase', 'dawn');
+      const { dayEvent } = (await getRoom()).settings;
+      expect(['dayMajority', 'dayNoPass', 'dayLot']).toContain(dayEvent);
+      expect(dayEvent).not.toBe(seen.at(-1));
+      seen.push(dayEvent!);
+    }
+  });
+
+  it('has none unless the host turned them on, and forgets the last game', async () => {
+    await startNight(deck);
+    await t.asAdmin(`UPDATE rooms SET status = 'dawn'`);
+    await as(HOST, 'advance_phase', 'dawn');
+    expect((await getRoom()).settings.dayEvent).toBeUndefined();
+    await t.asAdmin(`UPDATE rooms SET status = 'ended', settings = settings || '{"dayEvent": "dayLot"}'`);
+    await as(HOST, 'start_game');
+    expect((await getRoom()).settings.dayEvent).toBeUndefined();
+  });
+
+  it('spares someone without a majority of the living', async () => {
+    await voteOn('dayMajority');
+    await castAll([2, 2, 0, 1, null]);
+    expect(await deadSeats()).toEqual([]);
+    await voteOn('dayMajority');
+    await castAll([2, 2, 0, 2, null]);
+    expect(await deadSeats()).toEqual([2]);
+  });
+
+  it('ignores passes on a furious day', async () => {
+    await voteOn('dayNoPass');
+    await castAll([2, null, null, null, null]);
+    expect(await deadSeats()).toEqual([2]);
+    await voteOn('dayNoPass');
+    await castAll([null, null, null, null, null]);
+    expect(await deadSeats()).toEqual([]);
+  });
+
+  it('breaks a tie by lot, but not one with the passes', async () => {
+    await voteOn('dayLot');
+    await castAll([2, 3, 3, 2, null]);
+    const dead = await deadSeats();
+    expect(dead).toHaveLength(1);
+    expect([2, 3]).toContain(dead[0]);
+    await voteOn('dayLot');
+    await castAll([2, 2, null, null, 3]);
+    expect(await deadSeats()).toEqual([]);
+  });
+});
+
 describe('the Bodyguard', () => {
   // The Doctor in seat 3 and the Bodyguard in seat 4
   const ROLES_IN_PLAY: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Doctor', 'Bodyguard', 'Villager'];
@@ -672,10 +743,11 @@ describe('lobby and membership', () => {
     const victim = await idOf(2);
     await expect(as(1, 'kick_player', victim)).rejects.toThrow(/Only the host/);
     await expect(as(1, 'update_settings', '{}')).rejects.toThrow(/Only the host/);
-    await as(HOST, 'update_settings', JSON.stringify({ anonymousVoting: true, pendingHunter: { hunterId: 'x' } }));
+    await as(HOST, 'update_settings', JSON.stringify({ anonymousVoting: true, pendingHunter: { hunterId: 'x' }, dayEvent: 'dayLot' }));
     const { settings } = await getRoom();
     expect(settings.anonymousVoting).toBe(true);
     expect(settings.pendingHunter).toBeUndefined();
+    expect(settings.dayEvent).toBeUndefined();
     await as(HOST, 'kick_player', victim);
     expect(await getPlayer(2)).toBeUndefined();
   });

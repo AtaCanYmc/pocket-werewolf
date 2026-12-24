@@ -169,6 +169,8 @@ const fr: TranslationTree = {
     settingSelfProtectDesc: 'Autoriser le Docteur à se protéger la nuit.',
     settingAnonVoting: 'Vote anonyme',
     settingAnonVotingDesc: 'Masquer les compteurs de votes en direct.',
+    settingEvents: 'Événements du village',
+    settingEventsDesc: 'Chaque jour, une nouvelle règle change le vote.',
     settingOn: 'Activé',
     settingOff: 'Désactivé',
     presets: {
@@ -561,6 +563,9 @@ const fr: TranslationTree = {
     gameStarted: 'Une nouvelle partie commence. Les rôles sont distribués !',
     nightFalls: 'La nuit {round} tombe. Tout le village sombre dans un profond sommeil...',
     dayBegins: 'Jour {round} : les villageois se réunissent sur la place pour partager leurs soupçons !',
+    dayMajority: '📜 Par décret, seule une majorité des vivants peut exécuter quelqu\'un aujourd\'hui.',
+    dayNoPass: '🔥 Le village est furieux : les votes blancs ne comptent pas aujourd\'hui.',
+    dayLot: '🎲 Le destin décide : une égalité est tranchée au sort aujourd\'hui.',
     votingOpens: 'Le vote est ouvert. Choisissez votre suspect !',
     killedAtNight: '☀️ L\'aube se lève... {player} a été tué pendant la nuit !',
     quietNight: '☀️ L\'aube se lève... Une nuit paisible, personne n\'est mort !',
