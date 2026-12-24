@@ -14,7 +14,7 @@ The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> Gam
 - `src/services/*.ts` as thin wrappers around the Postgres functions that hold the game rules.
 - `src/services/gameEngine.ts` as a compatibility barrel that re-exports those services.
 
-Game rules belong in the Postgres functions in `supabase/schema.sql`, tested in `tests/supabase/` against PGlite. `checkNightActionsStatus` and `isDreamWolfAwake` mirror them in the client for display only.
+Game rules belong in the Postgres functions in `supabase/schema.sql`, tested in `tests/supabase/` against PGlite.
 
 ## Setup and commands
 
@@ -47,11 +47,11 @@ The app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from environment 
 
 Players sign in with Supabase Anonymous Auth. Player identity is `auth.uid()`, stored in `players.session_id` by the RPCs. `join_room` matches returning players by it.
 
-The realtime channel is `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms`, `players`, `night_actions`, `votes`, and `game_logs`. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
+The realtime channel is the private `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms` only. Each event makes clients fetch their view again, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
 
 Apply database changes through `supabase/schema.sql`; there is no migration framework. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). The schema is written to be re-run: policies are dropped and recreated. `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
 
-RLS has no write policies on the game tables: all changes go through RPCs. It still permits anyone to read everything, including secret roles. Never treat client-side role or host checks as security boundaries.
+All changes go through RPCs. Clients read the game only through `get_player_view()`, which leaves out what that player may not know. RLS denies everything else, except a member's room and own player row, which Realtime needs. Filter any new secret in `get_player_view()` and test it in `tests/supabase/playerView.test.ts`. Never treat client-side role or host checks as security boundaries.
 
 The database checks that only the host changes phases. Keep the `isHost` guards in the client for display. Realtime state and database updates should remain the source of synchronization.
 

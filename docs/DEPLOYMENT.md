@@ -7,7 +7,8 @@ Pocket Werewolf builds to static files, so any static host works. You also need 
 1. Create a project at [supabase.com](https://supabase.com/dashboard).
 2. Open the SQL Editor and run [`supabase/schema.sql`](../supabase/schema.sql). It creates the tables, policies, cleanup functions and Realtime publication, and is written to be run again after an update.
 3. In the project's Authentication settings, turn on **anonymous sign-ins**. Players get an identity this way without creating an account.
-4. Copy the project URL and the `anon` public key from the project's API settings.
+4. Optional: in the project's Realtime settings, turn off **Allow public access**. The app only uses private channels.
+5. Copy the project URL and the `anon` public key from the project's API settings.
 
 To require a password for creating rooms, set it in the SQL Editor:
 
@@ -17,7 +18,7 @@ UPDATE public.app_settings SET value = 'your-password' WHERE key = 'admin_passwo
 
 The database checks this password whenever a room is created. Other [known limits](../SECURITY.md#known-limits) still apply.
 
-When you update the app, run `supabase/schema.sql` again before you deploy. The app creates and joins rooms through functions in that file, and an older schema does not have them. Players in a running game lose their place when you update from a version without anonymous sign-ins.
+When you update the app, run `supabase/schema.sql` again before you deploy. The app reads and changes games through functions in that file, and an older schema does not have them. Update while no game is running, because browsers that still have the old app open stop working until they reload. Players in a running game lose their place when you update from a version without anonymous sign-ins.
 
 Supabase limits anonymous sign-ins per IP address and hour. A browser signs in once and is remembered, but a large group on one network can reach the limit. You can raise it in the project's Authentication settings.
 

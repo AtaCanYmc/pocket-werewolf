@@ -60,14 +60,14 @@ You can skip `.env` and enter the same two values in the app's Settings instead.
 
 ## How it works
 
-![Browsers write to Postgres; Realtime sends row changes back to every browser](./docs/diagrams/system-architecture.svg)
+![Browsers send moves to Postgres; Realtime tells every browser when something changed](./docs/diagrams/system-architecture.svg)
 
-Every browser sends its moves to Postgres, which checks them, deals the roles, resolves nights and votes, and sends row changes back. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh every three seconds, so a missed update corrects itself.
+Every browser sends its moves to Postgres, which checks them, deals the roles, and resolves nights and votes. Each browser gets back only what its player may know. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh every three seconds, so a missed update corrects itself.
 
 Built with React, TypeScript, Vite, Tailwind CSS and Supabase. [ARCHITECTURE.md](./ARCHITECTURE.md) has the details.
 
-> [!IMPORTANT]
-> **Play with people you trust.** The database checks every move, but anyone who has the anon key can still read all of its game data. A technically minded player could look up secret roles. Closing this gap is the next milestone on the [roadmap](./ROADMAP.md).
+> [!NOTE]
+> Secret roles never leave the database for players who should not see them. Whoever runs the Supabase project can read everything, though, so pick that person well. [SECURITY.md](./SECURITY.md#known-limits) lists the known limits.
 
 ## Questions
 

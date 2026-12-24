@@ -108,10 +108,10 @@ describe('direct access by a client', () => {
     const { room } = await createRoom();
     await expect(
       t.db.query(`INSERT INTO rooms (code, host_session_id) VALUES ('HACK', 'x')`)
-    ).rejects.toThrow(/row-level security/);
+    ).rejects.toThrow(/permission denied/);
     await expect(
       t.db.query(`INSERT INTO players (room_id, session_id, name) VALUES ($1, 'x', 'x')`, [room.id])
-    ).rejects.toThrow(/row-level security/);
+    ).rejects.toThrow(/permission denied/);
   });
 
   it('needs a signed-in user', async () => {

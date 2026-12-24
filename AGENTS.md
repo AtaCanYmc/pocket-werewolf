@@ -22,7 +22,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 - `GameContext` composes three hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
-- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `checkNightActionsStatus` and `isDreamWolfAwake` are pure client helpers that mirror the SQL for display.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there.
 - Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
 
 ## Supabase and data
@@ -30,9 +30,9 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 - No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run (policies are dropped and recreated).
 - `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
-- Players sign in with Supabase Anonymous Auth. RLS has no write policies on the game tables, so all changes go through the RPCs. It still allows anyone to read everything, including secret roles.
+- Players sign in with Supabase Anonymous Auth. All changes go through the RPCs. Clients read the game only through `get_player_view()`, which leaves out what that player may not know. RLS denies everything else, except a member's room and own player row, which Realtime needs. Filter any new secret in `get_player_view()` and test it in `tests/supabase/playerView.test.ts`.
 - Player identity is `auth.uid()`, stored in `players.session_id` by the RPCs; `join_room` matches returning players by it.
-- Realtime uses `postgres_changes` on `rooms`, `players`, `night_actions`, `votes`, `game_logs`. Do not add a second realtime transport.
+- Realtime uses `postgres_changes` on `rooms` only, over the private channel `room_realtime:<room-id>`. Each event makes clients fetch their view again, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this. Do not add a second realtime transport.
 
 ## Conventions and gotchas
 

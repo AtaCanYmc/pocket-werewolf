@@ -57,9 +57,7 @@ async function openVoting() {
 
 describe('role catalogue', () => {
   it('matches src/config/roles.ts', async () => {
-    await t.db.exec('RESET ROLE');
     const rows = await t.select('SELECT id, team, name FROM private.roles ORDER BY id');
-    await t.db.exec('SET ROLE authenticated');
     const expected = Object.values(ROLES).map(({ id, team, name }) => ({ id, team, name }));
     expect(rows).toEqual(expected.sort((a, b) => (a.id < b.id ? -1 : 1)));
   });
@@ -392,25 +390,14 @@ describe('send_chat_message', () => {
   });
 });
 
-describe('direct writes', () => {
-  it('have no effect on any game table', async () => {
+describe('direct access', () => {
+  it('cannot write to any game table', async () => {
     await startNight(['Werewolf', 'Villager', 'Villager']);
-    const wolf = await idOf(0);
-    await t.db.query(`UPDATE players SET is_alive = false, session_id = 'x'`);
-    await t.db.query(`UPDATE rooms SET winner = 'evil'`);
-    await t.db.query('DELETE FROM players');
-    await t.db.query('DELETE FROM rooms');
-    expect(await getPlayer(0)).toMatchObject({ is_alive: true });
-    expect((await getRoom()).winner).toBeNull();
-    await expect(
-      t.db.query(`INSERT INTO night_actions (room_id, round, actor_id, action_type) VALUES ($1, 1, $2, 'werewolf_kill')`, [roomId, wolf])
-    ).rejects.toThrow(/row-level security/);
-    await expect(
-      t.db.query('INSERT INTO votes (room_id, round, voter_id) VALUES ($1, 1, $2)', [roomId, wolf])
-    ).rejects.toThrow(/row-level security/);
-    await expect(
-      t.db.query(`INSERT INTO game_logs (room_id, message) VALUES ($1, 'fake')`, [roomId])
-    ).rejects.toThrow(/row-level security/);
+    for (const table of ['rooms', 'players', 'night_actions', 'votes', 'game_logs']) {
+      await expect(t.queryAs(userId(1), `DELETE FROM ${table}`)).rejects.toThrow(/permission denied/);
+      await expect(t.queryAs(userId(1), `UPDATE ${table} SET id = id`)).rejects.toThrow(/permission denied/);
+      await expect(t.queryAs(userId(1), `INSERT INTO ${table} DEFAULT VALUES`)).rejects.toThrow(/permission denied/);
+    }
   });
 
   it('cannot reach the private helpers', async () => {
