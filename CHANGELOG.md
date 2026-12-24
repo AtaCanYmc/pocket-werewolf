@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.16.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.15.0...pocket-werewolf-v2.16.0) (2026-12-24)
+
+
+### ✨ Features
+
+* add a practice game that explains itself ([#125](https://github.com/AtaCanYmc/pocket-werewolf/issues/125)) ([5e86833](https://github.com/AtaCanYmc/pocket-werewolf/commit/5e868337086c8cbc76cce5740f80e92b24e29c94))
+
+
+### 🐛 Bug Fixes
+
+* go back to Tailwind 3 so that the app builds ([#127](https://github.com/AtaCanYmc/pocket-werewolf/issues/127)) ([686ef7e](https://github.com/AtaCanYmc/pocket-werewolf/commit/686ef7e8efa26e61ccac15ee66be3335de380ed4))
+
 ## [2.15.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.14.0...pocket-werewolf-v2.15.0) (2026-12-24)
 
 
