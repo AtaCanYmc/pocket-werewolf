@@ -413,6 +413,8 @@ const en: TranslationTree = {
     witch_heal: '{actor} used the save potion on {target}',
     witch_kill: '{actor} poisoned {target}',
     sorceress_inspect: '{actor} checked whether {target} is the Seer',
+    votes: 'Against {target}: {voters}',
+    passes: 'Passed: {voters}',
   },
   notes: {
     title: 'My notes',

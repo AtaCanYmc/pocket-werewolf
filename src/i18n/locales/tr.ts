@@ -412,6 +412,8 @@ const tr: TranslationTree = {
     witch_heal: '{actor}: {target} için iyileştirme iksirini kullandı',
     witch_kill: '{actor}: {target} adlı oyuncuyu zehirledi',
     sorceress_inspect: '{actor}: {target} Gözcü mü diye baktı',
+    votes: '{target} için oy verenler: {voters}',
+    passes: 'Pas geçenler: {voters}',
   },
   notes: {
     title: 'Notlarım',
