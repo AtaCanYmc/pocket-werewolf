@@ -413,6 +413,8 @@ const de: TranslationTree = {
     witch_heal: '{actor}: Heiltrank für {target}',
     witch_kill: '{actor}: Gift für {target}',
     sorceress_inspect: '{actor}: Ist {target} der Seher?',
+    votes: 'Gegen {target}: {voters}',
+    passes: 'Enthalten: {voters}',
   },
   notes: {
     title: 'Meine Notizen',
