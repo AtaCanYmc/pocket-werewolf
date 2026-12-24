@@ -16,7 +16,7 @@ These are known and planned for [v2.9.0](./ROADMAP.md), so they do not need a re
 - There is no login. Each browser signs in anonymously, and a player who clears their browser data loses their place in the game.
 - When a Hunter dies, the room's data names them so they can take their last shot. In a room that hides roles at death, a technically minded player could look that up.
 - Presence is reported by each browser. A player could pretend that someone else is online, but not take over as host or see more of the game.
-- There is no rate limit on creating rooms or sending actions beyond what Supabase applies.
+- Rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
 
 Secret roles, night actions, anonymous votes and private chat reach only the players who may see them. Whoever runs the Supabase project can still read everything. Do not store anything sensitive in the same Supabase project.
 

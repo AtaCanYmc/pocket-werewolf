@@ -10,7 +10,7 @@ let roomId: string;
 beforeAll(async () => {
   t = await createTestDb();
 }, 60_000);
-beforeEach(() => t.asAdmin('DELETE FROM rooms'));
+beforeEach(() => t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits'));
 afterAll(() => t.db.close());
 
 const HOST = 0;
