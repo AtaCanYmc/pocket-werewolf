@@ -145,6 +145,7 @@ const de: TranslationTree = {
     adminPasswordError: 'Falsches Admin-Passwort! Nur autorisierte Hosts können Räume erstellen.',
   },
   table: {
+    role: 'Rolle',
     menu: 'Menü',
     myRole: 'Meine Rolle',
   },

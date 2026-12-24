@@ -47,9 +47,10 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
       <div className="woodcut-bar">
         <strong>{hasRound ? t(room.status === 'night' ? 'night.nightTag' : 'dawn.dawnTag', { round: room.round || 1 }) : room.code}</strong>
         <PhaseTimer isCompact />
-        <span className="ml-auto" />
-        {hasRound && <button type="button" onClick={() => open('role')}>{t('table.myRole')}</button>}
-        <button type="button" onClick={() => open('menu')}>{t('table.menu')}</button>
+        <span className="woodcut-bar-end">
+          {hasRound && <button type="button" onClick={() => open('role')}>{t('table.role')}</button>}
+          <button type="button" onClick={() => open('menu')}>{t('table.menu')}</button>
+        </span>
       </div>
       {connectionLost && <p role="status" className="woodcut-notice mx-5">{t('connection.lost')}</p>}
       <div className="woodcut-notices woodcut-recut">

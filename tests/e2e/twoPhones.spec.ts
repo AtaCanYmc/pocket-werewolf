@@ -55,6 +55,8 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
   await guest.page.reload();
   await expect(guest.page.getByText('Night 1', { exact: true })).toBeVisible();
 
+  // The line at the top is there before the page of the night has loaded
+  for (const { page } of [host, guest]) await expect(page.getByRole('heading', { name: 'The village sleeps' })).toBeVisible();
   await passIfAsked(host.page);
   await passIfAsked(guest.page);
   await button(host.page, 'Bring dawn').click();

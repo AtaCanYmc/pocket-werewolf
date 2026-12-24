@@ -145,6 +145,7 @@ const tr: TranslationTree = {
     adminPasswordError: 'Hatalı yönetici şifresi! Sadece yetkili yöneticiler oda açabilir.',
   },
   table: {
+    role: 'Rol',
     menu: 'Menü',
     myRole: 'Rolüm',
   },

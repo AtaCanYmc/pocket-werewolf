@@ -145,6 +145,7 @@ const fr: TranslationTree = {
     adminPasswordError: 'Mot de passe administrateur incorrect !',
   },
   table: {
+    role: 'Rôle',
     menu: 'Menu',
     myRole: 'Mon rôle',
   },

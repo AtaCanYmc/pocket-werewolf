@@ -146,6 +146,7 @@ const en: TranslationTree = {
     adminPasswordError: 'Incorrect admin password! Only authorized hosts can create rooms.',
   },
   table: {
+    role: 'Role',
     menu: 'Menu',
     myRole: 'My role',
   },
