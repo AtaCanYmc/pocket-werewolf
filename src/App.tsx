@@ -56,6 +56,7 @@ export default function App() {
   useEffect(() => followGame(room?.status), [room?.status]);
   useTabTitle(room);
 
+  const isMenu = !room && !resuming;
   const isPlaying = room && room.status !== 'lobby' && room.status !== 'ended';
 
   // Dynamic phase renderer based on active room status
@@ -114,12 +115,14 @@ export default function App() {
       <ToastContainer />
       <Narrator />
 
-      {/* Top Header Navigation */}
-      <Header
-        onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenGuide={() => setIsGuideOpen(true)}
-        onOpenShare={() => setIsShareOpen(true)}
-      />
+      {/* Top Header Navigation. The menu has these on its own page. */}
+      {!isMenu && (
+        <Header
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenGuide={() => setIsGuideOpen(true)}
+          onOpenShare={() => setIsShareOpen(true)}
+        />
+      )}
 
       {room && connectionLost && (
         <div role="status" className="sticky top-0 z-40 px-4 py-2 text-center text-xs font-medium bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border-b border-amber-500/40">
@@ -128,7 +131,7 @@ export default function App() {
       )}
 
       {/* Main Game Phase Content with Suspense Loading */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col">
+      <main className={isMenu ? 'h-[100dvh] flex flex-col' : 'flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col'}>
         <TutorialTip />
         {isPlaying && <LoverNote />}
         {isPlaying && <AwayPlayers />}

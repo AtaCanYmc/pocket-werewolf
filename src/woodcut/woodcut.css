@@ -111,3 +111,122 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--paper);
 }
+
+/* What the knife leaves standing, and what it takes away */
+.cut-ink { fill: var(--ink); }
+.cut-paper { fill: var(--paper); }
+.cut-red { fill: var(--red); }
+.cut-line, .cut-ink-line { fill: none; stroke: var(--ink); stroke-width: 4; }
+.cut-paper-line { fill: none; stroke: var(--paper); stroke-width: 4; }
+.cut-edge { stroke: var(--ink); stroke-width: 9; }
+.cut-gap { stroke: var(--paper); stroke-width: 9; }
+.cut-gap-thin { stroke: var(--paper); stroke-width: 4; }
+.cut-frame { stroke: var(--ink); stroke-width: 8; }
+.cut-none { fill: none; }
+.woodcut-role {
+  display: block;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* The title page */
+.woodcut-title-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 100%;
+}
+.woodcut-cover {
+  flex: 1 1 9rem;
+  min-height: 9rem;
+  width: 100%;
+  overflow: visible;
+}
+.woodcut-title-page > :not(.woodcut-cover) {
+  position: relative;
+  background: var(--paper);
+}
+.woodcut-me {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+.woodcut-form {
+  display: grid;
+  gap: 0.625rem;
+}
+.woodcut-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 4px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.woodcut-input::placeholder {
+  color: var(--ink);
+  font-weight: 400;
+}
+.woodcut-notice {
+  padding: 0.625rem 0.75rem;
+  border: 4px solid var(--red);
+  text-align: left;
+}
+.woodcut-heads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+}
+.woodcut-heads button {
+  display: grid;
+  place-items: center;
+  border: 4px solid transparent;
+}
+.woodcut-heads [aria-pressed='true'] {
+  border-color: var(--ink);
+}
+.woodcut-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+.woodcut-links button {
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+  .woodcut-title-page > :not(.woodcut-cover) {
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .woodcut-actions {
+    width: 100%;
+    max-width: 32.5rem;
+    margin-inline: auto;
+  }
+}
+@media (max-height: 700px) {
+  .woodcut-lead { display: none; }
+  .woodcut-body { padding-block: 0.75rem; }
+  .woodcut-title-page { gap: 0.5rem; }
+  .woodcut-cover { flex-basis: 4.5rem; min-height: 4.5rem; }
+}
+/* Beside each other on a phone held sideways */
+@media (orientation: landscape) and (max-height: 500px) {
+  .woodcut { flex-direction: row; }
+  .woodcut-body { flex: 1 1 55%; }
+  .woodcut-actions {
+    flex: 1 1 45%;
+    align-content: center;
+    overflow-y: auto;
+  }
+}

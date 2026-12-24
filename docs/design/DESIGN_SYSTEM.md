@@ -1,6 +1,6 @@
 # Design system: Woodcut
 
-The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). No screen uses it yet: the first ones follow in PX-02.
+The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). The menu uses it; the other screens follow during PX-02.
 
 ![The page by day and at night, with players to choose from](./prototypes/px01-woodcut.webp)
 
@@ -10,9 +10,15 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 | :--- | :--- |
 | `Page` | A screen: content that can scroll, and `actions` that stay at the bottom. `phase` sets day or night. |
 | `Head` | A player as everyone sees them. Hidden from screen readers, so always show the name next to it. |
+| `RoleCut` | The picture of a role, for now Seer, Werewolf, Doctor and Villager. Secret: render it only for its owner, or once the role is public. |
+| `WolfAndSun` | The title picture |
 | `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
 | `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |
 | `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. |
+
+![The menu on phones from 390 to 320 px wide](./prototypes/px02-menu.webp)
+
+![The pictures of Seer, Werewolf, Doctor and Villager](./prototypes/px02-role-pictures.webp)
 
 ## Colors
 
