@@ -297,6 +297,11 @@ const tr: TranslationTree = {
     bodyguardTitle: 'Muhafız Nöbeti',
     bodyguardTargetPrompt: '1 Kişiyi Koru',
     bodyguardSubtitle: 'Bu gece kimin önüne geçeceksin? Kurtlar o oyuncuya saldırırsa onun yerine sen ölürsün.',
+    cupidTitle: 'Aşk Oku',
+    cupidTargetPrompt: '2 Kişi Seç',
+    cupidSubtitle: 'Kimler birbirine âşık olsun? İkisi de bunu şafakta öğrenir. Biri ölürse öteki de ölür. Kendini de seçebilirsin.',
+    cupidLinkBtn: 'İkisini birbirine bağla',
+    cupidLinked: '{first} ve {second} şafakta birbirine âşık olacak.',
     witchTitle: 'Cadı İksirleri',
     witchTargetPrompt: 'Gizli Büyüler',
     witchPoison: 'Zehir İksiri (1 Kişiyi Katlet)',
@@ -331,6 +336,7 @@ const tr: TranslationTree = {
   },
   dawn: {
     hunterKillReason: 'Avcı tarafından vuruldu',
+    heartbreakReason: 'Kalp kırıklığından öldü',
     hiddenRole: 'Gizli Rol',
     dawnTag: 'ŞAFAK VAKTİ • TUR {round}',
     title: 'Güneş Yeniden Doğdu',
@@ -407,6 +413,9 @@ const tr: TranslationTree = {
     toggleChatShow: 'Köy Sohbetini Aç',
     toggleChatHide: 'Köy Sohbetini Kapat',
   },
+  lover: {
+    note: '{player} ile birbirinize âşıksınız. Biriniz ölürse öteki de ölür. Bunu Aşk Tanrısı dışında kimse bilmiyor.',
+  },
   summary: {
     title: 'Neler Oldu',
     round: '{round}. tur',
@@ -414,6 +423,7 @@ const tr: TranslationTree = {
     seer_inspect: '{actor}: {target} adlı oyuncunun zihnini okudu',
     doctor_heal: '{actor}: {target} adlı oyuncuyu korudu',
     bodyguard_guard: '{actor}: {target} adlı oyuncunun önünde nöbet tuttu',
+    cupid_link: '{actor}: {target} adlı oyuncuya aşk oku attı',
     witch_heal: '{actor}: {target} için iyileştirme iksirini kullandı',
     witch_kill: '{actor}: {target} adlı oyuncuyu zehirledi',
     sorceress_inspect: '{actor}: {target} Gözcü mü diye baktı',
@@ -581,6 +591,7 @@ const tr: TranslationTree = {
     executed: '⚖️ Köy kararını verdi: {player}{role} infaz edildi!',
     hunterHeldFire: '🏹 Avcı ateş etmedi, herkesin canını bağışladı.',
     hunterShot: '🏹 Avcının son atışı! {player}{role} vuruldu!',
+    heartbreak: '💔 {player}{role} kalp kırıklığından öldü.',
     botTookOver: '🤖 {player} ayrıldı. Yerine bir bot oynuyor.',
     mayorRevealed: '🎖️ {player} muhtar olduğunu açıkladı! Artık oyu iki sayılıyor.',
     botClaimsSeer: 'Ben Gözcü\'yüm. {player} kurtların tarafında!',
@@ -705,6 +716,11 @@ const tr: TranslationTree = {
       name: 'Medyum',
       teamName: 'İyi',
       desc: 'Ölülerin sohbette yazdıklarını okur, ama onlara cevap veremez.',
+    },
+    Cupid: {
+      name: 'Aşk Tanrısı',
+      teamName: 'İyi',
+      desc: 'İlk gece iki kişiyi birbirine âşık eder. Biri ölürse öteki de kalp kırıklığından ölür.',
     },
   }
 };

@@ -5,6 +5,7 @@ import PhaseTimer from '@/components/game/PhaseTimer';
 import { Moon, Skull, Eye, Heart, Sparkles, Check, Sun, Ban, Loader2 } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
+import CupidPanel from '@/components/game/CupidPanel';
 import TownChat from '@/components/game/TownChat';
 import { haptics } from '@/utils/haptics';
 import { NightActionType } from '@/types/game';
@@ -13,7 +14,7 @@ import { NightActionType } from '@/types/game';
  * NightPhase Component
  * 
  * Orchestrates the secret night phase. Players with active night roles (Werewolf, Seer,
- * Sorceress, Doctor, Bodyguard, Witch) perform their abilities or choose to pass/skip, while sleeping villagers
+ * Sorceress, Doctor, Bodyguard, Witch, Cupid) perform their abilities or choose to pass/skip, while sleeping villagers
  * play an interactive dream math minigame to stay engaged.
  * 
  * Features:
@@ -521,6 +522,8 @@ export default function NightPhase() {
             })()}
           </div>
         </div>
+      ) : me.role === 'Cupid' && currentRound === 1 ? (
+        <CupidPanel />
       ) : (
         // 😴 Dream Math Minigame for Sleeping Villagers & Inactive Roles
         <DreamMathMinigame />

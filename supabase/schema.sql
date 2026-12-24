@@ -39,16 +39,18 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid'
     team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
-    death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot'
+    death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot', 'heartbreak'
     death_round INT DEFAULT NULL,
     witch_used_save BOOLEAN DEFAULT FALSE,
     witch_used_kill BOOLEAN DEFAULT FALSE,
     joined_at TIMESTAMPTZ DEFAULT now(),
-    is_bot BOOLEAN NOT NULL DEFAULT FALSE
+    is_bot BOOLEAN NOT NULL DEFAULT FALSE,
+    lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL -- Whom Cupid linked them to; secret
 );
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS is_bot BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.players ADD COLUMN IF NOT EXISTS lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL;
 
 -- 3. Night Actions Table
 CREATE TABLE IF NOT EXISTS public.night_actions (
@@ -56,7 +58,7 @@ CREATE TABLE IF NOT EXISTS public.night_actions (
     room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
     round INT NOT NULL,
     actor_id UUID NOT NULL REFERENCES public.players(id) ON DELETE CASCADE,
-    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'bodyguard_guard'
+    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'bodyguard_guard', 'cupid_link'
     target_id UUID REFERENCES public.players(id) ON DELETE SET NULL,
     result JSONB DEFAULT NULL,
     created_at TIMESTAMPTZ DEFAULT now()
@@ -502,7 +504,8 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('Mayor', 'good', 'Muhtar'),
     ('Survivor', 'neutral', 'Hayatta Kalan'),
     ('ShadowWolf', 'evil', 'Gölge Kurt'),
-    ('Medium', 'good', 'Medyum')
+    ('Medium', 'good', 'Medyum'),
+    ('Cupid', 'good', 'Aşk Tanrısı')
 ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
 
 -- When each player's browser last reported in. Kept out of public.players so a
@@ -680,7 +683,9 @@ CREATE OR REPLACE FUNCTION private.night_progress(p_room_id uuid, p_round int, O
             SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_round
         ) AS done
         FROM public.players p
-        WHERE p.room_id = p_room_id AND p.is_alive AND p.role IN ('Seer', 'Doctor', 'Bodyguard', 'Sorceress')
+        WHERE p.room_id = p_room_id AND p.is_alive AND (
+            p.role IN ('Seer', 'Doctor', 'Bodyguard', 'Sorceress') OR (p.role = 'Cupid' AND p_round = 1)
+        )
         UNION ALL
         SELECT EXISTS (
             SELECT 1 FROM public.night_actions
@@ -816,8 +821,10 @@ RETURNS uuid AS $$
     JOIN public.rooms r ON r.id = p.room_id
     LEFT JOIN private.bot_knows(p_bot) k ON k.player_id = p.id
     WHERE p.room_id = p_bot.room_id AND p.is_alive AND p.id <> p_bot.id
-      AND k.is_friend IS NOT TRUE
-    ORDER BY k.is_friend IS NOT NULL DESC, random() * 2 + private.claims_about(p_bot, p) + CASE
+      AND p.id IS DISTINCT FROM p_bot.lover_id -- It would die with them
+      -- To save its lover, a bot votes even for a friend. If it passed, the vote could tie forever.
+      AND (k.is_friend IS NOT TRUE OR (p_bot.lover_id IS NOT NULL AND r.status = 'voting'))
+    ORDER BY k.is_friend IS FALSE DESC, k.is_friend IS TRUE, random() * 2 + private.claims_about(p_bot, p) + CASE
         -- Stands by what it said today
         WHEN EXISTS (
             SELECT 1 FROM public.game_logs l
@@ -852,6 +859,7 @@ RETURNS void AS $$
 DECLARE
     bot public.players;
     prey uuid;
+    pair uuid[];
     people_hunt constant boolean := EXISTS (
         SELECT 1 FROM public.players p WHERE p.room_id = p_room.id AND NOT p.is_bot AND private.can_hunt(p)
     );
@@ -879,6 +887,11 @@ BEGIN
                       )
                     ORDER BY random() LIMIT 1
                 ));
+        ELSIF bot.role = 'Cupid' AND p_room.round = 1 THEN
+            SELECT array_agg(id) INTO pair FROM (
+                SELECT id FROM public.players WHERE room_id = p_room.id AND is_alive ORDER BY random() LIMIT 2
+            ) AS chosen;
+            PERFORM private.choose_lovers(bot, pair[1], pair[2]);
         ELSIF bot.role IN ('Doctor', 'Bodyguard') THEN
             PERFORM private.take_night_action(bot,
                 CASE bot.role WHEN 'Doctor' THEN 'doctor_heal' ELSE 'bodyguard_guard' END, (
@@ -1101,12 +1114,39 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- Whoever loses the one Cupid linked them to dies too. Returns those players.
+CREATE OR REPLACE FUNCTION private.break_hearts(p_room_id uuid, p_dead uuid[], p_next text)
+RETURNS uuid[] AS $$
+DECLARE
+    lover public.players;
+    role_suffix text;
+    broken uuid[] := '{}';
+BEGIN
+    FOR lover IN
+        SELECT * FROM public.players
+        WHERE room_id = p_room_id AND is_alive AND lover_id = ANY(p_dead)
+        ORDER BY joined_at, id
+    LOOP
+        role_suffix := private.kill_player(lover.id, 'heartbreak');
+        PERFORM private.add_log(p_room_id, (SELECT round FROM public.rooms WHERE id = p_room_id),
+            format('💔 %s%s died of a broken heart.', lover.name, role_suffix),
+            CASE WHEN p_next = 'dawn' THEN 'night_result' ELSE 'lynch' END,
+            jsonb_build_object('key', 'heartbreak',
+                'player', lover.name, 'role', (SELECT role FROM public.players WHERE id = lover.id AND is_revealed)));
+        broken := broken || lover.id;
+    END LOOP;
+    RETURN broken;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
 -- Gives a Hunter among the newly dead a last shot, or continues the game.
 CREATE OR REPLACE FUNCTION private.after_deaths(p_room_id uuid, p_dead uuid[], p_next text)
 RETURNS void AS $$
 DECLARE
     hunter public.players;
 BEGIN
+    p_dead := p_dead || private.break_hearts(p_room_id, p_dead, p_next);
+
     SELECT * INTO hunter FROM public.players
     WHERE room_id = p_room_id AND id = ANY(p_dead) AND role = 'Hunter'
     ORDER BY joined_at
@@ -1182,7 +1222,11 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 DROP TRIGGER IF EXISTS start_phase_timer ON public.rooms;
 CREATE TRIGGER start_phase_timer BEFORE UPDATE ON public.rooms
-    FOR EACH ROW WHEN (OLD.status IS DISTINCT FROM NEW.status)
+    FOR EACH ROW WHEN (
+        OLD.status IS DISTINCT FROM NEW.status
+        -- A shot can break the heart of another Hunter, who then gets the full time
+        OR (NEW.status = 'hunter_shot' AND OLD.settings->'pendingHunter' IS DISTINCT FROM NEW.settings->'pendingHunter')
+    )
     EXECUTE FUNCTION private.start_phase_timer();
 
 -- ------------------------------------------------------------------------------
@@ -1411,7 +1455,7 @@ BEGIN
     UPDATE public.players p
     SET role = r.id, team = r.team, is_alive = true, is_revealed = false,
         death_reason = NULL, death_round = NULL,
-        witch_used_save = false, witch_used_kill = false
+        witch_used_save = false, witch_used_kill = false, lover_id = NULL
     FROM (
         SELECT id, row_number() OVER (ORDER BY id) AS seat
         FROM public.players WHERE room_id = p_room_id
@@ -1584,6 +1628,42 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
+-- Records whom Cupid links in the first night; two NULLs are a pass. They become lovers
+-- when the night ends. People and bots both go through here.
+CREATE OR REPLACE FUNCTION private.choose_lovers(p_cupid public.players, p_first_id uuid, p_second_id uuid)
+RETURNS void AS $$
+DECLARE
+    room public.rooms;
+    chosen constant uuid[] := array_remove(ARRAY[p_first_id, p_second_id], NULL);
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_cupid.room_id;
+    IF room.status <> 'night' THEN
+        RAISE EXCEPTION 'It is not night.';
+    END IF;
+    IF NOT p_cupid.is_alive OR p_cupid.role IS DISTINCT FROM 'Cupid' OR room.round <> 1 THEN
+        RAISE EXCEPTION 'You cannot do this tonight.';
+    END IF;
+    IF cardinality(chosen) > 0 AND (
+        SELECT count(*) FROM public.players
+        WHERE room_id = p_cupid.room_id AND is_alive AND id = ANY(chosen)
+    ) <> 2 THEN
+        RAISE EXCEPTION 'You cannot choose this player.';
+    END IF;
+
+    DELETE FROM public.night_actions WHERE actor_id = p_cupid.id AND round = room.round;
+    INSERT INTO public.night_actions (room_id, round, actor_id, action_type, target_id, result)
+    SELECT room.id, room.round, p_cupid.id, 'cupid_link', target, CASE WHEN target IS NULL THEN '{"isPass": true}'::jsonb END
+    FROM unnest(CASE WHEN cardinality(chosen) = 0 THEN ARRAY[NULL::uuid] ELSE chosen END) AS target;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION public.link_lovers(p_room_id uuid, p_first_id uuid, p_second_id uuid)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.choose_lovers(private.lock_room_as_member(p_room_id), p_first_id, p_second_id);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
 -- Applies this night's actions. Whoever has not acted passes.
 CREATE OR REPLACE FUNCTION private.apply_night(p_room public.rooms)
 RETURNS void AS $$
@@ -1593,8 +1673,26 @@ DECLARE
     poison_target uuid;
     dead uuid[] := '{}';
     victim record;
+    couple record;
 BEGIN
     PERFORM private.play_bot_witches(p_room);
+
+    -- Before anyone dies, as love can already kill tonight. With several Cupids, nobody
+    -- is linked twice.
+    FOR couple IN
+        SELECT array_agg(target_id) AS ids FROM public.night_actions
+        WHERE room_id = p_room.id AND round = p_room.round
+          AND action_type = 'cupid_link' AND target_id IS NOT NULL
+        GROUP BY actor_id
+        ORDER BY min(created_at), actor_id
+    LOOP
+        UPDATE public.players
+        SET lover_id = CASE WHEN id = couple.ids[1] THEN couple.ids[2] ELSE couple.ids[1] END
+        WHERE id = ANY(couple.ids) AND NOT EXISTS (
+            SELECT 1 FROM public.players WHERE id = ANY(couple.ids) AND lover_id IS NOT NULL
+        );
+    END LOOP;
+
     wolf_target := private.pack_target(p_room.id, p_room.round);
 
     SELECT target_id INTO poison_target FROM public.night_actions
@@ -1657,8 +1755,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
--- Ends the night once the pack, the Seer, the Doctor, the Bodyguard and the Sorceress
--- are done.
+-- Ends the night once the pack, the Seer, the Doctor, the Bodyguard, the Sorceress
+-- and, in the first night, Cupid are done.
 -- The Witch may act but is not waited for.
 CREATE OR REPLACE FUNCTION public.resolve_night(p_room_id uuid)
 RETURNS void AS $$
@@ -1846,7 +1944,8 @@ BEGIN
                 'player', target.name, 'role', (SELECT role FROM public.players WHERE id = target.id AND is_revealed)));
     END IF;
 
-    PERFORM private.continue_game(p_room.id, return_to);
+    -- A lover of the target dies too, and may be another Hunter
+    PERFORM private.after_deaths(p_room.id, private.break_hearts(p_room.id, ARRAY[target.id], return_to), return_to);
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -1935,7 +2034,7 @@ BEGIN
     UPDATE public.players
     SET role = NULL, team = NULL, is_alive = true, is_revealed = false, is_ready = is_bot,
         death_reason = NULL, death_round = NULL,
-        witch_used_save = false, witch_used_kill = false
+        witch_used_save = false, witch_used_kill = false, lover_id = NULL
     WHERE room_id = p_room_id;
 
     DELETE FROM public.night_actions WHERE room_id = p_room_id;
@@ -2029,6 +2128,8 @@ BEGIN
                 THEN '{}'::jsonb ELSE '{"role": null, "team": null}'::jsonb END
                 || CASE WHEN p.id = caller.id
                 THEN '{}'::jsonb ELSE '{"witch_used_save": null, "witch_used_kill": null}'::jsonb END
+                || CASE WHEN p.id = caller.id OR room.status = 'ended'
+                THEN '{}'::jsonb ELSE '{"lover_id": null}'::jsonb END
                 || jsonb_build_object('is_away', private.is_away(p))
                 ORDER BY p.joined_at, p.id
             )
@@ -2113,6 +2214,7 @@ BEGIN
         'start_game(uuid)',
         'advance_phase(uuid, text)',
         'submit_night_action(uuid, text, uuid)',
+        'link_lovers(uuid, uuid, uuid)',
         'resolve_night(uuid)',
         'reveal_mayor(uuid)',
         'submit_vote(uuid, uuid, boolean)',

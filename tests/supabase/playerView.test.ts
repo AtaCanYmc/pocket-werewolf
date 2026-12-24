@@ -56,6 +56,24 @@ const kill = (seat: number, revealed: boolean) =>
   t.asAdmin(`UPDATE players SET is_alive = false, is_revealed = ${revealed} WHERE id = '${ids[seat]}'`);
 
 describe('get_player_view: roles', () => {
+  it('tells only the lovers about their love, and everyone once the game is over', async () => {
+    await startNight(['Cupid', 'Werewolf', 'Villager', 'Villager', 'Villager']);
+    await as(0, 'link_lovers', ids[2], ids[3]);
+    await as(1, 'submit_night_action', 'werewolf_kill', null);
+    await as(0, 'resolve_night');
+    const loves = async (seat: number) => {
+      const { players } = await view(seat);
+      return ids.map(id => players.find(p => p.id === id)!.lover_id);
+    };
+    expect(await loves(2)).toEqual([null, null, ids[3], null, null]);
+    expect(await loves(3)).toEqual([null, null, null, ids[2], null]);
+    for (const seat of [0, 1, 4]) expect(await loves(seat)).toEqual([null, null, null, null, null]);
+    expect((await view(0)).night_actions.map(a => a.target_id).sort()).toEqual([ids[2], ids[3]].sort());
+    expect((await view(2)).night_actions).toEqual([]);
+    await t.asAdmin(`UPDATE rooms SET status = 'ended'`);
+    expect(await loves(4)).toEqual([null, null, ids[3], ids[2], null]);
+  });
+
   it('shows a villager only their own role', async () => {
     await startNight(['Villager', 'Werewolf', 'Seer', 'Witch']);
     await t.asAdmin(`UPDATE players SET witch_used_kill = true WHERE id = '${ids[3]}'`);

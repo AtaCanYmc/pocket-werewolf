@@ -297,6 +297,11 @@ const fr: TranslationTree = {
     bodyguardTitle: 'Garde rapprochée',
     bodyguardTargetPrompt: 'Garder 1 joueur',
     bodyguardSubtitle: 'Devant qui vous placerez-vous cette nuit ? Si les loups attaquent ce joueur, vous mourrez à sa place.',
+    cupidTitle: 'La flèche de Cupidon',
+    cupidTargetPrompt: 'Choisir 2 joueurs',
+    cupidSubtitle: 'Qui tombera amoureux ? Les deux l\'apprendront à l\'aube. Si l\'un meurt, l\'autre meurt aussi. Vous pouvez vous choisir.',
+    cupidLinkBtn: 'Unir les deux',
+    cupidLinked: '{first} et {second} tomberont amoureux à l\'aube.',
     witchTitle: 'Potions de la Sorcière',
     witchTargetPrompt: 'Sortilèges secrets',
     witchPoison: 'Potion de Poison (Éliminer 1 joueur)',
@@ -331,6 +336,7 @@ const fr: TranslationTree = {
   },
   dawn: {
     hunterKillReason: 'Abattu par le Chasseur',
+    heartbreakReason: 'Mort de chagrin',
     hiddenRole: 'Rôle caché',
     dawnTag: 'L’AUBE • TOUR {round}',
     title: 'Le Soleil se Lève à Nouveau',
@@ -407,6 +413,9 @@ const fr: TranslationTree = {
     toggleChatShow: 'Afficher le Chat du Village',
     toggleChatHide: 'Masquer le Chat',
   },
+  lover: {
+    note: 'Vous et {player} êtes amoureux. Si l\'un de vous meurt, l\'autre meurt aussi. Personne d\'autre ne le sait, sauf Cupidon.',
+  },
   summary: {
     title: 'Ce qui s\'est passé',
     round: 'Tour {round}',
@@ -414,6 +423,7 @@ const fr: TranslationTree = {
     seer_inspect: '{actor} a sondé l\'esprit de {target}',
     doctor_heal: '{actor} a protégé {target}',
     bodyguard_guard: '{actor} a monté la garde devant {target}',
+    cupid_link: '{actor} a décoché une flèche d\'amour sur {target}',
     witch_heal: '{actor} a utilisé la potion de soin sur {target}',
     witch_kill: '{actor} a empoisonné {target}',
     sorceress_inspect: '{actor} a vérifié si {target} est la Voyante',
@@ -581,6 +591,7 @@ const fr: TranslationTree = {
     executed: '⚖️ Le village a tranché : {player}{role} a été exécuté !',
     hunterHeldFire: '🏹 Le Chasseur n\'a pas tiré et a épargné tout le monde.',
     hunterShot: '🏹 Le dernier tir du Chasseur ! {player}{role} a été abattu !',
+    heartbreak: '💔 {player}{role} est mort de chagrin.',
     botTookOver: '🤖 {player} n’est plus là. Un bot joue à sa place.',
     mayorRevealed: '🎖️ {player} est le Maire ! Son vote compte double désormais.',
     botClaimsSeer: 'Je suis la Voyante. {player} est du côté des loups !',
@@ -705,6 +716,11 @@ const fr: TranslationTree = {
       name: 'Médium',
       teamName: 'Bien',
       desc: 'Lit ce que les morts écrivent dans le chat, mais ne peut pas leur répondre.',
+    },
+    Cupid: {
+      name: 'Cupidon',
+      teamName: 'Bien',
+      desc: 'Unit deux joueurs la première nuit. Si l\'un meurt, l\'autre meurt de chagrin.',
     },
   }
 };

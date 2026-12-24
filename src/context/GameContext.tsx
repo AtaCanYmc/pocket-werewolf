@@ -75,6 +75,8 @@ interface GameContextValue {
   advanceToDay: () => Promise<void>;
   advanceToVoting: () => Promise<void>;
   submitVote: (targetId: string | null, isRetract?: boolean) => Promise<void>;
+  /** Cupid's choice; two nulls are a pass */
+  linkLovers: (firstId: string | null, secondId: string | null) => Promise<void>;
   revealMayor: () => Promise<void>;
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
@@ -237,6 +239,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     advanceToDay: handleAdvanceToDay,
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
+    linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
@@ -294,6 +297,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     advanceToDay: handleAdvanceToDay,
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
+    linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,

@@ -856,3 +856,127 @@ describe('the Shadow Wolf', () => {
     await act(3, 'werewolf_kill', 5);
   });
 });
+
+describe('Cupid', () => {
+  const link = async (seat: number, first: number | null, second: number | null) =>
+    as(seat, 'link_lovers', first === null ? null : await idOf(first), second === null ? null : await idOf(second));
+  const endNight = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+  /** Seat 0 is Cupid and seat 1 the Werewolf; seats 2 and 3 fall in love. */
+  const start = async (roles: RoleId[] = ['Cupid', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager'], settings: object = {}) => {
+    await startNight(roles, { ...LIMITS, ...settings });
+    await link(0, 2, 3);
+  };
+
+  it('links two players at dawn, and both die when the pack kills one', async () => {
+    await start();
+    expect((await getPlayer(2)).lover_id).toBeNull();
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+    expect(await getPlayer(2)).toMatchObject({ death_reason: 'night_kill', lover_id: await idOf(3) });
+    expect(await getPlayer(3)).toMatchObject({ is_alive: false, death_reason: 'heartbreak', death_round: 1, lover_id: await idOf(2) });
+    expect(await getEvents()).toContainEqual({ key: 'heartbreak', player: 'P3', role: 'Villager' });
+  });
+
+  it('leaves the pair alone when someone else dies', async () => {
+    await start();
+    await act(1, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true, lover_id: await idOf(3) });
+    expect(await getPlayer(3)).toMatchObject({ is_alive: true, lover_id: await idOf(2) });
+  });
+
+  it('also breaks hearts after an execution', async () => {
+    await start();
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const seat of [0, 1, 4, 5, 6]) await vote(seat, 2);
+    await vote(2, null);
+    await vote(3, null);
+    await as(HOST, 'resolve_voting');
+    expect(await getPlayer(2)).toMatchObject({ death_reason: 'lynched' });
+    expect(await getPlayer(3)).toMatchObject({ death_reason: 'heartbreak' });
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+  });
+
+  it('lets a Hunter who dies of a broken heart shoot', async () => {
+    await start(['Cupid', 'Werewolf', 'Villager', 'Hunter', 'Villager', 'Villager', 'Villager']);
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'hunter_shot' });
+    await as(3, 'resolve_hunter_shot', await idOf(1));
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+  });
+
+  it('gives a second Hunter their own shot and the full time when the first hits their lover', async () => {
+    await start(['Cupid', 'Werewolf', 'Villager', 'Hunter', 'Hunter', 'Villager', 'Villager', 'Villager']);
+    await act(1, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    await runOutTheClock();
+    await as(4, 'resolve_hunter_shot', await idOf(2));
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'hunter_shot', settings: { pendingHunter: { hunterId: await idOf(3) } } });
+    expect(new Date(room.phase_end_time!).getTime()).toBeGreaterThan(Date.now() + 20_000);
+    await as(3, 'resolve_hunter_shot', null);
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+    expect((await getRoom()).settings.pendingHunter).toBeUndefined();
+  });
+
+  it('can end the game when the wolf loves a villager', async () => {
+    await startNight(['Cupid', 'Werewolf', 'Villager', 'Villager', 'Villager'], LIMITS);
+    await link(0, 1, 2);
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+  });
+
+  it('may choose again, pass, or include themselves', async () => {
+    await start();
+    await link(0, 0, 4);
+    expect(await t.select('SELECT target_id FROM night_actions WHERE room_id = $1', [roomId])).toHaveLength(2);
+    await link(0, null, null);
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    expect(await t.select('SELECT 1 FROM players WHERE room_id = $1 AND lover_id IS NOT NULL', [roomId])).toEqual([]);
+  });
+
+  it('refuses anyone else, half a pair, the same player twice and later nights', async () => {
+    await startNight(['Cupid', 'Werewolf', 'Villager', 'Villager', 'Villager'], LIMITS);
+    await expect(link(1, 2, 3)).rejects.toThrow('You cannot do this tonight.');
+    await expect(link(0, 2, null)).rejects.toThrow('You cannot choose this player.');
+    await expect(link(0, 2, 2)).rejects.toThrow('You cannot choose this player.');
+    await act(1, 'werewolf_kill', null);
+    await expect(as(HOST, 'resolve_night')).rejects.toThrow('Some players have not finished');
+    await endNight();
+    await openVoting();
+    await runOutTheClock();
+    await as(HOST, 'expire_phase');
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+    await expect(link(0, 2, 3)).rejects.toThrow('You cannot do this tonight.');
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night'); // No longer waits for Cupid
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+  });
+
+  it('links nobody twice when there are two Cupids', async () => {
+    await startNight(['Cupid', 'Werewolf', 'Cupid', 'Villager', 'Villager', 'Villager'], LIMITS);
+    await link(0, 3, 4);
+    // The test database's clock can give both choices the same time
+    await t.asAdmin(`UPDATE night_actions SET created_at = created_at - interval '1 second'`);
+    await link(2, 4, 5);
+    await endNight();
+    expect((await getPlayer(3)).lover_id).toBe(await idOf(4));
+    expect((await getPlayer(4)).lover_id).toBe(await idOf(3));
+    expect((await getPlayer(5)).lover_id).toBeNull();
+  });
+
+  it('forgets the pair in the next game', async () => {
+    await start(['Cupid', 'Werewolf', 'Villager', 'Villager']);
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'ended' });
+    await as(HOST, 'start_game');
+    expect(await t.select('SELECT 1 FROM players WHERE room_id = $1 AND lover_id IS NOT NULL', [roomId])).toEqual([]);
+  });
+});

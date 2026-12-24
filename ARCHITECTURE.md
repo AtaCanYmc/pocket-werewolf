@@ -80,13 +80,14 @@ A living Survivor shares the win in steps 3 to 5. `rooms.winner` names only the 
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`, `Cupid`).
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
-   - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`. `death_round (INT)` holds the round.
+   - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, `heartbreak`, or `null`. `death_round (INT)` holds the round.
    - `witch_used_save (BOOLEAN)`, `witch_used_kill (BOOLEAN)`: One-time Witch potion flags.
+   - `lover_id (UUID)`: Whom Cupid linked the player to. `get_player_view()` shows it only to the two lovers until the game ends. `private.break_hearts()` applies the shared fate after every death.
 3. `public.night_actions`:
-   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`).
+   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`, `cupid_link`). Cupid has one row per lover.
 4. `public.votes`:
    - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote. `private.vote_weight()` says how much a ballot counts: two for a Mayor who has come forward, otherwise one. `src/utils/votes.ts` does the same for the tally on screen.
 5. `public.game_logs`:
@@ -110,6 +111,7 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `start_game` | The host, in the lobby or as a rematch after a finished game |
 | `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
 | `submit_night_action` | Living players whose role has that action, at night |
+| `link_lovers` | A living Cupid, in the first night |
 | `reveal_mayor` | A living Mayor, during the day |
 | `submit_vote` | Living players, during voting |
 | `resolve_hunter_shot` | The dead Hunter; the host may only hold fire |

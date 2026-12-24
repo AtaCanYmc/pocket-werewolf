@@ -297,6 +297,11 @@ const de: TranslationTree = {
     bodyguardTitle: 'Leibwache',
     bodyguardTargetPrompt: '1 Spieler bewachen',
     bodyguardSubtitle: 'Vor wen stellst du dich heute Nacht? Greifen die Wölfe diese Person an, stirbst du an ihrer Stelle.',
+    cupidTitle: 'Amors Pfeil',
+    cupidTargetPrompt: '2 Spieler wählen',
+    cupidSubtitle: 'Wer verliebt sich? Beide erfahren es im Morgengrauen. Stirbt einer, stirbt auch der andere. Du darfst dich selbst wählen.',
+    cupidLinkBtn: 'Beide verbinden',
+    cupidLinked: '{first} und {second} verlieben sich im Morgengrauen.',
     witchTitle: 'Hexentränke',
     witchTargetPrompt: 'Geheime Zauber',
     witchPoison: 'Gifttrank (1 Spieler eliminieren)',
@@ -331,6 +336,7 @@ const de: TranslationTree = {
   },
   dawn: {
     hunterKillReason: 'Vom Jäger erschossen',
+    heartbreakReason: 'An gebrochenem Herzen gestorben',
     hiddenRole: 'Versteckte Rolle',
     dawnTag: 'TAGESANBRUCH • RUNDE {round}',
     title: 'Die Sonne geht wieder auf',
@@ -407,6 +413,9 @@ const de: TranslationTree = {
     toggleChatShow: 'Dorfplatz-Chat anzeigen',
     toggleChatHide: 'Chat ausblenden',
   },
+  lover: {
+    note: 'Du und {player} seid verliebt. Stirbt einer von euch, stirbt auch der andere. Außer Amor weiß es niemand.',
+  },
   summary: {
     title: 'Was geschah',
     round: 'Runde {round}',
@@ -414,6 +423,7 @@ const de: TranslationTree = {
     seer_inspect: '{actor}: Blick in die Gedanken von {target}',
     doctor_heal: '{actor}: Schutz für {target}',
     bodyguard_guard: '{actor}: Leibwache für {target}',
+    cupid_link: '{actor}: Liebespfeil auf {target}',
     witch_heal: '{actor}: Heiltrank für {target}',
     witch_kill: '{actor}: Gift für {target}',
     sorceress_inspect: '{actor}: Ist {target} der Seher?',
@@ -581,6 +591,7 @@ const de: TranslationTree = {
     executed: '⚖️ Das Dorf hat entschieden: {player}{role} wurde hingerichtet!',
     hunterHeldFire: '🏹 Der Jäger hat nicht geschossen und alle verschont.',
     hunterShot: '🏹 Der letzte Schuss des Jägers! {player}{role} wurde getroffen!',
+    heartbreak: '💔 {player}{role} ist an gebrochenem Herzen gestorben.',
     botTookOver: '🤖 {player} ist weg. Ein Bot spielt an dieser Stelle weiter.',
     mayorRevealed: '🎖️ {player} ist der Bürgermeister! Ab jetzt zählt die Stimme doppelt.',
     botClaimsSeer: 'Ich bin die Seherin. {player} ist auf der Seite der Wölfe!',
@@ -705,6 +716,11 @@ const de: TranslationTree = {
       name: 'Medium',
       teamName: 'Gut',
       desc: 'Liest, was die Toten im Chat schreiben, kann ihnen aber nicht antworten.',
+    },
+    Cupid: {
+      name: 'Amor',
+      teamName: 'Gut',
+      desc: 'Verbindet in der ersten Nacht zwei Spieler. Stirbt einer, stirbt der andere an gebrochenem Herzen.',
     },
   }
 };

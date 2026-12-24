@@ -15,7 +15,7 @@ export default function DawnPhase() {
 
   // Find night casualties for this round
   const deadTonight = players.filter(
-    p => !p.is_alive && p.death_round === currentRound && (p.death_reason === 'night_kill' || p.death_reason === 'witch_poison' || p.death_reason === 'hunter_shot')
+    p => !p.is_alive && p.death_round === currentRound && (p.death_reason === 'night_kill' || p.death_reason === 'witch_poison' || p.death_reason === 'hunter_shot' || p.death_reason === 'heartbreak')
   );
 
   const handleAdvanceToDayWithHaptics = () => {
@@ -74,6 +74,8 @@ export default function DawnPhase() {
                         ? t('dawn.witchKillReason')
                         : p.death_reason === 'hunter_shot'
                         ? t('dawn.hunterKillReason')
+                        : p.death_reason === 'heartbreak'
+                        ? t('dawn.heartbreakReason')
                         : t('dawn.wolfKillReason')}
                     </span>
                     <span className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 block truncate">
