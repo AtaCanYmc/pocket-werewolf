@@ -32,6 +32,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Private rooms.** Set a room password, and only friends who know it can join. Anyone the host removes from the lobby stays out until the host lets them back in.
 - **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous.
 - **Rematch and match summary.** After a game, see what everyone did each night, then deal the same deck again with one tap.
+- **A result card to share.** The winner, all roles and the best moment of the game as one picture, ready for your group chat.
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.
 - **Four languages.** English, Turkish, French and German.
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.

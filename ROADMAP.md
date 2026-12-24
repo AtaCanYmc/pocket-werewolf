@@ -176,7 +176,8 @@ Enable solo play and fill under-populated lobbies without requiring paid LLM API
 Decouple permanent match records from ephemeral rooms and add retention features after security hardening is complete.
 
 - [ ] **Match Persistence**: Separate `matches` records from `rooms` so `resetToLobby()` preserves historical game data
-- [ ] **Post-Game Match Analysis**: Timeline of key night/day turns, survival stats, MVP highlight, and shareable result cards
+- [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, after v2.16.0)
+- [ ] **Post-Game Match Analysis**: Survival stats and an MVP. The timeline of nights and votes is in the match summary
 - [ ] **Match Replay**: Step-by-step playback driven by the deterministic event log
 - [ ] **Player Profiles and Progression**: Personal statistics, achievements, role mastery, profile levels, and seasonal stats
 - [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications

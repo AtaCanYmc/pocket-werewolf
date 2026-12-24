@@ -6,6 +6,7 @@ import { Trophy, RotateCcw, Skull, Shield, Drama, Loader2, DoorOpen } from 'luci
 import { ROLES } from '@/config/roles';
 import { haptics } from '@/utils/haptics';
 import MatchSummary from '@/components/game/MatchSummary';
+import ShareResult from '@/components/game/ShareResult';
 import { outcomeKey } from '@/utils/gameEvents';
 
 export default function GameOverPhase() {
@@ -19,6 +20,8 @@ export default function GameOverPhase() {
     jester: { image: ROLES.Jester.image, title: 'jesterWon', tone: 'bg-amber-50 dark:bg-amber-950/20 border-amber-500/40' },
     draw: { image: null, title: 'nobodyWon', tone: 'bg-surface border-surface-border' }
   }[room?.winner ?? 'draw'];
+  const title = t(`gameOver.${result.title}`);
+  const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: jester?.name ?? '' });
   // The same deck fits only while nobody has left
   const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;
 
@@ -60,11 +63,11 @@ export default function GameOverPhase() {
         </span>
 
         <h2 className="font-gothic text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
-          {t(`gameOver.${result.title}`)}
+          {title}
         </h2>
 
         <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          {t(`gameOver.${outcomeKey(room)}`, { name: jester?.name ?? '' })}
+          {subtitle}
         </p>
       </div>
 
@@ -141,6 +144,8 @@ export default function GameOverPhase() {
       </div>
 
       <MatchSummary />
+
+      <ShareResult image={result.image} title={title} subtitle={subtitle} />
 
       {/* Host: rematch or back to the lobby */}
       {isHost ? (
