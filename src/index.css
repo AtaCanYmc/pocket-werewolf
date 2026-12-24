@@ -12,6 +12,7 @@
     --sar: env(safe-area-inset-right, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px);
+    --page-height: calc(100dvh - var(--sat) - var(--sab));
 
     /* For parts without a woodcut style of their own */
     --bg-color: #0f1a1b;
@@ -33,8 +34,7 @@
     @apply bg-background antialiased font-sans min-h-screen;
     color: var(--text-main);
     overflow-x: clip;
-    padding-top: var(--sat);
-    padding-bottom: var(--sab);
+    /* The pages leave room for the notch and the home bar themselves */
     padding-left: var(--sal);
     padding-right: var(--sar);
   }

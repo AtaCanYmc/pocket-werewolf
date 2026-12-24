@@ -42,8 +42,13 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
 
   return (
     <PageFrame phase={pagePhase(room)}>
-      {/* The light changes in one hard cut */}
-      <div key={room.status} className="woodcut-cut" aria-hidden="true" />
+      {/* The light changes in one hard cut. Safari can leave the last stroke on the page unless it is hidden. */}
+      <div
+        key={room.status}
+        className="woodcut-cut"
+        aria-hidden="true"
+        onAnimationEnd={event => { event.currentTarget.hidden = true; }}
+      />
       <h1 className="sr-only">{t('app.title')}</h1>
       <div className="woodcut-bar">
         <strong>{hasRound ? t(room.status === 'night' ? 'night.nightTag' : 'dawn.dawnTag', { round: room.round || 1 }) : room.code}</strong>

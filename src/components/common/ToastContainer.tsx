@@ -26,7 +26,7 @@ export default function ToastContainer() {
       ref={ref}
       aria-live="polite"
       aria-atomic="true"
-      className="fixed inset-auto top-4 right-4 left-4 sm:left-auto w-auto sm:w-96 z-[9999] m-0 p-0 border-0 bg-transparent text-inherit overflow-visible flex flex-col gap-2.5 pointer-events-none"
+      className="fixed inset-auto top-[max(1rem,var(--sat))] right-4 left-4 sm:left-auto w-auto sm:w-96 z-[9999] m-0 p-0 border-0 bg-transparent text-inherit overflow-visible flex flex-col gap-2.5 pointer-events-none"
     >
       {toasts.map(toast => (
         <div

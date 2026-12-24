@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
@@ -53,6 +53,15 @@ export default function App() {
   useEffect(() => followGame(room?.status), [room?.status]);
   useTabTitle(room);
 
+  // The browser paints its own bars in the color around the page
+  const phase = pagePhase(room);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const paper = getComputedStyle(pageRef.current!).getPropertyValue('--paper').trim();
+    document.body.style.backgroundColor = paper;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper);
+  }, [phase]);
+
   const isMenu = !room && !resuming;
 
   // Dynamic phase renderer based on active room status
@@ -106,7 +115,7 @@ export default function App() {
   };
 
   return (
-    <div className="woodcut-root min-h-[100dvh] flex flex-col justify-between" data-phase={pagePhase(room)}>
+    <div ref={pageRef} className="woodcut-root min-h-[100dvh] flex flex-col justify-between" data-phase={phase}>
       {/* Global Toast Notifications */}
       <ToastContainer />
       <Narrator />
@@ -127,7 +136,7 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      {isMenu && <footer className="w-full px-5 py-3 text-base">
+      {isMenu && <footer className="w-full px-5 pt-3 pb-[max(0.75rem,var(--sab))] text-base">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
           <p className="text-center">{t('app.footer')}</p>
           <nav className="flex flex-wrap justify-center gap-x-5">
