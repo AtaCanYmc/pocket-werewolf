@@ -229,6 +229,8 @@ BEGIN
     )
     SELECT count(*) INTO deleted_count FROM deleted_logs;
     
+    DELETE FROM private.rate_limits WHERE window_start < now() - INTERVAL '24 hours';
+
     -- Also trigger stale rooms purge
     PERFORM public.cleanup_stale_rooms();
     
@@ -344,6 +346,7 @@ BEGIN
     IF NOT public.verify_admin_password(p_admin_password) THEN
         RAISE EXCEPTION 'Incorrect admin password. Room creation is restricted.';
     END IF;
+    PERFORM private.limit_rate('create_room', 10, INTERVAL '10 minutes');
 
     -- Retry when the generated code is already taken.
     FOR attempt IN 1..10 LOOP
@@ -466,9 +469,38 @@ CREATE TABLE IF NOT EXISTS private.player_heartbeats (
     seen_at TIMESTAMPTZ NOT NULL
 );
 
+-- How often each user did something lately. See private.limit_rate().
+CREATE TABLE IF NOT EXISTS private.rate_limits (
+    user_id UUID NOT NULL,
+    action TEXT NOT NULL,
+    window_start TIMESTAMPTZ NOT NULL,
+    uses INT NOT NULL,
+    PRIMARY KEY (user_id, action)
+);
+
 -- ------------------------------------------------------------------------------
 -- Helpers
 -- ------------------------------------------------------------------------------
+
+-- Refuses the caller's request when they already made p_max of them within the
+-- window. Requests that fail are rolled back, so they do not count.
+CREATE OR REPLACE FUNCTION private.limit_rate(p_action text, p_max int, p_window interval)
+RETURNS void AS $$
+DECLARE
+    total int;
+BEGIN
+    INSERT INTO private.rate_limits AS r (user_id, action, window_start, uses)
+    VALUES (auth.uid(), p_action, clock_timestamp(), 1)
+    ON CONFLICT (user_id, action) DO UPDATE SET
+        uses = CASE WHEN r.window_start > clock_timestamp() - p_window THEN r.uses + 1 ELSE 1 END,
+        window_start = CASE WHEN r.window_start > clock_timestamp() - p_window THEN r.window_start ELSE clock_timestamp() END
+    RETURNING uses INTO total;
+
+    IF total > p_max THEN
+        RAISE EXCEPTION 'You are doing this too often. Wait a moment and try again.';
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- Locks the room and returns the caller's player row in it. The update takes the
 -- lock and is also the Realtime event that tells the room something changed.
@@ -487,6 +519,7 @@ BEGIN
     IF caller.id IS NULL THEN
         RAISE EXCEPTION 'You are not in this room.';
     END IF;
+    PERFORM private.limit_rate('room_action', 60, INTERVAL '10 seconds');
     RETURN caller;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
@@ -1312,6 +1345,7 @@ BEGIN
         END IF;
         channel := 'Werewolf';
     END IF;
+    PERFORM private.limit_rate('chat', 10, INTERVAL '10 seconds');
 
     INSERT INTO public.game_logs (room_id, round, message, type, sender_id, sender_name, sender_avatar, target_role)
     VALUES (p_room_id, room.round, clean_message, 'chat', caller.id, caller.name, left(caller.avatar, 10), channel);

@@ -86,7 +86,7 @@ All of these identify the caller with `auth.uid()`. The ones that change a game 
 - [x] `SEC-008`: Enforce server-side authorization and phase/alive checks for night actions
 - [x] `SEC-009`: Enforce server-side authorization and duplicate/dead-voter checks for voting
 - [x] `SEC-010`: Enforce backend host authorization for phase control and room management
-- [ ] `SEC-011`: Add rate limiting and abuse protection on room creation and actions
+- [x] `SEC-011`: Limit how often one user may create rooms (10 in 10 minutes), act (60 in 10 seconds) and chat (10 in 10 seconds)
 - [x] `SEC-012`: Move admin password verification from client code to the `create_room` RPC (room passwords arrive with private rooms in v3.1.0)
 - [x] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`), kept equal to `supabase/schema.sql` by a test
 - [ ] `SEC-014`: Run the security tests against a real Supabase stack, including private Realtime channels and concurrent calls (RLS, access and game rules are already tested in CI with PGlite)

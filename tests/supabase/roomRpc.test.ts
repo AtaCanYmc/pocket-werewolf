@@ -27,7 +27,7 @@ beforeAll(async () => {
 }, 60_000);
 
 beforeEach(async () => {
-  await t.asAdmin(`DELETE FROM rooms; UPDATE app_settings SET value = '' WHERE key = 'admin_password'`);
+  await t.asAdmin(`DELETE FROM rooms; DELETE FROM private.rate_limits; UPDATE app_settings SET value = '' WHERE key = 'admin_password'`);
 });
 
 afterAll(() => t.db.close());
@@ -73,6 +73,32 @@ describe('create_room', () => {
     await expect(createRoom(HOST, 'wrong')).rejects.toThrow(/admin password/);
     expect(await count('rooms')).toBe(0);
     await expect(createRoom(HOST, 'hunter2')).resolves.toBeDefined();
+  });
+});
+
+describe('rate limits', () => {
+  const TOO_OFTEN = /too often/;
+
+  it('stops one user from creating many rooms, until the window has passed', async () => {
+    for (let i = 0; i < 10; i++) await createRoom();
+    await expect(createRoom()).rejects.toThrow(TOO_OFTEN);
+    await expect(createRoom(GUEST)).resolves.toBeTruthy();
+
+    await t.asAdmin(`UPDATE private.rate_limits SET window_start = window_start - interval '10 minutes'`);
+    await expect(createRoom()).resolves.toBeTruthy();
+  });
+
+  it('stops chat floods without blocking other actions', async () => {
+    const { room } = await createRoom();
+    for (let i = 0; i < 10; i++) await t.rpc(HOST, 'send_chat_message', room.id, 'hi');
+    await expect(t.rpc(HOST, 'send_chat_message', room.id, 'hi')).rejects.toThrow(TOO_OFTEN);
+    await expect(t.rpc(HOST, 'set_ready', room.id, true)).resolves.not.toThrow();
+  });
+
+  it('stops a flood of actions', async () => {
+    const { room } = await createRoom();
+    for (let i = 0; i < 60; i++) await t.rpc(HOST, 'set_ready', room.id, i % 2 === 0);
+    await expect(t.rpc(HOST, 'set_ready', room.id, true)).rejects.toThrow(TOO_OFTEN);
   });
 });
 
