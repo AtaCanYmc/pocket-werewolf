@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from '@/context/LanguageContext';
-import { RoleDeckItem } from '@/types/game';
+import { GameMode, RoleDeckItem } from '@/types/game';
 import { judgeDeck } from '@/utils/deckBalance';
 
 const TONES = {
@@ -10,9 +10,9 @@ const TONES = {
 };
 
 /** Says which side a deck favors, judged from simulated games. */
-export default function DeckVerdict({ deck }: { deck: RoleDeckItem[] }) {
+export default function DeckVerdict({ deck, mode }: { deck: RoleDeckItem[]; mode?: GameMode }) {
   const { t } = useTranslation();
-  const verdict = judgeDeck(deck);
+  const verdict = judgeDeck(deck, mode);
   if (!verdict) return null;
 
   return (

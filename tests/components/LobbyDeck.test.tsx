@@ -31,10 +31,9 @@ describe('the deck in the lobby', () => {
     expect(screen.queryByRole('button', { name: /Surprise me/ })).toBeNull();
   });
 
-  it('offers nothing for One Night games, which were not measured', () => {
-    show({ settings: { mode: 'one_night' } });
-    expect(screen.queryByText(/This deck/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Surprise me/ })).toBeNull();
+  it('judges a deck by the mode of the room', () => {
+    show({ deck: DEFAULT_PRESETS[2].deck, settings: { mode: 'one_night' } });
+    expect(screen.getByText(/This deck favors the wolves/)).toBeInTheDocument();
   });
 
   it('builds a surprise deck for the people in the room', () => {

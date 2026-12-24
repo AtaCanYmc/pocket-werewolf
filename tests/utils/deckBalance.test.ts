@@ -19,6 +19,15 @@ describe('judgeDeck', () => {
     expect(judgeDeck([{ role: 'Werewolf', count: 2 }, { role: 'Seer', count: 3 }])).toBe('wolves');
   });
 
+  it('judges One Night games by their own rules', () => {
+    // One evil player among many is hard to find with a single vote
+    const deck: RoleDeckItem[] = [{ role: 'Werewolf', count: 1 }, { role: 'Villager', count: 9 }];
+    expect(judgeDeck(deck, 'one_night')).toBe('wolves');
+    // Two wolves of five win a classic game with the first kill, but not this one
+    const small: RoleDeckItem[] = [{ role: 'Werewolf', count: 2 }, { role: 'Seer', count: 3 }];
+    expect(judgeDeck(small, 'one_night')).not.toBe('wolves');
+  });
+
   it('says nothing about decks it was not measured with', () => {
     expect(judgeDeck([])).toBeNull();
     expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Villager', count: 2 }])).toBeNull();
@@ -27,19 +36,19 @@ describe('judgeDeck', () => {
   });
 });
 
-describe('surpriseDeck', () => {
+describe.each(['classic', 'one_night'] as const)('surpriseDeck: %s', (mode) => {
   it('fills every seat, always has a Werewolf and is balanced', () => {
     for (let size = 4; size <= 14; size++) {
       for (let run = 0; run < 20; run++) {
-        const deck = surpriseDeck(size);
+        const deck = surpriseDeck(size, mode);
         expect(sizeOf(deck)).toBe(size);
         expect(new Set(deck.map(item => item.role)).size).toBe(deck.length);
-        expect(judgeDeck(deck)).toBe('balanced');
+        expect(judgeDeck(deck, mode)).toBe('balanced');
       }
     }
   });
 
   it('still fills a very large room', () => {
-    expect(sizeOf(surpriseDeck(30))).toBe(30);
+    expect(sizeOf(surpriseDeck(30, mode))).toBe(30);
   });
 });
