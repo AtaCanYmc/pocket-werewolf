@@ -6,6 +6,7 @@ import { ROLES, DEFAULT_PRESETS } from '@/config/roles';
 import { RoleId } from '@/types/game';
 import { PACES, PACE_IDS, paceOf } from '@/config/pace';
 import { haptics } from '@/utils/haptics';
+import RoomPassword from '@/components/lobby/RoomPassword';
 
 interface LobbyViewProps {
   onOpenShare: () => void;
@@ -425,6 +426,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
             {t('lobby.settingsTitle')}
           </h3>
         </div>
+
+        <RoomPassword />
 
         <fieldset disabled={!isHost} className="space-y-2">
           <legend className="text-xs font-semibold text-slate-900 dark:text-slate-100">{t('lobby.modeTitle')}</legend>

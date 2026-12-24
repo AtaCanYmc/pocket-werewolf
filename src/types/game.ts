@@ -92,6 +92,8 @@ export interface Room {
   deck: RoleDeckItem[];
   settings: RoomSettings;
   winner: WinnerTeam;
+  /** New players need a password to join */
+  has_password?: boolean;
   created_at?: string;
   updated_at?: string;
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
-import { formatErrorMessage } from '@/utils/errors';
+import { formatErrorMessage, needsRoomPassword } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
-import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, updateDeck, updateSettings } from '@/services/roomService';
+import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, setRoomPassword, updateDeck, updateSettings } from '@/services/roomService';
 import { Room, Player, PlayerView, RoleDeckItem, RoomSettings, UserProfile } from '@/types/game';
 
 interface UseRoomActionsProps {
@@ -62,22 +62,25 @@ export function useRoomActions({
     }
   };
 
-  const handleJoinRoom = async (code: string): Promise<Room> => {
+  const handleJoinRoom = async (code: string, password?: string): Promise<Room> => {
     setLoading(true);
     setError(null);
     try {
       const { room: joinedRoom, player: joinedPlayer } = await joinRoom(
         code,
         profile.name,
-        profile.avatar
+        profile.avatar,
+        password
       );
       setSessionId(joinedPlayer.session_id);
       applyView(await getPlayerView(joinedRoom.id));
       return joinedRoom;
     } catch (err: unknown) {
-      const formatted = formatErrorMessage(err);
-      setError(formatted);
-      logger.error('Failed to join room:', err);
+      // The form asks for the password itself
+      if (!needsRoomPassword(err)) {
+        setError(formatErrorMessage(err));
+        logger.error('Failed to join room:', err);
+      }
       throw err;
     } finally {
       setLoading(false);
@@ -142,6 +145,21 @@ export function useRoomActions({
     }
   };
 
+  /** Resolves to whether the password was saved. */
+  const handleSetRoomPassword = async (password: string): Promise<boolean> => {
+    if (!isHost || !room) return false;
+
+    try {
+      await setRoomPassword(room.id, password);
+      setRoom(prev => prev ? { ...prev, has_password: password.trim() !== '' } : null);
+      return true;
+    } catch (err: unknown) {
+      logger.error('Failed to set the room password:', err);
+      setError(formatErrorMessage(err));
+      return false;
+    }
+  };
+
   const handleUpdateDeck = async (newDeck: RoleDeckItem[]): Promise<void> => {
     if (!isHost || !room) return;
 
@@ -174,6 +192,7 @@ export function useRoomActions({
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
+    setRoomPassword: handleSetRoomPassword,
     updateDeck: handleUpdateDeck,
     updateSettings: handleUpdateSettings
   };

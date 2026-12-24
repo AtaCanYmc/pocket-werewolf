@@ -51,16 +51,21 @@ export async function createRoom(
 export async function joinRoom(
   roomCode: string,
   playerName: string,
-  playerAvatar: string
+  playerAvatar: string,
+  roomPassword?: string
 ): Promise<RoomMembership> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
 
-  return callRpc<RoomMembership>('join_room', {
+  const result = await callRpc<RoomMembership | { error: string }>('join_room', {
     p_code: roomCode,
     p_name: playerName,
-    p_avatar: playerAvatar
+    p_avatar: playerAvatar,
+    p_room_password: roomPassword || null
   });
+  // The database returns a wrong password instead of failing, so that it can count it
+  if ('error' in result) throw new Error(result.error);
+  return result;
 }
 
 /**
@@ -84,6 +89,12 @@ export const updateDeck = (roomId: string, deck: RoleDeckItem[]): Promise<void> 
 
 export const updateSettings = (roomId: string, changes: Partial<RoomSettings>): Promise<void> =>
   callRpc('update_settings', { p_room_id: roomId, p_changes: changes });
+
+/**
+ * Sets the password that new players need; an empty one removes it.
+ */
+export const setRoomPassword = (roomId: string, password: string): Promise<void> =>
+  callRpc('set_room_password', { p_room_id: roomId, p_password: password });
 
 /**
  * Tells the database this browser is still in the room.

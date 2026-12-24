@@ -18,7 +18,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | :--- | :--- | :--- | :--- | :--- |
 | `v2.8.0` | Foundation | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
 | `v2.9.0` | Security and Integrity | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
-| `v2.10.0` to `v2.13.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode | Completed |
+| `v2.10.0` to `v2.14.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode, bots that take over from missing players | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
 | `v3.2.0` | Gameplay Expansion | P1 | 10 more roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
@@ -64,7 +64,7 @@ Clients read a game only through `get_player_view()`. [ARCHITECTURE.md](./ARCHIT
 All of these identify the caller with `auth.uid()`. The ones that change a game also check membership, phase, alive status and role where they apply:
 
 - `create_room()`, `join_room()`, `leave_room()`, `heartbeat()`, `claim_host()`
-- `set_ready()`, `update_deck()`, `update_settings()`, `kick_player()`, `add_bots()`
+- `set_ready()`, `update_deck()`, `update_settings()`, `set_room_password()`, `kick_player()`, `add_bots()`
 - `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`, `resolve_hunter_shot()`, `reset_to_lobby()`, `expire_phase()`, `set_timer_paused()`
 - `submit_night_action()`, `submit_vote()`, `send_chat_message()`, `get_player_view()`
 
@@ -123,8 +123,9 @@ Harden live session stability, automate phase progression, and expand testing be
 - [x] **Reliable Auto-Reconnect (P0)**: Return to the same room after a reload, give up on requests that hang, and say when the connection is lost (done early, in v2.9.0; not yet tested on real phones)
 - [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0)
 - [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
-- [x] **AFK Player Management (P1)**: Everyone sees who is not connected, and the host can put a bot in their seat. A bot also takes over from anyone who leaves a running game (done early, after v2.13.0; not yet tested on real phones)
-- [ ] **Room Moderation and Privacy (P1)**: Add blocking and backend-enforced password-protected private rooms
+- [x] **AFK Player Management (P1)**: Everyone sees who is not connected, and the host can put a bot in their seat. A bot also takes over from anyone who leaves a running game (done early, in v2.14.0; not yet tested on real phones)
+- [x] **Room Passwords (P1)**: The host can set a password that the database checks for new players (done early, after v2.14.0)
+- [ ] **Room Moderation (P1)**: Let the host block a player from coming back
 - [x] **Rematch and Match Summary (P1)**: Deal the same deck again from the end screen, and show what everyone did each night (done early, in v2.9.0)
 - [ ] **Spectator Mode (P1)**: Support read-only spectators
 - [x] **Localized System Logs (P1)**: Game events are stored as data and shown in each player's language, and so are database errors (done early, in v2.9.0)
