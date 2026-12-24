@@ -42,6 +42,16 @@ async function startNight(roles: RoleId[], settings: object = {}) {
   await as(0, 'advance_phase', 'role_reveal');
 }
 
+it('shows which people have not reported in lately', async () => {
+  await startNight(['Villager', 'Werewolf', 'Villager', 'Villager']);
+  const away = async () => (await view(0)).players.filter(p => p.is_away).map(p => p.name).sort();
+  await t.asAdmin(`UPDATE players SET joined_at = now() - interval '1 hour'; UPDATE players SET is_bot = true WHERE name = 'P3'`);
+  for (const seat of [0, 1, 2]) await as(seat, 'heartbeat');
+  expect(await away()).toEqual([]);
+  await t.asAdmin(`UPDATE private.player_heartbeats SET seen_at = now() - interval '1 minute' WHERE player_id = '${ids[2]}'`);
+  expect(await away()).toEqual(['P2']);
+});
+
 const kill = (seat: number, revealed: boolean) =>
   t.asAdmin(`UPDATE players SET is_alive = false, is_revealed = ${revealed} WHERE id = '${ids[seat]}'`);
 

@@ -548,8 +548,8 @@ describe('lobby and membership', () => {
     const { settings } = await getRoom();
     expect(settings.anonymousVoting).toBe(true);
     expect(settings.pendingHunter).toBeUndefined();
-    await as(HOST, 'start_game');
-    await expect(as(HOST, 'kick_player', victim)).rejects.toThrow(/in the lobby/);
+    await as(HOST, 'kick_player', victim);
+    expect(await getPlayer(2)).toBeUndefined();
   });
 
   it('refuses users who are not in the room', async () => {

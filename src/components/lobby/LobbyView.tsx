@@ -172,6 +172,11 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                               {t('lobby.bot')}
                             </span>
                           )}
+                          {p.is_away && !isMe && (
+                            <span className="px-1.5 rounded-full border border-amber-500/40 text-[10px] text-amber-800 dark:text-amber-300 font-medium flex-shrink-0">
+                              {t('inactive.badge')}
+                            </span>
+                          )}
                           {p.is_host && (
                             <span title={t('lobby.host')} className="flex-shrink-0">
                               <Crown className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />

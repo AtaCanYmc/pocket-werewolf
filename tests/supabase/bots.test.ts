@@ -108,7 +108,10 @@ describe('bots at night', () => {
     await startNight(['Villager', 'Werewolf', 'Werewolf', 'Villager', 'Villager', 'Villager'], 2);
     expect(await actions()).toEqual([]);
     await as(GUEST, 'leave_room');
-    expect(await actions()).toMatchObject([{ action_type: 'werewolf_kill' }]);
+    // The bot in the empty seat hunts too, for the same prey
+    const kills = await actions();
+    expect(kills.map((a) => a.action_type)).toEqual(['werewolf_kill', 'werewolf_kill']);
+    expect(kills[0].target_id).toBe(kills[1].target_id);
   });
 
   it('keep hunting when several Dream Wolves are awake', async () => {
@@ -255,6 +258,60 @@ describe('what bots know', () => {
       expect(shown, bot.role!).toEqual(expect.arrayContaining(known.map((k) => k.player_id)));
       if (['BlindMinion', 'Doctor', 'Witch', 'Hunter', ...(awake ? [] : ['DreamWolf'])].includes(bot.role!)) expect(known).toEqual([]);
     }
+  });
+});
+
+describe('a bot that takes over a seat', () => {
+  const roles: RoleId[] = ['Villager', 'Seer', 'Werewolf', 'Villager', 'Villager', 'Villager'];
+  const guest = async () => (await players()).find((p) => p.name === 'Guest')!;
+
+  it('keeps the role and acts when the host replaces someone at night', async () => {
+    await startNight(roles, 2);
+    await expect(as(HOST, 'resolve_night')).rejects.toThrow('have not finished');
+    const { id } = await guest();
+    await expect(as(GUEST, 'kick_player', id)).rejects.toThrow('Only the host can do this.');
+    await as(HOST, 'kick_player', id);
+    expect(await guest()).toMatchObject({ id, role: 'Seer', is_bot: true, is_alive: true });
+    expect((await view()).logs.map((l) => l.event?.key)).toContain('botTookOver');
+    await expect(view(GUEST)).rejects.toThrow('You are not in this room.');
+    await as(HOST, 'resolve_night');
+    expect(await status()).toBe('dawn');
+
+    // Once is enough, and neither the host nor a stranger can be replaced
+    const [host] = await players();
+    for (const target of [id, host.id, room.id]) await as(HOST, 'kick_player', target);
+    expect((await view()).logs.filter((l) => l.event?.key === 'botTookOver')).toHaveLength(1);
+    expect((await players()).filter((p) => !p.is_bot)).toHaveLength(1);
+  });
+
+  it('votes, and lets the other bots vote', async () => {
+    await startNight(['Villager', 'Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'], 2);
+    await t.asAdmin(`UPDATE rooms SET status = 'voting'`);
+    await as(HOST, 'submit_vote', null);
+    expect(await votes()).toHaveLength(1);
+    await as(GUEST, 'leave_room');
+    expect(await votes()).toHaveLength(6);
+  });
+
+  it('takes the last shot of a Hunter who is gone', async () => {
+    await startNight(['Villager', 'Hunter', 'Werewolf', 'Villager', 'Villager', 'Villager'], 2);
+    const { id } = await guest();
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE id = '${id}';
+      UPDATE rooms SET status = 'hunter_shot',
+        settings = settings || '{"pendingHunter": {"hunterId": "${id}", "returnTo": "dawn", "nextRound": 1}}'`);
+    await as(HOST, 'kick_player', id);
+    expect(await status()).not.toBe('hunter_shot');
+    expect((await players()).filter((p) => p.death_reason === 'hunter_shot')).toHaveLength(1);
+  });
+
+  it('lets the remaining person run the game, and stays for a rematch', async () => {
+    await startNight(roles, 2);
+    await as(HOST, 'leave_room');
+    expect(await guest()).toMatchObject({ is_host: true, is_bot: false });
+    expect((await players()).filter((p) => p.is_bot)).toHaveLength(5);
+    await t.asAdmin(`UPDATE rooms SET status = 'ended'`);
+    await as(GUEST, 'start_game');
+    expect(await status()).toBe('role_reveal');
   });
 });
 

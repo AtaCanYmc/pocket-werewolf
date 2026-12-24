@@ -24,6 +24,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf is free, open source software (GPL-3.0).',
     },
+    inactive: {
+      badge: 'Offline',
+      away: '{player} is not connected.',
+      replace: 'Put in a bot',
+      confirm: 'Replace {player} with a bot? They cannot return to this game.',
+      manage: 'Someone not responding?',
+    },
     connection: {
       loading: 'Loading...',
       lost: 'Connection lost. Reconnecting...',
@@ -40,7 +47,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       soundOff: 'Enable Sound',
       settings: 'Settings & Supabase Connection',
       leave: 'Leave Room',
-      leaveConfirm: 'Are you sure you want to leave the room?',
+      leaveConfirm: 'Are you sure you want to leave the room? If a game is running, a bot takes your seat.',
       language: 'Language',
       themeToggle: 'Toggle Dark / Light Mode',
       darkMode: 'Dark Mode',
@@ -424,6 +431,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       executed: '⚖️ The village has decided: {player}{role} was executed!',
       hunterHeldFire: '🏹 The Hunter held their fire and spared everyone.',
       hunterShot: '🏹 The Hunter\'s last shot! {player}{role} was taken down!',
+      botTookOver: '🤖 {player} is gone. A bot plays on in their place.',
     },
     // translateError() finds the key by the English text, so it must match what the database throws
     errors: {
@@ -523,6 +531,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf ücretsiz ve açık kaynaklıdır (GPL-3.0).',
     },
+    inactive: {
+      badge: 'Bağlı değil',
+      away: '{player} bağlı değil.',
+      replace: 'Yerine bot geçir',
+      confirm: '{player} yerine bot geçsin mi? Bu oyuna geri dönemez.',
+      manage: 'Yanıt vermeyen biri mi var?',
+    },
     connection: {
       loading: 'Yükleniyor...',
       lost: 'Bağlantı koptu. Yeniden bağlanılıyor...',
@@ -539,7 +554,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       soundOff: 'Sesi Aç',
       settings: 'Ayarlar & Supabase Bağlantısı',
       leave: 'Odadan Ayrıl',
-      leaveConfirm: 'Odadan ayrılmak istediğinize emin misiniz?',
+      leaveConfirm: 'Odadan ayrılmak istediğinize emin misiniz? Oyun sürüyorsa yerinize bot geçer.',
       language: 'Dil',
       themeToggle: 'Karanlık / Aydınlık Tema',
       darkMode: 'Karanlık Mod',
@@ -923,6 +938,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       executed: '⚖️ Köy kararını verdi: {player}{role} infaz edildi!',
       hunterHeldFire: '🏹 Avcı ateş etmedi, herkesin canını bağışladı.',
       hunterShot: '🏹 Avcının son atışı! {player}{role} vuruldu!',
+      botTookOver: '🤖 {player} ayrıldı. Yerine bir bot oynuyor.',
     },
     // translateError() finds the key by the English text, so it must match what the database throws
     errors: {
@@ -1022,6 +1038,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf est un logiciel libre et gratuit (GPL-3.0).',
     },
+    inactive: {
+      badge: 'Hors ligne',
+      away: '{player} n’est pas connecté.',
+      replace: 'Mettre un bot',
+      confirm: 'Remplacer {player} par un bot ? Il sera impossible de revenir dans cette partie.',
+      manage: 'Quelqu’un ne répond pas ?',
+    },
     connection: {
       loading: 'Chargement...',
       lost: 'Connexion perdue. Reconnexion...',
@@ -1038,7 +1061,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       soundOff: 'Activer le son',
       settings: 'Paramètres & Connexion Supabase',
       leave: 'Quitter la salle',
-      leaveConfirm: 'Êtes-vous sûr de vouloir quitter la salle ?',
+      leaveConfirm: 'Voulez-vous vraiment quitter la salle ? Si une partie est en cours, un bot prend votre place.',
       language: 'Langue',
       themeToggle: 'Changer de thème (Sombre / Clair)',
       darkMode: 'Mode Sombre',
@@ -1422,6 +1445,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       executed: '⚖️ Le village a tranché : {player}{role} a été exécuté !',
       hunterHeldFire: '🏹 Le Chasseur n\'a pas tiré et a épargné tout le monde.',
       hunterShot: '🏹 Le dernier tir du Chasseur ! {player}{role} a été abattu !',
+      botTookOver: '🤖 {player} n’est plus là. Un bot joue à sa place.',
     },
     // translateError() finds the key by the English text, so it must match what the database throws
     errors: {
@@ -1521,6 +1545,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf ist freie, quelloffene Software (GPL-3.0).',
     },
+    inactive: {
+      badge: 'Offline',
+      away: '{player} ist nicht verbunden.',
+      replace: 'Bot einsetzen',
+      confirm: '{player} durch einen Bot ersetzen? Eine Rückkehr in dieses Spiel ist nicht möglich.',
+      manage: 'Jemand reagiert nicht?',
+    },
     connection: {
       loading: 'Wird geladen ...',
       lost: 'Verbindung unterbrochen. Neuer Versuch ...',
@@ -1537,7 +1568,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       soundOff: 'Ton einschalten',
       settings: 'Einstellungen & Supabase',
       leave: 'Raum verlassen',
-      leaveConfirm: 'Möchtest du den Raum wirklich verlassen?',
+      leaveConfirm: 'Möchtest du den Raum wirklich verlassen? In einem laufenden Spiel übernimmt ein Bot deinen Platz.',
       language: 'Sprache',
       themeToggle: 'Dunkel- / Hellmodus wechseln',
       darkMode: 'Dunkelmodus',
@@ -1921,6 +1952,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       executed: '⚖️ Das Dorf hat entschieden: {player}{role} wurde hingerichtet!',
       hunterHeldFire: '🏹 Der Jäger hat nicht geschossen und alle verschont.',
       hunterShot: '🏹 Der letzte Schuss des Jägers! {player}{role} wurde getroffen!',
+      botTookOver: '🤖 {player} ist weg. Ein Bot spielt an dieser Stelle weiter.',
     },
     // translateError() finds the key by the English text, so it must match what the database throws
     errors: {

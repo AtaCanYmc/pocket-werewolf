@@ -5,6 +5,7 @@ import { useToast } from '@/context/ToastContext';
 import Header from '@/components/common/Header';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
+import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
 const Home = lazy(() => import('@/components/Home'));
@@ -43,6 +44,8 @@ export default function App() {
       showError(error);
     }
   }, [error, showError]);
+
+  const isPlaying = room && room.status !== 'lobby' && room.status !== 'ended';
 
   // Dynamic phase renderer based on active room status
   const renderGameContent = () => {
@@ -112,8 +115,10 @@ export default function App() {
 
       {/* Main Game Phase Content with Suspense Loading */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col">
+        {isPlaying && <AwayPlayers />}
         <Suspense fallback={<PhaseLoader />}>
           {renderGameContent()}
+          {isPlaying && <ManagePlayers />}
         </Suspense>
       </main>
 
