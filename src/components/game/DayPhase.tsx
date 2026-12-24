@@ -51,12 +51,12 @@ export default function DayPhase() {
           </div>
           <div>
             <div className="flex items-center justify-center sm:justify-start gap-2">
-              <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest text-amber-400 uppercase">
+              <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest text-amber-700 dark:text-amber-400 uppercase">
                 {t('day.dayTag', { round: currentRound })}
               </span>
             </div>
             <h2 className="font-gothic text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">{t('day.title')}</h2>
-            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {t('day.subtitle')}
             </p>
           </div>
@@ -75,12 +75,12 @@ export default function DayPhase() {
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-400" />
+                <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
                   {t('day.aliveTitle', { count: alivePlayers.length })}
                 </h3>
               </div>
-              <span className="text-[10px] sm:text-xs text-slate-400">{t('day.aliveSubtitle')}</span>
+              <span className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400">{t('day.aliveSubtitle')}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
@@ -94,9 +94,9 @@ export default function DayPhase() {
                     onClick={() => handleToggleSuspect(p.id)}
                     className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98] ${
                       isSuspect
-                        ? 'bg-rose-950/30 border-rose-500/60 shadow-flat-sm'
+                        ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500/60 shadow-flat-sm'
                         : isMe
-                        ? 'bg-indigo-950/20 border-indigo-500/40 text-slate-100'
+                        ? 'bg-indigo-50 dark:bg-indigo-950/20 border-indigo-500/40 text-slate-900 dark:text-slate-100'
                         : 'bg-surface-light border-surface-border hover:border-slate-600'
                     }`}
                   >
@@ -110,12 +110,12 @@ export default function DayPhase() {
                             {p.name}
                           </span>
                           {isMe && (
-                            <span className="text-[10px] text-indigo-400 font-medium flex-shrink-0">
+                            <span className="text-[10px] text-indigo-700 dark:text-indigo-400 font-medium flex-shrink-0">
                               {t('lobby.you')}
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                        <span className="text-[10px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                           <Shield className="w-2.5 h-2.5" />
                           <span>{t('day.aliveStatus')}</span>
                         </span>
@@ -123,7 +123,7 @@ export default function DayPhase() {
                     </div>
 
                     {isSuspect && (
-                      <span className="text-[10px] font-semibold text-rose-400 bg-rose-950/50 px-2 py-0.5 rounded border border-rose-500/30 flex-shrink-0 ml-1">
+                      <span className="text-[10px] font-semibold text-rose-700 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/50 px-2 py-0.5 rounded border border-rose-500/30 flex-shrink-0 ml-1">
                         {t('day.suspectBadge')}
                       </span>
                     )}
@@ -136,7 +136,7 @@ export default function DayPhase() {
           {/* Graveyard */}
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat">
             <div className="flex items-center gap-2 mb-3">
-              <Skull className="w-4 h-4 text-rose-400" />
+              <Skull className="w-4 h-4 text-rose-700 dark:text-rose-400" />
               <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
                 {t('day.graveyardTitle', { count: deadPlayers.length })}
               </h3>
@@ -152,13 +152,13 @@ export default function DayPhase() {
                   return (
                     <div
                       key={p.id}
-                      className="p-2 rounded-xl bg-surface-light border border-surface-border text-xs flex items-center justify-between opacity-75"
+                      className="p-2 rounded-xl bg-surface-light border border-surface-border text-xs flex items-center justify-between"
                     >
                       <div className="flex items-center gap-1.5 truncate">
                         <span>💀</span>
-                        <span className="font-medium text-slate-300 line-through truncate">{p.name}</span>
+                        <span className="font-medium text-slate-700 dark:text-slate-300 line-through truncate">{p.name}</span>
                       </div>
-                      <span className="text-[9px] text-slate-400 font-mono ml-1 flex-shrink-0">
+                      <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono ml-1 flex-shrink-0">
                         {revealRole ? localizedRoleName : t('dawn.hiddenRole')}
                       </span>
                     </div>
@@ -166,7 +166,7 @@ export default function DayPhase() {
                 })}
               </div>
             ) : (
-              <p className="text-xs text-slate-500 py-1 text-center">
+              <p className="text-xs text-slate-600 dark:text-slate-400 py-1 text-center">
                 {t('day.graveyardEmpty')}
               </p>
             )}
@@ -184,7 +184,7 @@ export default function DayPhase() {
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
           <div>
             <h4 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('day.finishDiscussionTitle')}</h4>
-            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {t('day.finishDiscussionSubtitle')}
             </p>
           </div>
@@ -197,7 +197,7 @@ export default function DayPhase() {
           </button>
         </div>
       ) : (
-        <div className="p-3 rounded-xl bg-surface-light border border-surface-border text-xs text-slate-400 text-center">
+        <div className="p-3 rounded-xl bg-surface-light border border-surface-border text-xs text-slate-600 dark:text-slate-400 text-center">
           {t('day.waitingHost')}
         </div>
       )}

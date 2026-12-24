@@ -147,10 +147,10 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 haptics.tap();
                 onOpenSettings();
               }}
-              className="w-full p-3 rounded-xl bg-amber-950/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-left text-xs flex items-center justify-between cursor-pointer hover:bg-amber-950/30 transition-colors"
+              className="w-full p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-left text-xs flex items-center justify-between cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-950/30 transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0" />
                 <span className="truncate">{t('home.supabaseWarning')}</span>
               </div>
               <span className="font-semibold underline text-[11px] flex-shrink-0 ml-2">{t('home.setupBtn')}</span>
@@ -164,10 +164,10 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 haptics.tap();
                 onOpenSettings();
               }}
-              className="w-full p-3 rounded-xl bg-rose-950/20 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs text-center flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-rose-950/30 transition-colors"
+              className="w-full p-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs text-center flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-950/30 transition-colors"
             >
               <span className="font-medium">⚠️ {error}</span>
-              <span className="text-[11px] text-rose-400 font-semibold underline">
+              <span className="text-[11px] text-rose-700 dark:text-rose-400 font-semibold underline">
                 {t('home.setupBtn')}
               </span>
             </button>
@@ -219,7 +219,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                         updateProfile(name, av);
                       }}
                       className={`w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-colors ${
-                        avatar === av ? 'bg-blood/20 border border-blood/50' : 'hover:bg-slate-800'
+                        avatar === av ? 'bg-blood/20 border border-blood/50' : 'hover:bg-slate-200 dark:hover:bg-slate-800'
                       }`}
                     >
                       {av}
@@ -240,7 +240,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 className={`py-2.5 rounded-lg text-xs font-semibold font-gothic tracking-wider uppercase transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'create'
                     ? 'bg-blood text-white'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -255,7 +255,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 className={`py-2.5 rounded-lg text-xs font-semibold font-gothic tracking-wider uppercase transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   activeTab === 'join'
                     ? 'bg-indigo-600 text-white'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -272,7 +272,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 {requiresAdminPassword && (
                   <div className="space-y-1.5 text-left animate-slide-up">
                     <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-amber-500" />
+                      <Lock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-500" />
                       <span>{t('home.adminPasswordLabel')}</span>
                     </label>
                     <input
@@ -318,7 +318,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                     autoCapitalize="characters"
                     autoCorrect="off"
                     spellCheck="false"
-                    className="w-full py-3 px-4 text-center font-mono font-black text-xl sm:text-2xl tracking-widest uppercase rounded-xl bg-surface-light border border-surface-border text-blood placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-slate-500"
+                    className="w-full py-3 px-4 text-center font-mono font-black text-xl sm:text-2xl tracking-widest uppercase rounded-xl bg-surface-light border border-surface-border text-rose-700 dark:text-rose-400 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-slate-500"
                   />
                 </div>
                 <button
@@ -398,7 +398,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
       {/* Bring your own Supabase project */}
       <section className="rounded-2xl bg-surface border border-surface-border p-4 sm:p-6 space-y-4">
         <div className="flex items-start gap-3">
-          <Database className="w-5 h-5 mt-1 text-blood flex-shrink-0" />
+          <Database className="w-5 h-5 mt-1 text-rose-700 dark:text-rose-400 flex-shrink-0" />
           <div className="min-w-0 space-y-1">
             <h2 className="font-gothic text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
               {t('landing.hostTitle')}
@@ -422,7 +422,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
             onClick={handleCopySql}
             className="touch-target px-3 py-2 rounded-lg bg-surface-light border border-surface-border hover:border-indigo-500/50 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
           >
-            {sqlCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-indigo-400" />}
+            {sqlCopied ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />}
             <span>{sqlCopied ? t('modals.sqlCopied') : t('modals.copySqlBtn')}</span>
           </button>
 
@@ -430,7 +430,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
             href={sqlEditorUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="touch-target px-3 py-2 rounded-lg bg-surface-light border border-surface-border hover:border-blood/50 text-xs font-semibold text-blood inline-flex items-center gap-1.5 transition-colors"
+            className="touch-target px-3 py-2 rounded-lg bg-surface-light border border-surface-border hover:border-blood/50 text-xs font-semibold text-rose-700 dark:text-rose-400 inline-flex items-center gap-1.5 transition-colors"
           >
             <span>{t('modals.openSqlEditor')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -463,7 +463,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
               className="p-4 rounded-xl bg-surface border border-surface-border hover:border-slate-500 flex items-center justify-between text-left transition-colors group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-surface-light border border-surface-border flex items-center justify-center text-indigo-400 flex-shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-surface-light border border-surface-border flex items-center justify-center text-indigo-700 dark:text-indigo-400 flex-shrink-0">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -475,7 +475,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform flex-shrink-0 ml-2" />
+              <ArrowRight className="w-4 h-4 text-slate-600 dark:text-slate-400 group-hover:translate-x-0.5 transition-transform flex-shrink-0 ml-2" />
             </button>
           )}
 
@@ -489,7 +489,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
               className="p-4 rounded-xl bg-surface border border-surface-border hover:border-slate-500 flex items-center justify-between text-left transition-colors group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-surface-light border border-surface-border flex items-center justify-center text-blood flex-shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-surface-light border border-surface-border flex items-center justify-center text-rose-700 dark:text-rose-400 flex-shrink-0">
                   <Download className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -501,7 +501,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                   </p>
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform flex-shrink-0 ml-2" />
+              <ArrowRight className="w-4 h-4 text-slate-600 dark:text-slate-400 group-hover:translate-x-0.5 transition-transform flex-shrink-0 ml-2" />
             </button>
           )}
         </section>

@@ -65,7 +65,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
       {/* Chat Header */}
       <div className="p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-surface-light/60 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500">
+          <div className="p-1.5 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-500">
             <MessageSquare className="w-4 h-4" />
           </div>
           <div>
@@ -87,8 +87,8 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
       {/* Messages Scroll Area */}
       <div ref={scrollContainerRef} className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3">
         {visibleLogs.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-400">
-            <Sparkles className="w-8 h-8 text-indigo-400 mb-2 opacity-50" />
+          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-600 dark:text-slate-400">
+            <Sparkles className="w-8 h-8 text-indigo-700 dark:text-indigo-400 mb-2 opacity-50" />
             <p className="text-xs">{t('chat.empty')}</p>
           </div>
         ) : (

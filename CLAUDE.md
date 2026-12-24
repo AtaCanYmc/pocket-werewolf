@@ -47,6 +47,6 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
   4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, write its logic in the functions there, and add tests in `tests/supabase/`.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Turkish is the default language; a missing key falls back to English.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.
-- Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) and CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`) and on by default. Keep the safe-area classes and the `.touch-target` class (44px) on mobile controls.
+- Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) and CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`) and on by default. Give every text and tinted background a color for both themes, such as `text-slate-700 dark:text-slate-300`. Keep the safe-area classes and the `.touch-target` class (44px) on mobile controls.
 - Conventional Commits drive release-please. Don't edit the `package.json` version, `CHANGELOG.md` or `.release-please-manifest.json` by hand.
 - When prose docs disagree with the code, trust `package.json`, `src/types/game.ts` and `src/config/roles.ts`.
