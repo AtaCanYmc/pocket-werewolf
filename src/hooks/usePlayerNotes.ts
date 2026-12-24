@@ -31,6 +31,13 @@ function save(next: PlayerNotes): void {
   listeners.forEach(notify => notify());
 }
 
+// Another tab changed the notes. Without this, the next change here would overwrite them.
+window.addEventListener('storage', e => {
+  if (e.key !== STORAGE_KEY && e.key !== null) return;
+  stored = load();
+  listeners.forEach(notify => notify());
+});
+
 const subscribe = (notify: () => void) => {
   listeners.add(notify);
   return () => { listeners.delete(notify); };

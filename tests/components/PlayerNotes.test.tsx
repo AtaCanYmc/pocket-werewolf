@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DayPhase from '@/components/game/DayPhase';
 import VotingPhase from '@/components/game/VotingPhase';
@@ -51,6 +51,17 @@ describe('private notes', () => {
       gameId: 'keep', marks: { Ada: 'suspect', Bora: 'suspect' }, text: 'Ada claims Seer'
     });
     expect(submitVote).not.toHaveBeenCalled();
+  });
+
+  it('keeps what another tab wrote', async () => {
+    render(game('day', 'tabs'));
+    localStorage.setItem('PW_NOTES', JSON.stringify({ gameId: 'tabs', marks: {}, text: 'from the other tab' }));
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'PW_NOTES' })); });
+    expect(screen.getByLabelText('My notes')).toHaveValue('from the other tab');
+    await userEvent.click(card('Ada'));
+    expect(JSON.parse(localStorage.getItem('PW_NOTES') ?? '')).toEqual({
+      gameId: 'tabs', marks: { Ada: 'suspect' }, text: 'from the other tab'
+    });
   });
 
   it('starts empty in the next game, also in the same room', async () => {
