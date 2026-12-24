@@ -784,6 +784,25 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- What a hard bot makes of someone claiming in the town chat to be the Seer. By day
+-- it doubts the accused, more so if the claim proved true, and less if it was a lie.
+-- At night the pack wants the claimant dead, and the village protects them.
+CREATE OR REPLACE FUNCTION private.claims_about(p_bot public.players, p_player public.players)
+RETURNS numeric AS $$
+    SELECT COALESCE(sum(CASE
+        WHEN r.status = 'night' THEN CASE WHEN claimant.id = p_player.id THEN 1.5 ELSE 0 END
+        WHEN claimant.id IN (p_player.id, p_bot.id) THEN 0
+        WHEN NOT claimant.is_revealed THEN 0.8
+        WHEN claimant.role = 'Seer' THEN 3
+        ELSE -1
+    END), 0)
+    FROM public.rooms r
+    JOIN public.game_logs l ON l.room_id = r.id AND l.event->>'key' = 'botClaimsSeer'
+    JOIN public.players claimant ON claimant.id = l.sender_id
+    WHERE r.id = p_bot.room_id AND r.settings->>'botLevel' = 'hard'
+      AND p_player.id::text IN (l.event->>'accused', l.sender_id::text);
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
 -- Whom a bot wants dead: a known enemy, else one of the players it does not know to
 -- be a friend. That is a guess, which leans towards those who already have votes
 -- and, unless the room plays with easy bots, towards the most suspicious. At night
@@ -798,7 +817,7 @@ RETURNS uuid AS $$
     LEFT JOIN private.bot_knows(p_bot) k ON k.player_id = p.id
     WHERE p.room_id = p_bot.room_id AND p.is_alive AND p.id <> p_bot.id
       AND k.is_friend IS NOT TRUE
-    ORDER BY k.is_friend IS NOT NULL DESC, random() * 2 + CASE
+    ORDER BY k.is_friend IS NOT NULL DESC, random() * 2 + private.claims_about(p_bot, p) + CASE
         -- Stands by what it said today
         WHEN EXISTS (
             SELECT 1 FROM public.game_logs l
@@ -868,7 +887,8 @@ BEGIN
                         bot.role = 'Doctor' AND COALESCE((p_room.settings->>'allowSelfProtect')::boolean, true)
                     ))
                     -- Often a Mayor who has come forward, as the pack wants them dead
-                    ORDER BY random() + CASE WHEN p.role = 'Mayor' AND p.is_revealed THEN 0.5 ELSE 0 END DESC
+                    ORDER BY random() + CASE WHEN p.role = 'Mayor' AND p.is_revealed THEN 0.5 ELSE 0 END
+                        + private.claims_about(bot, p) DESC
                     LIMIT 1
                 ));
         END IF;

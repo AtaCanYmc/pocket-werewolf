@@ -248,8 +248,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                 {players.some(p => p.is_bot) && (
                   <fieldset>
                     <legend className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-1.5">{t('lobby.botLevelTitle')}</legend>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(['easy', 'normal'] as const).map(level => {
+                    <div className="grid grid-cols-3 gap-2">
+                      {(['easy', 'normal', 'hard'] as const).map(level => {
                         const isSelected = (room.settings?.botLevel ?? 'normal') === level;
                         return (
                           <button

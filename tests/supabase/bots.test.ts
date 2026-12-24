@@ -238,6 +238,47 @@ describe('suspicion', () => {
   });
 });
 
+describe('hard bots and Seer claims', () => {
+  /** One bot claims to be the Seer and accuses another, in the chat of round 1. */
+  async function afterClaim() {
+    await startNight(['Villager', 'Villager', 'Villager', 'Werewolf', 'Doctor', 'Villager']);
+    const [host, claimant, accused, wolf, doctor] = await players();
+    await t.asAdmin(`INSERT INTO game_logs (room_id, round, message, type, sender_id, event) VALUES
+      ('${room.id}', 1, 'claim', 'chat', '${claimant.id}', '{"key": "botClaimsSeer", "accused": "${accused.id}"}')`);
+    return { host, claimant, accused, wolf, doctor };
+  }
+  const opinion = async (bot: Player, of: Player, change: string) => {
+    await t.asAdmin(change);
+    return Number((await t.select<{ c: string }>(
+      'SELECT private.claims_about(b, p) AS c FROM players b, players p WHERE b.id = $1 AND p.id = $2', [bot.id, of.id]))[0].c);
+  };
+  const by = (level: string, phase: string) =>
+    `UPDATE rooms SET status = '${phase}', settings = settings || '{"botLevel": "${level}"}'`;
+
+  it('doubts the accused by day, depending on what became of the claimant', async () => {
+    const { claimant, accused, doctor } = await afterClaim();
+    expect(await opinion(doctor, accused, by('normal', 'voting'))).toBe(0);
+    expect(await opinion(doctor, accused, by('hard', 'voting'))).toBe(0.8);
+    expect(await opinion(doctor, claimant, by('hard', 'voting'))).toBe(0);
+    const died = (role: string) =>
+      `UPDATE players SET is_alive = false, is_revealed = true, role = '${role}' WHERE id = '${claimant.id}'`;
+    expect(await opinion(doctor, accused, died('Werewolf'))).toBe(-1);
+    expect(await opinion(doctor, accused, died('Seer'))).toBe(3);
+  });
+
+  it('looks at the claimant at night, whom the pack hunts and the Doctor protects', async () => {
+    const { claimant, accused, wolf, doctor } = await afterClaim();
+    for (const bot of [wolf, doctor]) {
+      expect(await opinion(bot, claimant, by('hard', 'night'))).toBe(1.5);
+      expect(await opinion(bot, accused, by('hard', 'night'))).toBe(0);
+    }
+    await t.asAdmin(`DELETE FROM night_actions`);
+    await as(HOST, 'resolve_night').catch(() => {}); // Any call lets the bots act
+    await t.asAdmin(`SELECT private.play_bots('${room.id}')`);
+    expect((await actions()).find((a) => a.action_type === 'doctor_heal')?.target_id).toBe(claimant.id);
+  });
+});
+
 describe('what bots know', () => {
   it.each([['asleep', false], ['awake', true]])('is no more than their own screen shows, with the Dream Wolves %s', async (_, awake) => {
     await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor']);

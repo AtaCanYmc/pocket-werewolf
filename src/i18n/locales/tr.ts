@@ -210,6 +210,8 @@ const tr: TranslationTree = {
     botLevelDesc_easy: 'Çoğunlukla tahmin eder',
     botLevel_normal: 'Normal',
     botLevelDesc_normal: 'Önceki oylardan ders çıkarır',
+    botLevel_hard: 'Zor',
+    botLevelDesc_hard: 'Gözcü olduğunu söyleyenleri da değerlendirir',
     readyBtn: 'HAZIR OL',
     cancelReadyBtn: 'Hazırsınız (İptal Et)',
     addRole: '{role} ekle',

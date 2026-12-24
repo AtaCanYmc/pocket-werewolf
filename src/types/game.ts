@@ -84,7 +84,7 @@ export interface RoomSettings {
   /** Today's rule: a key under `events` */
   dayEvent?: string;
   /** Normal if absent */
-  botLevel?: 'easy' | 'normal';
+  botLevel?: 'easy' | 'normal' | 'hard';
   /** A practice game that explains itself */
   tutorial?: boolean;
   pendingHunter?: PendingHunter | null;

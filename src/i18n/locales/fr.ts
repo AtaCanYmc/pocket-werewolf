@@ -210,6 +210,8 @@ const fr: TranslationTree = {
     botLevelDesc_easy: 'Devinent le plus souvent',
     botLevel_normal: 'Normal',
     botLevelDesc_normal: 'Tirent des leçons des votes passés',
+    botLevel_hard: 'Difficile',
+    botLevelDesc_hard: 'Tiennent aussi compte de qui se dit Voyante',
     readyBtn: 'JE SUIS PRÊT',
     cancelReadyBtn: 'Prêt (Annuler)',
     addRole: 'Ajouter : {role}',
