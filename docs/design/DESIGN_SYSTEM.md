@@ -49,6 +49,10 @@ Colors are CSS variables on `.woodcut-root`, which holds the whole app, and on `
 
 Night is one low knock on wood, morning two high ones. The knocks, the gong and the ending belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
 
+## Icon
+
+The wolf of the menu in front of the red sun, in the night colors. The wolf is pale here, because a dark one disappears at 32 px. `icon-maskable-512.png` keeps everything important inside the circle that Android cuts out, and the favicon leaves out the rays.
+
 ## Fonts
 
 Grenze Gotisch and Atkinson Hyperlegible, both under the SIL Open Font License (`public/licenses/`), taken from Google Fonts and hosted with the app.
