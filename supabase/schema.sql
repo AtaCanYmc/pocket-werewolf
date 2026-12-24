@@ -657,11 +657,11 @@ RETURNS TABLE (player_id uuid, is_friend boolean) AS $$
     WHERE actor_id = p_bot.id AND target_id IS NOT NULL
       AND (action_type = 'seer_inspect' OR (result->>'isSeer')::boolean)
     UNION
-    -- The pack knows who hunts with it, and the Knowing Minion knows the wolves
+    -- Whoever hunts knows the Werewolves, and the Knowing Minion the Dream Wolves too
     SELECT p.id, true
     FROM public.players p
     WHERE p.room_id = p_bot.room_id AND p.id <> p_bot.id AND (
-        (private.can_hunt(p_bot) AND private.can_hunt(p))
+        (p.role = 'Werewolf' AND private.can_hunt(p_bot))
         OR (p_bot.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'DreamWolf'))
     );
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -685,7 +685,8 @@ RETURNS uuid AS $$
 $$ LANGUAGE sql VOLATILE SET search_path = public, pg_temp;
 
 -- Night actions of the bots that have not acted yet, except the Witch. The pack
--- picks one target together, and leaves the choice to its people if it has any.
+-- picks one target together, and leaves the choice to its people if it has any. A
+-- Dream Wolf picks first, because the others do not know that it is one of them.
 CREATE OR REPLACE FUNCTION private.play_bot_night(p_room public.rooms)
 RETURNS void AS $$
 DECLARE
@@ -700,12 +701,13 @@ BEGIN
         WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND NOT EXISTS (
             SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_room.round
         )
-        ORDER BY p.joined_at, p.id
+        ORDER BY p.role = 'DreamWolf' DESC, p.joined_at, p.id
     LOOP
         IF private.can_hunt(bot) THEN
             IF NOT people_hunt THEN
                 prey := COALESCE(prey, private.bot_target(bot));
-                PERFORM private.take_night_action(bot, 'werewolf_kill', prey);
+                -- A second Dream Wolf can be the prey; it passes
+                PERFORM private.take_night_action(bot, 'werewolf_kill', NULLIF(prey, bot.id));
             END IF;
         ELSIF bot.role IN ('Seer', 'Sorceress') THEN
             PERFORM private.take_night_action(bot,

@@ -111,6 +111,16 @@ describe('bots at night', () => {
     expect(await actions()).toMatchObject([{ action_type: 'werewolf_kill' }]);
   });
 
+  it('keep hunting when several Dream Wolves are awake', async () => {
+    await startNight(['Villager', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'Villager', 'Villager']);
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE id = '${(await withRole('Werewolf'))[0].id}'`);
+    for (let i = 0; i < 20; i++) {
+      await t.asAdmin(`DELETE FROM night_actions; DELETE FROM private.rate_limits; UPDATE rooms SET status = 'role_reveal'`);
+      await as(HOST, 'advance_phase', 'role_reveal');
+      expect(await actions()).toHaveLength(3);
+    }
+  });
+
   it('save themselves as the Witch', async () => {
     await startNight(['Werewolf', 'Witch', 'Villager', 'Villager', 'Villager']);
     const [witch] = await withRole('Witch');
@@ -179,8 +189,9 @@ describe('bot votes', () => {
 });
 
 describe('what bots know', () => {
-  it('is no more than their own screen shows', async () => {
-    await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter']);
+  it.each([['asleep', false], ['awake', true]])('is no more than their own screen shows, with the Dream Wolves %s', async (_, awake) => {
+    await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter']);
+    if (awake) await t.asAdmin(`UPDATE players SET is_alive = false WHERE id = '${(await withRole('Werewolf'))[0].id}'`);
     const all = await players();
     for (const bot of all.filter((p) => p.is_bot)) {
       const known = await t.select<{ player_id: string; is_friend: boolean }>(
@@ -195,7 +206,7 @@ describe('what bots know', () => {
         ...screen.night_actions.filter((a) => a.action_type.endsWith('_inspect')).map((a) => a.target_id)
       ];
       expect(shown, bot.role!).toEqual(expect.arrayContaining(known.map((k) => k.player_id)));
-      if (['BlindMinion', 'Doctor', 'Witch', 'Hunter', 'DreamWolf'].includes(bot.role!)) expect(known).toEqual([]);
+      if (['BlindMinion', 'Doctor', 'Witch', 'Hunter', ...(awake ? [] : ['DreamWolf'])].includes(bot.role!)) expect(known).toEqual([]);
     }
   });
 });
