@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.12.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.11.0...pocket-werewolf-v2.12.0) (2026-12-24)
+
+
+### ✨ Features
+
+* add the Jester, who wins alone when executed ([#115](https://github.com/AtaCanYmc/pocket-werewolf/issues/115)) ([bf466ed](https://github.com/AtaCanYmc/pocket-werewolf/commit/bf466edb6ec13171ec0b18ef13981ccd56611d92))
+
+
+### 📚 Documentation
+
+* bring the documentation up to date for v2.12.0 ([#117](https://github.com/AtaCanYmc/pocket-werewolf/issues/117)) ([499db55](https://github.com/AtaCanYmc/pocket-werewolf/commit/499db55d4bc9ae616db912ce44276646ab40b378))
+
 ## [2.11.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.10.0...pocket-werewolf-v2.11.0) (2026-12-24)
 
 
