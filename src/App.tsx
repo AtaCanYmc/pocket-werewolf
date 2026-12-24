@@ -10,6 +10,7 @@ import Spectators from '@/components/game/Spectators';
 import TutorialTip from '@/components/game/TutorialTip';
 import { Notebook } from '@/components/game/PlayerNotes';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
+import { useTabTitle } from '@/hooks/useTabTitle';
 import { followGame } from '@/utils/appUpdate';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
@@ -52,6 +53,7 @@ export default function App() {
   }, [error, showError]);
 
   useEffect(() => followGame(room?.status), [room?.status]);
+  useTabTitle(room);
 
   const isPlaying = room && room.status !== 'lobby' && room.status !== 'ended';
 
