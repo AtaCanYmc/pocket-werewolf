@@ -94,6 +94,6 @@ describe('NightPhase with what the database worked out', () => {
 
   it('keeps the host waiting until every action is in', () => {
     renderNight(undefined, { isHost: true, nightProgress: { required: 3, completed: 2 } });
-    expect(screen.getByText('2 / 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Waiting for the night (2/3)' })).toBeDisabled();
   });
 });

@@ -1,6 +1,6 @@
 # Design system: Woodcut
 
-The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). The menu uses it; the other screens follow during PX-02.
+The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). The menu, lobby, role reveal, night, dawn and vote use it. The day, the Hunter's shot, the ending and the spectators still have the old look.
 
 ![The page by day and at night, with players to choose from](./prototypes/px01-woodcut.webp)
 
@@ -9,16 +9,24 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 | Part | Job |
 | :--- | :--- |
 | `Page` | A screen: content that can scroll, and `actions` that stay at the bottom. `phase` sets day or night. |
+| `PageFrame`, `PageBody` | The two halves of `Page`. In a game, `GameFrame` keeps one frame with the time, "My role" and the menu, and each phase returns only a body. |
+| `Sheet` | A page laid over the current one. It also shows errors, because the usual notice lies behind a dialog. |
+| `Lines`, `Choice` | Lines to choose from. They get lower, down to 46 px, when a village is large. `isChosen` means that the database has accepted the choice; until then set `isSending`. |
+| `SecretPage` | The player's own role, in the document only while it is turned |
+| `Faction` | Tooth for the pack, roof for the village, bell for those who play alone, always with the word |
 | `Head` | A player as everyone sees them. Hidden from screen readers, so always show the name next to it. |
 | `RoleCut` | The picture of a role, for now Seer, Werewolf, Doctor and Villager. Secret: render it only for its owner, or once the role is public. |
-| `WolfAndSun` | The title picture |
+| `WolfAndSun` | The title picture, and without the wolf the sunrise |
 | `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
 | `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |
+| `.woodcut-recut` | Gives parts with old Tailwind colors the ink and the paper. Remove it with the last old screen. |
 | `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. |
 
 ![The menu on phones from 390 to 320 px wide](./prototypes/px02-menu.webp)
 
 ![The pictures of Seer, Werewolf, Doctor and Villager](./prototypes/px02-role-pictures.webp)
+
+![Lobby, own role, night, dawn, a vote and a vote with 16 players](./prototypes/px02-game.webp)
 
 ## Colors
 
@@ -28,12 +36,14 @@ Colors are CSS variables on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-re
 
 - A head gets public facts one by one, never a player object. `tests/components/Head.test.tsx` checks this.
 - No headwear, pattern or face may resemble a role.
+- The closed `SecretPage` is the same for every role, and it closes when the app loses attention. `tests/components/SecretPage.test.tsx` checks both.
+- Sleeping players solve sums in lines with the same title and heads as the lines of those who are awake. A few roles have a line more or less: Doctor, Witch and Cupid.
 - At night a chosen line gets a mark but no color.
 - Every tap at night calls `nightFeedback()`, which takes no arguments. `tests/components/nightFeedback.test.tsx` plays all roles.
 
 ## Sound
 
-The bell, the gong and the ending belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
+Night is one low knock on wood, morning two high ones. The knocks, the gong and the ending belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
 
 ## Fonts
 

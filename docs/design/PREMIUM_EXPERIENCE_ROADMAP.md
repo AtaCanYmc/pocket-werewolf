@@ -87,7 +87,7 @@ The brief's ten milestones become seven. Sound and motion are part of each. Time
 
 ### PX-02: Vertical slice
 
-See below.
+Built; the review on a phone is open. See below for its scope. The lobby pages of PX-03 were part of it.
 
 ### PX-03: Menu, lobby and settings
 

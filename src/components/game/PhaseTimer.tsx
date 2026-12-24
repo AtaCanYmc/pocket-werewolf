@@ -12,7 +12,7 @@ const RETRY_MS = 3000;
  * Counts down to the deadline the database set for this phase, so every phone
  * shows the same time. Renders nothing in a phase without a time limit.
  */
-export default function PhaseTimer() {
+export default function PhaseTimer({ isCompact = false }: { isCompact?: boolean }) {
   const { room, isHost, isSpectator, clockOffset, expirePhase, setTimerPaused } = useGame();
   const { t } = useTranslation();
   const [now, setNow] = useState<number>(() => Date.now());
@@ -51,6 +51,28 @@ export default function PhaseTimer() {
   const isUrgent = !isPaused && seconds <= 10;
   const label = isPaused ? t('timer.paused') : isTimeUp ? t('timer.timeUp') : t('timer.remaining');
 
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+  if (isCompact) {
+    return (
+      <span className="woodcut-timer">
+        <span role="timer" aria-label={label} data-urgent={isUrgent || undefined}>{clock}</span>
+        {isHost ? (
+          <button
+            type="button"
+            aria-label={t(isPaused ? 'timer.resume' : 'timer.pause')}
+            onClick={() => {
+              haptics.tap();
+              setTimerPaused(!isPaused);
+            }}
+          >
+            {isPaused ? <Play className="w-5 h-5" fill="currentColor" /> : <Pause className="w-5 h-5" fill="currentColor" />}
+          </button>
+        ) : isPaused && <Pause className="w-5 h-5" fill="currentColor" aria-hidden="true" />}
+      </span>
+    );
+  }
+
   return (
     <div className="w-full max-w-md mx-auto flex items-center gap-3 text-left">
       <div className="flex-1 min-w-0">
@@ -66,7 +88,7 @@ export default function PhaseTimer() {
               isUrgent ? 'text-rose-700 dark:text-rose-500' : 'text-slate-900 dark:text-slate-200'
             }`}
           >
-            {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+            {clock}
           </span>
         </div>
         <div className="h-1.5 rounded-full bg-slate-300 dark:bg-slate-800 overflow-hidden">

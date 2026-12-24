@@ -4,6 +4,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import LobbyView from '@/components/lobby/LobbyView';
 import DayPhase from '@/components/game/DayPhase';
+import DeckSheet from '@/components/lobby/DeckSheet';
+import RulesSheet from '@/components/lobby/RulesSheet';
+import RoleRevealPhase from '@/components/game/RoleRevealPhase';
+import GameFrame from '@/components/game/GameFrame';
 import DawnPhase from '@/components/game/DawnPhase';
 import NightPhase from '@/components/game/NightPhase';
 import VotingPhase from '@/components/game/VotingPhase';
@@ -46,6 +50,11 @@ describe('accessibility', () => {
   it.each<[string, ReactElement, RoleId?]>([
     ['menu', <Home onOpenSettings={close} onOpenGuide={close} onOpenPwaGuide={close} />],
     ['lobby', <LobbyView onOpenShare={close} />],
+    ['roles of the room', <DeckSheet onClose={close} />],
+    ['house rules', <RulesSheet onClose={close} />],
+    ['role reveal', <RoleRevealPhase />],
+    ['frame of a game', <GameFrame onOpenSettings={close} onOpenGuide={close} onOpenShare={close}><p>page</p></GameFrame>],
+    ['night of a Villager', <NightPhase />, 'Villager'],
     ['night of a Werewolf', <NightPhase />],
     ['night of a Seer', <NightPhase />, 'Seer'],
     ['night of a Doctor', <NightPhase />, 'Doctor'],

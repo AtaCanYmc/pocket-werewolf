@@ -27,12 +27,12 @@ async function passIfAsked(page: Page) {
 /** Two phones in the lobby of the same room. The guest came by the invitation link. */
 async function openRoom(browser: Browser) {
   const host = await openPhone(browser, 'Ada');
-  await host.page.locator('form').getByRole('button', { name: 'CREATE ROOM' }).click();
-  await expect(button(host.page, 'START GAME')).toBeVisible();
+  await host.page.locator('form').getByRole('button', { name: 'Create room' }).click();
+  await expect(button(host.page, 'Start game')).toBeVisible();
   const code = await host.page.evaluate(() => JSON.parse(localStorage.getItem('PW_ACTIVE_ROOM')!).code as string);
 
   const guest = await openPhone(browser, 'Bora', `/?code=${code}`);
-  await guest.page.locator('form').getByRole('button', { name: 'ENTER ROOM' }).click();
+  await guest.page.locator('form').getByRole('button', { name: 'Enter room' }).click();
   await expect(guest.page.getByText('Ada').first()).toBeVisible();
   await expect(host.page.getByText('Bora').first()).toBeVisible();
   return { host, guest };
@@ -40,23 +40,25 @@ async function openRoom(browser: Browser) {
 
 test('two phones and four bots play a game to the end', async ({ browser }) => {
   const { host, guest } = await openRoom(browser);
-  await host.page.getByText('One Night').first().click();
-  await button(guest.page, 'I AM READY').click();
+  await button(host.page, /^House rules/).click();
+  await button(host.page, /^One Night/).click();
+  await button(host.page, 'Close').click();
+  await button(guest.page, 'I am ready').click();
   await button(host.page, /^Fill \d+ seats with bots$/).click();
-  await button(host.page, 'START GAME').click();
+  await button(host.page, 'Start game').click();
 
-  for (const { page } of [host, guest]) await expect(page.getByText('TAP TO REVEAL')).toBeVisible();
-  await button(host.page, /^START NIGHT/).click();
-  for (const { page } of [host, guest]) await expect(page.getByText('NIGHT 1', { exact: true })).toBeVisible();
+  for (const { page } of [host, guest]) await expect(page.getByText('Tap to reveal')).toBeVisible();
+  await button(host.page, 'Start night').click();
+  for (const { page } of [host, guest]) await expect(page.getByText('Night 1', { exact: true })).toBeVisible();
 
   // A phone that is reloaded in the middle of the night comes back to the same game
   await guest.page.reload();
-  await expect(guest.page.getByText('NIGHT 1', { exact: true })).toBeVisible();
+  await expect(guest.page.getByText('Night 1', { exact: true })).toBeVisible();
 
   await passIfAsked(host.page);
   await passIfAsked(guest.page);
-  await button(host.page, 'BRING DAWN').click();
-  await button(host.page, 'START DAY DISCUSSION').click();
+  await button(host.page, 'Bring dawn').click();
+  await button(host.page, 'Start day discussion').click();
 
   // What one phone writes, the other one reads. The dead write to a channel of their own.
   const chatBoxes = [host, guest].map(({ page }) => page.getByRole('textbox', { name: /message to the village|spirit realm/ }));
@@ -69,10 +71,10 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
   await expect(reader.page.getByText(message)).toBeVisible();
 
   await button(host.page, /^PROCEED TO VOTING/).click();
-  for (const { page } of [host, guest]) await expect(page.getByRole('heading', { name: 'Whom Will You Execute?' })).toBeVisible();
+  for (const { page } of [host, guest]) await expect(page.getByRole('heading', { name: 'Who hangs?' })).toBeVisible();
   await passIfAsked(host.page);
   await passIfAsked(guest.page);
-  await button(host.page, /^TALLY VOTES/).click();
+  await button(host.page, 'Tally votes').click();
 
   for (const { page, errors } of [host, guest]) {
     await expect(page.getByText('MATCH CONCLUDED')).toBeVisible();
@@ -87,17 +89,17 @@ test('a phone that loses its connection says so and catches up', async ({ browse
   await expect(notice).toBeVisible({ timeout: 30_000 });
 
   await button(host.page, /^Fill \d+ seats with bots$/).click();
-  await expect(host.page.getByText('6 Players').first()).toBeVisible();
+  await expect(host.page.getByText(/^6 players/)).toBeVisible();
 
   await guest.context.setOffline(false);
   await expect(notice).toBeHidden({ timeout: 40_000 });
-  await expect(guest.page.getByText('6 Players').first()).toBeVisible();
+  await expect(guest.page.getByText(/^6 players/)).toBeVisible();
 });
 
 test('the guest becomes the host when the phone of the host is gone', async ({ browser }) => {
   const { host, guest } = await openRoom(browser);
-  await expect(button(guest.page, 'START GAME')).toBeHidden();
+  await expect(button(guest.page, 'Start game')).toBeHidden();
   // Closing the browser says no goodbye, like a phone without battery
   await host.context.close();
-  await expect(button(guest.page, 'START GAME')).toBeVisible({ timeout: 60_000 });
+  await expect(button(guest.page, 'Start game')).toBeVisible({ timeout: 60_000 });
 });

@@ -58,7 +58,7 @@ describe('the tip', () => {
 
   it('names the button on the screen, and can be closed', () => {
     show(state('dawn'));
-    expect(screen.getByRole('status').textContent).toContain('Next: START DAY DISCUSSION');
+    expect(screen.getByRole('status').textContent).toContain('Next: Start day discussion');
     expect(scrollTo).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Close the tips' }));
     expect(screen.queryByRole('status')).toBeNull();

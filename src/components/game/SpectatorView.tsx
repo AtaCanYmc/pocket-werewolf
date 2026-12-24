@@ -11,6 +11,7 @@ import { describeLog } from '@/utils/gameEvents';
 import { MayorBadge } from '@/components/game/Mayor';
 import { voteWeight } from '@/utils/votes';
 import { haptics } from '@/utils/haptics';
+import { PageFrame } from '@/woodcut/Page';
 
 const MAX_LOGS = 30;
 const HINTS: Partial<Record<RoomStatus, string>> = { lobby: 'lobbyHint', ended: 'endedHint' };
@@ -59,7 +60,7 @@ export default function SpectatorView() {
 
       {room.status === 'ended' ? <GameOverPhase /> : (
         <>
-          {room.status === 'dawn' && <DawnPhase />}
+          {room.status === 'dawn' && <PageFrame phase="dawn"><DawnPhase /></PageFrame>}
           <section className="mx-3 sm:mx-4 p-4 rounded-2xl bg-surface border border-surface-border space-y-2">
             <h3 className="flex items-center justify-between gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               {t('spectator.players')}
