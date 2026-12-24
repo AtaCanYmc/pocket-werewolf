@@ -5,6 +5,8 @@ import PhaseTimer from '@/components/game/PhaseTimer';
 import { Vote, Check, Skull, Ban, MessageSquare, Loader2 } from 'lucide-react';
 import TownChat from '@/components/game/TownChat';
 import { MayorBadge } from '@/components/game/Mayor';
+import { MarkBadge } from '@/components/game/PlayerNotes';
+import { usePlayerNotes } from '@/hooks/usePlayerNotes';
 import { voteWeight } from '@/utils/votes';
 import { haptics } from '@/utils/haptics';
 
@@ -25,6 +27,7 @@ import { haptics } from '@/utils/haptics';
 export default function VotingPhase() {
   const { room, players, me, isHost, votes, votesCast, submitVote, resolveVoting, loading } = useGame();
   const { t } = useTranslation();
+  const { marks } = usePlayerNotes();
   const [showChat, setShowChat] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -205,6 +208,7 @@ export default function VotingPhase() {
 
               {/* Vote Count Badge */}
               <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                <MarkBadge mark={isMe ? undefined : marks[p.id]} />
                 {!isAnonymous && voteCount > 0 && (
                   <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/50 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs font-mono font-semibold">
                     {t('voting.votesBadge', { count: voteCount })}

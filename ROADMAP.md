@@ -189,7 +189,7 @@ Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensibl
 - [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
 - [ ] **Scenario Editor and Community Decks**: Preset story scenarios and shareable community role decks
 - [ ] **TV Companion and LAN Party Modes**: Shared living-room display for village state paired with private phone screens, plus offline local-network play
-- [ ] **Player Deduction Tools**: Private Notebook for hidden suspicion notes and an interactive Suspicion Board
+- [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, after v2.16.0)
 - [ ] **WebRTC Voice Chat**: Phase-aware voice channels (public day room, private team night channels, separate ghost channel) with push-to-talk and mute controls
 - [ ] **Competitive Ecosystem**: Multi-match Tournament Manager for friend groups and ranked matchmaking
 

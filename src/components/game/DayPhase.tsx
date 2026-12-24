@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import PhaseTimer from '@/components/game/PhaseTimer';
@@ -6,17 +6,19 @@ import TownChat from '@/components/game/TownChat';
 import { Users, Vote, Shield, Skull } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { MayorBadge, MayorReveal } from '@/components/game/Mayor';
+import { MarkBadge } from '@/components/game/PlayerNotes';
+import { usePlayerNotes } from '@/hooks/usePlayerNotes';
 import { haptics } from '@/utils/haptics';
 
 /**
  * DayPhase Component
  * 
  * Manages the village discussion phase where players communicate, review living vs dead players,
- * and mark suspected werewolves before advancing to the town trial / voting phase.
+ * and mark whom they suspect or trust before advancing to the town trial / voting phase.
  * 
  * Features:
  * - Live synchronized discussion countdown timer with host pause/resume controls.
- * - Interactive player roster with temporary local suspect toggling.
+ * - Interactive player roster with private suspect and trust marks.
  * - Real-time Town Square Chat integration (`TownChat`).
  * - Graveyard list detailing eliminated villagers and their revealed roles.
  * - Host control bar to trigger the voting trial.
@@ -24,7 +26,7 @@ import { haptics } from '@/utils/haptics';
 export default function DayPhase() {
   const { room, players, me, isHost, advanceToVoting } = useGame();
   const { t } = useTranslation();
-  const [suspectId, setSuspectId] = useState<string | null>(null);
+  const { marks, cycleMark } = usePlayerNotes();
 
   if (!room || !me) return null;
 
@@ -37,9 +39,9 @@ export default function DayPhase() {
     advanceToVoting();
   };
 
-  const handleToggleSuspect = (playerId: string) => {
+  const handleCycleMark = (playerId: string) => {
     haptics.tap();
-    setSuspectId(suspectId === playerId ? null : playerId);
+    cycleMark(playerId);
   };
 
   return (
@@ -76,7 +78,7 @@ export default function DayPhase() {
         <div className="lg:col-span-6 space-y-3 sm:space-y-4">
           {/* Living Players List */}
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between flex-wrap gap-x-3 gap-y-1 mb-3">
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
@@ -89,15 +91,19 @@ export default function DayPhase() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
               {alivePlayers.map((p) => {
                 const isMe = p.id === me.id;
-                const isSuspect = suspectId === p.id;
+                const mark = isMe ? undefined : marks[p.id];
 
                 return (
-                  <div
+                  <button
                     key={p.id}
-                    onClick={() => handleToggleSuspect(p.id)}
-                    className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.98] ${
-                      isSuspect
+                    type="button"
+                    disabled={isMe}
+                    onClick={() => handleCycleMark(p.id)}
+                    className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all enabled:active:scale-[0.98] ${
+                      mark === 'suspect'
                         ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500/60 shadow-flat-sm'
+                        : mark === 'trust'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/60 shadow-flat-sm'
                         : isMe
                         ? 'bg-indigo-50 dark:bg-indigo-950/20 border-indigo-500/40 text-slate-900 dark:text-slate-100'
                         : 'bg-surface-light border-surface-border hover:border-slate-600'
@@ -126,12 +132,8 @@ export default function DayPhase() {
                       </div>
                     </div>
 
-                    {isSuspect && (
-                      <span className="text-[10px] font-semibold text-rose-700 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/50 px-2 py-0.5 rounded border border-rose-500/30 flex-shrink-0 ml-1">
-                        {t('day.suspectBadge')}
-                      </span>
-                    )}
-                  </div>
+                    <MarkBadge mark={mark} />
+                  </button>
                 );
               })}
             </div>
