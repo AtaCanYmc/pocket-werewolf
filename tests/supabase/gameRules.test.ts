@@ -448,6 +448,67 @@ describe('the Jester', () => {
   });
 });
 
+describe('One Night mode', () => {
+  const deal: RoleId[] = ['Villager', 'Werewolf', 'Werewolf', 'BlindMinion', 'Villager', 'Villager'];
+  async function firstNight(roles = deal, target: number | null = null) {
+    await startNight(roles, { mode: 'one_night' });
+    for (const [seat, role] of roles.entries()) if (role === 'Werewolf') await act(seat, 'werewolf_kill', target);
+  }
+  async function voteAll(voters: number[], target: number | null) {
+    await openVoting();
+    for (const seat of voters) await vote(seat, target);
+    await as(HOST, 'resolve_voting');
+  }
+
+  it('goes to the vote even when the pack is as large as the village', async () => {
+    await firstNight(deal, 0);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+  });
+
+  it.each([
+    ['a wolf is executed, though another is left', 1, 'good'],
+    ['a minion is executed', 3, 'good'],
+    ['a villager is executed', 4, 'evil'],
+    ['the vote is skipped', null, 'evil']
+  ])('ends after the only vote: %s', async (_, target, winner) => {
+    await firstNight();
+    await as(HOST, 'resolve_night');
+    await voteAll([0, 1, 2, 3, 4, 5], target);
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner, round: 1 });
+  });
+
+  it('does not reward the village when the pack kills its own minion', async () => {
+    await firstNight(deal, 3);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+    await voteAll([0, 1, 2, 4, 5], 4);
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
+  });
+
+  it('ends at dawn when nobody but the evil team is left', async () => {
+    await firstNight(['Werewolf', 'Werewolf', 'Villager'], 2);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
+  });
+
+  it('lets an executed Hunter save the village', async () => {
+    await firstNight(['Villager', 'Werewolf', 'Hunter', 'Villager', 'Villager']);
+    await as(HOST, 'resolve_night');
+    await voteAll([0, 1, 2, 3, 4], 2);
+    expect(await getRoom()).toMatchObject({ status: 'hunter_shot', winner: null });
+    await as(2, 'resolve_hunter_shot', await idOf(1));
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+  });
+
+  it('still lets the Jester win alone', async () => {
+    await firstNight(['Villager', 'Werewolf', 'Jester', 'Villager']);
+    await as(HOST, 'resolve_night');
+    await voteAll([0, 1, 2, 3], 2);
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'jester' });
+  });
+});
+
 describe('resolve_hunter_shot', () => {
   it('gives a Hunter killed at night the last shot before a winner is decided', async () => {
     await startNight(['Villager', 'Werewolf', 'Hunter']);

@@ -97,7 +97,7 @@ export default function VotingPhase() {
           {t('voting.title')}
         </h2>
         <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          {t('voting.subtitle')}
+          {t(room.settings?.mode === 'one_night' ? 'voting.oneNightSubtitle' : 'voting.subtitle')}
         </p>
 
         <div className="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-400 mt-1 sm:mt-2 flex items-center justify-center gap-2 flex-wrap">

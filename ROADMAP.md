@@ -21,7 +21,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v2.10.0` to `v2.12.0` | Bots and the Jester | Shipped | Easy and normal bots, balanced decks, first independent role | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
-| `v3.2.0` | Gameplay Expansion | P1 | 10 more roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
+| `v3.2.0` | Gameplay Expansion | P1 | 10 more roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
 | `v3.3.0` | Solo Experience and AI | P2 | Hard bots, tutorial, practice mode, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
 | `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
@@ -150,7 +150,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 
 ### New Game Modes and Balance Tooling
 
-- [ ] **One Night Mode (High Priority)**: Single night and single vote for 5 to 10 minute sessions
+- [x] **One Night Mode**: Single night and single vote for 5 to 10 minute sessions (done early, after v2.12.0)
 - [ ] **Chaos Mode**: Randomized decks, dynamic events, and variable rulesets
 - [ ] **Local Party Mode**: Single-device or multi-device in-person play with guided voice narration
 - [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules

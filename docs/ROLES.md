@@ -37,15 +37,25 @@ A living Jester counts among the players the evil team has to match in number, b
 - **The Jester** wins alone when the village's vote executes them.
 - **Nobody** wins if no one survives.
 
+### One Night mode
+
+The host can pick One Night in the lobby. The night works as usual, then the village gets a single vote:
+
+- **The village** wins if an evil player dies, by the vote, the Witch's poison or the Hunter's shot. One is enough, and a minion counts. An evil player whom the pack kills by mistake does not count.
+- **The evil team** wins if that does not happen.
+- **The Jester** wins as usual.
+
+A Dream Wolf sleeps through the only night.
+
 ## Ready-made decks
 
-| Players | Deck | Village wins |
-| ---: | :--- | ---: |
-| 4 | Werewolf, Doctor, Seer, Villager | 47% |
-| 6 | Werewolf, Blind Minion, Doctor, Seer, 2 Villagers | 41% |
-| 8 | 2 Werewolves, Doctor, Seer, Witch, Hunter, 2 Villagers | 55% |
-| 10 | 2 Werewolves, Knowing Minion, Doctor, Seer, Witch, Hunter, 3 Villagers | 56% |
+| Players | Deck | Village wins | In One Night |
+| ---: | :--- | ---: | ---: |
+| 4 | Werewolf, Doctor, Seer, Villager | 47% | 47% |
+| 6 | Werewolf, Blind Minion, Doctor, Seer, 2 Villagers | 41% | 45% |
+| 8 | 2 Werewolves, Doctor, Seer, Witch, Hunter, 2 Villagers | 55% | 34% |
+| 10 | 2 Werewolves, Knowing Minion, Doctor, Seer, Witch, Hunter, 3 Villagers | 56% | 39% |
 
-The last column comes from 300 simulated games per deck with normal bots in every seat. People talk and bluff, so expect other results at a real table.
+The last two columns come from 300 simulated games per deck and mode with normal bots in every seat. People talk and bluff, so expect other results at a real table.
 
 No ready-made deck has the Jester, Sorceress or Dream Wolf. The host can add them in the lobby.

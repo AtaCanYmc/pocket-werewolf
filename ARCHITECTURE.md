@@ -38,9 +38,10 @@ After every night, vote and Hunter's shot the database checks, in this order, wh
 1. The vote executed the Jester: the Jester wins alone.
 2. Nobody is alive: a draw.
 3. No evil player is alive: the village wins.
-4. Living evil players equal or outnumber everyone else, a living Jester included: the evil team wins.
+4. In One Night mode (`settings.mode` is `one_night`), the vote decides instead of step 5. The village wins if an evil player has died, unless the pack killed them; otherwise the evil team wins after the vote. The game ends at dawn if only evil players are left.
+5. Living evil players equal or outnumber everyone else, a living Jester included: the evil team wins.
 
-A dead Hunter shoots before steps 2 to 4 are checked.
+A dead Hunter shoots before steps 2 to 5 are checked.
 
 ---
 
@@ -55,7 +56,7 @@ A dead Hunter shoots before steps 2 to 4 are checked.
    - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
-   - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `botLevel`, phase durations, and `pendingHunter`.
+   - `settings (JSONB)`: `mode`, `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `botLevel`, phase durations, and `pendingHunter`.
    - `phase_end_time (TIMESTAMPTZ)`, `is_timer_paused (BOOLEAN)`, `timer_remaining_ms (INT)`: The [phase timer](#phase-timers).
    - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `draw`, or `null`.
 2. `public.players`:

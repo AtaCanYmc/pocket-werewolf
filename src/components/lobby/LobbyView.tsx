@@ -420,6 +420,35 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
             {t('lobby.settingsTitle')}
           </h3>
         </div>
+
+        <fieldset disabled={!isHost} className="space-y-2">
+          <legend className="text-xs font-semibold text-slate-900 dark:text-slate-100">{t('lobby.modeTitle')}</legend>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {(['classic', 'one_night'] as const).map(mode => {
+              const isSelected = (room.settings?.mode ?? 'classic') === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    haptics.tap();
+                    updateSettings({ mode });
+                  }}
+                  className={`touch-target p-2.5 rounded-xl border text-left transition-colors ${
+                    isSelected
+                      ? 'bg-indigo-500/10 dark:bg-indigo-950/25 border-indigo-500/60 text-slate-900 dark:text-slate-100'
+                      : 'bg-surface-light border-surface-border text-slate-600 dark:text-slate-400'
+                  } ${isHost ? 'hover:border-indigo-400/60' : 'cursor-default'}`}
+                >
+                  <span className="text-xs font-semibold block">{t(`lobby.mode_${mode}`)}</span>
+                  <span className="text-[11px] block mt-0.5 leading-snug">{t(`lobby.modeDesc_${mode}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {[
             {
