@@ -8,6 +8,16 @@ vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 beforeEach(() => localStorage.setItem('PW_LANGUAGE', 'en'));
 
+it.each([['good', true, true], ['evil', true, true], ['good', false, false], ['jester', true, false]])(
+  'names a Survivor who shares the win: %s, alive: %s', (winner, is_alive, shares) => {
+    vi.mocked(useGame).mockReturnValue({
+      room: { winner, deck: [] }, nightActions: [], votes: [], logs: [],
+      players: [{ id: '1', name: 'Ada', role: 'Survivor', team: 'neutral', is_alive }]
+    } as unknown as ReturnType<typeof useGame>);
+    render(<LanguageProvider><GameOverPhase /></LanguageProvider>);
+    expect(Boolean(screen.queryByText(/shares the win: Ada/))).toBe(shares);
+  });
+
 it.each([
   ['good', 'VILLAGERS TRIUMPH!'],
   ['evil', 'WEREWOLVES TRIUMPH!'],

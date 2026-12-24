@@ -1,6 +1,6 @@
 # Playable Roles
 
-Pocket Werewolf includes 13 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
+Pocket Werewolf includes 14 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
 
 ## Good Team (`good`)
 
@@ -29,14 +29,16 @@ Pocket Werewolf includes 13 roles defined in `src/types/game.ts` (`RoleId`) and 
 | Role | ID | Night Action | Ability |
 | :--- | :--- | :--- | :--- |
 | **Jester** | `Jester` | No | Wins alone, and ends the game, when executed by the village's vote. Dying in any other way wins nothing. The Seer sees that the Jester is not on the side of the wolves. |
+| **Survivor** | `Survivor` | No | Wins along with the village or the evil team by being alive when the game ends. Wins nothing when the Jester wins alone. The Seer sees that the Survivor is not on the side of the wolves. |
 
-A living Jester counts among the players the evil team has to match in number, but does not keep the village from winning.
+A living Jester or Survivor counts among the players the evil team has to match in number, but does not keep the village from winning.
 
 ## Who wins
 
 - **The village** wins when no evil player is left alive. That includes the minions and the Sorceress, not only the wolves.
 - **The evil team** wins when its living players equal or outnumber everyone else.
 - **The Jester** wins alone when the village's vote executes them.
+- **The Survivor** shares the win of the village or the evil team if still alive.
 - **Nobody** wins if no one survives.
 
 ### One Night mode
@@ -45,7 +47,7 @@ The host can pick One Night in the lobby. The night works as usual, then the vil
 
 - **The village** wins if an evil player dies, by the vote, the Witch's poison or the Hunter's shot. One is enough, and a minion counts. An evil player whom the pack kills by mistake does not count.
 - **The evil team** wins if that does not happen.
-- **The Jester** wins as usual.
+- **The Jester** and **the Survivor** win as usual.
 
 A Dream Wolf sleeps through the only night.
 
@@ -62,4 +64,4 @@ The last two columns come from 300 simulated games per deck and mode with normal
 
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of classic games with random decks and fits a weight for each role, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. After a rule change, run `node scripts/simulate-decks.mjs` (Node 22.18 or newer, about a minute) and copy the weights over.
 
-No ready-made deck has the Bodyguard, Mayor, Jester, Sorceress or Dream Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.
+No ready-made deck has the Bodyguard, Mayor, Jester, Survivor, Sorceress or Dream Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.

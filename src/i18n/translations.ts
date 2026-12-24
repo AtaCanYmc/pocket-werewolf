@@ -485,6 +485,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       werewolvesWonOneNight: 'The only vote is over, and the village caught nobody evil.',
       jesterWon: 'THE JESTER WINS!',
       jesterWonSub: '{name} wanted to be executed all along, and the village obliged!',
+      survivorWon: 'Survived to the end and shares the win: {names}',
       nobodyWon: 'NOBODY WON!',
       nobodyWonSub: 'No one in the village survived.',
       allRolesTitle: 'All Players & Identities',
@@ -668,6 +669,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         name: 'Jester',
         teamName: 'Independent',
         desc: 'Belongs to no side. Wins alone if the village votes to execute them.',
+      },
+      Survivor: {
+        name: 'Survivor',
+        teamName: 'Independent',
+        desc: 'Belongs to no side. Shares the win if still alive when the game ends.',
       },
       Bodyguard: {
         name: 'Bodyguard',
@@ -1150,6 +1156,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       werewolvesWonOneNight: 'Tek oylama bitti, köy kötü takımdan kimseyi yakalayamadı.',
       jesterWon: 'SOYTARI KAZANDI!',
       jesterWonSub: '{name} en başından beri infaz edilmek istiyordu, köy de bu isteği yerine getirdi!',
+      survivorWon: 'Sona kadar hayatta kaldı, o da kazandı: {names}',
       nobodyWon: 'KİMSE KAZANAMADI!',
       nobodyWonSub: 'Köyde sağ kalan olmadı.',
       allRolesTitle: 'Tüm Oyuncular ve Roller',
@@ -1333,6 +1340,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         name: 'Soytarı',
         teamName: 'Bağımsız',
         desc: 'Hiçbir takımdan değildir. Oylamayla infaz edilirse tek başına kazanır.',
+      },
+      Survivor: {
+        name: 'Hayatta Kalan',
+        teamName: 'Bağımsız',
+        desc: 'Hiçbir takımdan değildir. Oyun bittiğinde hayattaysa kazananla birlikte o da kazanır.',
       },
       Bodyguard: {
         name: 'Muhafız',
@@ -1815,6 +1827,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       werewolvesWonOneNight: 'Le seul vote est passé, et le village n’a démasqué personne.',
       jesterWon: 'LE BOUFFON A GAGNÉ !',
       jesterWonSub: '{name} voulait être exécuté depuis le début, et le village l’a fait !',
+      survivorWon: 'A survécu jusqu’au bout et partage la victoire : {names}',
       nobodyWon: 'PERSONNE N’A GAGNÉ !',
       nobodyWonSub: 'Personne n’a survécu au village.',
       allRolesTitle: 'Tous les Joueurs et Leurs Rôles',
@@ -1998,6 +2011,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         name: 'Bouffon',
         teamName: 'Indépendant',
         desc: 'N’appartient à aucun camp. Gagne seul si le village vote son exécution.',
+      },
+      Survivor: {
+        name: 'Survivant',
+        teamName: 'Indépendant',
+        desc: 'N’appartient à aucun camp. Partage la victoire s’il est encore en vie à la fin de la partie.',
       },
       Bodyguard: {
         name: 'Garde du corps',
@@ -2480,6 +2498,7 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       werewolvesWonOneNight: 'Die einzige Abstimmung ist vorbei, und das Dorf hat keinen der Bösen erwischt.',
       jesterWon: 'DER NARR HAT GEWONNEN!',
       jesterWonSub: '{name} wollte von Anfang an hingerichtet werden, und das Dorf hat es getan!',
+      survivorWon: 'Hat bis zum Ende überlebt und gewinnt mit: {names}',
       nobodyWon: 'NIEMAND HAT GEWONNEN!',
       nobodyWonSub: 'Im Dorf hat niemand überlebt.',
       allRolesTitle: 'Alle Spieler & Rollen',
@@ -2663,6 +2682,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         name: 'Narr',
         teamName: 'Unabhängig',
         desc: 'Gehört zu keiner Seite. Gewinnt allein, wenn das Dorf ihn per Abstimmung hinrichtet.',
+      },
+      Survivor: {
+        name: 'Überlebenskünstler',
+        teamName: 'Unabhängig',
+        desc: 'Gehört zu keiner Seite. Gewinnt mit, wenn er am Ende des Spiels noch lebt.',
       },
       Bodyguard: {
         name: 'Leibwächter',

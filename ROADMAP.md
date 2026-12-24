@@ -150,7 +150,8 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [ ] **More Villager Roles**: `Medium` (limited dead communication), `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
 - [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition), `Shadow Wolf` (evades selected inspection abilities)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
-- [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer), `Survivor` (wins if alive at game end regardless of winning team)
+- [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, after v2.16.0)
+- [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer)
 
 ### New Game Modes and Balance Tooling
 
