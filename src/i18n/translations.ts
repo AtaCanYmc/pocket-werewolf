@@ -239,6 +239,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodTeam: 'Village Team',
       neutralTeam: 'Independent',
     },
+    deckBalance: {
+      wolves: 'This deck favors the wolves',
+      balanced: 'This deck is balanced',
+      village: 'This deck favors the village',
+      hint: 'Based on games between bots. People may play differently.',
+      surprise: 'Surprise me with a balanced deck',
+    },
     roleReveal: {
       minionWolvesTitle: 'Known Werewolves',
       minionNoWolves: 'No werewolves in this game.',
@@ -888,6 +895,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       evilTeam: 'Kurt Takımı',
       goodTeam: 'Köy Takımı',
       neutralTeam: 'Bağımsız',
+    },
+    deckBalance: {
+      wolves: 'Bu deste kurtlardan yana',
+      balanced: 'Bu deste dengeli',
+      village: 'Bu deste köyden yana',
+      hint: 'Botların oynadığı oyunlara dayanır. İnsanlarla sonuç değişebilir.',
+      surprise: 'Dengeli bir sürpriz deste kur',
     },
     roleReveal: {
       minionWolvesTitle: 'Bilinen Kurtadamlar',
@@ -1539,6 +1553,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       goodTeam: 'Équipe Villageois',
       neutralTeam: 'Indépendant',
     },
+    deckBalance: {
+      wolves: 'Ce deck avantage les loups',
+      balanced: 'Ce deck est équilibré',
+      village: 'Ce deck avantage le village',
+      hint: 'D’après des parties entre bots. Avec des humains, le résultat peut changer.',
+      surprise: 'Surprenez-moi avec un deck équilibré',
+    },
     roleReveal: {
       minionWolvesTitle: 'Loups-Garous connus',
       minionNoWolves: 'Aucun loup-garou dans cette partie.',
@@ -2188,6 +2209,13 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       evilTeam: 'Werwolf-Team',
       goodTeam: 'Dorf-Team',
       neutralTeam: 'Unabhängig',
+    },
+    deckBalance: {
+      wolves: 'Dieses Deck begünstigt die Wölfe',
+      balanced: 'Dieses Deck ist ausgeglichen',
+      village: 'Dieses Deck begünstigt das Dorf',
+      hint: 'Beruht auf Spielen zwischen Bots. Mit Menschen kann es anders ausgehen.',
+      surprise: 'Überrasche mich mit einem ausgeglichenen Deck',
     },
     roleReveal: {
       minionWolvesTitle: 'Bekannte Werwölfe',

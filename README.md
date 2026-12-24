@@ -23,7 +23,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 ## What is in the game
 
 - **Thirteen roles.** The village has the Villager, Seer, Doctor, Bodyguard, Witch, Hunter and Mayor. The pack has the Werewolf, Dream Wolf, Sorceress, Blind Minion and Knowing Minion. The Jester plays alone, and wins if the village executes them. [What each one does](./docs/ROLES.md).
-- **Ready-made or custom decks.** Presets for 4, 6, 8 and 10 players, or build your own. A game needs at least three players, bots included.
+- **Ready-made or custom decks.** Presets for 4, 6, 8 and 10 players, or build your own. The lobby says whether a deck favors one side, judged from simulated bot games, and can deal a balanced surprise deck. A game needs at least three players, bots included.
 - **Practice game.** New to Werewolf? One tap deals you into a game with five bots, without time limits, and tips explain each step.
 - **Bots for empty seats.** Too few people? The host fills the lobby with bots, so even one person can play. They act at night and vote, but do not chat, and they know no more than a person in their seat would. Easy bots mostly guess; normal ones learn from who voted against whom. With a wolf-heavy deck the pack still wins more often.
 - **Games survive a dropout.** Everyone sees who lost their connection, and the host can put a bot in that seat. The bot keeps the name and the role. Leaving a running game does the same.

@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_PRESETS } from '@/config/roles';
+import { RoleDeckItem } from '@/types/game';
+import { judgeDeck, surpriseDeck } from '@/utils/deckBalance';
+
+const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.count, 0);
+
+describe('judgeDeck', () => {
+  it('finds the ready-made decks balanced', () => {
+    expect(DEFAULT_PRESETS.map(preset => judgeDeck(preset.deck))).toEqual(Array(4).fill('balanced'));
+  });
+
+  it('notices a deck that favors one side', () => {
+    expect(judgeDeck([{ role: 'Werewolf', count: 3 }, { role: 'Villager', count: 4 }])).toBe('wolves');
+    expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 2 }, { role: 'Villager', count: 7 }])).toBe('village');
+  });
+
+  it('says nothing about decks it was not measured with', () => {
+    expect(judgeDeck([])).toBeNull();
+    expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Villager', count: 2 }])).toBeNull();
+    expect(judgeDeck([{ role: 'Villager', count: 6 }])).toBeNull();
+    expect(judgeDeck([{ role: 'Werewolf', count: 4 }, { role: 'Villager', count: 11 }])).toBeNull();
+  });
+});
+
+describe('surpriseDeck', () => {
+  it('fills every seat, always has a Werewolf and is balanced', () => {
+    for (let size = 4; size <= 14; size++) {
+      for (let run = 0; run < 20; run++) {
+        const deck = surpriseDeck(size);
+        expect(sizeOf(deck)).toBe(size);
+        expect(new Set(deck.map(item => item.role)).size).toBe(deck.length);
+        expect(judgeDeck(deck)).toBe('balanced');
+      }
+    }
+  });
+
+  it('still fills a very large room', () => {
+    expect(sizeOf(surpriseDeck(30))).toBe(30);
+  });
+});
