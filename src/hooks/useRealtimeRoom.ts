@@ -59,6 +59,16 @@ function playChanges(previous: PlayerView, next: PlayerView): void {
   }
 }
 
+/**
+ * How long to wait before asking for the game again. Realtime reports changes at
+ * once, so this only catches what it missed: seldom in a hidden tab, and ever more
+ * slowly while the server does not answer, so that a struggling one can recover.
+ */
+export function pollDelay(failures: number, isHidden: boolean): number {
+  const delay = Math.min(3000 * 2 ** failures, 30_000);
+  return isHidden ? Math.max(delay, 15_000) : delay;
+}
+
 export function useRealtimeRoom({
   room,
   players,
@@ -186,14 +196,18 @@ export function useRealtimeRoom({
 
     const roomId = room.id;
 
-    const interval = setInterval(() => {
-      refreshRoomData(roomId);
-    }, 3000);
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const scheduleNext = () => {
+      if (stopped) return;
+      clearTimeout(timer);
+      timer = setTimeout(poll, pollDelay(refresh.current.failures, document.visibilityState === 'hidden'));
+    };
+    const poll = () => { void refreshRoomData(roomId).finally(scheduleNext); };
+    scheduleNext();
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        refreshRoomData(roomId);
-      }
+      if (document.visibilityState === 'visible') poll();
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -201,7 +215,8 @@ export function useRealtimeRoom({
     window.addEventListener('online', handleVisibilityChange);
 
     return () => {
-      clearInterval(interval);
+      stopped = true;
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleVisibilityChange);
       window.removeEventListener('online', handleVisibilityChange);

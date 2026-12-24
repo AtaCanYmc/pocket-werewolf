@@ -107,7 +107,7 @@ Decouple game rules from UI components and monolithic role conditionals so new r
 
 - [x] **Single-RPC Snapshot**: Replace five-table full refreshes in `useRealtimeRoom.ts` with one authorized `get_player_view()` snapshot (done early, in v2.9.0)
 - [ ] **Incremental Sync**: Sync delta events with event deduplication and chat pagination
-- [ ] **Adaptive Connection Handling**: Add exponential backoff on disconnect and lower-frequency polling for background tabs
+- [x] **Adaptive Connection Handling**: Exponential backoff on disconnect and lower-frequency polling for background tabs (done early, after v2.16.0)
 
 ### Frontend Architecture and Code Quality
 

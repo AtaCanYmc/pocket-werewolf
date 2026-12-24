@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import { pollDelay, useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { getPlayerView } from '@/services/roomService';
 import { GameLog, PlayerView, Room, RoomStatus } from '@/types/game';
 import { sound } from '@/utils/audio';
@@ -81,6 +81,44 @@ describe('useRealtimeRoom', () => {
     expect(nightFall).toHaveBeenCalledOnce();
     expect(gong).toHaveBeenCalledOnce();
   });
+
+  it('asks less often while requests fail, and at once when the network is back', async () => {
+    vi.useFakeTimers();
+    try {
+      await enterRoom();
+      vi.mocked(getPlayerView).mockClear().mockRejectedValue(new Error('Failed to fetch'));
+      await act(() => vi.advanceTimersByTimeAsync(3000 + 6000 + 12_000));
+      expect(getPlayerView).toHaveBeenCalledTimes(3);
+      expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(true);
+
+      vi.mocked(getPlayerView).mockClear().mockResolvedValue(viewOf('day'));
+      await act(async () => { window.dispatchEvent(new Event('online')); });
+      expect(getPlayerView).toHaveBeenCalledOnce();
+      expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(false);
+      await act(() => vi.advanceTimersByTimeAsync(6000));
+      expect(getPlayerView).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops asking after leaving the room', async () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = await enterRoom();
+      unmount();
+      vi.mocked(getPlayerView).mockClear();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(getPlayerView).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([[0, false, 3000], [0, true, 15_000], [2, false, 12_000], [10, false, 30_000], [10, true, 30_000]])(
+    'waits after %i failures (hidden: %s) for %i ms', (failures, isHidden, delay) => {
+      expect(pollDelay(failures, isHidden)).toBe(delay);
+    });
 
   it('leaves the room when the player was removed, but not on a network error', async () => {
     const { result } = await enterRoom();
