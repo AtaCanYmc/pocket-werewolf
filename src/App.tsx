@@ -5,6 +5,7 @@ import { useToast } from '@/context/ToastContext';
 import Header from '@/components/common/Header';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
+import Spectators from '@/components/game/Spectators';
 import TutorialTip from '@/components/game/TutorialTip';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 
@@ -18,6 +19,7 @@ const DawnPhase = lazy(() => import('@/components/game/DawnPhase'));
 const DayPhase = lazy(() => import('@/components/game/DayPhase'));
 const VotingPhase = lazy(() => import('@/components/game/VotingPhase'));
 const GameOverPhase = lazy(() => import('@/components/game/GameOverPhase'));
+const SpectatorView = lazy(() => import('@/components/game/SpectatorView'));
 const SettingsModal = lazy(() => import('@/components/modals/SettingsModal'));
 const RoleGuideModal = lazy(() => import('@/components/modals/RoleGuideModal'));
 const PwaGuideModal = lazy(() => import('@/components/modals/PwaGuideModal'));
@@ -31,7 +33,7 @@ const FOOTER_LINKS = [
 ];
 
 export default function App() {
-  const { room, error, connectionLost, resuming, cancelResume } = useGame();
+  const { room, isSpectator, error, connectionLost, resuming, cancelResume } = useGame();
   const { t } = useTranslation();
   const { showError } = useToast();
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -73,6 +75,8 @@ export default function App() {
         />
       );
     }
+
+    if (isSpectator) return <SpectatorView />;
 
     switch (room.status) {
       case 'lobby':
@@ -121,6 +125,7 @@ export default function App() {
         <Suspense fallback={<PhaseLoader />}>
           {renderGameContent()}
           {isPlaying && <ManagePlayers />}
+          <Spectators />
         </Suspense>
       </main>
 

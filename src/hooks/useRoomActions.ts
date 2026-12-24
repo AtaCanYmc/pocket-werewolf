@@ -93,13 +93,13 @@ export function useRoomActions({
     setLoading(true);
     setError(null);
     try {
-      const { room: joinedRoom, player: joinedPlayer } = await joinRoom(
+      const { room: joinedRoom, session_id: joinedSessionId } = await joinRoom(
         code,
         profile.name,
         profile.avatar,
         password
       );
-      setSessionId(joinedPlayer.session_id);
+      setSessionId(joinedSessionId);
       applyView(await getPlayerView(joinedRoom.id));
       return joinedRoom;
     } catch (err: unknown) {

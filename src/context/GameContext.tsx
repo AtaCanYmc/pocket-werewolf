@@ -16,7 +16,7 @@ import {
   PlayerView,
   NightAction,
   Vote,
-  BlockedPlayer, GameLog,
+  BlockedPlayer, Spectator, GameLog,
   UserProfile,
   SupabaseCredentials,
   RoleDefinition,
@@ -43,6 +43,8 @@ interface GameContextValue {
   packTargetId: string | null;
   nightProgress: PlayerView['night_progress'];
   blockedPlayers: BlockedPlayer[];
+  isSpectator: boolean;
+  spectators: Spectator[];
   /** Milliseconds to add to this device's clock to get the database's */
   clockOffset: number;
   logs: GameLog[];
@@ -91,7 +93,9 @@ const NO_FACTS = {
   canHunt: false,
   packTargetId: null as string | null,
   nightProgress: null as PlayerView['night_progress'],
-  blockedPlayers: [] as BlockedPlayer[]
+  blockedPlayers: [] as BlockedPlayer[],
+  isSpectator: false,
+  spectators: [] as Spectator[]
 };
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -155,7 +159,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       packTargetId: view.pack_target_id,
       nightProgress: view.night_progress,
       // Missing until the database has the function's new version
-      blockedPlayers: view.blocked_players ?? []
+      blockedPlayers: view.blocked_players ?? [],
+      isSpectator: view.spectating ?? false,
+      spectators: view.spectators ?? []
     });
   }, []);
 
@@ -188,6 +194,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const { refreshRoomData } = useRealtimeRoom({
     room,
     players,
+    isSpectator: facts.isSpectator,
     onlinePresence,
     sessionId,
     profile,

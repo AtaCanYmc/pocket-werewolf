@@ -382,6 +382,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
 -- Adds a player to a lobby, or reconnects a player who is already in the room.
+-- Anyone else who comes after the game has begun becomes a spectator.
 -- A wrong room password is returned as {"error": ...}, not raised: raising would
 -- undo the count of the attempt.
 CREATE OR REPLACE FUNCTION public.join_room(
@@ -415,40 +416,51 @@ BEGIN
     ORDER BY joined_at
     LIMIT 1;
 
-    IF found_room.status = 'lobby' THEN
-        IF found_player.id IS NULL THEN
-            IF EXISTS (
-                SELECT 1 FROM private.room_blocks WHERE room_id = found_room.id AND session_id = caller_id
-            ) THEN
-                RAISE EXCEPTION 'The host removed you from this room.';
-            END IF;
+    IF found_player.id IS NULL THEN
+        IF EXISTS (
+            SELECT 1 FROM private.room_blocks WHERE room_id = found_room.id AND session_id = caller_id
+        ) THEN
+            RAISE EXCEPTION 'The host removed you from this room.';
+        END IF;
 
-            SELECT hash INTO password_hash FROM private.room_passwords WHERE room_id = found_room.id;
-            IF password_hash IS NOT NULL THEN
-                IF COALESCE(trim(p_room_password), '') = '' THEN
-                    RAISE EXCEPTION 'This room needs a password.';
-                END IF;
-                PERFORM private.limit_rate('room_password', 5, INTERVAL '10 minutes');
-                IF private.hash_room_password(found_room.id, p_room_password) <> password_hash THEN
-                    RETURN jsonb_build_object('error', 'The room password is wrong.');
-                END IF;
+        SELECT hash INTO password_hash FROM private.room_passwords WHERE room_id = found_room.id;
+        -- Spectators entered the password when they came in
+        IF password_hash IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id
+        ) THEN
+            IF COALESCE(trim(p_room_password), '') = '' THEN
+                RAISE EXCEPTION 'This room needs a password.';
             END IF;
+            PERFORM private.limit_rate('room_password', 5, INTERVAL '10 minutes');
+            IF private.hash_room_password(found_room.id, p_room_password) <> password_hash THEN
+                RETURN jsonb_build_object('error', 'The room password is wrong.');
+            END IF;
+        END IF;
 
+        IF found_room.status = 'lobby' THEN
+            DELETE FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id;
             INSERT INTO public.players (room_id, session_id, name, avatar)
             VALUES (found_room.id, caller_id, p_name, p_avatar)
             RETURNING * INTO found_player;
         ELSE
-            UPDATE public.players SET name = p_name, avatar = p_avatar
-            WHERE id = found_player.id
-            RETURNING * INTO found_player;
+            INSERT INTO private.spectators (room_id, session_id, name)
+            VALUES (found_room.id, caller_id, p_name)
+            ON CONFLICT (room_id, session_id) DO UPDATE SET name = EXCLUDED.name, seen_at = clock_timestamp();
         END IF;
-    ELSIF found_player.id IS NULL THEN
-        RAISE EXCEPTION 'Game is already in progress!';
+    ELSIF found_room.status = 'lobby' THEN
+        UPDATE public.players SET name = p_name, avatar = p_avatar
+        WHERE id = found_player.id
+        RETURNING * INTO found_player;
     END IF;
 
     UPDATE public.rooms SET updated_at = now() WHERE id = found_room.id;
 
-    RETURN jsonb_build_object('room', to_jsonb(found_room), 'player', to_jsonb(found_player));
+    RETURN jsonb_build_object(
+        'room', to_jsonb(found_room),
+        -- Null for a spectator
+        'player', CASE WHEN found_player.id IS NOT NULL THEN to_jsonb(found_player) END,
+        'session_id', caller_id
+    );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
@@ -510,6 +522,17 @@ CREATE TABLE IF NOT EXISTS private.room_blocks (
     session_id TEXT NOT NULL,
     name TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (room_id, session_id)
+);
+
+-- People who watch a running game. They hold no seat, and get_player_view() shows
+-- them only what the whole village knows.
+CREATE TABLE IF NOT EXISTS private.spectators (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    seen_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
     UNIQUE (room_id, session_id)
 );
 
@@ -1073,7 +1096,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Removes a player from the lobby and keeps them from coming back. Once the game
 -- has begun, a bot takes the seat instead, and nobody is blocked: the person may
--- only have lost their connection.
+-- only have lost their connection. A spectator is always blocked.
 CREATE OR REPLACE FUNCTION public.kick_player(p_room_id uuid, p_player_id uuid)
 RETURNS void AS $$
 DECLARE
@@ -1083,7 +1106,15 @@ BEGIN
     SELECT * INTO target FROM public.players
     WHERE id = p_player_id AND room_id = p_room_id AND NOT is_host;
 
-    IF room.status = 'lobby' THEN
+    IF target.id IS NULL THEN
+        WITH removed AS (
+            DELETE FROM private.spectators WHERE id = p_player_id AND room_id = p_room_id
+            RETURNING session_id, name
+        )
+        INSERT INTO private.room_blocks (room_id, session_id, name)
+        SELECT p_room_id, session_id, name FROM removed
+        ON CONFLICT (room_id, session_id) DO NOTHING;
+    ELSIF room.status = 'lobby' THEN
         IF NOT target.is_bot THEN
             INSERT INTO private.room_blocks (room_id, session_id, name)
             VALUES (p_room_id, target.session_id, target.name)
@@ -1132,9 +1163,15 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 CREATE OR REPLACE FUNCTION public.leave_room(p_room_id uuid)
 RETURNS void AS $$
 DECLARE
-    caller public.players := private.lock_room_as_member(p_room_id);
+    caller public.players;
     next_host uuid;
 BEGIN
+    DELETE FROM private.spectators WHERE room_id = p_room_id AND session_id = auth.uid()::text;
+    IF FOUND THEN
+        RETURN;
+    END IF;
+
+    caller := private.lock_room_as_member(p_room_id);
     SELECT id INTO next_host FROM public.players
     WHERE room_id = p_room_id AND id <> caller.id AND NOT is_bot
     ORDER BY joined_at
@@ -1163,6 +1200,9 @@ RETURNS void AS $$
     SELECT id, clock_timestamp() FROM public.players
     WHERE room_id = p_room_id AND session_id = auth.uid()::text
     ON CONFLICT (player_id) DO UPDATE SET seen_at = EXCLUDED.seen_at;
+
+    UPDATE private.spectators SET seen_at = clock_timestamp()
+    WHERE room_id = p_room_id AND session_id = auth.uid()::text;
 $$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Makes the caller host if the current host has been silent for 25 seconds.
@@ -1737,13 +1777,21 @@ DECLARE
     caller public.players;
     room public.rooms;
     hunts boolean;
+    spectating boolean := false;
 BEGIN
     SELECT * INTO caller FROM public.players
     WHERE room_id = p_room_id AND session_id = auth.uid()::text
     ORDER BY joined_at
     LIMIT 1;
     IF caller.id IS NULL THEN
-        RAISE EXCEPTION 'You are not in this room.';
+        spectating := EXISTS (
+            SELECT 1 FROM private.spectators WHERE room_id = p_room_id AND session_id = auth.uid()::text
+        );
+        IF NOT spectating THEN
+            RAISE EXCEPTION 'You are not in this room.';
+        END IF;
+        -- From here on every field of caller is NULL for a spectator. A condition on
+        -- it is then not true, so whatever it guards stays hidden.
     END IF;
 
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
@@ -1819,6 +1867,13 @@ BEGIN
             SELECT COALESCE(jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name) ORDER BY b.created_at), '[]')
             FROM private.room_blocks b
             WHERE b.room_id = p_room_id AND caller.is_host
+        ),
+
+        'spectating', spectating,
+        'spectators', (
+            SELECT COALESCE(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name) ORDER BY s.name, s.id), '[]')
+            FROM private.spectators s
+            WHERE s.room_id = p_room_id AND s.seen_at > clock_timestamp() - INTERVAL '25 seconds'
         )
     );
 END;

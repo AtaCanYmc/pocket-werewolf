@@ -127,7 +127,7 @@ Harden live session stability, automate phase progression, and expand testing be
 - [x] **Room Passwords (P1)**: The host can set a password that the database checks for new players (done early, in v2.15.0)
 - [x] **Room Moderation (P1)**: A player the host removes from the lobby cannot come back until the host allows it (done early, after v2.16.0)
 - [x] **Rematch and Match Summary (P1)**: Deal the same deck again from the end screen, and show what everyone did each night (done early, in v2.9.0)
-- [ ] **Spectator Mode (P1)**: Support read-only spectators
+- [x] **Spectator Mode (P1)**: Whoever joins after the game has begun watches it, sees only what the whole village knows, and can take a seat in the next lobby (done early, after v2.16.0)
 - [x] **Localized System Logs (P1)**: Game events are stored as data and shown in each player's language, and so are database errors (done early, in v2.9.0)
 
 ### Testing Pyramid and Production Readiness

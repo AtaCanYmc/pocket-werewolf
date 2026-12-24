@@ -17,6 +17,13 @@ async function cleanupStaleRooms(): Promise<void> {
   if (error) logger.debug('Opportunistic stale rooms cleanup notice:', error);
 }
 
+/** What join_room returns. There is no player for someone who only watches. */
+interface JoinResult {
+  room: Room;
+  player: Player | null;
+  session_id: string;
+}
+
 /**
  * Creates a new room and registers the host player.
  * The database generates the room code and enforces the admin password.
@@ -46,18 +53,18 @@ export async function createRoom(
 }
 
 /**
- * Joins an existing room or reconnects a player.
+ * Joins an existing room, reconnects a player, or lets someone watch a running game.
  */
 export async function joinRoom(
   roomCode: string,
   playerName: string,
   playerAvatar: string,
   roomPassword?: string
-): Promise<RoomMembership> {
+): Promise<JoinResult> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
 
-  const result = await callRpc<RoomMembership | { error: string }>('join_room', {
+  const result = await callRpc<JoinResult | { error: string }>('join_room', {
     p_code: roomCode,
     p_name: playerName,
     p_avatar: playerAvatar,

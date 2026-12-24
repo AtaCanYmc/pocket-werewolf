@@ -83,7 +83,8 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | Function | Who may call it |
 | :--- | :--- |
 | `create_room`, `join_room` | Any signed-in user |
-| `leave_room`, `set_ready`, `heartbeat`, `send_chat_message` | Room members |
+| `leave_room`, `heartbeat` | Room members and spectators |
+| `set_ready`, `send_chat_message` | Room members |
 | `update_deck`, `update_settings`, `set_room_password`, `add_bots` | The host, in the lobby |
 | `kick_player` | The host. In the lobby it removes and [blocks](#removed-players) the player; later a bot takes the seat |
 | `unblock_player` | The host |
@@ -108,6 +109,14 @@ A user may try five times in 10 minutes. `join_room()` returns `{"error": ...}` 
 
 When the host removes a person from the lobby, `private.room_blocks` keeps their user ID, and `join_room()` refuses them until the host calls `unblock_player()`. Only the host's `get_player_view()` lists them, by name and block ID (`blocked_players`). Leaving a room or being replaced by a bot during a game does not block anyone.
 
+### Spectators
+
+Whoever calls `join_room()` after the game has begun, and has no seat, gets a row in `private.spectators` instead of `players`. They can act in no other function, because those look for a player.
+
+`get_player_view()` serves them too, with `spectating` set. Its `caller` is then a row of NULLs, so every condition on the caller is not true and hides what it guards. Keep to that form when you add a secret: write `caller.x = ...`, never a negated test that NULL would pass. `tests/supabase/roomRpc.test.ts` checks what a spectator gets.
+
+The Realtime channel is for players only, so spectators follow the game with the 3-second poll. In the lobby they call `join_room()` again to take a seat, without the password. Every view lists the spectators who reported in within the last 25 seconds, and `kick_player` removes and blocks one by ID.
+
 ### Phase timers
 
 The night, day, vote and Hunter's shot can have a time limit, taken from the room settings (`nightDuration`, `dayDuration`, `votingDuration`; the shot uses the last one, and 0 means no limit). A trigger on `rooms` sets `phase_end_time` whenever the status changes.
@@ -122,7 +131,7 @@ A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can
 - Bots vote once every living person has voted, or when the time is up. Those that know an enemy vote first, and the others lean towards whoever already has votes, unless voting is anonymous.
 - `private.suspicion()` scores a player from the votes of earlier rounds and the roles that deaths have revealed, so votes are kept until the next game. Bots use it unless `settings.botLevel` is `easy` or voting is anonymous.
 - `private.bot_knows()` is the only place where a bot looks at other players' roles. `tests/supabase/bots.test.ts` checks that it returns nothing the bot's own `get_player_view()` would hide. Keep to that when you make bots smarter.
-- When a person leaves a running game or the host replaces them, `private.hand_to_bot()` turns their row into a bot. The seat keeps its name, role, votes and night actions, so the deck stays complete. The person cannot come back to that room until it returns to the lobby.
+- When a person leaves a running game or the host replaces them, `private.hand_to_bot()` turns their row into a bot. The seat keeps its name, role, votes and night actions, so the deck stays complete. Until the room returns to the lobby, the person can only watch.
 - A bot never becomes host, and the room is deleted when the last person leaves.
 
 ### Practice game

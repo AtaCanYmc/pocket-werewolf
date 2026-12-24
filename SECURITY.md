@@ -18,6 +18,7 @@ These are known, so they do not need a report:
 - Presence is reported by each browser. A player could pretend that someone else is online, but not take over as host or see more of the game.
 - A room password keeps out strangers who guess the code. Each anonymous user gets five tries in 10 minutes, but someone who keeps signing in as a new user gets more, limited by what Supabase applies per IP address. Use a password that is hard to guess, and not one you use elsewhere.
 - A player whom the host removed from the lobby is blocked by their anonymous user. Someone who clears their browser data becomes a new user and can join again. Set a new room password to keep them out.
+- Anyone with the room code, and the password if there is one, can watch a running game. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.
 - Other rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
 
 Secret roles, night actions, anonymous votes and private chat reach only the players who may see them. Whoever runs the Supabase project can still read everything. Do not store anything sensitive in the same Supabase project.

@@ -13,7 +13,7 @@ const RETRY_MS = 3000;
  * shows the same time. Renders nothing in a phase without a time limit.
  */
 export default function PhaseTimer() {
-  const { room, isHost, clockOffset, expirePhase, setTimerPaused } = useGame();
+  const { room, isHost, isSpectator, clockOffset, expirePhase, setTimerPaused } = useGame();
   const { t } = useTranslation();
   const [now, setNow] = useState<number>(() => Date.now());
 
@@ -32,7 +32,7 @@ export default function PhaseTimer() {
   const isTimeUp = isRunning && remainingMs === 0;
 
   useEffect(() => {
-    if (!isTimeUp) return;
+    if (!isTimeUp || isSpectator) return;
     let retry: ReturnType<typeof setInterval> | undefined;
     const first = setTimeout(() => {
       expirePhase();
@@ -42,7 +42,7 @@ export default function PhaseTimer() {
       clearTimeout(first);
       clearInterval(retry);
     };
-  }, [isTimeUp, isHost, expirePhase]);
+  }, [isTimeUp, isHost, isSpectator, expirePhase]);
 
   if (!isRunning && !isPaused) return null;
 

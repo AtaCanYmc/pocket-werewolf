@@ -10,6 +10,7 @@ import { RealtimePresenceState } from '@supabase/supabase-js';
 interface UseRealtimeRoomProps {
   room: Room | null;
   players: Player[];
+  isSpectator: boolean;
   onlinePresence: RealtimePresenceState;
   sessionId: string;
   profile: UserProfile;
@@ -61,6 +62,7 @@ function playChanges(previous: PlayerView, next: PlayerView): void {
 export function useRealtimeRoom({
   room,
   players,
+  isSpectator,
   onlinePresence,
   sessionId,
   profile,
@@ -121,6 +123,12 @@ export function useRealtimeRoom({
     const roomId = room.id;
     activeRoomId.current = roomId;
 
+    // The channel is for players only. A spectator follows the game by polling.
+    if (isSpectator) {
+      refreshRoomData(roomId);
+      return () => { activeRoomId.current = null; };
+    }
+
     // Only the room's members may join this channel
     const channel = supabase.channel(`room_realtime:${roomId}`, {
       config: {
@@ -170,7 +178,7 @@ export function useRealtimeRoom({
       activeRoomId.current = null;
       supabase.removeChannel(channel);
     };
-  }, [room?.id, sessionId, profile.name, profile.avatar, refreshRoomData, setOnlinePresence]);
+  }, [room?.id, isSpectator, sessionId, profile.name, profile.avatar, refreshRoomData, setOnlinePresence]);
 
   // Background Heartbeat & Visibility Recovery
   useEffect(() => {
