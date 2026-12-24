@@ -166,7 +166,8 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Village Events**: An option that changes the vote with a new rule every day (done early, after v2.16.0)
 - [ ] **Chaos Mode**: Events that change the night as well
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
-- [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules
+- [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, after v2.16.0)
+- [ ] **Custom Sandbox**: Configurable win conditions and voting rules
 - [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side, in both modes. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, after v2.16.0)
 - [ ] **Role Balance Simulator**: Role survival rates, first-night elimination rates and average round counts from the same simulation
 
