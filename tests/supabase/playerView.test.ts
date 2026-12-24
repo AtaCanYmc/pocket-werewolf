@@ -51,10 +51,10 @@ describe('get_player_view: roles', () => {
     await t.asAdmin(`UPDATE players SET witch_used_kill = true WHERE id = '${ids[3]}'`);
     const { players } = await view(0);
     expect(await rolesSeenBy(0)).toEqual(['Villager', null, null, null]);
-    for (const p of players.slice(1)) {
+    for (const p of players.filter(p => p.id !== ids[0])) {
       expect(p).toMatchObject({ role: null, team: null, witch_used_save: null, witch_used_kill: null });
     }
-    expect((await view(3)).players[3].witch_used_kill).toBe(true);
+    expect((await view(3)).players.find(p => p.id === ids[3])!.witch_used_kill).toBe(true);
   });
 
   it('shows a hunting wolf the Werewolves, but not a sleeping Dream Wolf', async () => {
