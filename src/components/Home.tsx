@@ -7,6 +7,8 @@ import { checkAdminPasswordRequired } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
 import { formatErrorMessage, needsRoomPassword, translateError } from '@/utils/errors';
 import { ROLES } from '@/config/roles';
+import { playerStats } from '@/utils/playerStats';
+import StatsModal from '@/components/modals/StatsModal';
 import { parseProjectRef } from '@/lib/supabase';
 import schemaSql from '../../supabase/schema.sql?raw';
 
@@ -33,6 +35,8 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [roomPassword, setRoomPassword] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'create' | 'join'>(initialJoinCode ? 'join' : 'create');
   const [showAvatarPicker, setShowAvatarPicker] = useState<boolean>(false);
+  const stats = playerStats.use();
+  const [showStats, setShowStats] = useState<boolean>(false);
   const [sqlCopied, setSqlCopied] = useState<boolean>(false);
 
   const projectRef = parseProjectRef(credentials.url);
@@ -221,6 +225,21 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                   />
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tap();
+                  setShowStats(true);
+                }}
+                className="touch-target w-full px-3 rounded-xl flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300 bg-surface-light border border-surface-border hover:border-slate-500 transition-colors"
+              >
+                <span className="font-semibold">🏆 {t('stats.title')}</span>
+                <span className="text-slate-600 dark:text-slate-400">
+                  {stats.played > 0 ? t('stats.line', { played: stats.played, won: stats.won }) : t('stats.none')}
+                </span>
+              </button>
+              {showStats && <StatsModal onClose={() => setShowStats(false)} />}
 
               {showAvatarPicker && (
                 <div className="p-2.5 bg-surface-light rounded-xl border border-surface-border grid grid-cols-6 gap-1.5 animate-fade-in">

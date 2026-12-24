@@ -12,6 +12,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Spectators:** Late arrivals can watch a running game without seeing secrets, and join the next one.
 - **Practice Game:** A game with five bots, no time limits and a tip for every step.
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
+- **Player Record:** Games, wins, roles and badges, kept in the player's own browser.
 - **Private Notes:** Suspect and trust marks and a notebook for each player, kept in their own browser.
 - **Result Card:** A picture of the winner, the roles and the best moment, to share after a game. It is drawn on the phone.
 - **Narrator:** A phone can read the public events aloud with its own voice, for people playing in one room.

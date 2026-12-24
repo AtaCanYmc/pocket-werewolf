@@ -18,6 +18,11 @@ export function describeLog(log: GameLog, t: Translate): string {
   return text === key ? log.message : text;
 }
 
+/** A room can play several games, and each one starts with a new log. */
+export function currentGameId(room: Room | null, logs: GameLog[] | undefined): string {
+  return logs?.find(log => log.event?.key === 'gameStarted')?.id ?? room?.id ?? '';
+}
+
 /** The key under `gameOver` for the sentence that says why the game ended. */
 export function outcomeKey(room: Room | null): string {
   const oneNight = room?.settings?.mode === 'one_night';

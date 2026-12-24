@@ -4,6 +4,7 @@ export interface Highlight {
   /** A key under `resultCard` in the translations */
   key: 'bodyguard' | 'hunter' | 'witch' | 'doctor' | 'seer';
   actor: string;
+  actorId: string;
   target: string;
   round: number;
 }
@@ -16,7 +17,7 @@ export function findHighlight(players: Player[], nightActions: NightAction[]): H
     for (const action of acts(type)) {
       const actor = byId.get(action.actor_id);
       const target = byId.get(action.target_id ?? '');
-      if (actor && target && matches(action, target)) return { key, actor: actor.name, target: target.name, round: action.round };
+      if (actor && target && matches(action, target)) return { key, actor: actor.name, actorId: actor.id, target: target.name, round: action.round };
     }
     return null;
   };
@@ -33,7 +34,7 @@ export function findHighlight(players: Player[], nightActions: NightAction[]): H
     // With two Hunters it is not known who fired
     const hunters = players.filter(p => p.role === 'Hunter');
     return target && hunters.length === 1
-      ? { key: 'hunter', actor: hunters[0].name, target: target.name, round: target.death_round ?? 1 }
+      ? { key: 'hunter', actor: hunters[0].name, actorId: hunters[0].id, target: target.name, round: target.death_round ?? 1 }
       : null;
   };
 

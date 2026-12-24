@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { addGame, BADGES, hasBadge, isWinner, PlayerStats } from '@/utils/playerStats';
+import { Player, RoleId, WinnerTeam } from '@/types/game';
+
+const empty: PlayerStats = {
+  gameIds: [], played: 0, won: 0, survived: 0, streak: 0, bestStreak: 0, moments: 0, roles: {}, newBadges: []
+};
+const player = (role: RoleId | null, extra: Partial<Player> = {}) => ({ id: 'me', role, is_alive: true, ...extra }) as Player;
+const play = (stats: PlayerStats, id: string, role: RoleId, winner: WinnerTeam, extra: Partial<Player> = {}) =>
+  addGame(stats, { id, me: player(role, extra), winner, hadBestMoment: false });
+
+describe('player statistics', () => {
+  it('knows who won', () => {
+    expect(isWinner(player('Seer'), 'good')).toBe(true);
+    expect(isWinner(player('Seer', { is_alive: false }), 'good')).toBe(true);
+    expect(isWinner(player('BlindMinion'), 'evil')).toBe(true);
+    expect(isWinner(player('BlindMinion'), 'good')).toBe(false);
+    expect(isWinner(player('Jester', { death_reason: 'lynched' }), 'jester')).toBe(true);
+    // The other Jester of the deck, and one who was only killed at night
+    expect(isWinner(player('Jester'), 'jester')).toBe(false);
+    expect(isWinner(player('Jester', { death_reason: 'night_kill' }), 'good')).toBe(false);
+    expect(isWinner(player('Seer'), 'draw')).toBe(false);
+  });
+
+  it('counts each game once', () => {
+    const once = play(empty, 'a', 'Seer', 'good');
+    expect(once).toMatchObject({ played: 1, won: 1, survived: 1, streak: 1, roles: { Seer: { played: 1, won: 1 } } });
+    expect(play(once, 'a', 'Seer', 'good')).toBe(once);
+  });
+
+  it('ends a streak with a loss and keeps the best one', () => {
+    let stats = empty;
+    for (const id of ['a', 'b', 'c']) stats = play(stats, id, 'Villager', 'good');
+    expect(stats.newBadges).toEqual(['streak']);
+    stats = play(stats, 'd', 'Villager', 'evil', { is_alive: false });
+    expect(stats).toMatchObject({ streak: 0, bestStreak: 3, won: 3, played: 4, survived: 3, newBadges: [] });
+  });
+
+  it('gives badges for the first game, the first win and the Jester', () => {
+    const stats = play(empty, 'a', 'Jester', 'jester', { is_alive: false, death_reason: 'lynched' });
+    expect(stats.newBadges).toEqual(['firstGame', 'firstWin', 'jester']);
+    expect(BADGES.filter(b => hasBadge(stats, b)).map(b => b.id)).toEqual(['firstGame', 'firstWin', 'jester']);
+  });
+});
