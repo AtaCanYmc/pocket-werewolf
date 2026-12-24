@@ -19,10 +19,11 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v2.8.0` | Foundation | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
 | `v2.9.0` | Security and Integrity | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
 | `v2.10.0` to `v2.16.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode, bots that take over from missing players, room passwords, practice game | Completed |
+| `v2.17.0` | More Roles and Smarter Bots | Shipped | Bodyguard, Mayor, Survivor, Shadow Wolf, Medium, village events, hard bots that talk, deck balance, spectators, narrator, result card, player record, accessibility, browser tests | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
-| `v3.2.0` | Gameplay Expansion | P1 | 8 more roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
-| `v3.3.0` | Solo Experience and AI | P2 | Hard bots, AI Narrator | 2 to 4 weeks |
+| `v3.2.0` | Gameplay Expansion | P1 | More roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
+| `v3.3.0` | Solo Experience and AI | P2 | Smarter bots, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
 | `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
 
@@ -107,8 +108,8 @@ Decouple game rules from UI components and monolithic role conditionals so new r
 
 - [x] **Single-RPC Snapshot**: Replace five-table full refreshes in `useRealtimeRoom.ts` with one authorized `get_player_view()` snapshot (done early, in v2.9.0)
 - [ ] **Incremental Sync**: Sync delta events with event deduplication and chat pagination
-- [x] **Updates Between Games**: A new version is installed on the home screen, in the lobby or after the game, never in the middle of one (done early, after v2.16.0)
-- [x] **Adaptive Connection Handling**: Exponential backoff on disconnect and lower-frequency polling for background tabs (done early, after v2.16.0)
+- [x] **Updates Between Games**: A new version is installed on the home screen, in the lobby or after the game, never in the middle of one (done early, in v2.17.0)
+- [x] **Adaptive Connection Handling**: Exponential backoff on disconnect and lower-frequency polling for background tabs (done early, in v2.17.0)
 
 ### Frontend Architecture and Code Quality
 
@@ -126,19 +127,19 @@ Harden live session stability, automate phase progression, and expand testing be
 - [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
 - [x] **AFK Player Management (P1)**: Everyone sees who is not connected, and the host can put a bot in their seat. A bot also takes over from anyone who leaves a running game (done early, in v2.14.0; not yet tested on real phones)
 - [x] **Room Passwords (P1)**: The host can set a password that the database checks for new players (done early, in v2.15.0)
-- [x] **Room Moderation (P1)**: A player the host removes from the lobby cannot come back until the host allows it (done early, after v2.16.0)
-- [x] **Rematch and Match Summary (P1)**: Deal the same deck again from the end screen, and show what everyone did each night (done early, in v2.9.0) and who voted for whom (after v2.16.0)
-- [x] **Spectator Mode (P1)**: Whoever joins after the game has begun watches it, sees only what the whole village knows, and can take a seat in the next lobby (done early, after v2.16.0)
+- [x] **Room Moderation (P1)**: A player the host removes from the lobby cannot come back until the host allows it (done early, in v2.17.0)
+- [x] **Rematch and Match Summary (P1)**: Deal the same deck again from the end screen, and show what everyone did each night (done early, in v2.9.0) and who voted for whom (in v2.17.0)
+- [x] **Spectator Mode (P1)**: Whoever joins after the game has begun watches it, sees only what the whole village knows, and can take a seat in the next lobby (done early, in v2.17.0)
 - [x] **Localized System Logs (P1)**: Game events are stored as data and shown in each player's language, and so are database errors (done early, in v2.9.0)
 
 ### Testing Pyramid and Production Readiness
 
 - [x] **Concurrency Tests**: Cover concurrent phase advances, joins, votes and host claims with several database connections (done early, in v2.9.0)
-- [x] **Random Game Tests**: `tests/supabase/randomGames.test.ts` plays whole games with random moves, allowed or not, and checks the rules and the secrets after every move (done early, after v2.16.0)
-- [x] **Two-Browser Test**: CI plays a whole One Night game in two mobile browsers on a real Supabase, with an invitation link, a reload at night and the chat (done early, after v2.16.0)
-- [x] **Lost Connections**: Two-browser tests for a phone that goes offline and for a host whose phone is gone. Host takeover no longer needs Realtime (done early, after v2.16.0)
-- [x] **App Update Test**: A browser test that a new version waits for the end of a running game (done early, after v2.16.0)
-- [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests; color contrast is checked by hand in a browser (done early, after v2.16.0)
+- [x] **Random Game Tests**: `tests/supabase/randomGames.test.ts` plays whole games with random moves, allowed or not, and checks the rules and the secrets after every move (done early, in v2.17.0)
+- [x] **Two-Browser Test**: CI plays a whole One Night game in two mobile browsers on a real Supabase, with an invitation link, a reload at night and the chat (done early, in v2.17.0)
+- [x] **Lost Connections**: Two-browser tests for a phone that goes offline and for a host whose phone is gone. Host takeover no longer needs Realtime (done early, in v2.17.0)
+- [x] **App Update Test**: A browser test that a new version waits for the end of a running game (done early, in v2.17.0)
+- [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests; color contrast is checked by hand in a browser (done early, in v2.17.0)
 - [ ] **Load Checks**: Run `k6` concurrency benchmarks
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
 
@@ -149,26 +150,26 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 ### Faction Model and New Roles
 
 - [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions (done early, in v2.12.0)
-- [x] **Bodyguard and Mayor**: The Bodyguard dies in place of the player they guard, and the Mayor can come forward for a double vote (done early, after v2.16.0)
-- [x] **Medium**: Reads the chat of the dead without being able to answer (done early, after v2.16.0)
+- [x] **Bodyguard and Mayor**: The Bodyguard dies in place of the player they guard, and the Mayor can come forward for a double vote (done early, in v2.17.0)
+- [x] **Medium**: Reads the chat of the dead without being able to answer (done early, in v2.17.0)
 - [ ] **More Villager Roles**: `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
 - [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition)
-- [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, after v2.16.0)
+- [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
-- [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, after v2.16.0)
+- [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, in v2.17.0)
 - [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer)
 
 ### New Game Modes and Balance Tooling
 
 - [x] **One Night Mode**: Single night and single vote for 5 to 10 minute sessions (done early, after v2.12.0)
-- [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, after v2.16.0)
-- [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, after v2.16.0)
-- [x] **Village Events**: An option that changes the vote with a new rule every day (done early, after v2.16.0)
+- [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, in v2.17.0)
+- [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, in v2.17.0)
+- [x] **Village Events**: An option that changes the vote with a new rule every day (done early, in v2.17.0)
 - [ ] **Chaos Mode**: Events that change the night as well
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
-- [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, after v2.16.0)
+- [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, in v2.17.0)
 - [ ] **Custom Sandbox**: Configurable win conditions and voting rules
-- [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side, in both modes. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, after v2.16.0)
+- [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side, in both modes. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, in v2.17.0)
 - [ ] **Role Balance Simulator**: Role survival rates, first-night elimination rates and average round counts from the same simulation
 
 ## Milestone 5: v3.3.0 Solo Experience and AI
@@ -177,13 +178,13 @@ Enable solo play and fill under-populated lobbies without requiring paid LLM API
 
 - [x] **Easy Bots**: Fill empty seats from the lobby with bots that act at night, vote and follow the lead of others (done early, in v2.10.0)
 - [x] **Normal Bots**: Suspect players from the vote history and the roles that deaths reveal (done early, in v2.11.0)
-- [x] **Talking Bots**: Bots name suspects, claim to be the Seer and bluff in the town chat, in each player's language (done early, after v2.16.0)
-- [x] **Hard Bots**: A level that acts on Seer claims in the chat: the village follows and protects, the pack hunts (done early, after v2.16.0)
+- [x] **Talking Bots**: Bots name suspects, claim to be the Seer and bluff in the town chat, in each player's language (done early, in v2.17.0)
+- [x] **Hard Bots**: A level that acts on Seer claims in the chat: the village follows and protects, the pack hunts (done early, in v2.17.0)
 - [ ] **Smarter Bots**: Role deduction from what people write, and alliances
 - [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, in v2.10.0)
 - [x] **Tutorial and Practice Mode**: One tap opens a game with five bots, no time limits and a tip for every step (done early, in v2.16.0)
-- [x] **Narrator**: Reads the public events of the game aloud with the phone's own voice, in all four languages (done early, after v2.16.0)
-- [x] **Phase in the Tab Title**: Players who talk in another browser tab see when the vote begins (done early, after v2.16.0)
+- [x] **Narrator**: Reads the public events of the game aloud with the phone's own voice, in all four languages (done early, in v2.17.0)
+- [x] **Phase in the Tab Title**: Players who talk in another browser tab see when the vote begins (done early, in v2.17.0)
 - [ ] **AI Narrator**: Generated stories and voices that adapt to what happens in the game
 - [ ] **Optional AI Personality Layer**: Opt-in LLM-backed bot dialogue layered on top of the rule-based engine
 
@@ -192,10 +193,10 @@ Enable solo play and fill under-populated lobbies without requiring paid LLM API
 Decouple permanent match records from ephemeral rooms and add retention features after security hardening is complete.
 
 - [ ] **Match Persistence**: Separate `matches` records from `rooms` so `resetToLobby()` preserves historical game data
-- [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, after v2.16.0)
-- [x] **Post-Game Awards**: Titles such as Sharp eye and Perfect mask for the players who stood out, next to the timeline of nights and votes (done early, after v2.16.0)
+- [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, in v2.17.0)
+- [x] **Post-Game Awards**: Titles such as Sharp eye and Perfect mask for the players who stood out, next to the timeline of nights and votes (done early, in v2.17.0)
 - [ ] **Match Replay**: Step-by-step playback driven by the deterministic event log
-- [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, after v2.16.0)
+- [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, in v2.17.0)
 - [ ] **Player Profiles and Progression**: Statistics that follow a player across devices, role mastery, profile levels, and seasonal stats
 - [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications
 
@@ -206,7 +207,7 @@ Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensibl
 - [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
 - [ ] **Scenario Editor and Community Decks**: Preset story scenarios and shareable community role decks
 - [ ] **TV Companion and LAN Party Modes**: Shared living-room display for village state paired with private phone screens, plus offline local-network play
-- [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, after v2.16.0)
+- [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, in v2.17.0)
 - [ ] **WebRTC Voice Chat**: Phase-aware voice channels (public day room, private team night channels, separate ghost channel) with push-to-talk and mute controls
 - [ ] **Competitive Ecosystem**: Multi-match Tournament Manager for friend groups and ranked matchmaking
 

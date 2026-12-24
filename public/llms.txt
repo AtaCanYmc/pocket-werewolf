@@ -8,17 +8,18 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 
 - **Real-Time Multiplayer:** Moves reach the other players in about half a second through Supabase Realtime.
 - **Automated Game Engine:** Eliminates the moderator role; resolves night kills, doctor protections, witch potions, seer visions, and daytime lynch votes.
-- **Bots:** Fill empty seats, so even one person can play. Easy and normal levels. A bot also takes over from a player who leaves a running game.
+- **Bots:** Fill empty seats, so even one person can play. Easy, normal and hard levels. They say whom they suspect. A bot also takes over from a player who leaves a running game.
 - **Spectators:** Late arrivals can watch a running game without seeing secrets, and join the next one.
 - **Deck Balance:** The lobby says whether a deck favors one side, judged from simulated bot games, and builds balanced surprise decks.
 - **Practice Game:** A game with five bots, no time limits and a tip for every step.
+- **Village Events:** An option that changes the vote with a new rule every day.
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
 - **Player Record:** Games, wins, roles and badges, kept in the player's own browser.
 - **Private Notes:** Suspect and trust marks and a notebook for each player, kept in their own browser.
 - **Result Card:** A picture of the winner, the roles and the best moment, to share after a game. It is drawn on the phone.
 - **Narrator:** A phone can read the public events aloud with its own voice, for people playing in one room.
 - **Room Passwords:** The host can require a password from new players, and block players they remove.
-- **Phase Timers:** One countdown for the whole room, with quick, normal, relaxed and unlimited pace.
+- **Phase Timers:** One countdown for the whole room, with four presets or a time for each phase.
 - **Secret Roles Stay Secret:** Each player receives only what they may know.
 - **PWA & Mobile-First:** Installable on iOS/Android with haptic vibration feedback, procedural Web Audio sound synthesis, and responsive card layouts.
 - **No Game Server:** A static site plus Supabase. The game rules run in PostgreSQL functions.
@@ -51,9 +52,9 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 ## Technical Architecture
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 3.4 (dark and light themes), Lucide Icons.
-- **Database & Realtime:** Supabase (PostgreSQL functions, Row Level Security, anonymous sign-in, private Realtime channels, Presence).
+- **Database & Realtime:** Supabase (PostgreSQL functions, Row Level Security, anonymous sign-in, private Realtime channels).
 - **Audio & Haptics:** Procedural Web Audio API sound synthesis, Web Speech API narrator and Navigator Vibration API.
-- **Testing:** Vitest, React Testing Library, PGlite for the database rules, and a real local Supabase in CI.
+- **Testing:** Vitest, React Testing Library, PGlite for the database rules, a real local Supabase in CI, and Playwright for whole games in two browsers.
 
 ## Developer Links & Resources
 
