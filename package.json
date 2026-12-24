@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:stack": "vitest run --config vitest.stack.config.ts",
     "typecheck:tests": "tsc --noEmit -p tsconfig.test.json",
     "preview": "vite preview"
   },

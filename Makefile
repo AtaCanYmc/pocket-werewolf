@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests test-stack verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -30,6 +30,9 @@ test: ## Run the Vitest suite once
 
 test-watch: ## Run Vitest in watch mode
 	$(NPM) run test:watch
+
+test-stack: ## Test against the running local Supabase
+	SUPABASE="$(SUPABASE)" $(NPM) run test:stack
 
 lint: ## Run ESLint
 	$(NPM) run lint
