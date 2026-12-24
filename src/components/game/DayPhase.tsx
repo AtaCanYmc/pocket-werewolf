@@ -74,7 +74,7 @@ export default function DayPhase() {
             {dead.map(p => (
               <li key={p.id} className="woodcut-line">
                 <Head id={p.id} avatar={p.avatar} isAlive={false} />
-                <span className="min-w-0 truncate">{p.name}</span>
+                <span className="woodcut-who">{p.name}</span>
                 <span className="woodcut-tag">{p.is_revealed && p.role ? t(`roles.${p.role}.name`) : t('dawn.hiddenRole')}</span>
               </li>
             ))}

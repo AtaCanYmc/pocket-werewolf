@@ -208,7 +208,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           </button>
         </form>
       )}
-      <nav className="woodcut-links">
+      <nav className="woodcut-links" aria-label={t('table.menu')}>
         {links.map(({ label, open }) => open && (
           <button
             key={label}

@@ -58,7 +58,7 @@ export default function GameOverPhase() {
           return (
             <li key={p.id} className="woodcut-line">
               <Head id={p.id} avatar={p.avatar} isAlive={p.is_alive} />
-              <span className="min-w-0">
+              <span className="woodcut-who">
                 <span className="block break-words">{p.name}{!p.is_alive && <span className="sr-only"> ({t('gameOver.deadBadge')})</span>}</span>
                 <span className="block text-base font-normal">{t(`roles.${role.id}.name`)}</span>
               </span>

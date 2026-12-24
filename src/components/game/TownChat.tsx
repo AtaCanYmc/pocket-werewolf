@@ -69,7 +69,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
           <div className="p-1.5 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-500">
             <MessageSquare className="w-4 h-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
               <span>{isWolfChannel ? t('chat.wolfTitle') : t('chat.title')}</span>
               {!isWolfChannel && !isAlive && (
@@ -112,7 +112,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
                     <Head id={log.sender_id ?? ''} avatar={log.sender_avatar ?? ''} isAlive />
                   )}
 
-                  <div className={`max-w-[78%] space-y-0.5 ${isMe ? 'items-end text-right' : 'items-start text-left'}`}>
+                  <div className={`min-w-0 max-w-[78%] space-y-0.5 ${isMe ? 'items-end text-right' : 'items-start text-left'}`}>
                     <div className="flex items-center gap-1.5 px-1">
                       <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
                         {log.sender_name || 'Player'}{log.target_role === 'Ghost' && ` (${t('chat.ghostBadge')})`}
@@ -176,7 +176,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
           aria-label={!isAlive ? t('chat.ghostPlaceholder') : t('chat.placeholder')}
           placeholder={!isAlive ? t('chat.ghostPlaceholder') : t('chat.placeholder')}
           maxLength={280}
-          className="flex-1 px-3.5 py-2 rounded-xl bg-surface border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 shadow-inner"
+          className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-surface border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 shadow-inner"
         />
 
         <button
