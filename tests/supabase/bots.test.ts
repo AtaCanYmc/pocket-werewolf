@@ -293,6 +293,17 @@ describe('a bot that takes over a seat', () => {
     expect(await votes()).toHaveLength(6);
   });
 
+  it('keeps the potion a Witch used before leaving', async () => {
+    await startNight(['Villager', 'Witch', 'Werewolf', 'Villager', 'Villager', 'Villager'], 2);
+    await t.asAdmin(`DELETE FROM night_actions; UPDATE rooms SET round = 2`);
+    const [target] = await withRole('Villager');
+    await as(GUEST, 'submit_night_action', 'witch_kill', target.id);
+    await as(GUEST, 'leave_room');
+    for (let i = 0; i < 40; i++) await t.asAdmin('SELECT private.play_bot_witches(r) FROM rooms r');
+    const potions = (await actions()).filter((a) => a.action_type.startsWith('witch'));
+    expect(potions).toMatchObject([{ action_type: 'witch_kill', target_id: target.id }]);
+  });
+
   it('takes the last shot of a Hunter who is gone', async () => {
     await startNight(['Villager', 'Hunter', 'Werewolf', 'Villager', 'Villager', 'Villager'], 2);
     const { id } = await guest();

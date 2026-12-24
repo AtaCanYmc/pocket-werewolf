@@ -2,8 +2,13 @@ import React from 'react';
 import { Bot, WifiOff } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { Player } from '@/types/game';
+import { Player, Room } from '@/types/game';
 import { haptics } from '@/utils/haptics';
+
+/** Whether the game can still wait for this player: the living, and a Hunter about to shoot. */
+function isNeeded(player: Player, room: Room | null): boolean {
+  return player.is_alive || (room?.status === 'hunter_shot' && room.settings?.pendingHunter?.hunterId === player.id);
+}
 
 function ReplaceButton({ player }: { player: Player }) {
   const { kickPlayer } = useGame();
@@ -26,9 +31,9 @@ function ReplaceButton({ player }: { player: Player }) {
 
 /** Tells the room who is not connected. The host can put a bot in their seat. */
 export function AwayPlayers() {
-  const { players, me, isHost } = useGame();
+  const { room, players, me, isHost } = useGame();
   const { t } = useTranslation();
-  const away = players.filter(p => p.is_away && p.is_alive && p.id !== me?.id);
+  const away = players.filter(p => p.is_away && isNeeded(p, room) && p.id !== me?.id);
   if (away.length === 0) return null;
 
   return (
@@ -48,9 +53,9 @@ export function AwayPlayers() {
 
 /** For the host: replaces someone who is connected but does not respond. */
 export function ManagePlayers() {
-  const { players, me, isHost } = useGame();
+  const { room, players, me, isHost } = useGame();
   const { t } = useTranslation();
-  const people = players.filter(p => !p.is_bot && !p.is_away && p.is_alive && p.id !== me?.id);
+  const people = players.filter(p => !p.is_bot && !p.is_away && isNeeded(p, room) && p.id !== me?.id);
   if (!isHost || people.length === 0) return null;
 
   return (
