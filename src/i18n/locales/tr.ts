@@ -222,6 +222,15 @@ const tr: TranslationTree = {
     goodTeam: 'Köy Takımı',
     neutralTeam: 'Bağımsız',
   },
+  savedDecks: {
+    title: 'Destelerim',
+    name: 'Deste adı',
+    save: 'Desteyi kaydet',
+    replace: 'Değiştir',
+    delete: 'Desteyi sil: {name}',
+    full: 'En fazla sayıda deste kaydettin. Yenisi için birini sil.',
+    hint: 'Yalnız bu tarayıcıda saklanır.',
+  },
   deckBalance: {
     wolves: 'Bu deste kurtlardan yana',
     balanced: 'Bu deste dengeli',

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import LobbyView from '@/components/lobby/LobbyView';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
@@ -50,5 +50,40 @@ describe('the deck in the lobby', () => {
     show({ deck });
     const presets = screen.getAllByRole('button', { name: /\(\d+ Players?\)/ });
     expect(presets.map(button => button.getAttribute('aria-pressed'))).toEqual(pressed);
+  });
+
+  it('keeps a deck in this browser, applies it later and deletes it', () => {
+    show({ deck: [{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 3 }] });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Deck name' }), { target: { value: ' Three seers ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save this deck' }));
+    expect(screen.getByRole('button', { name: 'Three seers (4)' })).toHaveAttribute('aria-pressed', 'true');
+    cleanup();
+
+    show();
+    const saved = screen.getByRole('button', { name: 'Three seers (4)' });
+    expect(saved).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(saved);
+    expect(updateDeck).toHaveBeenCalledWith([{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 3 }]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete deck: Three seers' }));
+    expect(screen.queryByRole('button', { name: 'Three seers (4)' })).toBeNull();
+    expect(JSON.parse(localStorage.getItem('PW_DECKS')!).decks).toEqual([]);
+  });
+
+  it('replaces a saved deck that has the same name', () => {
+    const save = (deck: RoleDeckItem[]) => {
+      show({ deck });
+      fireEvent.change(screen.getByRole('textbox', { name: 'Deck name' }), { target: { value: 'Friday' } });
+      fireEvent.click(screen.getByRole('button', { name: /^(Save this deck|Replace)$/ }));
+      cleanup();
+    };
+    save([{ role: 'Werewolf', count: 1 }]);
+    save([{ role: 'Werewolf', count: 2 }]);
+    expect(JSON.parse(localStorage.getItem('PW_DECKS')!).decks).toEqual([{ name: 'Friday', deck: [{ role: 'Werewolf', count: 2 }] }]);
+  });
+
+  it('shows saved decks only to the host', () => {
+    show({ isHost: false });
+    expect(screen.queryByText(/My decks/)).toBeNull();
   });
 });
