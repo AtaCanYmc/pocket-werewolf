@@ -331,7 +331,6 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                 {Object.values(ROLES).map((role) => {
                   const currentRoleInDeck = currentDeck.find(d => d.role === role.id);
                   const count = currentRoleInDeck?.count || 0;
-                  const isEvil = role.team === 'evil';
                   const localizedName = t(`roles.${role.id}.name`) || role.name;
 
                   return (
@@ -345,8 +344,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                         </div>
                         <div className="min-w-0">
                           <span className="text-xs font-medium text-slate-900 dark:text-slate-100 block leading-tight truncate">{localizedName}</span>
-                          <span className={`text-[9px] sm:text-[10px] ${isEvil ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
-                            {isEvil ? t('lobby.evilTeam') : t('lobby.goodTeam')}
+                          <span className={`text-[9px] sm:text-[10px] ${{ evil: 'text-rose-700 dark:text-rose-400', good: 'text-emerald-700 dark:text-emerald-400', neutral: 'text-amber-800 dark:text-amber-400' }[role.team]}`}>
+                            {t(`lobby.${role.team}Team`)}
                           </span>
                         </div>
                       </div>

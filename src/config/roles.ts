@@ -158,6 +158,20 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     hasNightAction: false,
     actionPrompt: null,
     actionType: null,
+  },
+  Jester: {
+    id: 'Jester',
+    name: 'Soytarı',
+    team: 'neutral',
+    image: getAssetPath('assets/roles/Jester.webp'),
+    fallbackIcon: '🃏',
+    color: 'text-amber-400 border-amber-500/30 bg-amber-950/20',
+    glowColor: 'amber',
+    description: 'Hiçbir takımdan değildir. Oylamayla infaz edilirse tek başına kazanır.',
+    nightOrder: null,
+    hasNightAction: false,
+    actionPrompt: null,
+    actionType: null,
   }
 };
 

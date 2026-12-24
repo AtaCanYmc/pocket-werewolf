@@ -403,6 +403,51 @@ describe('voting', () => {
   });
 });
 
+describe('the Jester', () => {
+  const roles: RoleId[] = ['Villager', 'Jester', 'Werewolf', 'Villager', 'Villager', 'Villager'];
+  async function toVoting(deal: RoleId[] = roles) {
+    await startNight(deal);
+    await act(deal.indexOf('Werewolf'), 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+  }
+
+  it('wins alone and ends the game when the village executes them', async () => {
+    await toVoting();
+    for (const seat of roles.keys()) await vote(seat, 1);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'jester' });
+  });
+
+  it('wins nothing by dying at night', async () => {
+    await startNight(roles);
+    await act(2, 'werewolf_kill', 1);
+    await as(HOST, 'resolve_night');
+    expect((await getPlayer(1)).is_alive).toBe(false);
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+  });
+
+  it('does not look evil to the Seer', async () => {
+    await startNight(['Seer', 'Jester', 'Werewolf', 'Villager', 'Villager']);
+    expect(await act(0, 'seer_inspect', 1)).toMatchObject({ isEvil: false });
+  });
+
+  it('counts among those the wolves must outnumber, but does not keep the village from winning', async () => {
+    const deal: RoleId[] = ['Villager', 'Jester', 'Werewolf', 'Villager'];
+    await toVoting(deal);
+    for (const seat of deal.keys()) await vote(seat, 3);
+    await as(HOST, 'resolve_voting');
+    // One wolf against a villager and the Jester
+    expect(await getRoom()).toMatchObject({ status: 'night', winner: null });
+    await act(2, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const seat of [0, 1, 2]) await vote(seat, 2);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+  });
+});
+
 describe('resolve_hunter_shot', () => {
   it('gives a Hunter killed at night the last shot before a winner is decided', async () => {
     await startNight(['Villager', 'Werewolf', 'Hunter']);

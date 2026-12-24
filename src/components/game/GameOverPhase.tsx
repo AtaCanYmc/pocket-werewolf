@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import confetti from 'canvas-confetti';
-import { Trophy, RotateCcw, Skull, Shield, Loader2, DoorOpen } from 'lucide-react';
+import { Trophy, RotateCcw, Skull, Shield, Drama, Loader2, DoorOpen } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { haptics } from '@/utils/haptics';
 import MatchSummary from '@/components/game/MatchSummary';
@@ -11,8 +11,13 @@ export default function GameOverPhase() {
   const { room, players, isHost, startGame, resetToLobby, loading } = useGame();
   const { t } = useTranslation();
 
-  const winner = room?.winner;
-  const isEvilWinner = winner === 'evil';
+  const jester = players.find(p => p.role === 'Jester' && p.death_reason === 'lynched');
+  const result = {
+    evil: { image: ROLES.Werewolf.image, title: 'werewolvesWon', tone: 'bg-rose-50 dark:bg-rose-950/20 border-rose-500/40' },
+    good: { image: ROLES.Villager.image, title: 'villagersWon', tone: 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/40' },
+    jester: { image: ROLES.Jester.image, title: 'jesterWon', tone: 'bg-amber-50 dark:bg-amber-950/20 border-amber-500/40' },
+    draw: { image: null, title: 'nobodyWon', tone: 'bg-surface border-surface-border' }
+  }[room?.winner ?? 'draw'];
   // The same deck fits only while nobody has left
   const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;
 
@@ -41,18 +46,12 @@ export default function GameOverPhase() {
     <div className="max-w-3xl w-full mx-auto px-3 sm:px-4 py-2 sm:py-4 space-y-4 sm:space-y-5 animate-fade-in text-center pb-16 md:pb-6">
       {/* Victory Header (Sterile Flat Minimalist Style) */}
       <div
-        className={`border rounded-2xl p-5 sm:p-7 shadow-flat space-y-2 ${
-          isEvilWinner
-            ? 'bg-rose-50 dark:bg-rose-950/20 border-rose-500/40 text-slate-900 dark:text-slate-100'
-            : 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/40 text-slate-900 dark:text-slate-100'
-        }`}
+        className={`border rounded-2xl p-5 sm:p-7 shadow-flat space-y-2 text-slate-900 dark:text-slate-100 ${result.tone}`}
       >
         <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center overflow-hidden bg-surface border border-surface-border shadow-flat-sm">
-          {isEvilWinner ? (
-            <img src={ROLES.Werewolf.image} alt="Werewolves Won" className="w-full h-full object-cover" />
-          ) : (
-            <img src={ROLES.Villager.image} alt="Villagers Won" className="w-full h-full object-cover" />
-          )}
+          {result.image
+            ? <img src={result.image} alt="" className="w-full h-full object-cover" />
+            : <Skull className="w-7 h-7 text-slate-600 dark:text-slate-400" />}
         </div>
 
         <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-400 block">
@@ -60,13 +59,11 @@ export default function GameOverPhase() {
         </span>
 
         <h2 className="font-gothic text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
-          {isEvilWinner ? t('gameOver.werewolvesWon') : t('gameOver.villagersWon')}
+          {t(`gameOver.${result.title}`)}
         </h2>
 
         <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-          {isEvilWinner
-            ? t('gameOver.werewolvesWonSub')
-            : t('gameOver.villagersWonSub')}
+          {t(`gameOver.${result.title}Sub`, { name: jester?.name ?? '' })}
         </p>
       </div>
 
@@ -80,16 +77,18 @@ export default function GameOverPhase() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
           {players.map((p) => {
             const roleDef = (p.role && ROLES[p.role]) ? ROLES[p.role] : ROLES.Villager;
-            const isPlayerEvil = p.team === 'evil' || roleDef.team === 'evil';
+            const TeamIcon = { evil: Skull, good: Shield, neutral: Drama }[roleDef.team];
             const localizedRoleName = t(`roles.${roleDef.id}.name`) || roleDef.name;
 
             return (
               <div
                 key={p.id}
                 className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
-                  isPlayerEvil
-                    ? 'bg-rose-50 dark:bg-rose-950/15 border-rose-500/30'
-                    : 'bg-emerald-50 dark:bg-emerald-950/15 border-emerald-500/30'
+                  {
+                    evil: 'bg-rose-50 dark:bg-rose-950/15 border-rose-500/30',
+                    good: 'bg-emerald-50 dark:bg-emerald-950/15 border-emerald-500/30',
+                    neutral: 'bg-amber-50 dark:bg-amber-950/15 border-amber-500/30'
+                  }[roleDef.team]
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -112,10 +111,14 @@ export default function GameOverPhase() {
                     <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 block truncate">{p.name}</span>
                     <span
                       className={`text-[10px] font-medium flex items-center gap-1 truncate ${
-                        isPlayerEvil ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'
+                        {
+                          evil: 'text-rose-700 dark:text-rose-400',
+                          good: 'text-emerald-700 dark:text-emerald-400',
+                          neutral: 'text-amber-800 dark:text-amber-400'
+                        }[roleDef.team]
                       }`}
                     >
-                      {isPlayerEvil ? <Skull className="w-3 h-3 flex-shrink-0" /> : <Shield className="w-3 h-3 flex-shrink-0" />}
+                      <TeamIcon className="w-3 h-3 flex-shrink-0" />
                       <span className="truncate">{localizedRoleName}</span>
                     </span>
                   </div>

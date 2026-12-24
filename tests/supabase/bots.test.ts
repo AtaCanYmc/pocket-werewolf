@@ -258,6 +258,25 @@ describe('what bots know', () => {
   });
 });
 
+describe('a Jester bot', () => {
+  it('votes for whoever looks least like a wolf, unlike the village', async () => {
+    // Bots in seats 1 and 2; the Seer in seat 3 is trusted, seat 4 voted for the dead Seer in seat 5
+    await startNight(['Werewolf', 'Jester', 'Villager', 'Villager', 'Villager', 'Seer', 'Villager']);
+    const [, jester, villager, trusted, suspect, seer] = await players();
+    await t.asAdmin(`UPDATE rooms SET status = 'voting', round = 9;
+      UPDATE players SET is_alive = false, is_revealed = true WHERE id = '${seer.id}'`);
+    for (let round = 1; round < 9; round++) {
+      await t.asAdmin(`INSERT INTO votes (room_id, round, voter_id, target_id) VALUES
+        ('${room.id}', ${round}, '${seer.id}', '${suspect.id}'), ('${room.id}', ${round}, '${suspect.id}', '${seer.id}')`);
+    }
+    const target = async (bot: Player) => (await t.select<{ id: string }>(
+      'SELECT private.bot_target(p) AS id FROM players p WHERE id = $1', [bot.id]))[0].id;
+    expect(await target(villager)).toBe(suspect.id);
+    expect(await target(jester)).not.toBe(suspect.id);
+    expect(trusted.is_alive).toBe(true);
+  });
+});
+
 describe('a whole game', () => {
   it('reaches a winner with one person, who only moves the phases on, and can be played again', async () => {
     await openLobby(['Villager', 'Werewolf', 'Werewolf', 'DreamWolf', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'Villager', 'Villager']);

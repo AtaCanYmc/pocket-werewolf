@@ -45,12 +45,12 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
    - `settings (JSONB)`: `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, phase durations, and `pendingHunter`.
-   - `winner (VARCHAR 32)`: `good`, `evil`, `draw`, or `null`.
+   - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `draw`, or `null`.
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`).
-   - `team (VARCHAR 20)`: `good` or `evil`.
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`).
+   - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`.
    - `witch_used_save (BOOLEAN)`, `witch_used_kill (BOOLEAN)`: One-time Witch potion flags.
 3. `public.night_actions`:

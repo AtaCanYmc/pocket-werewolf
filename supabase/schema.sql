@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.rooms (
         "allowSelfProtect": true,
         "anonymousVoting": false
     }'::jsonb,
-    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'draw'
+    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'jester', 'draw'
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -39,8 +39,8 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf'
-    team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester'
+    team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
     death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot'
     death_round INT DEFAULT NULL,
     witch_used_save BOOLEAN DEFAULT FALSE,
@@ -461,7 +461,8 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('Sorceress', 'evil', 'Büyücü'),
     ('BlindMinion', 'evil', 'Kör Minyon'),
     ('KnowingMinion', 'evil', 'Bilen Minyon'),
-    ('DreamWolf', 'evil', 'Rüya Kurdu')
+    ('DreamWolf', 'evil', 'Rüya Kurdu'),
+    ('Jester', 'neutral', 'Soytarı')
 ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
 
 -- When each player's browser last reported in. Kept out of public.players so a
@@ -692,6 +693,7 @@ $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 -- be a friend. That is a guess, which leans towards those who already have votes
 -- and, unless the room plays with easy bots, towards the most suspicious. At night
 -- the pack prefers the least suspicious instead, as the village may do the rest.
+-- So does the Jester, who gains by looking like a wolf.
 -- Anonymous votes tell a bot nothing.
 CREATE OR REPLACE FUNCTION private.bot_target(p_bot public.players)
 RETURNS uuid AS $$
@@ -707,7 +709,7 @@ RETURNS uuid AS $$
               WHERE r.status = 'voting' AND v.round = r.round AND v.target_id = p.id)
             + CASE
                 WHEN r.settings->>'botLevel' = 'easy' THEN 0
-                WHEN r.status = 'night' AND private.can_hunt(p_bot) THEN -private.suspicion(p)
+                WHEN p_bot.role = 'Jester' OR (r.status = 'night' AND private.can_hunt(p_bot)) THEN -private.suspicion(p)
                 ELSE private.suspicion(p)
             END
     END DESC
@@ -844,19 +846,18 @@ RETURNS void AS $$
 DECLARE
     alive int;
     evil int;
-    good int;
     won_by text;
     current_round int;
 BEGIN
-    SELECT count(*), count(*) FILTER (WHERE team = 'evil'), count(*) FILTER (WHERE team = 'good')
-    INTO alive, evil, good
+    SELECT count(*), count(*) FILTER (WHERE team = 'evil')
+    INTO alive, evil
     FROM public.players
     WHERE room_id = p_room_id AND is_alive;
 
     won_by := CASE
         WHEN alive = 0 THEN 'draw'
         WHEN evil = 0 THEN 'good'
-        WHEN evil >= good THEN 'evil'
+        WHEN evil >= alive - evil THEN 'evil'
     END;
 
     UPDATE public.rooms
@@ -1396,6 +1397,12 @@ BEGIN
             format('⚖️ The village made its decision: %s%s was executed!', executed.name, role_suffix), 'lynch',
             jsonb_build_object('key', 'executed',
                 'player', executed.name, 'role', (SELECT role FROM public.players WHERE id = executed.id AND is_revealed)));
+
+        -- The Jester wanted this, and wins alone
+        IF executed.role = 'Jester' THEN
+            UPDATE public.rooms SET status = 'ended', winner = 'jester', updated_at = now() WHERE id = p_room.id;
+            RETURN;
+        END IF;
     END IF;
 
     PERFORM private.after_deaths(p_room.id, ARRAY[executed.id], 'night');
