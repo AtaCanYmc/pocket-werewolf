@@ -467,3 +467,12 @@
   background: var(--ink);
   color: var(--paper);
 }
+
+/* The day, the shot and the last page */
+.woodcut-subtitle { margin-block: 1.5rem 0.5rem; font-weight: 700; }
+.woodcut-aim { width: min(70%, 40dvh); margin: 8dvh auto 0; }
+.woodcut-chronicle > section {
+  margin-top: 1.5rem;
+  padding: 1rem 0 0;
+  border-width: 4px 0 0;
+}

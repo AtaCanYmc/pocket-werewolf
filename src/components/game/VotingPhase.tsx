@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import ChatButton from '@/components/game/ChatButton';
 import DayEvent from '@/components/game/DayEvent';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
-import TownChat from '@/components/game/TownChat';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { usePlayerNotes } from '@/hooks/usePlayerNotes';
@@ -11,7 +11,6 @@ import { haptics } from '@/utils/haptics';
 import { voteWeight } from '@/utils/votes';
 import { Choice, Lines } from '@/woodcut/Lines';
 import { PageBody } from '@/woodcut/Page';
-import Sheet from '@/woodcut/Sheet';
 
 const NOBODY = 'nobody';
 
@@ -20,7 +19,6 @@ export default function VotingPhase() {
   const { room, players, me, isHost, votes, votesCast, submitVote, resolveVoting, loading } = useGame();
   const { t } = useTranslation();
   const { marks } = usePlayerNotes();
-  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [sending, setSending] = useState<string | null>(null);
 
   if (!room || !me) return null;
@@ -70,16 +68,7 @@ export default function VotingPhase() {
     <PageBody
       actions={(
         <div className="woodcut-pair">
-          <button
-            type="button"
-            className="woodcut-button"
-            onClick={() => {
-              haptics.tap();
-              setIsChatOpen(true);
-            }}
-          >
-            {t('voting.chatBtn')}
-          </button>
+          <ChatButton />
           {isHost && (
             <button
               type="button"
@@ -108,11 +97,6 @@ export default function VotingPhase() {
         {living.map(choice)}
         {choice(null)}
       </Lines>
-      {isChatOpen && (
-        <Sheet title={t('voting.chatBtn')} onClose={() => setIsChatOpen(false)}>
-          <div className="woodcut-recut woodcut-chat"><TownChat /></div>
-        </Sheet>
-      )}
     </PageBody>
   );
 }

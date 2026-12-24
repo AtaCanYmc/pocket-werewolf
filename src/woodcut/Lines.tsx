@@ -10,8 +10,8 @@ interface ChoiceProps {
   /** Only what the whole village may see */
   head?: { id: string; avatar: string; is_alive: boolean };
   label: string;
-  /** The database has accepted this choice */
-  isChosen: boolean;
+  /** The database has accepted this choice. Leave it out for a line that is not a choice, such as one to mark. */
+  isChosen?: boolean;
   /** The choice is on its way */
   isSending?: boolean;
   disabled?: boolean;

@@ -22,13 +22,13 @@ interface GameFrameProps {
 
 /** What stays around the pages of a game: the time, the own role and the menu. */
 export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, children }: GameFrameProps) {
-  const { room, connectionLost, soundEnabled, toggleSound, leaveRoom } = useGame();
+  const { room, isSpectator, connectionLost, soundEnabled, toggleSound, leaveRoom } = useGame();
   const { t } = useTranslation();
   const [sheet, setSheet] = useState<'menu' | 'role' | null>(null);
   if (!room) return null;
 
-  const isLobby = room.status === 'lobby';
-  const hasRound = !isLobby && room.status !== 'role_reveal';
+  const isPlaying = room.status !== 'lobby' && room.status !== 'ended';
+  const hasRound = isPlaying && room.status !== 'role_reveal';
   const close = () => setSheet(null);
   const open = (next: 'menu' | 'role') => {
     haptics.tap();
@@ -40,23 +40,24 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
   };
 
   return (
-    <PageFrame phase={room.status}>
+    // The village lost: the last page stays dark
+    <PageFrame phase={room.status === 'ended' && room.winner === 'evil' ? 'night' : room.status}>
       {/* The light changes in one hard cut */}
       <div key={room.status} className="woodcut-cut" aria-hidden="true" />
       <h1 className="sr-only">{t('app.title')}</h1>
       <div className="woodcut-bar">
         <strong>{hasRound ? t(room.status === 'night' ? 'night.nightTag' : 'dawn.dawnTag', { round: room.round || 1 }) : room.code}</strong>
-        <PhaseTimer isCompact />
+        <PhaseTimer />
         <span className="woodcut-bar-end">
-          {hasRound && <button type="button" onClick={() => open('role')}>{t('table.role')}</button>}
+          {hasRound && !isSpectator && <button type="button" onClick={() => open('role')}>{t('table.role')}</button>}
           <button type="button" onClick={() => open('menu')}>{t('table.menu')}</button>
         </span>
       </div>
       {connectionLost && <p role="status" className="woodcut-notice mx-5">{t('connection.lost')}</p>}
       <div className="woodcut-notices woodcut-recut">
         <TutorialTip />
-        {!isLobby && <LoverNote />}
-        {!isLobby && <AwayPlayers />}
+        {isPlaying && <LoverNote />}
+        {isPlaying && <AwayPlayers />}
       </div>
       <Suspense fallback={<div className="woodcut-body woodcut-recut"><PhaseLoader /></div>}>{children}</Suspense>
 
@@ -77,8 +78,8 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
             {t('header.leave')}
           </button>
           <div className="woodcut-recut woodcut-menu-extras">
-            {!isLobby && <Notebook />}
-            {!isLobby && <ManagePlayers />}
+            {isPlaying && !isSpectator && <Notebook />}
+            {isPlaying && <ManagePlayers />}
             <Spectators />
           </div>
         </Sheet>

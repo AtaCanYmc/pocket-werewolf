@@ -1,6 +1,6 @@
 # Design system: Woodcut
 
-The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). The menu, lobby, role reveal, night, dawn and vote use it. The day, the Hunter's shot, the ending and the spectators still have the old look.
+The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). Every screen of a game uses it. The dialogs (settings, role guide, invitation, record) and the picture to share still have the old look.
 
 ![The page by day and at night, with players to choose from](./prototypes/px01-woodcut.webp)
 
@@ -19,7 +19,7 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 | `WolfAndSun` | The title picture, and without the wolf the sunrise |
 | `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
 | `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |
-| `.woodcut-recut` | Gives parts with old Tailwind colors the ink and the paper. Remove it with the last old screen. |
+| `.woodcut-recut` | Gives parts with old Tailwind colors the ink and the paper. Parts that only the pages use can now be rewritten without it. |
 | `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. |
 
 ![The menu on phones from 390 to 320 px wide](./prototypes/px02-menu.webp)
@@ -28,9 +28,11 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 
 ![Lobby, own role, night, dawn, a vote and a vote with 16 players](./prototypes/px02-game.webp)
 
+![Day, the Hunter's shot, waiting for it, the last page and a spectator](./prototypes/px05-game.webp)
+
 ## Colors
 
-Colors are CSS variables on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-red`. `data-phase` inverts them in the menu, at role reveal, at night and for the Hunter. The theme setting does not change them. Text reaches a contrast of 9.5 by day and 12.1 at night.
+Colors are CSS variables on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-red`. `data-phase` inverts them in the menu, at role reveal, at night and for the Hunter. A game that the werewolves win ends dark. The theme setting does not change the colors. Text reaches a contrast of 9.5 by day and 12.1 at night.
 
 ## Rules that protect the secret
 

@@ -63,6 +63,7 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
   await button(host.page, 'Start day discussion').click();
 
   // What one phone writes, the other one reads. The dead write to a channel of their own.
+  for (const { page } of [host, guest]) await button(page, /^Chat/).click();
   const chatBoxes = [host, guest].map(({ page }) => page.getByRole('textbox', { name: /message to the village|spirit realm/ }));
   await Promise.all(chatBoxes.map(box => expect(box).toBeVisible()));
   const hostIsAlive = await host.page.getByRole('textbox', { name: /message to the village/ }).isVisible();
@@ -71,15 +72,16 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
   await writer.page.getByRole('textbox', { name: /message to the village/ }).fill(message);
   await button(writer.page, 'Send').click();
   await expect(reader.page.getByText(message)).toBeVisible();
+  for (const { page } of [host, guest]) await button(page, 'Close').click();
 
-  await button(host.page, /^PROCEED TO VOTING/).click();
+  await button(host.page, 'Start the vote').click();
   for (const { page } of [host, guest]) await expect(page.getByRole('heading', { name: 'Who hangs?' })).toBeVisible();
   await passIfAsked(host.page);
   await passIfAsked(guest.page);
   await button(host.page, 'Tally votes').click();
 
   for (const { page, errors } of [host, guest]) {
-    await expect(page.getByText('MATCH CONCLUDED')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Who was who' })).toBeVisible();
     expect(errors).toEqual([]);
   }
 });

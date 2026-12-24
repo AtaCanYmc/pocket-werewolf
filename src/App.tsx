@@ -2,17 +2,10 @@ import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
-import Header from '@/components/common/Header';
 import Narrator from '@/components/common/Narrator';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
-import Spectators from '@/components/game/Spectators';
-import LoverNote from '@/components/game/LoverNote';
-import TutorialTip from '@/components/game/TutorialTip';
-import { Notebook } from '@/components/game/PlayerNotes';
-import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 import { useTabTitle } from '@/hooks/useTabTitle';
-import { RoomStatus } from '@/types/game';
 import { followGame } from '@/utils/appUpdate';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
@@ -32,9 +25,6 @@ const RoleGuideModal = lazy(() => import('@/components/modals/RoleGuideModal'));
 const PwaGuideModal = lazy(() => import('@/components/modals/PwaGuideModal'));
 const ShareModal = lazy(() => import('@/components/modals/ShareModal'));
 
-/** Phases that already have their woodcut page. The others keep the old look for now. */
-const PAGES: RoomStatus[] = ['lobby', 'role_reveal', 'night', 'dawn', 'voting'];
-
 const REPO_URL = 'https://github.com/AtaCanYmc/pocket-werewolf';
 const FOOTER_LINKS = [
   { href: REPO_URL, label: 'landing.sourceLink' },
@@ -43,7 +33,7 @@ const FOOTER_LINKS = [
 ];
 
 export default function App() {
-  const { room, isSpectator, error, connectionLost, resuming, cancelResume } = useGame();
+  const { room, isSpectator, error, resuming, cancelResume } = useGame();
   const { t } = useTranslation();
   const { showError } = useToast();
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -62,8 +52,6 @@ export default function App() {
   useTabTitle(room);
 
   const isMenu = !room && !resuming;
-  const isPage = Boolean(room && !isSpectator && PAGES.includes(room.status));
-  const isPlaying = room && room.status !== 'lobby' && room.status !== 'ended';
 
   // Dynamic phase renderer based on active room status
   const renderGameContent = () => {
@@ -121,25 +109,10 @@ export default function App() {
       <ToastContainer />
       <Narrator />
 
-      {/* Top Header Navigation. The pages have a menu of their own. */}
-      {!isMenu && !isPage && (
-        <Header
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenGuide={() => setIsGuideOpen(true)}
-          onOpenShare={() => setIsShareOpen(true)}
-        />
-      )}
-
-      {room && !isPage && connectionLost && (
-        <div role="status" className="sticky top-0 z-40 px-4 py-2 text-center text-xs font-medium bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border-b border-amber-500/40">
-          {t('connection.lost')}
-        </div>
-      )}
-
-      {/* Main Game Phase Content with Suspense Loading */}
-      <main className={isMenu || isPage ? 'h-[100dvh] flex flex-col' : 'flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col'}>
-        {isPage ? (
-          <Suspense fallback={<PhaseLoader />}>
+      {/* The pages bring their own menu */}
+      <main className="h-[100dvh] flex flex-col">
+        <Suspense fallback={<PhaseLoader />}>
+          {room ? (
             <GameFrame
               onOpenSettings={() => setIsSettingsOpen(true)}
               onOpenGuide={() => setIsGuideOpen(true)}
@@ -147,24 +120,12 @@ export default function App() {
             >
               {renderGameContent()}
             </GameFrame>
-          </Suspense>
-        ) : (
-          <>
-            <TutorialTip />
-            {isPlaying && <LoverNote />}
-            {isPlaying && <AwayPlayers />}
-            <Suspense fallback={<PhaseLoader />}>
-              {renderGameContent()}
-              {isPlaying && !isSpectator && <Notebook />}
-              {isPlaying && <ManagePlayers />}
-              <Spectators />
-            </Suspense>
-          </>
-        )}
+          ) : renderGameContent()}
+        </Suspense>
       </main>
 
       {/* Footer */}
-      {!isPage && <footer className="w-full border-t border-surface-border px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+      {isMenu && <footer className="w-full border-t border-surface-border px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
           <p className="text-center">{t('app.footer')}</p>
           <nav className="flex flex-wrap justify-center gap-x-5">

@@ -8,6 +8,9 @@ import DeckSheet from '@/components/lobby/DeckSheet';
 import RulesSheet from '@/components/lobby/RulesSheet';
 import RoleRevealPhase from '@/components/game/RoleRevealPhase';
 import GameFrame from '@/components/game/GameFrame';
+import GameOverPhase from '@/components/game/GameOverPhase';
+import HunterShotPhase from '@/components/game/HunterShotPhase';
+import SpectatorView from '@/components/game/SpectatorView';
 import DawnPhase from '@/components/game/DawnPhase';
 import NightPhase from '@/components/game/NightPhase';
 import VotingPhase from '@/components/game/VotingPhase';
@@ -63,6 +66,9 @@ describe('accessibility', () => {
     ['dawn', <DawnPhase />],
     ['day', <DayPhase />],
     ['vote', <VotingPhase />],
+    ['last shot', <HunterShotPhase />],
+    ['end of a game', <GameOverPhase />],
+    ['watching', <SpectatorView />],
     ['settings', <SettingsModal isOpen onClose={close} />],
     ['role guide', <RoleGuideModal isOpen onClose={close} />],
     ['install guide', <PwaGuideModal isOpen onClose={close} />],
