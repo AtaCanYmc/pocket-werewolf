@@ -1,4 +1,5 @@
 import { callRpc, getSupabase } from '@/lib/supabase';
+import { PACES } from '@/config/pace';
 import { Player, PlayerView, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
 import { logger } from '@/utils/logger';
 
@@ -36,9 +37,7 @@ export async function createRoom(
     p_deck: initialDeck,
     p_settings: {
       revealRoleOnDeath: true,
-      nightDuration: 45,
-      dayDuration: 90,
-      votingDuration: 45,
+      ...PACES.normal,
       allowSelfProtect: true,
       ...settings,
     },

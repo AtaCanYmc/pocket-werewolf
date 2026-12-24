@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import PhaseTimer from '@/components/game/PhaseTimer';
 import { Moon, Skull, Eye, Heart, Sparkles, Check, Sun, Ban, Loader2 } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
@@ -122,6 +123,10 @@ export default function NightPhase() {
             <span>{t('night.yourRole')}</span>{' '}
             <strong className="text-slate-100 font-gothic">{localizedRoleName}</strong>
           </span>
+        </div>
+
+        <div className="mt-4 empty:hidden">
+          <PhaseTimer />
         </div>
       </div>
 

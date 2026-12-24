@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import TimerBar from '@/components/common/TimerBar';
+import PhaseTimer from '@/components/game/PhaseTimer';
 import TownChat from '@/components/game/TownChat';
-import { Users, Vote, Pause, Play, Shield, Skull } from 'lucide-react';
+import { Users, Vote, Shield, Skull } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { haptics } from '@/utils/haptics';
 
@@ -23,7 +23,6 @@ import { haptics } from '@/utils/haptics';
 export default function DayPhase() {
   const { room, players, me, isHost, advanceToVoting } = useGame();
   const { t } = useTranslation();
-  const [isPaused, setIsPaused] = useState<boolean>(false);
   const [suspectId, setSuspectId] = useState<string | null>(null);
 
   if (!room || !me) return null;
@@ -31,8 +30,6 @@ export default function DayPhase() {
   const currentRound = room.round || 1;
   const alivePlayers = players.filter(p => p.is_alive);
   const deadPlayers = players.filter(p => !p.is_alive);
-
-  const dayDuration = room.settings?.dayDuration || 90;
 
   const handleAdvanceToVotingWithHaptics = () => {
     haptics.impact();
@@ -65,37 +62,10 @@ export default function DayPhase() {
           </div>
         </div>
 
-        {/* Live Synced Timer */}
-        <div className="w-full sm:w-60 flex-shrink-0">
-          <TimerBar
-            key={dayDuration}
-            initialSeconds={dayDuration}
-            isPaused={isPaused}
-            onTimeUp={() => {
-              if (isHost) advanceToVoting();
-            }}
-          />
+        <div className="w-full sm:w-60 flex-shrink-0 empty:hidden">
+          <PhaseTimer />
         </div>
       </div>
-
-      {/* Host Timer Controls */}
-      {isHost && (
-        <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-surface-light border border-surface-border text-xs">
-          <span className="text-slate-400 font-medium">{t('day.hostTimerControls')}</span>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                haptics.tap();
-                setIsPaused(!isPaused);
-              }}
-              className="px-3 py-1.5 rounded-lg bg-surface border border-surface-border text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors active:scale-95"
-            >
-              {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              <span>{isPaused ? t('day.resume') : t('day.pause')}</span>
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Main Discussion Layout: Players & Live Chat (Responsive Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">

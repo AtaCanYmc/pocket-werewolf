@@ -4,6 +4,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { Users, Crown, CheckCircle2, Circle, Play, Plus, Minus, Share2, Sparkles, UserMinus, Loader2, SlidersHorizontal } from 'lucide-react';
 import { ROLES, DEFAULT_PRESETS } from '@/config/roles';
 import { RoleId } from '@/types/game';
+import { PACES, PACE_IDS, paceOf } from '@/config/pace';
 import { haptics } from '@/utils/haptics';
 
 interface LobbyViewProps {
@@ -12,7 +13,7 @@ interface LobbyViewProps {
 
 export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const { room, players, me, isHost, toggleReady, kickPlayer, updateDeck, updateSettings, startGame, loading, error } = useGame();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [selectedPreset, setSelectedPreset] = useState<string>('classic_6');
   const [isTogglingReady, setIsTogglingReady] = useState<boolean>(false);
 
@@ -399,6 +400,41 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
             </button>
           ))}
         </div>
+
+        <fieldset disabled={!isHost} className="space-y-2">
+          <legend className="text-xs font-semibold text-slate-900 dark:text-slate-100">{t('lobby.paceTitle')}</legend>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {PACE_IDS.map(id => {
+              const isSelected = paceOf(room.settings) === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    haptics.tap();
+                    updateSettings(PACES[id]);
+                  }}
+                  className={`touch-target p-2.5 rounded-xl border text-left transition-colors ${
+                    isSelected
+                      ? 'bg-indigo-500/10 dark:bg-indigo-950/25 border-indigo-500/60 text-slate-900 dark:text-slate-100'
+                      : 'bg-surface-light border-surface-border text-slate-600 dark:text-slate-400'
+                  } ${isHost ? 'hover:border-indigo-400/60' : 'cursor-default'}`}
+                >
+                  <span className="text-xs font-semibold block">{t(`lobby.pace_${id}`)}</span>
+                  <span className="text-[11px] block mt-0.5 leading-snug">
+                    {id === 'off' ? t('lobby.paceOffDesc') : t('lobby.paceDesc', {
+                      night: PACES[id].nightDuration,
+                      day: (PACES[id].dayDuration / 60).toLocaleString(language),
+                      voting: PACES[id].votingDuration
+                    })}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('lobby.paceHint')}</p>
+        </fieldset>
       </div>
 
       {/* Mobile Sticky Bottom CTA Bar */}

@@ -55,6 +55,113 @@ async function openVoting() {
   await as(HOST, 'advance_phase', 'day');
 }
 
+/** Moves the deadline of the current phase into the past. */
+const runOutTheClock = () =>
+  t.asAdmin(`UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second' WHERE id = '${roomId}'`);
+const LIMITS = { nightDuration: 45, dayDuration: 90, votingDuration: 30 };
+
+describe('phase timers', () => {
+  const secondsLeft = async () => {
+    const { phase_end_time } = await getRoom();
+    return phase_end_time ? (new Date(phase_end_time).getTime() - Date.now()) / 1000 : null;
+  };
+
+  it('starts a countdown for each phase from the room settings', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Villager'], LIMITS);
+    expect(await getRoom()).toMatchObject({ status: 'night', phase_timer_seconds: 45 });
+    expect(await secondsLeft()).toBeGreaterThan(40);
+    expect(await secondsLeft()).toBeLessThanOrEqual(45);
+
+    await runOutTheClock();
+    await as(2, 'expire_phase');
+    expect(await getRoom()).toMatchObject({ status: 'dawn', phase_end_time: null });
+
+    await as(HOST, 'advance_phase', 'dawn');
+    expect(await getRoom()).toMatchObject({ status: 'day', phase_timer_seconds: 90 });
+    await runOutTheClock();
+    await as(2, 'expire_phase');
+    expect(await getRoom()).toMatchObject({ status: 'voting', phase_timer_seconds: 30 });
+  });
+
+  it.each([
+    ['no durations', {}],
+    ['a zero duration', { nightDuration: 0 }],
+    ['an invalid duration', { nightDuration: 'soon' }]
+  ])('has no limit with %s', async (_, settings) => {
+    await startNight(['Villager', 'Werewolf', 'Villager'], settings);
+    expect((await getRoom()).phase_end_time).toBeNull();
+    await as(HOST, 'expire_phase');
+    expect((await getRoom()).status).toBe('night');
+  });
+
+  it('does nothing before the deadline, and nothing twice', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Villager'], LIMITS);
+    await as(HOST, 'expire_phase');
+    expect((await getRoom()).status).toBe('night');
+
+    await act(1, 'werewolf_kill', 2);
+    await runOutTheClock();
+    await as(HOST, 'expire_phase');
+    await as(3, 'expire_phase');
+    expect((await getRoom()).status).toBe('dawn');
+    expect((await getPlayer(2)).is_alive).toBe(false);
+  });
+
+  it('does not wake the room when a phone calls too early', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager'], LIMITS);
+    const before = await getRoom();
+    await as(2, 'expire_phase');
+    expect(await getRoom()).toEqual(before);
+  });
+
+  it('counts the votes that are in when the vote runs out', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'], LIMITS);
+    await runOutTheClock();
+    await as(HOST, 'expire_phase');
+    await openVoting();
+    await vote(0, 4);
+    await runOutTheClock();
+    await as(1, 'expire_phase');
+    expect((await getPlayer(4)).death_reason).toBe('lynched');
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2, phase_timer_seconds: 45 });
+  });
+
+  it('holds fire for a Hunter who does not shoot in time', async () => {
+    await startNight(['Villager', 'Werewolf', 'Hunter', 'Villager', 'Villager'], LIMITS);
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    expect(await getRoom()).toMatchObject({ status: 'hunter_shot', phase_timer_seconds: 30 });
+    await runOutTheClock();
+    await as(3, 'expire_phase');
+    expect((await getRoom()).status).toBe('dawn');
+  });
+
+  it('lets only the host pause, and keeps the time that was left', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager'], LIMITS);
+    await expect(as(1, 'set_timer_paused', true)).rejects.toThrow('Only the host');
+
+    await as(HOST, 'set_timer_paused', true);
+    const paused = await getRoom();
+    expect(paused).toMatchObject({ is_timer_paused: true, phase_end_time: null });
+    expect(paused.timer_remaining_ms).toBeGreaterThan(40_000);
+    await as(HOST, 'expire_phase');
+    expect((await getRoom()).status).toBe('night');
+
+    await t.asAdmin('UPDATE rooms SET timer_remaining_ms = 20000');
+    await as(HOST, 'set_timer_paused', false);
+    expect(await getRoom()).toMatchObject({ is_timer_paused: false, timer_remaining_ms: 0 });
+    expect(await secondsLeft()).toBeGreaterThan(15);
+    expect(await secondsLeft()).toBeLessThanOrEqual(20);
+  });
+
+  it('refuses a user who is not in the room', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager'], LIMITS);
+    await runOutTheClock();
+    await expect(as(40, 'expire_phase')).rejects.toThrow('not in this room');
+    expect((await getRoom()).status).toBe('night');
+  });
+});
+
 describe('role catalogue', () => {
   it('matches src/config/roles.ts', async () => {
     const rows = await t.select('SELECT id, team, name FROM private.roles ORDER BY id');

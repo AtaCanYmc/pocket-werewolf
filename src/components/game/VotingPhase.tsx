@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import PhaseTimer from '@/components/game/PhaseTimer';
 import { Vote, Check, Skull, Ban, MessageSquare, Loader2 } from 'lucide-react';
 import TownChat from '@/components/game/TownChat';
 import { haptics } from '@/utils/haptics';
@@ -111,6 +112,10 @@ export default function VotingPhase() {
               {t('voting.anonymousNotice')}
             </span>
           )}
+        </div>
+
+        <div className="pt-2 empty:hidden">
+          <PhaseTimer />
         </div>
       </div>
 

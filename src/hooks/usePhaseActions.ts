@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/errors';
@@ -11,7 +11,9 @@ import {
   resolveVotingPhase as engineResolveVoting,
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
-  resetToLobby as engineResetToLobby
+  resetToLobby as engineResetToLobby,
+  expirePhase as engineExpirePhase,
+  setTimerPaused as engineSetTimerPaused
 } from '@/services/gameEngine';
 import { Room, Player, NightAction, Vote, GameLog, NightActionType } from '@/types/game';
 
@@ -66,6 +68,7 @@ export function usePhaseActions({
   ): Promise<void> => {
     if (!room || !me) return;
     sound.playClick();
+    setError(null); // So the same refusal is shown again
 
     const isThisAction = (a: NightAction) =>
       a.actor_id === me.id && a.round === room.round && a.action_type === actionType;
@@ -90,6 +93,7 @@ export function usePhaseActions({
     } catch (err: unknown) {
       setNightActions(prev => prev.filter(a => !isThisAction(a)));
       logger.error('Failed to submit night action:', err);
+      setError(formatErrorMessage(err));
     }
   };
 
@@ -129,6 +133,7 @@ export function usePhaseActions({
   const handleVote = async (targetId: string | null, isRetract: boolean = false): Promise<void> => {
     if (!room || !me) return;
     sound.playClick();
+    setError(null); // So the same refusal is shown again
 
     // Instant optimistic update
     if (isRetract) {
@@ -150,6 +155,7 @@ export function usePhaseActions({
       await engineSubmitVote(room.id, targetId, isRetract);
     } catch (err: unknown) {
       logger.error('Failed to submit vote:', err);
+      setError(formatErrorMessage(err));
     }
   };
 
@@ -182,6 +188,7 @@ export function usePhaseActions({
   const handleSendChatMessage = async (message: string, targetRole?: string | null): Promise<void> => {
     if (!room || !me) return;
     sound.playClick();
+    setError(null); // So the same refusal is shown again
 
     const clean = message.trim();
     if (!clean) return;
@@ -208,6 +215,7 @@ export function usePhaseActions({
       await engineSendChatMessage(room.id, clean, targetRole ?? null);
     } catch (err: unknown) {
       logger.error('Failed to send chat message:', err);
+      setError(formatErrorMessage(err));
     }
   };
 
@@ -217,6 +225,27 @@ export function usePhaseActions({
       await engineResetToLobby(room.id);
     } catch (err: unknown) {
       logger.error('Failed to reset to lobby:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
+  // Runs by itself and repeats until the phase has ended, so a failure is only logged
+  const roomId = room?.id;
+  const handleExpirePhase = useCallback(async (): Promise<void> => {
+    if (!roomId) return;
+    try {
+      await engineExpirePhase(roomId);
+    } catch (err: unknown) {
+      logger.error('Failed to end the phase:', err);
+    }
+  }, [roomId]);
+
+  const handleSetTimerPaused = async (paused: boolean): Promise<void> => {
+    if (!isHost || !room) return;
+    try {
+      await engineSetTimerPaused(room.id, paused);
+    } catch (err: unknown) {
+      logger.error('Failed to pause or resume the timer:', err);
       setError(formatErrorMessage(err));
     }
   };
@@ -233,6 +262,8 @@ export function usePhaseActions({
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
-    resetToLobby: handleResetToLobby
+    resetToLobby: handleResetToLobby,
+    expirePhase: handleExpirePhase,
+    setTimerPaused: handleSetTimerPaused
   };
 }

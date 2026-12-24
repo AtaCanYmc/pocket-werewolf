@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import PhaseTimer from '@/components/game/PhaseTimer';
 import { Crosshair, Ban, Loader2 } from 'lucide-react';
 import { haptics } from '@/utils/haptics';
 
@@ -41,6 +42,9 @@ export default function HunterShotPhase() {
         <p className="text-[11px] sm:text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
           {t('hunter.subtitle')}
         </p>
+        <div className="pt-2 empty:hidden">
+          <PhaseTimer />
+        </div>
       </div>
 
       {isMyShot ? (

@@ -75,9 +75,17 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `submit_night_action` | Living players whose role has that action, at night |
 | `submit_vote` | Living players, during voting |
 | `resolve_hunter_shot` | The dead Hunter; the host may only hold fire |
+| `set_timer_paused` | The host |
+| `expire_phase` | Room members, once the time of the phase is up |
 | `claim_host` | Room members, once the host has sent no heartbeat for 25 seconds |
 
 Shared helpers, the role list and heartbeats are in the `private` schema, which the API does not expose.
+
+### Phase timers
+
+The night, day, vote and Hunter's shot can have a time limit, taken from the room settings (`nightDuration`, `dayDuration`, `votingDuration`; the shot uses the last one, and 0 means no limit). A trigger on `rooms` sets `phase_end_time` whenever the status changes.
+
+Each phone counts down to that time, corrected by `server_time` from `get_player_view()`. At zero the host's phone calls `expire_phase()`, and the others do so two seconds later if the phase is still open. The database checks the deadline and ends the phase without waiting for anyone: whoever has not acted passes, and only the votes already cast count.
 
 ### Reading a game
 
