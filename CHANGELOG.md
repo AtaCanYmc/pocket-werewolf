@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.15.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.14.0...pocket-werewolf-v2.15.0) (2026-12-24)
+
+
+### ✨ Features
+
+* add room passwords ([#123](https://github.com/AtaCanYmc/pocket-werewolf/issues/123)) ([92cffdb](https://github.com/AtaCanYmc/pocket-werewolf/commit/92cffdbc69faea17b02f8806163c8e3c84b537a1))
+
 ## [2.14.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.13.0...pocket-werewolf-v2.14.0) (2026-12-24)
 
 
