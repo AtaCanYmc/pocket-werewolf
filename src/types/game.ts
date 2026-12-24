@@ -265,5 +265,4 @@ export type LanguageCode = 'en' | 'tr' | 'fr' | 'de';
 export interface LanguageMeta {
   code: LanguageCode;
   name: string;
-  flag: string;
 }

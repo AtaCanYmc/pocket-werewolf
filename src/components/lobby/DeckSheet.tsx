@@ -34,7 +34,7 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={`${t('lobby.deckTitle')} (${roleCount})`} onClose={onClose}>
       {roleCount !== players.length && <p className="woodcut-ask">{t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</p>}
-      <div className="woodcut-recut"><DeckVerdict deck={deck} mode={room.settings?.mode} /></div>
+      <DeckVerdict deck={deck} mode={room.settings?.mode} />
       {isHost && (
         <>
           <fieldset className="woodcut-choices">

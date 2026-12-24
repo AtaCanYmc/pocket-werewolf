@@ -27,3 +27,8 @@ describe.each(['tr', 'fr', 'de'] as const)('translations: %s', (locale) => {
 it('writes placeholders as {name}, which is what t() replaces', () => {
   expect(Object.values(english).filter(text => text.includes('{{'))).toEqual([]);
 });
+
+it('has no emojis: the woodcut pages use the signs in src/woodcut/Sign.tsx', () => {
+  const texts = Object.values(translations).flatMap(tree => Object.values(flatten(tree!)));
+  expect(texts.filter(text => /\p{Extended_Pictographic}/u.test(text))).toEqual([]);
+});

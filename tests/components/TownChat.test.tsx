@@ -30,6 +30,6 @@ it('shows the Medium what the dead write, and says so', () => {
   } as unknown as ReturnType<typeof useGame>);
   render(<LanguageProvider><TownChat /></LanguageProvider>);
   expect(screen.getByText('It was Bora')).toBeInTheDocument();
-  expect(screen.getByText('👻 Ada')).toBeInTheDocument();
+  expect(screen.getByText('Ada (Ghost)')).toBeInTheDocument();
   expect(screen.getByText(/You hear the dead/)).toBeInTheDocument();
 });

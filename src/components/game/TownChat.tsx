@@ -4,6 +4,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { Send, MessageSquare, Sparkles, Ghost } from 'lucide-react';
 import { sound } from '@/utils/audio';
 import { describeLog } from '@/utils/gameEvents';
+import Head from '@/woodcut/Head';
 
 const QUICK_EMOJIS = ['🐺', '🤫', '👀', '⚖️', '💀', '🛡️', '🤥', '😱'];
 
@@ -108,15 +109,13 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
                   className={`flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}
                 >
                   {!isMe && (
-                    <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-                      {log.sender_avatar || '👤'}
-                    </div>
+                    <Head id={log.sender_id ?? ''} avatar={log.sender_avatar ?? ''} isAlive />
                   )}
 
                   <div className={`max-w-[78%] space-y-0.5 ${isMe ? 'items-end text-right' : 'items-start text-left'}`}>
                     <div className="flex items-center gap-1.5 px-1">
                       <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
-                        {log.target_role === 'Ghost' ? '👻 ' : ''}{log.sender_name || 'Player'}
+                        {log.sender_name || 'Player'}{log.target_role === 'Ghost' && ` (${t('chat.ghostBadge')})`}
                       </span>
                     </div>
 
@@ -132,9 +131,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
                   </div>
 
                   {isMe && (
-                    <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-sm shadow-sm flex-shrink-0">
-                      {log.sender_avatar || me.avatar || '👤'}
-                    </div>
+                    <Head id={me.id} avatar={me.avatar} isAlive />
                   )}
                 </div>
               );

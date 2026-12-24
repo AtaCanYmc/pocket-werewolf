@@ -1,0 +1,27 @@
+import { FACTION_MARKS } from '@/woodcut/cuts';
+
+/** Small cuts on a block of 24 x 24. */
+const SIGNS = {
+  ...FACTION_MARKS,
+  werewolf_kill: 'M7 1L6 23L2 20ZM14 1L13 23L9 20ZM21 1L20 23L16 20Z',
+  seer_inspect: 'M0 12Q12-1 24 12Q12 25 0 12ZM12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7ZM12 10A2 2 0 1 0 12 14A2 2 0 1 0 12 10Z',
+  doctor_heal: 'M9 2H15V9H22V15H15V22H9V15H2V9H9Z',
+  bodyguard_guard: 'M3 2H21V11Q21 19 12 23Q3 19 3 11ZM11 5V18H13V5Z',
+  cupid_link: 'M12 22L2 12Q-1 6 4 3Q9 1 12 7Q15 1 20 3Q25 6 22 12Z',
+  witch_heal: 'M8 1H16V4H15V8L22 20Q22 23 19 23H5Q2 23 2 20L9 8V4H8ZM11 12V15H8V17H11V20H13V17H16V15H13V12Z',
+  witch_kill: 'M8 1H16V4H15V8L22 20Q22 23 19 23H5Q2 23 2 20L9 8V4H8ZM9 12L7.5 13.5L10.5 16.5L7.5 19.5L9 21L12 18L15 21L16.5 19.5L13.5 16.5L16.5 13.5L15 12L12 15Z',
+  sorceress_inspect: 'M12 1A8 8 0 1 0 12 17A8 8 0 1 0 12 1ZM12 4A5 5 0 1 0 12 14A5 5 0 1 0 12 4ZM10 17H14V23H10Z',
+  vote: 'M5 2L12 9L19 2L22 5L15 12L22 19L19 22L12 15L5 22L2 19L9 12L2 5Z',
+  pass: 'M2 10H22V14H2Z',
+  star: 'M12 1L15 9H23L17 14L19 23L12 17.5L5 23L7 14L1 9H9Z',
+  mask: 'M1 6Q12 2 23 6Q23 19 16 19Q13 19 12 15Q11 19 8 19Q1 19 1 6ZM5 9Q8 7 10 11Q7 14 5 9ZM19 9Q16 7 14 11Q17 14 19 9Z',
+  candle: 'M12 0Q17 6 12 9Q7 6 12 0ZM8 11H16V19H8ZM4 20H20V23H4Z',
+  scale: 'M11 1H13V4H22V6H20L23 14Q23 18 19 18Q15 18 15 14L18 6H13V20H18V23H6V20H11V6H6L9 14Q9 18 5 18Q1 18 1 14L4 6H2V4H11ZM19 8L17 14H21ZM5 8L3 14H7Z'
+};
+
+export type SignName = keyof typeof SIGNS;
+
+/** Hidden from screen readers: the text beside it has to say the same. */
+export default function Sign({ name }: { name: SignName }) {
+  return <svg className="woodcut-sign" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={SIGNS[name]} /></svg>;
+}
