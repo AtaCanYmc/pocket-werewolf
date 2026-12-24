@@ -59,6 +59,7 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
    - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote.
 5. `public.game_logs`:
    - Stores narrative events and chat messages. `target_role` isolates Werewolf night chat (`'Werewolf'`) and Ghost chat (`'Ghost'`).
+   - `event` says what happened as data, such as `{"key": "executed", "player": "Ada", "role": "Seer"}`. Each phone shows it in its own language; `message` holds the English text for clients that do not know the event.
 
 ---
 

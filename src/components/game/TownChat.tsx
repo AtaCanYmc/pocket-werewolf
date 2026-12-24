@@ -3,6 +3,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { Send, MessageSquare, Sparkles, Ghost } from 'lucide-react';
 import { sound } from '@/utils/audio';
+import { describeLog } from '@/utils/gameEvents';
 
 const QUICK_EMOJIS = ['🐺', '🤫', '👀', '⚖️', '💀', '🛡️', '🤥', '😱'];
 
@@ -140,7 +141,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
                 key={log.id}
                 className="my-1.5 p-2 rounded-xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 text-[11px] font-mono text-center text-slate-600 dark:text-slate-400 shadow-inner"
               >
-                {log.message}
+                {describeLog(log, t)}
               </div>
             );
           })

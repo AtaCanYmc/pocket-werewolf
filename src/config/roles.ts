@@ -165,7 +165,6 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
 export const DEFAULT_PRESETS: RolePreset[] = [
   {
     id: 'quick_4',
-    name: 'Quick Start (4 Players)',
     minPlayers: 4,
     deck: [
       { role: 'Werewolf', count: 1 },
@@ -176,7 +175,6 @@ export const DEFAULT_PRESETS: RolePreset[] = [
   },
   {
     id: 'classic_6',
-    name: 'Classic Village (6 Players)',
     minPlayers: 6,
     deck: [
       { role: 'Werewolf', count: 2 },
@@ -187,7 +185,6 @@ export const DEFAULT_PRESETS: RolePreset[] = [
   },
   {
     id: 'mystery_8',
-    name: 'Mystery Night (8 Players)',
     minPlayers: 8,
     deck: [
       { role: 'Werewolf', count: 2 },
@@ -200,7 +197,6 @@ export const DEFAULT_PRESETS: RolePreset[] = [
   },
   {
     id: 'chaos_10',
-    name: 'Chaos & Betrayal (10 Players)',
     minPlayers: 10,
     deck: [
       { role: 'Werewolf', count: 3 },

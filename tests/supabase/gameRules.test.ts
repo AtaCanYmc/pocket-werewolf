@@ -22,6 +22,8 @@ const getPlayer = async (seat: number) =>
 const idOf = async (seat: number) => (await getPlayer(seat)).id;
 const getLogs = async () =>
   (await t.select<GameLog>('SELECT * FROM game_logs WHERE room_id = $1', [roomId])).map(l => l.message);
+const getEvents = async () =>
+  (await t.select<GameLog>('SELECT * FROM game_logs WHERE room_id = $1', [roomId])).map(l => l.event);
 
 /** Opens a lobby with one player per role. Seat 0 is the host. */
 async function openLobby(roles: RoleId[], settings: object = {}) {
@@ -349,6 +351,7 @@ describe('voting', () => {
     await as(HOST, 'resolve_voting');
     expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
     expect(await getLogs()).toContain('⚖️ The village made its decision: P1 (Kurtadam) was executed!');
+    expect(await getEvents()).toContainEqual({ key: 'executed', player: 'P1', role: 'Werewolf' });
   });
 
   it('hides the role when the room is set to', async () => {
@@ -357,6 +360,7 @@ describe('voting', () => {
     await as(HOST, 'resolve_voting');
     expect((await getPlayer(1)).is_revealed).toBe(false);
     expect(await getLogs()).toContain('⚖️ The village made its decision: P1 was executed!');
+    expect(await getEvents()).toContainEqual({ key: 'executed', player: 'P1', role: null });
   });
 
   it('executes nobody on a tie or when skips match the top count', async () => {

@@ -2,6 +2,10 @@
  * Pocket Werewolf - Strict Type & Error Narrowing Utilities
  */
 
+import { translations } from '@/i18n/translations';
+
+const errors = translations.en.errors as Record<string, string>;
+
 export interface PostgrestErrorLike {
   message: string;
   details?: string;
@@ -25,7 +29,7 @@ export function isPostgrestError(err: unknown): err is PostgrestErrorLike {
  * Standardizes and extracts user-friendly error messages from unknown catch targets.
  */
 export function formatErrorMessage(err: unknown): string {
-  if (!err) return 'An unknown error occurred.';
+  if (!err) return errors.unknown;
 
   if (typeof err === 'string') {
     return normalizeNetworkError(err);
@@ -39,7 +43,7 @@ export function formatErrorMessage(err: unknown): string {
     return normalizeNetworkError(err.message);
   }
 
-  return 'An unexpected error occurred.';
+  return errors.unknown;
 }
 
 function normalizeNetworkError(msg: string): string {
@@ -51,7 +55,13 @@ function normalizeNetworkError(msg: string): string {
     lower.includes('load failed') ||
     lower.includes('access control checks')
   ) {
-    return 'Supabase project is unreachable (HTTP 410 Gone / Network Error). Your project may be paused due to inactivity. Please unpause/restore it in the Supabase Dashboard or update your URL/Key in Settings.';
+    return errors.unreachable;
   }
   return msg;
+}
+
+/** Shows a known error in the player's language, and any other as it is. */
+export function translateError(message: string, t: (key: string) => string): string {
+  const key = Object.keys(errors).find((k) => errors[k] === message);
+  return key ? t(`errors.${key}`) : message;
 }

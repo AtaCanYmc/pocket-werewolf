@@ -85,6 +85,10 @@ CREATE TABLE IF NOT EXISTS public.game_logs (
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- What happened, for clients to show in the player's language, such as
+-- {"key": "executed", "player": "Ada", "role": "Seer"}. NULL for chat.
+ALTER TABLE public.game_logs ADD COLUMN IF NOT EXISTS event JSONB DEFAULT NULL;
+
 -- ==============================================================================
 -- Indexes (For Optimized Query Performance)
 -- ==============================================================================
@@ -511,11 +515,14 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION private.add_log(p_room_id uuid, p_round int, p_message text, p_type text)
+DROP FUNCTION IF EXISTS private.add_log(uuid, int, text, text);
+-- Records a game event. p_message is the English text, for clients that do not
+-- know the event.
+CREATE OR REPLACE FUNCTION private.add_log(p_room_id uuid, p_round int, p_message text, p_type text, p_event jsonb)
 RETURNS void AS $$
     -- clock_timestamp() keeps several logs from one transaction in order
-    INSERT INTO public.game_logs (room_id, round, message, type, created_at)
-    VALUES (p_room_id, p_round, p_message, p_type, clock_timestamp());
+    INSERT INTO public.game_logs (room_id, round, message, type, event, created_at)
+    VALUES (p_room_id, p_round, p_message, p_type, p_event, clock_timestamp());
 $$ LANGUAGE sql SET search_path = public, pg_temp;
 
 CREATE OR REPLACE FUNCTION private.make_host(p_room_id uuid, p_player_id uuid)
@@ -599,7 +606,8 @@ CREATE OR REPLACE FUNCTION private.start_night(p_room_id uuid, p_round int)
 RETURNS void AS $$
 BEGIN
     PERFORM private.add_log(p_room_id, p_round,
-        format('Night %s falls. The entire village falls into deep sleep...', p_round), 'info');
+        format('Night %s falls. The entire village falls into deep sleep...', p_round), 'info',
+        jsonb_build_object('key', 'nightFalls'));
     UPDATE public.rooms SET status = 'night', round = p_round, updated_at = now()
     WHERE id = p_room_id;
 END;
@@ -843,7 +851,8 @@ BEGIN
     DELETE FROM public.night_actions WHERE room_id = p_room_id;
     DELETE FROM public.votes WHERE room_id = p_room_id;
     DELETE FROM public.game_logs WHERE room_id = p_room_id;
-    PERFORM private.add_log(p_room_id, 1, 'A new game has begun. Roles have been distributed!', 'info');
+    PERFORM private.add_log(p_room_id, 1, 'A new game has begun. Roles have been distributed!', 'info',
+        jsonb_build_object('key', 'gameStarted'));
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
@@ -857,7 +866,8 @@ RETURNS void AS $$
 BEGIN
     DELETE FROM public.votes WHERE room_id = p_room.id;
     PERFORM private.add_log(p_room.id, p_room.round,
-        'Voting has begun! Cast your vote on the suspect.', 'info');
+        'Voting has begun! Cast your vote on the suspect.', 'info',
+        jsonb_build_object('key', 'votingOpens'));
     UPDATE public.rooms SET status = 'voting', updated_at = now() WHERE id = p_room.id;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
@@ -878,7 +888,8 @@ BEGIN
             PERFORM private.start_night(p_room_id, room.round);
         WHEN 'dawn' THEN
             PERFORM private.add_log(p_room_id, room.round,
-                format('Day %s: Villagers gather in the town square to discuss suspicions!', room.round), 'info');
+                format('Day %s: Villagers gather in the town square to discuss suspicions!', room.round), 'info',
+                jsonb_build_object('key', 'dayBegins'));
             UPDATE public.rooms SET status = 'day', updated_at = now() WHERE id = p_room_id;
         WHEN 'day' THEN
             PERFORM private.open_voting(room);
@@ -1011,11 +1022,13 @@ BEGIN
         SELECT name FROM public.players WHERE id = ANY(dead) ORDER BY array_position(dead, id)
     LOOP
         PERFORM private.add_log(p_room.id, p_room.round,
-            format('☀️ Dawn breaks... %s was brutally murdered during the night!', victim.name), 'night_result');
+            format('☀️ Dawn breaks... %s was brutally murdered during the night!', victim.name), 'night_result',
+            jsonb_build_object('key', 'killedAtNight', 'player', victim.name));
     END LOOP;
     IF cardinality(dead) = 0 THEN
         PERFORM private.add_log(p_room.id, p_room.round,
-            '☀️ Dawn breaks... A peaceful night for the village; no casualties were found!', 'night_result');
+            '☀️ Dawn breaks... A peaceful night for the village; no casualties were found!', 'night_result',
+            jsonb_build_object('key', 'quietNight'));
     END IF;
 
     PERFORM private.after_deaths(p_room.id, dead, 'dawn');
@@ -1101,15 +1114,19 @@ BEGIN
 
     IF skips > 0 AND skips >= COALESCE(top_votes, 0) THEN
         PERFORM private.add_log(p_room.id, p_room.round,
-            format('⚖️ The village voted to skip execution (%s pass votes). No one was executed today!', skips), 'lynch');
+            format('⚖️ The village voted to skip execution (%s pass votes). No one was executed today!', skips), 'lynch',
+            jsonb_build_object('key', 'voteSkipped', 'votes', skips));
     ELSIF COALESCE(cardinality(top_targets), 0) <> 1 THEN
         PERFORM private.add_log(p_room.id, p_room.round,
-            '⚖️ Voting resulted in a tie or insufficient votes. No one was executed today!', 'lynch');
+            '⚖️ Voting resulted in a tie or insufficient votes. No one was executed today!', 'lynch',
+            jsonb_build_object('key', 'voteTied'));
     ELSE
         SELECT * INTO executed FROM public.players WHERE id = top_targets[1];
         role_suffix := private.kill_player(executed.id, 'lynched');
         PERFORM private.add_log(p_room.id, p_room.round,
-            format('⚖️ The village made its decision: %s%s was executed!', executed.name, role_suffix), 'lynch');
+            format('⚖️ The village made its decision: %s%s was executed!', executed.name, role_suffix), 'lynch',
+            jsonb_build_object('key', 'executed',
+                'player', executed.name, 'role', (SELECT role FROM public.players WHERE id = executed.id AND is_revealed)));
     END IF;
 
     PERFORM private.after_deaths(p_room.id, ARRAY[executed.id], 'night');
@@ -1152,7 +1169,8 @@ BEGIN
 
     IF p_target_id IS NULL THEN
         PERFORM private.add_log(p_room.id, p_room.round,
-            '🏹 The Hunter held their fire and spared everyone.', log_type);
+            '🏹 The Hunter held their fire and spared everyone.', log_type,
+            jsonb_build_object('key', 'hunterHeldFire'));
     ELSE
         SELECT * INTO target FROM public.players
         WHERE id = p_target_id AND room_id = p_room.id AND is_alive;
@@ -1161,7 +1179,9 @@ BEGIN
         END IF;
         role_suffix := private.kill_player(target.id, 'hunter_shot');
         PERFORM private.add_log(p_room.id, p_room.round,
-            format('🏹 Hunter''s final shot! %s%s was taken down!', target.name, role_suffix), log_type);
+            format('🏹 Hunter''s final shot! %s%s was taken down!', target.name, role_suffix), log_type,
+            jsonb_build_object('key', 'hunterShot',
+                'player', target.name, 'role', (SELECT role FROM public.players WHERE id = target.id AND is_revealed)));
     END IF;
 
     PERFORM private.continue_game(p_room.id, return_to);
