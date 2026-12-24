@@ -224,6 +224,35 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                   )}
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('lobby.botHint')}</p>
+                {players.some(p => p.is_bot) && (
+                  <fieldset>
+                    <legend className="text-xs font-semibold text-slate-900 dark:text-slate-100 mb-1.5">{t('lobby.botLevelTitle')}</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(['easy', 'normal'] as const).map(level => {
+                        const isSelected = (room.settings?.botLevel ?? 'normal') === level;
+                        return (
+                          <button
+                            key={level}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              haptics.tap();
+                              updateSettings({ botLevel: level });
+                            }}
+                            className={`touch-target p-2.5 rounded-xl border text-left transition-colors ${
+                              isSelected
+                                ? 'bg-indigo-500/10 dark:bg-indigo-950/25 border-indigo-500/60 text-slate-900 dark:text-slate-100'
+                                : 'bg-surface-light border-surface-border text-slate-600 dark:text-slate-400'
+                            }`}
+                          >
+                            <span className="text-xs font-semibold block">{t(`lobby.botLevel_${level}`)}</span>
+                            <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-0.5 leading-snug">{t(`lobby.botLevelDesc_${level}`)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                )}
               </div>
             )}
 

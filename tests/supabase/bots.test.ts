@@ -188,6 +188,53 @@ describe('bot votes', () => {
   });
 });
 
+describe('suspicion', () => {
+  /** A second night after a day on which the wolf in seat 1 was executed. */
+  async function afterFirstVote(settings: object = {}) {
+    await startNight(['Villager', 'Werewolf', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager'], 1, settings);
+    await t.asAdmin(`UPDATE night_actions SET target_id = NULL`);
+    await openVoting();
+    const [host, dead, wolf, accuser, misled] = await players();
+    await t.asAdmin(`UPDATE rooms SET round = 2, status = 'voting';
+      UPDATE players SET is_alive = false, is_revealed = ${settings !== HIDDEN} WHERE id = '${dead.id}';
+      INSERT INTO votes (room_id, round, voter_id, target_id) VALUES
+        ('${room.id}', 1, '${accuser.id}', '${dead.id}'), ('${room.id}', 1, '${dead.id}', '${misled.id}')`);
+    return { host, wolf, accuser, misled };
+  }
+  const HIDDEN = { revealRoleOnDeath: false };
+  const suspicionOf = async (player: Player) => Number((await t.select<{ s: string }>(
+    'SELECT private.suspicion(p) AS s FROM players p WHERE id = $1', [player.id]))[0].s);
+
+  it('trusts those who voted against a wolf, and those a wolf voted against', async () => {
+    const { wolf, accuser, misled } = await afterFirstVote();
+    expect(await suspicionOf(accuser)).toBe(-1);
+    expect(await suspicionOf(misled)).toBe(-1);
+    expect(await suspicionOf(wolf)).toBe(0);
+  });
+
+  it('uses nothing that the room cannot see', async () => {
+    const { accuser, misled } = await afterFirstVote(HIDDEN);
+    expect(await suspicionOf(accuser)).toBe(0);
+    expect(await suspicionOf(misled)).toBe(0);
+  });
+
+  it('steers normal bots, but not easy ones or those in an anonymous vote', async () => {
+    const { accuser, host } = await afterFirstVote();
+    // Enough trust in everyone but the host to outweigh chance
+    await t.asAdmin(`INSERT INTO votes (room_id, round, voter_id, target_id)
+      SELECT p.room_id, -n, p.id, (SELECT id FROM players WHERE NOT is_alive) FROM players p, generate_series(1, 5) n
+      WHERE p.is_alive AND p.id <> '${host.id}'`);
+    const targets = async (settings: object) => {
+      await t.asAdmin(`UPDATE rooms SET settings = '${JSON.stringify(settings)}'`);
+      return new Set((await t.select<{ id: string }>(
+        'SELECT private.bot_target(p) AS id FROM players p, generate_series(1, 40) WHERE p.id = $1', [accuser.id])).map((r) => r.id));
+    };
+    expect(await targets({})).toEqual(new Set([host.id]));
+    expect((await targets({ botLevel: 'easy' })).size).toBeGreaterThan(1);
+    expect((await targets({ anonymousVoting: true })).size).toBeGreaterThan(1);
+  });
+});
+
 describe('what bots know', () => {
   it.each([['asleep', false], ['awake', true]])('is no more than their own screen shows, with the Dream Wolves %s', async (_, awake) => {
     await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter']);
