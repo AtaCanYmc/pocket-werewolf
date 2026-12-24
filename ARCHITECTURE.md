@@ -95,6 +95,7 @@ A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can
 
 - At night the bots act as soon as the night starts, through the same `private.take_night_action()` as people. If a person hunts with the pack, the bots leave the choice of prey to them. A bot Witch acts when the night ends.
 - Bots vote once every living person has voted, or when the time is up. Those that know an enemy vote first, and the others lean towards whoever already has votes, unless voting is anonymous.
+- `private.suspicion()` scores a player from the votes of earlier rounds and the roles that deaths have revealed, so votes are kept until the next game. Bots use it unless `settings.botLevel` is `easy` or voting is anonymous.
 - `private.bot_knows()` is the only place where a bot looks at other players' roles. `tests/supabase/bots.test.ts` checks that it returns nothing the bot's own `get_player_view()` would hide. Keep to that when you make bots smarter.
 - A bot never becomes host, and the room is deleted when the last person leaves.
 

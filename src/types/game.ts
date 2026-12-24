@@ -69,6 +69,8 @@ export interface RoomSettings {
   votingDuration?: number;
   allowSelfProtect?: boolean;
   anonymousVoting?: boolean;
+  /** Normal if absent */
+  botLevel?: 'easy' | 'normal';
   pendingHunter?: PendingHunter | null;
 }
 

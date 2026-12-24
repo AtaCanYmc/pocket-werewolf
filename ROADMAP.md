@@ -159,7 +159,8 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 Enable solo play and fill under-populated lobbies without requiring paid LLM APIs in the initial release.
 
 - [x] **Easy Bots**: Fill empty seats from the lobby with bots that act at night, vote and follow the lead of others (done early, after v2.9.0)
-- [ ] **Smarter Bots**: Add `Normal` (vote history and suspicion scoring), and `Hard` (role deduction, alliances, strategic voting) tiers
+- [x] **Normal Bots**: Suspect players from the vote history and the roles that deaths reveal (done early, after v2.10.0)
+- [ ] **Hard Bots**: Role deduction, alliances and strategic voting
 - [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, after v2.9.0)
 - [ ] **Tutorial and Practice Mode**: Guided interactive onboarding match with bots
 - [ ] **AI Narrator**: Dynamic voice narration adapting to night and day game events
