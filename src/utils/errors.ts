@@ -2,9 +2,9 @@
  * Pocket Werewolf - Strict Type & Error Narrowing Utilities
  */
 
-import { translations } from '@/i18n/translations';
+import { errorTexts } from '@/i18n/errorTexts';
 
-const errors = translations.en.errors as Record<string, string>;
+const errors = errorTexts as typeof errorTexts & Record<string, string>;
 
 /** Whether the database says the player was removed or the room no longer exists. */
 export function isNotInRoom(err: unknown): boolean {

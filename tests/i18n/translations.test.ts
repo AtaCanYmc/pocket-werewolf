@@ -8,10 +8,10 @@ function flatten(node: object, prefix = ''): Record<string, string> {
 }
 const placeholders = (text: string) => (text.match(/\{+\w+\}+/g) ?? []).sort();
 
-const english = flatten(translations.en);
+const english = flatten(translations.en!);
 
 describe.each(['tr', 'fr', 'de'] as const)('translations: %s', (locale) => {
-  const texts = flatten(translations[locale]);
+  const texts = flatten(translations[locale]!);
 
   it('has the same keys as English', () => {
     expect(Object.keys(texts).sort()).toEqual(Object.keys(english).sort());

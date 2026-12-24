@@ -4,6 +4,7 @@ import App from '@/App';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { GameProvider } from '@/context/GameContext';
+import { detectLanguage, loadTranslations } from '@/i18n/translations';
 import { registerSW } from 'virtual:pwa-register';
 import { ToastProvider } from '@/context/ToastContext';
 import './index.css';
@@ -21,6 +22,9 @@ const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Root element not found in DOM');
 }
+
+// The first screen needs its texts
+await loadTranslations(detectLanguage());
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>

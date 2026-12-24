@@ -38,7 +38,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 
 - `tsconfig.json` has `strict: true` with `noUnused*` off. It only includes `src`; tests are typechecked separately by `npm run typecheck:tests`.
 - Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, add art under `public/assets/roles/`, add it to `private.roles` and write its logic in the functions of `supabase/schema.sql` and a new migration, and add tests in `tests/supabase/`. Add its name and description to all four locales. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
-- UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/translations.ts`. Default language is Turkish; missing keys fall back to English.
+- UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/locales/`, and English error texts in `src/i18n/errorTexts.ts`. Default language is Turkish; tests fail on a missing key.
 - `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.
 - Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) plus CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`, default dark). Preserve safe-area classes and `.touch-target` (44px) for mobile controls.
 - Conventional Commits drive release-please. Don't manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.

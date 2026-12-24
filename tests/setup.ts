@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom/vitest';
+import { loadTranslations, SUPPORTED_LANGUAGES } from '@/i18n/translations';
+
+// The app loads one language before it renders
+await Promise.all(SUPPORTED_LANGUAGES.map(l => loadTranslations(l.code)));
 
 // jsdom does not implement modal dialogs
 if (typeof window !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
