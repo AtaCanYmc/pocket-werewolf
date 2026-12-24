@@ -654,6 +654,11 @@ const tr: TranslationTree = {
       teamName: 'Kötü',
       desc: 'Kurtadamdır fakat diğer kurtlardan biri ölene kadar geceleri uyanmaz.',
     },
+    ShadowWolf: {
+      name: 'Gölge Kurt',
+      teamName: 'Kötü',
+      desc: 'Kurtlarla birlikte avlanır. Ona bakan Gözcü, kurtların tarafında olmadığını görür.',
+    },
     Jester: {
       name: 'Soytarı',
       teamName: 'Bağımsız',

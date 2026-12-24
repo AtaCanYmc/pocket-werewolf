@@ -654,6 +654,11 @@ const de: TranslationTree = {
       teamName: 'Böse',
       desc: 'Ein Werwolf, der erst aufwacht, sobald einer der anderen Wölfe stirbt.',
     },
+    ShadowWolf: {
+      name: 'Schattenwolf',
+      teamName: 'Böse',
+      desc: 'Jagt mit den Werwölfen. Eine Seherin, die ihn prüft, sieht jemanden, der nicht zu den Wölfen gehört.',
+    },
     Jester: {
       name: 'Narr',
       teamName: 'Unabhängig',

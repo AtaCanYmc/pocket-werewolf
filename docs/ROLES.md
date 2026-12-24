@@ -1,6 +1,6 @@
 # Playable Roles
 
-Pocket Werewolf includes 14 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
+Pocket Werewolf includes 15 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
 
 ## Good Team (`good`)
 
@@ -22,7 +22,8 @@ Pocket Werewolf includes 14 roles defined in `src/types/game.ts` (`RoleId`) and 
 | **Sorceress** | `Sorceress` | Yes (`sorceress_inspect`) | Allies with the werewolves. Inspects one living player each night to learn whether they are the Seer. |
 | **Blind Minion** | `BlindMinion` | No | Wins with the evil team, but does not wake at night and does not know who the werewolves are. |
 | **Knowing Minion** | `KnowingMinion` | No | Wins with the evil team and sees the list of werewolves during `role_reveal`, without waking at night. |
-| **Dream Wolf** | `DreamWolf` | Conditional (`werewolf_kill`) | Counts as evil, but sleeps at night until at least one regular `Werewolf` dies, then joins the werewolf pack. |
+| **Dream Wolf** | `DreamWolf` | Conditional (`werewolf_kill`) | Counts as evil, but sleeps at night until at least one `Werewolf` or `ShadowWolf` dies, then joins the werewolf pack. |
+| **Shadow Wolf** | `ShadowWolf` | Yes (`werewolf_kill`) | Hunts with the pack. A Seer who inspects it is told that it is not on the wolves' side. |
 
 ## Independent (`neutral`)
 
@@ -64,4 +65,4 @@ The last two columns come from 300 simulated games per deck and mode with normal
 
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 
-No ready-made deck has the Bodyguard, Mayor, Jester, Survivor, Sorceress or Dream Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.
+No ready-made deck has the Bodyguard, Mayor, Jester, Survivor, Sorceress, Dream Wolf or Shadow Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.

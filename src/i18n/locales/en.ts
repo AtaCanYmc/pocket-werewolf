@@ -622,6 +622,11 @@ const en: TranslationTree = {
       teamName: 'Evil',
       desc: 'A werewolf who does not wake up with other wolves until one of them dies.',
     },
+    ShadowWolf: {
+      name: 'Shadow Wolf',
+      teamName: 'Evil',
+      desc: "Hunts with the werewolves. A Seer who looks at them sees someone who is not on the wolves' side.",
+    },
     Jester: {
       name: 'Jester',
       teamName: 'Independent',

@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf'
     team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
     death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot'
     death_round INT DEFAULT NULL,
@@ -500,7 +500,8 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('Jester', 'neutral', 'Soytarı'),
     ('Bodyguard', 'good', 'Muhafız'),
     ('Mayor', 'good', 'Muhtar'),
-    ('Survivor', 'neutral', 'Hayatta Kalan')
+    ('Survivor', 'neutral', 'Hayatta Kalan'),
+    ('ShadowWolf', 'evil', 'Gölge Kurt')
 ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
 
 -- When each player's browser last reported in. Kept out of public.players so a
@@ -650,10 +651,10 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 CREATE OR REPLACE FUNCTION private.can_hunt(p_player public.players)
 RETURNS boolean AS $$
     SELECT p_player.is_alive AND (
-        p_player.role = 'Werewolf'
+        p_player.role IN ('Werewolf', 'ShadowWolf')
         OR (p_player.role = 'DreamWolf' AND EXISTS (
             SELECT 1 FROM public.players
-            WHERE room_id = p_player.room_id AND role = 'Werewolf' AND NOT is_alive
+            WHERE room_id = p_player.room_id AND role IN ('Werewolf', 'ShadowWolf') AND NOT is_alive
         ))
     );
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -735,8 +736,8 @@ RETURNS TABLE (player_id uuid, is_friend boolean) AS $$
     SELECT p.id, true
     FROM public.players p
     WHERE p.room_id = p_bot.room_id AND p.id <> p_bot.id AND (
-        (p.role = 'Werewolf' AND private.can_hunt(p_bot))
-        OR (p_bot.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'DreamWolf'))
+        (p.role IN ('Werewolf', 'ShadowWolf') AND private.can_hunt(p_bot))
+        OR (p_bot.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'ShadowWolf', 'DreamWolf'))
         -- Everyone knows a Mayor who has come forward, and the village can trust them
         OR (p_bot.team = 'good' AND p.role = 'Mayor' AND p.is_revealed)
     );
@@ -1507,7 +1508,8 @@ BEGIN
         IF is_inspection THEN
             outcome := jsonb_build_object('targetId', target.id, 'targetName', target.name)
                 || CASE p_action_type
-                    WHEN 'seer_inspect' THEN jsonb_build_object('isEvil', target.team = 'evil')
+                    -- The Shadow Wolf looks harmless to a Seer
+                    WHEN 'seer_inspect' THEN jsonb_build_object('isEvil', target.team = 'evil' AND target.role <> 'ShadowWolf')
                     ELSE jsonb_build_object('isSeer', target.role = 'Seer')
                 END;
         END IF;
@@ -1961,8 +1963,8 @@ BEGIN
                 || CASE WHEN p.id = caller.id
                     OR room.status = 'ended'
                     OR p.is_revealed -- The dead, if the room shows their roles, and a known Mayor
-                    OR (hunts AND p.role = 'Werewolf')
-                    OR (caller.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'DreamWolf'))
+                    OR (hunts AND p.role IN ('Werewolf', 'ShadowWolf'))
+                    OR (caller.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'ShadowWolf', 'DreamWolf'))
                 THEN '{}'::jsonb ELSE '{"role": null, "team": null}'::jsonb END
                 || CASE WHEN p.id = caller.id
                 THEN '{}'::jsonb ELSE '{"witch_used_save": null, "witch_used_kill": null}'::jsonb END

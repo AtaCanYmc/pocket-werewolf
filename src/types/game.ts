@@ -13,6 +13,7 @@ export type RoleId =
   | 'BlindMinion'
   | 'KnowingMinion'
   | 'DreamWolf'
+  | 'ShadowWolf'
   | 'Jester'
   | 'Survivor'
   | 'Bodyguard'

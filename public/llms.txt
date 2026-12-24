@@ -41,6 +41,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Knowing Minion:** Knows who the Werewolves are; wolves do not know the minion's identity.
 - **Blind Minion:** Aligned with werewolves but does not know their identities.
 - **Dream Wolf:** Werewolf that stays asleep until another pack member dies.
+- **Shadow Wolf:** Werewolf that looks harmless to a Seer.
 
 ### Independent
 - **Jester:** Belongs to no side. Wins alone if the village votes to execute them.

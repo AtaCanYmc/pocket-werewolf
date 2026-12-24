@@ -765,3 +765,22 @@ describe('direct access', () => {
     await expect(t.db.query('SELECT * FROM private.roles')).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('the Shadow Wolf', () => {
+  it('hunts with the pack, looks harmless to a Seer and wakes a Dream Wolf when it dies', async () => {
+    await startNight(['Seer', 'ShadowWolf', 'Werewolf', 'DreamWolf', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager']);
+    expect((await getPlayer(1)).team).toBe('evil');
+    expect(await act(0, 'seer_inspect', 1)).toMatchObject({ isEvil: false });
+    await expect(act(3, 'werewolf_kill', 4)).rejects.toThrow(/cannot do this/);
+    await act(1, 'werewolf_kill', 4);
+    await act(2, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    expect((await getPlayer(4)).is_alive).toBe(false);
+
+    await openVoting();
+    for (const seat of [0, 1, 2, 3, 5, 6, 7, 8]) await vote(seat, 1);
+    await as(HOST, 'resolve_voting');
+    expect((await getPlayer(1)).is_alive).toBe(false);
+    await act(3, 'werewolf_kill', 5);
+  });
+});

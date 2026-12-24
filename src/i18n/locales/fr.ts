@@ -654,6 +654,11 @@ const fr: TranslationTree = {
       teamName: 'Mal',
       desc: 'Loup-garou qui ne se réveille pas avec la meute tant qu’aucun autre loup n’est mort.',
     },
+    ShadowWolf: {
+      name: 'Loup de l’Ombre',
+      teamName: 'Mal',
+      desc: 'Chasse avec les loups-garous. La Voyante qui l’observe voit quelqu’un qui n’est pas du côté des loups.',
+    },
     Jester: {
       name: 'Bouffon',
       teamName: 'Indépendant',

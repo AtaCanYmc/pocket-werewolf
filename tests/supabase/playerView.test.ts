@@ -78,6 +78,14 @@ describe('get_player_view: roles', () => {
     expect((await rolesSeenBy(2))[1]).toBe('Werewolf');
   });
 
+  it('shows the Shadow Wolf and the Werewolf to each other, and to the Knowing Minion', async () => {
+    await startNight(['ShadowWolf', 'Werewolf', 'KnowingMinion', 'Seer', 'Villager', 'Villager', 'Villager']);
+    expect((await rolesSeenBy(0)).slice(0, 4)).toEqual(['ShadowWolf', 'Werewolf', null, null]);
+    expect((await rolesSeenBy(1)).slice(0, 4)).toEqual(['ShadowWolf', 'Werewolf', null, null]);
+    expect((await rolesSeenBy(2)).slice(0, 4)).toEqual(['ShadowWolf', 'Werewolf', 'KnowingMinion', null]);
+    expect((await rolesSeenBy(3)).slice(0, 4)).toEqual([null, null, null, 'Seer']);
+  });
+
   it('shows the wolves to the Knowing Minion and not to the Blind Minion', async () => {
     await startNight(['KnowingMinion', 'BlindMinion', 'Werewolf', 'DreamWolf', 'Villager']);
     expect(await rolesSeenBy(0)).toEqual(['KnowingMinion', null, 'Werewolf', 'DreamWolf', null]);

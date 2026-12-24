@@ -169,7 +169,7 @@ export default function NightPhase() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             {otherAlivePlayers.map((p) => {
               const isSelected = myAction?.target_id === p.id;
-              const isTeammate = p.role === 'Werewolf';
+              const isTeammate = p.role === 'Werewolf' || p.role === 'ShadowWolf';
 
               return (
                 <button
