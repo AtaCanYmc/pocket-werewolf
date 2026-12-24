@@ -17,9 +17,9 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | Version | Milestone | Priority | Target Scope | Est. Effort |
 | :--- | :--- | :--- | :--- | :--- |
 | `v2.8.0` | Current Release | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
-| `v2.9.0` | Security and Integrity | P0 | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | 2 to 3 weeks |
-| `v3.0.0` | Game Engine V2 | P1 | Server-authoritative engine, modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
-| `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, atomic host migration, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
+| `v2.9.0` | Security and Integrity | P0 | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | In progress: 11 of 15 items done |
+| `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
+| `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
 | `v3.2.0` | Gameplay Expansion | P1 | Neutral faction, 11 new roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
 | `v3.3.0` | Solo Experience and AI | P2 | Rule-based bots, tutorial, practice mode, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
@@ -43,36 +43,36 @@ Approximate effort ranges assume a single developer and depend on test depth and
 
 ## Milestone 1: v2.9.0 Security and Integrity (P0)
 
-Replace permissive `USING (true)` policies in [supabase/schema.sql](./supabase/schema.sql) and client-trusted state mutations in [roomService.ts](./src/services/roomService.ts) and [usePhaseActions.ts](./src/hooks/usePhaseActions.ts) with real backend authorization on Supabase PostgreSQL without adding a separate game server.
+Move authorization and secret data from the client to Supabase PostgreSQL, without adding a separate game server. Game rules and reads now run in [supabase/schema.sql](./supabase/schema.sql). Rate limiting, versioned migrations and tests against a real Supabase stack are still open.
 
-### Target Data Isolation Model
+### Data Isolation Model
 
-| Table | Contents | Access Boundary |
+Clients read a game only through `get_player_view()`. [ARCHITECTURE.md](./ARCHITECTURE.md#reading-a-game) lists who sees what.
+
+| Table | Contents | Who sees it |
 | :--- | :--- | :--- |
 | `rooms` | Public match state, phase, settings | Room members |
-| `room_members` | Display name, avatar, ready state, alive status | Room members |
-| `players` (secret columns) | Secret role, faction, remaining abilities | Owning player and trusted RPC engine, through `get_player_view()` |
-| `night_actions` | Secret night targets and action results | Authorized actor and trusted RPC engine |
-| `votes` | Ballot selections | Visibility enforced by room voting rules |
-| `private_messages` | Werewolf and Ghost team chats | Authorized faction or dead players only |
-| `game_events` | Public narrative and phase events | Room members |
-| `matches` | Completed match archives | Authorized participants |
+| `players` | Display name, avatar, ready state, alive status | Room members |
+| `players` (secret columns) | Secret role, faction, remaining abilities | Owning player, plus the roles that may know |
+| `night_actions` | Secret night targets and action results | The player who acted |
+| `votes` | Ballot selections | Set by the room's anonymous voting option |
+| `game_logs` | Public events, Werewolf and Ghost chat | Room members; private channels only for their faction or the dead |
 
-### Target PostgreSQL RPC Contracts
+### PostgreSQL RPCs
 
-All state-mutating RPCs validate `auth.uid()`, room membership, current phase, alive status, and role permissions on the database side:
+All of these identify the caller with `auth.uid()`. The ones that change a game also check membership, phase, alive status and role where they apply:
 
-- `create_room()`, `join_room()`, `leave_room()`, `transfer_host()`
-- `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`
+- `create_room()`, `join_room()`, `leave_room()`, `heartbeat()`, `claim_host()`
+- `set_ready()`, `update_deck()`, `update_settings()`, `kick_player()`
+- `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`, `resolve_hunter_shot()`, `reset_to_lobby()`
 - `submit_night_action()`, `submit_vote()`, `send_chat_message()`, `get_player_view()`
 
 ### Concurrency and Consistency Safeguards
 
-- Idempotency keys to prevent duplicate game starts
-- Single atomic transactions for room creation, role assignment, and host migration
-- Row-level locks and state version checks to prevent concurrent phase advances or stale actions
-- Unique room code retry on collision
-- Client rollback and state reconciliation when optimistic updates fail (eliminating silent log-only failures in `usePhaseActions.ts`)
+- [x] Single transactions for room creation, role assignment, and host migration
+- [x] Row-level locks and phase checks, so a repeated or late click cannot start a game or advance a phase twice
+- [x] Unique room code retry on collision
+- [ ] Show an error when a vote, night action or chat message is refused (`usePhaseActions.ts` only logs these; the next refresh restores the real state)
 
 ### First Sprint Checklist (v2.9.0 Security Hardening)
 
@@ -89,8 +89,8 @@ All state-mutating RPCs validate `auth.uid()`, room membership, current phase, a
 - [ ] `SEC-011`: Add rate limiting and abuse protection on room creation and actions
 - [x] `SEC-012`: Move admin password verification from client code to the `create_room` RPC (room passwords arrive with private rooms in v3.1.0)
 - [ ] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`)
-- [ ] `SEC-014`: Build RLS and security integration test suite (pgTAP and Supabase CLI)
-- [ ] `SEC-015`: Update [README.md](./README.md) version badge, security guarantees, and measured latency disclaimers
+- [ ] `SEC-014`: Run the security tests against a real Supabase stack, including private Realtime channels and concurrent calls (RLS, access and game rules are already tested in CI with PGlite)
+- [ ] `SEC-015`: Add a version badge and measured latency to [README.md](./README.md) (its security guarantees are up to date)
 
 ## Milestone 2: v3.0.0 Game Engine V2
 
@@ -98,13 +98,13 @@ Decouple game rules from UI components and monolithic role conditionals so new r
 
 ### Modular and Deterministic Engine
 
-- [ ] **Server-Authoritative Engine**: Execute phase resolution, win evaluation, and state transitions inside versioned backend RPCs
+- [x] **Server-Authoritative Engine**: Execute phase resolution, win evaluation, and state transitions inside backend RPCs (done early, in v2.9.0)
 - [ ] **Modular Role Engine**: Introduce `GameStateMachine`, `ActionResolver`, `EventDispatcher`, `WinConditionEvaluator`, and `RoleRegistry` with a shared `RoleDefinition` contract (`id`, `team`, `priority`, `abilities`, `winCondition`, lifecycle hooks)
 - [ ] **Deterministic Core**: Ensure identical initial state and action logs produce identical outcomes for seeded tests, bug reproduction, replays, and balance simulations (using cryptographic randomness in production and seeded PRNG in tests)
 
 ### Realtime Performance
 
-- [ ] **Single-RPC Snapshot**: Replace five-table full refreshes in `useRealtimeRoom.ts` with one authorized `get_player_view()` snapshot
+- [x] **Single-RPC Snapshot**: Replace five-table full refreshes in `useRealtimeRoom.ts` with one authorized `get_player_view()` snapshot (done early, in v2.9.0)
 - [ ] **Incremental Sync**: Sync delta events with event deduplication and chat pagination
 - [ ] **Adaptive Connection Handling**: Add exponential backoff on disconnect and lower-frequency polling for background tabs
 
@@ -120,16 +120,16 @@ Harden live session stability, automate phase progression, and expand testing be
 ### Multiplayer Features
 
 - [ ] **Reliable Auto-Reconnect (P0)**: Recover cleanly after mobile screen lock, network switches, or PWA reloads
-- [ ] **Atomic Host Migration (P0)**: Upgrade the existing 12-second Presence migration in `useRealtimeRoom.ts` to an atomic, race-free backend RPC
+- [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0; not yet tested between real devices)
 - [ ] **Phase Timers and Auto-Advance (P1)**: Activate countdown UI and automatic phase progression using `phase_end_time` and room duration settings
 - [ ] **AFK Player Management (P1)**: Detect inactive players and apply configurable timeout actions
-- [ ] **Room Moderation and Privacy (P1)**: Add player kick/block controls and backend-enforced password-protected private rooms
+- [ ] **Room Moderation and Privacy (P1)**: Extend kicking beyond the lobby, add blocking, and add backend-enforced password-protected private rooms
 - [ ] **Spectator Mode and Rematch (P1)**: Support read-only spectators and one-click rematch preserving room settings
 - [ ] **Localized System Logs (P1)**: Emit structured `game_events` keys translated per client locale
 
 ### Testing Pyramid and Production Readiness
 
-- [ ] **Security and Concurrency Tests**: Cover cross-player secret access denial (pgTAP), unauthorized phase transitions, dead-player vote rejection, and concurrent phase-advance locks
+- [ ] **Concurrency Tests**: Cover concurrent phase advances, joins and votes with several database connections (secret access, unauthorized phase transitions and dead-player votes are covered since v2.9.0)
 - [ ] **Property-Based and E2E Tests**: Add `fast-check` tests for night action conflicts and Hunter death chains, plus Playwright multiplayer E2E suites (10-player full game, host disconnect, mobile reconnect, PWA update)
 - [ ] **Load and Accessibility Checks**: Run `k6` concurrency benchmarks and automated `axe-core` accessibility audits
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
@@ -190,7 +190,7 @@ These items are explicitly deferred until prerequisite milestones are complete:
 
 - Migrating to Kubernetes or a microservices architecture
 - Replacing Supabase with a custom standalone game backend
-- Adding dozens of new roles before the modular Role Engine and secret isolation exist
+- Adding dozens of new roles before the modular Role Engine exists
 - Building ranked matchmaking before an active player base exists
 - Depending on paid LLM APIs for the first AI bot implementation
 - Rewriting into native mobile apps before validating the PWA experience
