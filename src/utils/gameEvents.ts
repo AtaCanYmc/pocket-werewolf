@@ -1,4 +1,5 @@
 import { GameLog, Player, Room } from '@/types/game';
+import { isWinner } from '@/utils/playerStats';
 
 type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 
@@ -30,8 +31,15 @@ export function outcomeKey(room: Room | null): string {
     case 'evil': return oneNight ? 'werewolvesWonOneNight' : 'werewolvesWonSub';
     case 'good': return oneNight ? 'villagersWonOneNight' : 'villagersWonSub';
     case 'jester': return 'jesterWonSub';
+    case 'serial_killer': return 'serialKillerWonSub';
     default: return 'nobodyWonSub';
   }
+}
+
+/** Who won without a side: the Jester or the Serial Killer. */
+export function soloWinner(room: Room | null, players: Player[]): string {
+  if (room?.winner !== 'jester' && room?.winner !== 'serial_killer') return '';
+  return players.filter(p => isWinner(p, room.winner)).map(p => p.name).join(', ');
 }
 
 /** The living Survivors of a finished game, who win along with a side. */

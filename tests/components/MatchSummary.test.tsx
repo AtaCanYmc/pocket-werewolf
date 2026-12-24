@@ -63,7 +63,7 @@ describe('MatchSummary', () => {
   });
 
   it('gives every action, vote and pass a sign of its own', () => {
-    const types = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'cupid_link', 'witch_heal', 'witch_kill', 'sorceress_inspect'];
+    const types = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'cupid_link', 'serial_kill', 'witch_heal', 'witch_kill', 'sorceress_inspect'];
     const { container } = renderSummary(types.map(action_type => ({ round: 1, actor_id: '0', action_type, target_id: '1' })), [], votes);
     const signs = [...container.querySelectorAll('svg path')].map(path => path.getAttribute('d'));
     expect(new Set(signs.filter(Boolean)).size).toBe(types.length + 2);

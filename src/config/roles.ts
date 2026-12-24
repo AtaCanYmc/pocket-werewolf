@@ -224,6 +224,19 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     hasNightAction: true,
     actionPrompt: 'Birbirine âşık olacak iki kişiyi seç',
     actionType: 'cupid_link',
+  },
+  SerialKiller: {
+    id: 'SerialKiller',
+    name: 'Seri Katil',
+    team: 'neutral',
+    color: 'text-amber-400 border-amber-500/30 bg-amber-950/20',
+    glowColor: 'amber',
+    description: 'Hiçbir takımdan değildir. Her gece birini öldürür. Son iki kişiden biri olursa tek başına kazanır.',
+    nightOrder: 2,
+    hasNightAction: true,
+    actionPrompt: 'Bu gece kimi öldürmek istiyorsun?',
+    actionType: 'serial_kill',
+    targetScope: 'alive_others',
   }
 };
 

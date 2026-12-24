@@ -49,6 +49,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 ### Independent
 - **Jester:** Belongs to no side. Wins alone if the village votes to execute them.
 - **Survivor:** Belongs to no side. Shares the win if still alive when the game ends.
+- **Serial Killer:** Belongs to no side. Kills someone every night and wins alone as one of the last two alive. Classic games only.
 
 ## Technical Architecture
 

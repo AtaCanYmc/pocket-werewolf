@@ -6,7 +6,7 @@ import { button, openPhone } from './phone';
 const NAMES = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece', 'Fikret', 'Gizem'];
 
 // One role for each phone. Together the three decks hold every role.
-const TWO_NIGHTS: RoleId[] = ['Werewolf', 'ShadowWolf', 'Seer', 'Doctor', 'Witch', 'Survivor', 'Villager'];
+const TWO_NIGHTS: RoleId[] = ['Werewolf', 'ShadowWolf', 'Seer', 'Doctor', 'Witch', 'Survivor', 'SerialKiller'];
 const LOVERS: RoleId[] = ['Werewolf', 'DreamWolf', 'Bodyguard', 'Mayor', 'Hunter', 'Cupid', 'Medium'];
 const ONE_NIGHT: RoleId[] = ['Werewolf', 'Sorceress', 'KnowingMinion', 'BlindMinion', 'Seer', 'Jester', 'Villager'];
 
@@ -14,7 +14,7 @@ const ROLE_NAMES: Record<RoleId, string> = {
   Werewolf: 'Werewolf', Villager: 'Villager', Seer: 'Seer', Doctor: 'Doctor', Witch: 'Witch', Hunter: 'Hunter',
   Sorceress: 'Sorceress', BlindMinion: 'Blind Minion', KnowingMinion: 'Knowing Minion', DreamWolf: 'Dream Wolf',
   ShadowWolf: 'Shadow Wolf', Jester: 'Jester', Survivor: 'Survivor', Bodyguard: 'Bodyguard', Mayor: 'Mayor',
-  Medium: 'Medium', Cupid: 'Cupid'
+  Medium: 'Medium', Cupid: 'Cupid', SerialKiller: 'Serial Killer'
 };
 
 interface Phone { name: string; page: Page; errors: string[] }
@@ -133,12 +133,12 @@ test('seven phones play every role', async ({ browser }) => {
   const others = (...without: Phone[]) => village.filter(phone => !without.includes(phone));
   await chooseRules(host, /^No limit/);
 
-  await test.step('Seer, Doctor, Witch, Shadow Wolf, Survivor, Villager', async () => {
+  await test.step('Seer, Doctor, Witch, Shadow Wolf, Survivor, Serial Killer', async () => {
     await chooseDeck(host, TWO_NIGHTS);
     const cast = await deal(village, TWO_NIGHTS);
-    const { Werewolf, ShadowWolf, Seer, Doctor, Witch, Survivor, Villager } = cast;
+    const { Werewolf, ShadowWolf, Seer, Doctor, Witch, Survivor, SerialKiller } = cast;
     await beginNight(village);
-    await seeSums(Villager, Survivor);
+    await seeSums(Survivor);
 
     // The pack knows and hears each other
     await expect(line(Werewolf, ShadowWolf)).toContainText('Werewolf Ally');
@@ -150,12 +150,13 @@ test('seven phones play every role', async ({ browser }) => {
     await see(ShadowWolf, 'The quiet one');
     await button(ShadowWolf.page, 'Close').click();
 
-    await choose(Werewolf, Villager);
-    await choose(ShadowWolf, Villager);
+    await choose(Werewolf, SerialKiller);
+    await choose(ShadowWolf, SerialKiller);
+    await choose(SerialKiller, Doctor);
     await choose(Doctor, Doctor);
     await line(Seer, ShadowWolf).click();
     await see(Seer, `${ShadowWolf.name} is not on the side of the wolves`); // The Shadow Wolf deceives the Seer
-    const rescue = button(Witch.page, new RegExp(`^Save ${Villager.name}`));
+    const rescue = button(Witch.page, new RegExp(`^Save ${SerialKiller.name}`));
     await rescue.click();
     await expect(rescue).toHaveAttribute('aria-pressed', 'true');
     await button(host, 'Bring dawn').click();
@@ -175,7 +176,16 @@ test('seven phones play every role', async ({ browser }) => {
     await choose(Doctor, Survivor);
     await choose(Seer, 'Pass');
     await choose(Witch, ShadowWolf);
+    await choose(SerialKiller, Seer);
     await button(host, 'Bring dawn').click();
+
+    // Both wolves are dead, but the village is not safe yet
+    await seeTitle(village, 'Dead at dawn');
+    await see(Doctor, 'Stabbed by the Serial Killer');
+    await button(host, 'Start day discussion').click();
+    await seeTitle(village, 'Who is lying?');
+    await button(host, 'Start the vote').click();
+    await vote(village, [Doctor, Witch, Survivor, SerialKiller], SerialKiller);
 
     await seeEnding(village, cast, 'The village wins');
     // Only because the Doctor kept them alive

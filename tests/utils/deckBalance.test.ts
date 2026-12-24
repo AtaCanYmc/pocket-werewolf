@@ -28,6 +28,12 @@ describe('judgeDeck', () => {
     expect(judgeDeck(small, 'one_night')).not.toBe('wolves');
   });
 
+  it('does not judge a One Night deck with a Serial Killer, as it cannot be played', () => {
+    const deck: RoleDeckItem[] = [{ role: 'Werewolf', count: 1 }, { role: 'SerialKiller', count: 1 }, { role: 'Villager', count: 6 }];
+    expect(judgeDeck(deck)).not.toBeNull();
+    expect(judgeDeck(deck, 'one_night')).toBeNull();
+  });
+
   it('says nothing about decks it was not measured with', () => {
     expect(judgeDeck([])).toBeNull();
     expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Villager', count: 2 }])).toBeNull();
@@ -46,6 +52,7 @@ describe.each(['classic', 'one_night'] as const)('surpriseDeck: %s', (mode) => {
         expect(sizeOf(deck)).toBe(size);
         expect(new Set(deck.map(item => item.role)).size).toBe(deck.length);
         expect(judgeDeck(deck, mode)).toBe('balanced');
+        if (mode === 'one_night' || size < 7) expect(deck.map(item => item.role)).not.toContain('SerialKiller');
       }
     }
   });

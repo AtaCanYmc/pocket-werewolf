@@ -17,6 +17,20 @@ it.each([['good', true, true], ['evil', true, true], ['good', false, false], ['j
     expect(Boolean(screen.queryByText(/shares the win: Ada/))).toBe(shares);
   });
 
+it('names the Serial Killer who won', () => {
+  vi.mocked(useGame).mockReturnValue({
+    room: { winner: 'serial_killer', deck: [] }, nightActions: [], votes: [], logs: [],
+    players: [
+      { id: '1', name: 'Ada', role: 'SerialKiller', team: 'neutral', is_alive: true },
+      { id: '2', name: 'Bora', role: 'Survivor', team: 'neutral', is_alive: true }
+    ]
+  } as unknown as ReturnType<typeof useGame>);
+  render(<LanguageProvider><GameOverPhase /></LanguageProvider>);
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('The Serial Killer wins');
+  expect(screen.getByText('Ada outlived everyone who could have stopped them.')).toBeInTheDocument();
+  expect(screen.queryByText(/shares the win/)).toBeNull();
+});
+
 it.each([
   ['good', 'The village wins'],
   ['evil', 'The werewolves win'],

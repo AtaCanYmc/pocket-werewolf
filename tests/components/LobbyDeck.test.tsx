@@ -37,6 +37,11 @@ describe('the deck in the lobby', () => {
     expect(screen.getByText(/This deck favors the wolves/)).toBeInTheDocument();
   });
 
+  it('says that the Serial Killer does not fit into One Night', () => {
+    show({ deck: [...DEFAULT_PRESETS[1].deck, { role: 'SerialKiller', count: 1 }], settings: { mode: 'one_night' } });
+    expect(screen.getByText(/The Serial Killer needs more than one night/)).toBeInTheDocument();
+  });
+
   it('builds a surprise deck for the people in the room', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /Surprise me/ }));

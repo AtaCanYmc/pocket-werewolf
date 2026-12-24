@@ -19,6 +19,7 @@ export const errorTexts = {
   invalidDeck: 'The deck contains an invalid role or count.',
   tooFewPlayers: 'At least 3 players are needed to start.',
   deckSize: 'The deck must have exactly one role per player.',
+  killerOneNight: 'The Serial Killer needs more than one night. Take the role out of the deck, or play Classic.',
   notNight: 'It is not night.',
   notTonight: 'You cannot do this tonight.',
   abilityUsed: 'You have already used your ability tonight.',

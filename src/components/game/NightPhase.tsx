@@ -53,6 +53,7 @@ export default function NightPhase() {
         targets: room.settings?.allowSelfProtect === false ? others : living
       };
       case 'Bodyguard': return { type: 'bodyguard_guard', ask: t('night.bodyguardSubtitle'), targets: others };
+      case 'SerialKiller': return { type: 'serial_kill', ask: t('night.serialKillerSubtitle'), targets: others };
       case 'Witch': return {
         type: 'witch_kill',
         ask: t(me.witch_used_kill ? 'night.witchUsedPoison' : 'night.witchPoison'),

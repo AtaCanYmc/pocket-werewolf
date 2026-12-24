@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.rooms (
         "allowSelfProtect": true,
         "anonymousVoting": false
     }'::jsonb,
-    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'jester', 'draw'
+    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'jester', 'serial_killer', 'draw'
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid', 'SerialKiller'
     team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
     death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot', 'heartbreak'
     death_round INT DEFAULT NULL,
@@ -503,6 +503,7 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('Bodyguard', 'good', 'Muhafız'),
     ('Mayor', 'good', 'Muhtar'),
     ('Survivor', 'neutral', 'Hayatta Kalan'),
+    ('SerialKiller', 'neutral', 'Seri Katil'),
     ('ShadowWolf', 'evil', 'Gölge Kurt'),
     ('Medium', 'good', 'Medyum'),
     ('Cupid', 'good', 'Aşk Tanrısı')
@@ -675,7 +676,7 @@ RETURNS uuid AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 -- How many night actions dawn waits for, and how many are in: one for the whole
--- pack and one for each Seer, Doctor and Sorceress. The Witch is not waited for.
+-- pack and one for each other role that acts every night. The Witch is not waited for.
 CREATE OR REPLACE FUNCTION private.night_progress(p_room_id uuid, p_round int, OUT required int, OUT completed int) AS $$
     SELECT count(*)::int, (count(*) FILTER (WHERE done))::int
     FROM (
@@ -684,7 +685,7 @@ CREATE OR REPLACE FUNCTION private.night_progress(p_room_id uuid, p_round int, O
         ) AS done
         FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_alive AND (
-            p.role IN ('Seer', 'Doctor', 'Bodyguard', 'Sorceress') OR (p.role = 'Cupid' AND p_round = 1)
+            p.role IN ('Seer', 'Doctor', 'Bodyguard', 'Sorceress', 'SerialKiller') OR (p.role = 'Cupid' AND p_round = 1)
         )
         UNION ALL
         SELECT EXISTS (
@@ -811,7 +812,7 @@ $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 -- Whom a bot wants dead: a known enemy, else one of the players it does not know to
 -- be a friend. That is a guess, which leans towards those who already have votes
 -- and, unless the room plays with easy bots, towards the most suspicious. At night
--- the pack prefers the least suspicious instead, as the village may do the rest.
+-- the killers prefer the least suspicious instead, as the village may do the rest.
 -- So does the Jester, who gains by looking like a wolf.
 -- Anonymous votes tell a bot nothing. The pack also likes to attack a known Mayor.
 CREATE OR REPLACE FUNCTION private.bot_target(p_bot public.players)
@@ -842,7 +843,7 @@ RETURNS uuid AS $$
                 WHEN r.status = 'voting' AND r.round > 3 + COALESCE((
                     SELECT max(death_round) FROM public.players WHERE room_id = r.id
                 ), 0) THEN 0
-                WHEN r.status = 'night' AND private.can_hunt(p_bot)
+                WHEN r.status = 'night' AND (private.can_hunt(p_bot) OR p_bot.role = 'SerialKiller')
                 THEN (p.role = 'Mayor' AND p.is_revealed)::int - private.suspicion(p)
                 WHEN p_bot.role = 'Jester' THEN -private.suspicion(p)
                 ELSE private.suspicion(p)
@@ -887,6 +888,8 @@ BEGIN
                       )
                     ORDER BY random() LIMIT 1
                 ));
+        ELSIF bot.role = 'SerialKiller' THEN
+            PERFORM private.take_night_action(bot, 'serial_kill', private.bot_target(bot));
         ELSIF bot.role = 'Cupid' AND p_room.round = 1 THEN
             SELECT array_agg(id) INTO pair FROM (
                 SELECT id FROM public.players WHERE room_id = p_room.id AND is_alive ORDER BY random() LIMIT 2
@@ -1073,19 +1076,23 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 -- Ends the game if a side has won; otherwise moves on to 'dawn' or the next 'night'.
 -- A one-night game never gets to a second night: the village wins if an evil player
 -- has died, other than by the pack's own hand, and the evil team wins if not.
+-- Neither side wins while a Serial Killer lives, who needs to be half of the living.
+-- start_game() keeps that role out of one-night games.
 CREATE OR REPLACE FUNCTION private.continue_game(p_room_id uuid, p_next text)
 RETURNS void AS $$
 DECLARE
     alive int;
     evil int;
+    killers int;
     evil_caught boolean;
     one_night boolean;
     won_by text;
     current_round int;
 BEGIN
     SELECT count(*) FILTER (WHERE is_alive), count(*) FILTER (WHERE is_alive AND team = 'evil'),
+        count(*) FILTER (WHERE is_alive AND role = 'SerialKiller'),
         COALESCE(bool_or(NOT is_alive AND team = 'evil' AND death_reason <> 'night_kill'), false)
-    INTO alive, evil, evil_caught
+    INTO alive, evil, killers, evil_caught
     FROM public.players
     WHERE room_id = p_room_id;
 
@@ -1094,6 +1101,8 @@ BEGIN
 
     won_by := CASE
         WHEN alive = 0 THEN 'draw'
+        WHEN killers >= alive - killers THEN 'serial_killer'
+        WHEN killers > 0 THEN NULL
         WHEN evil = 0 THEN 'good'
         WHEN one_night AND evil_caught THEN 'good'
         WHEN one_night AND p_next = 'dawn' AND evil < alive THEN NULL -- The vote decides
@@ -1451,6 +1460,9 @@ BEGIN
     IF COALESCE(cardinality(dealt), 0) <> player_count THEN
         RAISE EXCEPTION 'The deck must have exactly one role per player.';
     END IF;
+    IF room.settings->>'mode' = 'one_night' AND 'SerialKiller' = ANY(dealt) THEN
+        RAISE EXCEPTION 'The Serial Killer needs more than one night. Take the role out of the deck, or play Classic.';
+    END IF;
 
     UPDATE public.players p
     SET role = r.id, team = r.team, is_alive = true, is_revealed = false,
@@ -1567,6 +1579,7 @@ BEGIN
         WHEN 'witch_heal' THEN p_player.role = 'Witch' AND NOT p_player.witch_used_save
         WHEN 'witch_kill' THEN p_player.role = 'Witch' AND NOT p_player.witch_used_kill
         WHEN 'sorceress_inspect' THEN p_player.role = 'Sorceress'
+        WHEN 'serial_kill' THEN p_player.role = 'SerialKiller'
     END, false) THEN
         RAISE EXCEPTION 'You cannot do this tonight.';
     END IF;
@@ -1668,7 +1681,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 CREATE OR REPLACE FUNCTION private.apply_night(p_room public.rooms)
 RETURNS void AS $$
 DECLARE
-    wolf_target uuid;
+    attack record;
+    prey uuid;
     healed uuid[];
     poison_target uuid;
     dead uuid[] := '{}';
@@ -1693,8 +1707,6 @@ BEGIN
         );
     END LOOP;
 
-    wolf_target := private.pack_target(p_room.id, p_room.round);
-
     SELECT target_id INTO poison_target FROM public.night_actions
     WHERE room_id = p_room.id AND round = p_room.round
       AND action_type = 'witch_kill' AND target_id IS NOT NULL
@@ -1704,21 +1716,32 @@ BEGIN
     WHERE room_id = p_room.id AND round = p_room.round
       AND action_type IN ('doctor_heal', 'witch_heal') AND target_id IS NOT NULL;
 
-    -- A Bodyguard steps in front of a victim nobody healed. Of several, the first to choose.
-    IF wolf_target IS NOT NULL AND wolf_target <> ALL(healed) THEN
-        wolf_target := COALESCE((
+    -- First the pack attacks, then every Serial Killer
+    FOR attack IN
+        SELECT target_id, reason FROM (
+            SELECT private.pack_target(p_room.id, p_room.round) AS target_id, 'night_kill' AS reason, NULL::timestamptz AS created_at
+            UNION ALL
+            SELECT target_id, 'serial_kill', created_at FROM public.night_actions
+            WHERE room_id = p_room.id AND round = p_room.round AND action_type = 'serial_kill'
+        ) AS attacks
+        WHERE target_id IS NOT NULL
+        ORDER BY reason = 'serial_kill', created_at, target_id
+    LOOP
+        CONTINUE WHEN attack.target_id = ANY(healed);
+        -- A Bodyguard steps in front of a victim nobody healed. Of several, the first to
+        -- choose, and each can do it once.
+        prey := COALESCE((
             SELECT actor_id FROM public.night_actions
             WHERE room_id = p_room.id AND round = p_room.round
-              AND action_type = 'bodyguard_guard' AND target_id = wolf_target
+              AND action_type = 'bodyguard_guard' AND target_id = attack.target_id
+              AND actor_id <> ALL(dead) AND attack.target_id <> ALL(dead)
             ORDER BY created_at, actor_id
             LIMIT 1
-        ), wolf_target);
-    END IF;
-
-    IF wolf_target IS NOT NULL AND wolf_target <> ALL(healed) THEN
-        dead := dead || wolf_target;
-        PERFORM private.kill_player(wolf_target, 'night_kill');
-    END IF;
+        ), attack.target_id);
+        CONTINUE WHEN prey = ANY(healed || dead);
+        dead := dead || prey;
+        PERFORM private.kill_player(prey, attack.reason);
+    END LOOP;
     IF poison_target IS NOT NULL AND poison_target <> ALL(dead) THEN
         dead := dead || poison_target;
         PERFORM private.kill_player(poison_target, 'witch_poison');
@@ -1864,6 +1887,17 @@ BEGIN
         SELECT sum(private.vote_weight(id)) FROM public.players WHERE room_id = p_room.id AND is_alive
     ) THEN
         top_targets := NULL;
+    END IF;
+
+    -- With nobody left who kills at night, the same tie could come back forever. Two
+    -- lovers against the Mayor are enough. After three rounds without a death, fate decides.
+    IF cardinality(top_targets) > 1 AND top_votes > skips AND p_room.round > 3 + COALESCE((
+        SELECT max(death_round) FROM public.players WHERE room_id = p_room.id
+    ), 0) THEN
+        PERFORM private.add_log(p_room.id, p_room.round,
+            '🎲 Nobody has died for three rounds, so fate breaks the tie.', 'lynch',
+            jsonb_build_object('key', 'stalemate'));
+        SELECT ARRAY[id] INTO top_targets FROM unnest(top_targets) AS id ORDER BY random() LIMIT 1;
     END IF;
 
     IF skips > 0 AND skips >= COALESCE(top_votes, 0) THEN
