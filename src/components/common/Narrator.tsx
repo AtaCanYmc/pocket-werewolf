@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { describeLog, outcomeKey, winningSurvivors } from '@/utils/gameEvents';
+import { describeLog, outcomeKey, soloWinner, winningSurvivors } from '@/utils/gameEvents';
 import { narrator, useNarratorEnabled } from '@/utils/narrator';
 import { RoomStatus } from '@/types/game';
 
@@ -67,8 +67,7 @@ export default function Narrator() {
     if (room.status === before.status) return;
     if (room.status === 'hunter_shot') narrator.speak(t('spectator.phase.hunter_shot'), language);
     if (room.status === 'ended') {
-      const jester = players.find(p => p.role === 'Jester' && p.death_reason === 'lynched');
-      narrator.speak(t(`gameOver.${outcomeKey(room)}`, { name: jester?.name ?? '' }), language);
+      narrator.speak(t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) }), language);
       const names = winningSurvivors(room, players);
       if (names) narrator.speak(t('gameOver.survivorWon', { names }), language);
     }

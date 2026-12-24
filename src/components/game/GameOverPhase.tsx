@@ -6,7 +6,7 @@ import ShareResult from '@/components/game/ShareResult';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { outcomeKey, winningSurvivors } from '@/utils/gameEvents';
+import { outcomeKey, soloWinner, winningSurvivors } from '@/utils/gameEvents';
 import { haptics } from '@/utils/haptics';
 import Faction from '@/woodcut/Faction';
 import Head from '@/woodcut/Head';
@@ -18,9 +18,8 @@ export default function GameOverPhase() {
   const { room, players, isHost, startGame, resetToLobby, loading } = useGame();
   const { t } = useTranslation();
 
-  const jester = players.find(p => p.role === 'Jester' && p.death_reason === 'lynched');
-  const title = t(`gameOver.${{ evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', draw: 'nobodyWon' }[room?.winner ?? 'draw']}`);
-  const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: jester?.name ?? '' });
+  const title = t(`gameOver.${{ evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', serial_killer: 'serialKillerWon', draw: 'nobodyWon' }[room?.winner ?? 'draw']}`);
+  const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) });
   const survivors = winningSurvivors(room, players);
   // The same deck fits only while nobody has left
   const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;

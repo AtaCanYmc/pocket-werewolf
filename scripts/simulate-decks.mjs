@@ -22,6 +22,7 @@ function randomDeck() {
   while (roles.length < evil) roles.push(pick(EXTRA_EVIL));
   if (Math.random() < 0.25) roles.push('Jester');
   if (Math.random() < 0.25) roles.push('Survivor');
+  if (workerData.mode === 'classic' && size >= 5 && Math.random() < 0.25) roles.push('SerialKiller');
   const special = Math.random();
   while (roles.length < size) roles.push(Math.random() < special ? pick(GOOD) : 'Villager');
   return roles.reduce((deck, role) => ({ ...deck, [role]: (deck[role] ?? 0) + 1 }), {});
@@ -69,7 +70,7 @@ async function play() {
   }
 }
 
-const ROLES = [...EXTRA_EVIL, ...GOOD, 'Jester', 'Survivor'];
+const ROLES = [...EXTRA_EVIL, ...GOOD, 'Jester', 'Survivor', 'SerialKiller'];
 const NAMES = ['BASE', 'LOG_SIZE', ...ROLES];
 
 function toSample({ deck, wins }) {
@@ -130,6 +131,13 @@ if (isMainThread) {
   })));
   const games = results.reduce((sum, { wins }) => sum + Object.values(wins).reduce((a, b) => a + b, 0), 0);
   console.log(`${games} ${mode} games with ${results.length} decks`);
+  const hunted = results.filter(({ deck }) => deck.SerialKiller);
+  const share = winner => {
+    const all = hunted.flatMap(({ wins }) => Object.entries(wins));
+    const sum = list => list.reduce((total, [, count]) => total + count, 0);
+    return Math.round(sum(all.filter(([name]) => name === winner)) / sum(all) * 100);
+  };
+  if (hunted.length) console.log('With a Serial Killer, in percent:', Object.fromEntries(['good', 'evil', 'serial_killer', 'jester', 'draw'].map(w => [w, share(w)])));
   const samples = results.map(toSample);
   check(samples);
   const weights = fit(samples);

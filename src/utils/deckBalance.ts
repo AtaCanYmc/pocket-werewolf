@@ -7,6 +7,7 @@ type Weights = { BASE: number; LOG_SIZE: number } & Record<Exclude<RoleId, 'Vill
  * How much each role helps the village, from tens of thousands of games between
  * normal bots. Fitted by scripts/simulate-decks.mjs; run it again for both modes
  * after a rule change. The Medium has no weight, because dead bots do not write.
+ * Games that the Serial Killer wins do not count for either side.
  */
 const WEIGHTS: Record<GameMode, Weights> = {
   classic: {
@@ -27,7 +28,8 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Medium: 0,
     Cupid: -0.1,
     Jester: 0.4,
-    Survivor: 0.03
+    Survivor: 0.03,
+    SerialKiller: -0.54
   },
   // Catching a single evil player is enough here, so more of them help the village
   one_night: {
@@ -48,7 +50,8 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Medium: 0,
     Cupid: 0.65,
     Jester: 0.66,
-    Survivor: -0.21
+    Survivor: -0.21,
+    SerialKiller: 0 // Not part of this mode
   }
 };
 
@@ -63,6 +66,10 @@ const evilIn = (deck: RoleDeckItem[]) => sizeOf(deck.filter(item => ROLES[item.r
  */
 const isTooEvil = (deck: RoleDeckItem[], mode: GameMode) =>
   mode === 'one_night' && evilIn(deck) > Math.max(1, Math.round(sizeOf(deck) * 0.4));
+
+/** The database does not start a One Night game with a Serial Killer. */
+export const needsMoreNights = (deck: RoleDeckItem[], mode: GameMode = 'classic') =>
+  mode === 'one_night' && deck.some(item => item.role === 'SerialKiller' && item.count > 0);
 
 /** The share of bot games that the village wins against the wolves with this deck. */
 export function villageChance(deck: RoleDeckItem[], mode: GameMode = 'classic'): number {
@@ -83,7 +90,7 @@ export function villageChance(deck: RoleDeckItem[], mode: GameMode = 'classic'):
 export function judgeDeck(deck: RoleDeckItem[], mode: GameMode = 'classic'): DeckVerdict | null {
   const size = sizeOf(deck);
   if (size < 4 || size > 14 || !deck.some(item => item.role === 'Werewolf' && item.count > 0)) return null;
-  if (isTooEvil(deck, mode)) return null;
+  if (isTooEvil(deck, mode) || needsMoreNights(deck, mode)) return null;
   const chance = villageChance(deck, mode);
   return chance < 0.35 ? 'wolves' : chance > 0.65 ? 'village' : 'balanced';
 }
@@ -92,7 +99,9 @@ const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]
 
 /** A random deck for this many players that gives both sides a fair chance. */
 export function surpriseDeck(size: number, mode: GameMode = 'classic'): RoleDeckItem[] {
-  const special = Object.values(ROLES).filter(role => role.id !== 'Villager' && role.id !== 'Werewolf');
+  const special = Object.values(ROLES).filter(role => role.id !== 'Villager' && role.id !== 'Werewolf'
+    // Two threats at once are too much for a small table
+    && (role.id !== 'SerialKiller' || (mode === 'classic' && size >= 7)));
   let best: RoleDeckItem[] = [];
   let bestDistance = Infinity;
   for (let attempt = 0; attempt < 200 && bestDistance > 0.08; attempt++) {

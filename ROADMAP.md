@@ -160,7 +160,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
 - [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, in v2.17.0)
-- [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer)
+- [x] **Serial Killer**: Independent role that kills every night and wins alone as one of the last two (done early, after v2.17.0)
 
 ### New Game Modes and Balance Tooling
 

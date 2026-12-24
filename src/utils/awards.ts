@@ -43,7 +43,7 @@ export function findAwards(players: Player[], nightActions: NightAction[], votes
 
   give('suspect', players.filter(p => p.team === 'good'), votesAgainst, 3);
 
-  const firstNight = players.filter(p => p.death_round === 1 && p.death_reason === 'night_kill');
+  const firstNight = players.filter(p => p.death_round === 1 && (p.death_reason === 'night_kill' || p.death_reason === 'serial_kill'));
   if (firstNight.length === 1 && !awards.some(a => a.playerId === firstNight[0].id)) {
     awards.push({ id: 'first', playerId: firstNight[0].id, count: 1 });
   }

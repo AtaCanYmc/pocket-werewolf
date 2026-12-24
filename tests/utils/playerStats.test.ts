@@ -16,6 +16,9 @@ describe('player statistics', () => {
     expect(isWinner(player('BlindMinion'), 'evil')).toBe(true);
     expect(isWinner(player('BlindMinion'), 'good')).toBe(false);
     expect(isWinner(player('Jester', { death_reason: 'lynched' }), 'jester')).toBe(true);
+    expect(isWinner(player('SerialKiller'), 'serial_killer')).toBe(true);
+    expect(isWinner(player('SerialKiller'), 'good')).toBe(false);
+    expect(isWinner(player('Survivor'), 'serial_killer')).toBe(false);
     // The other Jester of the deck, and one who was only killed at night
     expect(isWinner(player('Jester'), 'jester')).toBe(false);
     expect(isWinner(player('Jester', { death_reason: 'night_kill' }), 'good')).toBe(false);

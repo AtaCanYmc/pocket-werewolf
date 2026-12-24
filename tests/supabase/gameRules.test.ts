@@ -980,3 +980,138 @@ describe('Cupid', () => {
     expect(await t.select('SELECT 1 FROM players WHERE room_id = $1 AND lover_id IS NOT NULL', [roomId])).toEqual([]);
   });
 });
+
+describe('Serial Killer', () => {
+  const DECK: RoleId[] = ['SerialKiller', 'Werewolf', 'Villager', 'Doctor', 'Bodyguard', 'Villager', 'Villager'];
+  const start = (roles = DECK) => startNight(roles, LIMITS);
+  const endNight = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+  const kill = (...seats: number[]) => Promise.all(seats.map(async seat =>
+    t.asAdmin(`UPDATE players SET is_alive = false, death_reason = 'lynched', death_round = 1 WHERE id = '${await idOf(seat)}'`)));
+
+  it('kills beside the pack, and the dawn waits for it', async () => {
+    await start(['SerialKiller', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await act(1, 'werewolf_kill', 2);
+    await expect(as(HOST, 'resolve_night')).rejects.toThrow('have not finished');
+    await act(0, 'serial_kill', 3);
+    await as(HOST, 'resolve_night');
+    expect(await getPlayer(2)).toMatchObject({ is_alive: false, death_reason: 'night_kill' });
+    expect(await getPlayer(3)).toMatchObject({ is_alive: false, death_reason: 'serial_kill' });
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+  });
+
+  it('belongs to the Serial Killer only, who cannot choose themselves', async () => {
+    await start();
+    await expect(act(2, 'serial_kill', 1)).rejects.toThrow('You cannot do this tonight.');
+    await expect(act(0, 'werewolf_kill', 1)).rejects.toThrow('You cannot do this tonight.');
+    await expect(act(0, 'serial_kill', 0)).rejects.toThrow('You cannot choose this player.');
+  });
+
+  it('is stopped by the Doctor and the Bodyguard', async () => {
+    await start();
+    await act(0, 'serial_kill', 2);
+    await act(3, 'doctor_heal', 2);
+    await endNight();
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true });
+
+    await t.asAdmin(`UPDATE rooms SET status = 'night', round = 2`);
+    await act(0, 'serial_kill', 2);
+    await act(4, 'bodyguard_guard', 2);
+    await endNight();
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true });
+    expect(await getPlayer(4)).toMatchObject({ is_alive: false, death_reason: 'serial_kill' });
+  });
+
+  it('gets through when the Bodyguard has already died for the same player', async () => {
+    await start();
+    await act(0, 'serial_kill', 2);
+    await act(1, 'werewolf_kill', 2);
+    await act(4, 'bodyguard_guard', 2);
+    await endNight();
+    expect(await getPlayer(4)).toMatchObject({ death_reason: 'night_kill' });
+    expect(await getPlayer(2)).toMatchObject({ death_reason: 'serial_kill' });
+  });
+
+  it('kills nobody twice, and spares the Bodyguard of someone already dead', async () => {
+    await start(['SerialKiller', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await act(0, 'serial_kill', 2);
+    await act(1, 'werewolf_kill', 2);
+    await endNight();
+    expect(await getPlayer(2)).toMatchObject({ death_reason: 'night_kill' });
+    expect((await getEvents()).filter(e => e?.key === 'killedAtNight')).toHaveLength(1);
+  });
+
+  it('looks harmless to the Seer', async () => {
+    await start(['SerialKiller', 'Werewolf', 'Seer', 'Villager', 'Villager']);
+    expect(await act(2, 'seer_inspect', 0)).toMatchObject({ isEvil: false });
+  });
+
+  it('keeps both sides from winning, and wins alone as one of the last two', async () => {
+    await start();
+    // No wolf is left, but the village is not safe
+    await kill(1);
+    await act(0, 'serial_kill', null);
+    await endNight();
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+
+    await t.asAdmin(`UPDATE rooms SET status = 'night', round = 2`);
+    await kill(3, 4, 5);
+    await act(0, 'serial_kill', 6);
+    await endNight();
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'serial_killer' });
+  });
+
+  it('keeps a pack in the majority from winning', async () => {
+    await start(['SerialKiller', 'Werewolf', 'Werewolf', 'Villager', 'Villager']);
+    await act(0, 'serial_kill', null);
+    await act(1, 'werewolf_kill', 3);
+    await act(2, 'werewolf_kill', 3);
+    await endNight();
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+  });
+
+  it('lets the village win once it is gone too', async () => {
+    await start();
+    await kill(1);
+    await act(0, 'serial_kill', null);
+    await endNight();
+    await openVoting();
+    for (const seat of [2, 3, 4, 5, 6]) await vote(seat, 0);
+    await vote(0, null);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+  });
+
+  it('does not fit into a One Night game', async () => {
+    await openLobby(DECK, { mode: 'one_night' });
+    await expect(as(HOST, 'start_game')).rejects.toThrow('The Serial Killer needs more than one night.');
+  });
+});
+
+describe('a vote that is always tied', () => {
+  /** The Mayor's two votes against those of two lovers, the last evil player among them. */
+  const start = async (round: number) => {
+    await startNight(['Mayor', 'BlindMinion', 'Villager', 'Werewolf'], LIMITS);
+    const [mayor, minion, lover, wolf] = await Promise.all([0, 1, 2, 3].map(idOf));
+    await t.asAdmin(`UPDATE players SET is_revealed = true WHERE id = '${mayor}';
+      UPDATE players SET lover_id = '${lover}' WHERE id = '${minion}';
+      UPDATE players SET lover_id = '${minion}' WHERE id = '${lover}';
+      UPDATE players SET is_alive = false, death_reason = 'lynched', death_round = 1 WHERE id = '${wolf}';
+      UPDATE rooms SET status = 'voting', round = ${round} WHERE id = '${roomId}'`);
+    await vote(0, 1);
+    await vote(1, 0);
+    await vote(2, 0);
+    await as(HOST, 'resolve_voting');
+  };
+
+  it('stays a tie for three rounds', async () => {
+    await start(4);
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 5 });
+    expect(await getEvents()).toContainEqual({ key: 'voteTied' });
+  });
+
+  it('is then decided by lot, so that the game ends', async () => {
+    await start(5);
+    expect(await getRoom()).toMatchObject({ status: 'ended' });
+    expect(await getEvents()).toContainEqual({ key: 'stalemate' });
+  });
+});

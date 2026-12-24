@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NightAction, Player, PlayerView, Room, Vote } from '@/types/game';
+import { GameMode, NightAction, Player, PlayerView, Room, Vote } from '@/types/game';
 import { surpriseDeck } from '@/utils/deckBalance';
 import { createTestDb, TestDb, userId } from './testDb';
 
@@ -12,7 +12,7 @@ import { createTestDb, TestDb, userId } from './testDb';
  */
 const GAMES = Number(process.env.RANDOM_GAMES ?? 24);
 const PEOPLE = 5;
-const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect'];
+const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'serial_kill'];
 
 let t: TestDb;
 beforeAll(async () => { t = await createTestDb(); }, 60_000);
@@ -32,6 +32,7 @@ async function readState(roomId: string): Promise<State> {
 function checkRules({ room, players, votes }: State, before: State) {
   const alive = players.filter(p => p.is_alive);
   const evil = alive.filter(p => p.team === 'evil').length;
+  const killers = alive.filter(p => p.role === 'SerialKiller').length;
 
   expect(players.filter(p => p.is_host)).toHaveLength(1);
   expect(players).toHaveLength(before.players.length);
@@ -53,12 +54,16 @@ function checkRules({ room, players, votes }: State, before: State) {
   if (room.settings.mode === 'one_night') {
     expect(room.round).toBe(1);
   } else if (['night', 'day', 'voting'].includes(room.status)) {
-    expect(evil, 'the village has not won yet').toBeGreaterThan(0);
-    expect(alive.length - evil, 'the wolves have not won yet').toBeGreaterThan(evil);
+    expect(evil + killers, 'the village has not won yet').toBeGreaterThan(0);
+    if (killers) expect(alive.length - killers, 'the Serial Killer has not won yet').toBeGreaterThan(killers);
+    else expect(alive.length - evil, 'the wolves have not won yet').toBeGreaterThan(evil);
   } else if (room.winner === 'good') {
-    expect(evil).toBe(0);
+    expect(evil + killers).toBe(0);
   } else if (room.winner === 'evil') {
     expect(evil).toBeGreaterThan(0);
+    expect(killers).toBe(0);
+  } else if (room.winner === 'serial_killer') {
+    expect(killers * 2).toBeGreaterThanOrEqual(alive.length);
   }
   if (room.winner === 'jester') {
     expect(players.some(p => p.role === 'Jester' && p.death_reason === 'lynched')).toBe(true);
@@ -88,14 +93,14 @@ async function checkSecrets({ room, players }: State) {
 async function playGame() {
   await t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits');
   const settings = {
-    mode: chance(0.25) ? 'one_night' : 'classic',
+    mode: (chance(0.25) ? 'one_night' : 'classic') as GameMode,
     anonymousVoting: chance(0.3),
     revealRoleOnDeath: chance(0.7),
     villageEvents: chance(0.5),
     botLevel: pick(['easy', 'normal', 'hard'])
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);
-  const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P1', '🐺', JSON.stringify(surpriseDeck(size)), JSON.stringify(settings));
+  const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P1', '🐺', JSON.stringify(surpriseDeck(size, settings.mode)), JSON.stringify(settings));
   for (let n = 2; n <= PEOPLE; n++) await t.rpc(userId(n), 'join_room', room.code, `P${n}`, '🦇');
   if (size > PEOPLE) await t.rpc(userId(1), 'add_bots', room.id, size - PEOPLE);
   await t.rpc(userId(1), 'start_game', room.id);

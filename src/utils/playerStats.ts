@@ -45,6 +45,7 @@ export const hasBadge = (stats: PlayerStats, badge: (typeof BADGES)[number]) => 
 /** Whether this player is among the winners of a finished game. */
 export function isWinner(player: Player, winner: WinnerTeam): boolean {
   if (winner === 'jester') return player.role === 'Jester' && player.death_reason === 'lynched';
+  if (winner === 'serial_killer') return player.role === 'SerialKiller' && player.is_alive;
   // The Survivor shares the win of whichever side it is
   if (player.role === 'Survivor') return player.is_alive && (winner === 'good' || winner === 'evil');
   return winner !== null && player.role !== null && ROLES[player.role]?.team === winner;

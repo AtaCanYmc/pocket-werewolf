@@ -19,7 +19,8 @@ export type RoleId =
   | 'Survivor'
   | 'Bodyguard'
   | 'Mayor'
-  | 'Cupid';
+  | 'Cupid'
+  | 'SerialKiller';
 
 export type Team = 'good' | 'evil' | 'neutral';
 
@@ -59,7 +60,7 @@ export type RoomStatus =
   | 'voting'
   | 'ended';
 
-export type WinnerTeam = 'good' | 'evil' | 'jester' | 'draw' | null;
+export type WinnerTeam = 'good' | 'evil' | 'jester' | 'serial_killer' | 'draw' | null;
 
 export interface PendingHunter {
   hunterId: string;
@@ -114,6 +115,7 @@ export type DeathReason =
   | 'witch_poison'
   | 'hunter_shot'
   | 'heartbreak'
+  | 'serial_kill'
   | null;
 
 export interface Player {
@@ -150,7 +152,8 @@ export type NightActionType =
   | 'witch_kill'
   | 'sorceress_inspect'
   | 'bodyguard_guard'
-  | 'cupid_link';
+  | 'cupid_link'
+  | 'serial_kill';
 
 export type NightActionResult = {
   isPass?: boolean;

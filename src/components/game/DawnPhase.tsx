@@ -12,7 +12,8 @@ const REASONS: Record<string, string> = {
   night_kill: 'dawn.wolfKillReason',
   witch_poison: 'dawn.witchKillReason',
   hunter_shot: 'dawn.hunterKillReason',
-  heartbreak: 'dawn.heartbreakReason'
+  heartbreak: 'dawn.heartbreakReason',
+  serial_kill: 'dawn.serialKillReason'
 };
 
 export default function DawnPhase() {

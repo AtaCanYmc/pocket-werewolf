@@ -322,9 +322,23 @@ const Cupid = () => (
   </>
 );
 
+/** The knife in the dark */
+const SerialKiller = () => (
+  <>
+    <path className="cut-line" d={lines(18, i => `M0 ${i * 30}L330 ${i * 30 - 70}`)} />
+    <circle className="cut-red cut-gap" cx="165" cy="176" r="128" />
+    <path className="cut-paper cut-edge" d="M165 28C202 112 206 214 196 300H134C124 214 128 112 165 28Z" />
+    <path className="cut-ink" d="M165 28C202 112 206 214 196 300H165Z" />
+    <path className="cut-paper-line" d="M178 150V282" />
+    <path className="cut-ink cut-gap" d="M84 298C118 288 212 288 246 298V328C212 318 118 318 84 328Z" />
+    <path className="cut-ink cut-gap" d="M140 324H190L196 420C196 440 134 440 134 420Z" />
+    <path className="cut-paper-line" d="M144 348H186M142 372H188M140 396H190" />
+  </>
+);
+
 const ROLE_CUTS: Record<RoleId, () => ReactNode> = {
   Seer, Werewolf, Doctor, Villager, Witch, Hunter, Sorceress, BlindMinion, KnowingMinion,
-  DreamWolf, ShadowWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid
+  DreamWolf, ShadowWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller
 };
 
 /** The picture of a role. Secret: render it only for its owner, or once the role is public. */
