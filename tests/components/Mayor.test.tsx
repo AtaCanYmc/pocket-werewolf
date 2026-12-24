@@ -53,11 +53,11 @@ describe('the Mayor', () => {
   it('is marked and counts twice in the vote once known', () => {
     renderPhase('voting', { role: 'Mayor', is_revealed: true }, false);
     expect(screen.getByText('Mayor · 2 votes')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Bora/ }).textContent).toMatch(/2 votes?/i);
+    expect(screen.getByRole('button', { name: /Bora/ }).textContent).toMatch(/votes: 2/i);
   });
 
   it('counts once while only they know it', () => {
     renderPhase('voting', { role: 'Mayor' }, true);
-    expect(screen.getByRole('button', { name: /Bora/ }).textContent).toMatch(/1 vote/i);
+    expect(screen.getByRole('button', { name: /Bora/ }).textContent).toMatch(/votes: 1/i);
   });
 });

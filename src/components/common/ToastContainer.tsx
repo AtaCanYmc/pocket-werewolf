@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
+import { useTranslation } from '@/context/LanguageContext';
 import { useToast, ToastType } from '@/context/ToastContext';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 
@@ -18,14 +19,28 @@ const BORDERS: Record<ToastType, string> = {
 
 export default function ToastContainer() {
   const { toasts, dismissToast } = useToast();
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const newest = toasts.at(-1)?.id;
+
+  // Only a popover can lie above an open dialog, and the one shown last is on top.
+  // Older browsers without popovers keep the plain box.
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!newest || !box?.showPopover) return;
+    box.popover = 'manual';
+    if (box.matches(':popover-open')) box.hidePopover();
+    box.showPopover();
+  }, [newest]);
 
   if (toasts.length === 0) return null;
 
   return (
     <div
+      ref={ref}
       aria-live="polite"
       aria-atomic="true"
-      className="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-[9999] flex flex-col gap-2.5 pointer-events-none"
+      className="fixed inset-auto top-4 right-4 left-4 sm:left-auto w-auto sm:w-96 z-[9999] m-0 p-0 border-0 bg-transparent overflow-visible flex flex-col gap-2.5 pointer-events-none"
     >
       {toasts.map(toast => (
         <div
@@ -39,8 +54,8 @@ export default function ToastContainer() {
           </p>
           <button
             onClick={() => dismissToast(toast.id)}
-            className="p-1 rounded-lg hover:bg-white/10 text-slate-600 dark:text-slate-400 hover:text-white transition-colors shrink-0"
-            aria-label="Dismiss notification"
+            className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+            aria-label={t('modals.close')}
           >
             <X className="w-4 h-4" />
           </button>

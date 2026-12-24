@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider, useToast } from '@/context/ToastContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import ToastContainer from '@/components/common/ToastContainer';
 
 function TestConsumer() {
@@ -18,13 +19,16 @@ function TestConsumer() {
 
 describe('ToastContext & ToastContainer', () => {
   it('renders and displays toasts when triggered', async () => {
+    localStorage.setItem('PW_LANGUAGE', 'en');
     const user = userEvent.setup();
 
     render(
-      <ToastProvider>
-        <ToastContainer />
-        <TestConsumer />
-      </ToastProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <ToastContainer />
+          <TestConsumer />
+        </ToastProvider>
+      </LanguageProvider>
     );
 
     // Initial state: no toasts
@@ -39,7 +43,7 @@ describe('ToastContext & ToastContainer', () => {
     expect(screen.getByText('Network connection error!')).toBeInTheDocument();
 
     // Dismiss toast manually
-    const dismissButtons = screen.getAllByRole('button', { name: /dismiss/i });
+    const dismissButtons = screen.getAllByRole('button', { name: 'Close' });
     await user.click(dismissButtons[0]);
 
     expect(screen.queryByText('Room created successfully!')).not.toBeInTheDocument();
