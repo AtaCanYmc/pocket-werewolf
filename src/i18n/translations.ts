@@ -1,8 +1,10 @@
 import { LanguageCode, LanguageMeta } from '@/types/game';
 
 /**
- * The languages of the app. Their texts are in `locales/`, one file each, and
- * a player downloads only the language in use.
+ * The languages of the app. Their texts are in `locales/`, one file each, and the
+ * first screen waits only for the language in use. The service worker still caches
+ * all of them in the background: a cached start must not depend on a file that a
+ * later deploy has removed.
  */
 export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   { code: 'en', name: 'English', flag: '🇬🇧' },
