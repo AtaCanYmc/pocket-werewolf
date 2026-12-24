@@ -29,6 +29,10 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 
 `Narrator` reads new entries of `logs` aloud through the Web Speech API (`src/utils/narrator.ts`), plus the Hunter's last shot and the result. It reads only entries that have an `event` and no `target_role`, so chat and private messages stay silent. It is off by default and stored per phone, skips events older than 15 seconds, and keeps the screen on while it is in a room.
 
+### Result card
+
+After a game `ShareResult` draws a 1080×1350 JPEG on a canvas (`src/utils/resultCard.ts`) and offers it through the Web Share API, or as a download where files cannot be shared. Nothing is uploaded. The picture is drawn before the player taps, because iOS opens its share sheet only right after a tap. `findHighlight()` picks the best moment from the night actions and deaths, and only credits a player when nobody else can have done it.
+
 ---
 
 ## 2. Game Phase State Machine
