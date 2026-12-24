@@ -36,7 +36,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
         {/* Modal Header */}
         <div className="flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-surface-border bg-surface-light flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-950/40 border border-indigo-500/30 flex items-center justify-center text-indigo-400 flex-shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/40 border border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-400 flex-shrink-0">
               <BookOpen className="w-4 h-4" />
             </div>
             <h2 className="font-gothic font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 truncate">
@@ -46,7 +46,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
           <button
             onClick={handleClose}
             aria-label={t('modals.close')}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-surface-light border border-transparent hover:border-surface-border transition-colors active:scale-90 flex-shrink-0"
+            className="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-surface-light border border-transparent hover:border-surface-border transition-colors active:scale-90 flex-shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -64,7 +64,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'all'
                   ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white shadow-flat-sm'
-                  : 'bg-surface-light border border-surface-border text-slate-400 hover:text-slate-200'
+                  : 'bg-surface-light border border-surface-border text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
               {t('modals.allRoles')} ({Object.keys(ROLES).length})
@@ -76,11 +76,11 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'good'
-                  ? 'bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 shadow-flat-sm'
-                  : 'bg-surface-light border border-surface-border text-slate-400 hover:text-slate-200'
+                  ? 'bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 shadow-flat-sm'
+                  : 'bg-surface-light border border-surface-border text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Shield className="w-3.5 h-3.5 text-emerald-400" />
+              <Shield className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
               <span>{t('modals.goodTeamFilter')}</span>
             </button>
             <button
@@ -90,18 +90,18 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'evil'
-                  ? 'bg-rose-950/40 border border-rose-500/40 text-rose-300 shadow-flat-sm'
-                  : 'bg-surface-light border border-surface-border text-slate-400 hover:text-slate-200'
+                  ? 'bg-rose-100 dark:bg-rose-950/40 border border-rose-500/40 text-rose-800 dark:text-rose-300 shadow-flat-sm'
+                  : 'bg-surface-light border border-surface-border text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <Skull className="w-3.5 h-3.5 text-rose-400" />
+              <Skull className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
               <span>{t('modals.evilTeamFilter')}</span>
             </button>
           </div>
 
           {/* Search Filter Input */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -126,7 +126,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                     key={role.id}
                     className={`p-3 sm:p-3.5 rounded-xl border flex flex-col justify-between transition-all ${
                       isEvil
-                        ? 'bg-rose-950/15 border-rose-500/30'
+                        ? 'bg-rose-50 dark:bg-rose-950/15 border-rose-500/30'
                         : 'bg-surface-light border-surface-border'
                     }`}
                   >
@@ -156,8 +156,8 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                           <span
                             className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md mt-0.5 border ${
                               isEvil
-                                ? 'bg-rose-950/40 border-rose-500/30 text-rose-400'
-                                : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-400'
+                                ? 'bg-rose-100 dark:bg-rose-950/40 border-rose-500/30 text-rose-700 dark:text-rose-400'
+                                : 'bg-emerald-100 dark:bg-emerald-950/40 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
                             }`}
                           >
                             {isEvil ? <Skull className="w-2.5 h-2.5" /> : <Shield className="w-2.5 h-2.5" />}
@@ -174,7 +174,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
 
                     {/* Night Action Indicator */}
                     {role.hasNightAction && (
-                      <div className="mt-2.5 pt-2 border-t border-surface-border flex items-center gap-1.5 text-[10px] sm:text-[11px] text-indigo-400 font-medium">
+                      <div className="mt-2.5 pt-2 border-t border-surface-border flex items-center gap-1.5 text-[10px] sm:text-[11px] text-indigo-700 dark:text-indigo-400 font-medium">
                         <Sparkles className="w-3 h-3" />
                         <span>{t('modals.hasNightAction')}</span>
                       </div>
@@ -184,7 +184,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               })}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-slate-400">
+            <div className="py-8 text-center text-xs text-slate-600 dark:text-slate-400">
               {t('modals.noRolesFound')}
             </div>
           )}
@@ -192,7 +192,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
 
         {/* Modal Footer (Sticky Bottom) */}
         <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 border-t border-surface-border bg-surface-light flex items-center justify-between gap-2 flex-shrink-0">
-          <span className="text-[10px] sm:text-xs text-slate-400 line-clamp-1">
+          <span className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
             {t('modals.guideObjective')}
           </span>
           <button

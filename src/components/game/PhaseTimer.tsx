@@ -56,14 +56,14 @@ export default function PhaseTimer() {
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between text-xs mb-1.5">
           <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-            <Clock className={`w-3.5 h-3.5 ${isUrgent ? 'text-rose-500' : ''}`} aria-hidden="true" />
+            <Clock className={`w-3.5 h-3.5 ${isUrgent ? 'text-rose-700 dark:text-rose-500' : ''}`} aria-hidden="true" />
             {label}
           </span>
           <span
             role="timer"
             aria-label={label}
             className={`font-mono font-bold text-sm tabular-nums ${
-              isUrgent ? 'text-rose-500' : 'text-slate-900 dark:text-slate-200'
+              isUrgent ? 'text-rose-700 dark:text-rose-500' : 'text-slate-900 dark:text-slate-200'
             }`}
           >
             {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}

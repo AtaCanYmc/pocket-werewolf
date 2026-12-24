@@ -35,8 +35,8 @@ export default function GameOverPhase() {
       <div
         className={`border rounded-2xl p-5 sm:p-7 shadow-flat space-y-2 ${
           isEvilWinner
-            ? 'bg-rose-950/20 border-rose-500/40 text-slate-100'
-            : 'bg-emerald-950/20 border-emerald-500/40 text-slate-100'
+            ? 'bg-rose-50 dark:bg-rose-950/20 border-rose-500/40 text-slate-900 dark:text-slate-100'
+            : 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/40 text-slate-900 dark:text-slate-100'
         }`}
       >
         <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center overflow-hidden bg-surface border border-surface-border shadow-flat-sm">
@@ -47,15 +47,15 @@ export default function GameOverPhase() {
           )}
         </div>
 
-        <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest uppercase text-slate-400 block">
+        <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest uppercase text-slate-600 dark:text-slate-400 block">
           {t('gameOver.endedTag')}
         </span>
 
-        <h2 className="font-gothic text-2xl sm:text-4xl font-bold text-slate-100">
+        <h2 className="font-gothic text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
           {isEvilWinner ? t('gameOver.werewolvesWon') : t('gameOver.villagersWon')}
         </h2>
 
-        <p className="text-[11px] sm:text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+        <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
           {isEvilWinner
             ? t('gameOver.werewolvesWonSub')
             : t('gameOver.villagersWonSub')}
@@ -64,8 +64,8 @@ export default function GameOverPhase() {
 
       {/* Complete Roster & Real Identities (Responsive Mobile Grid) */}
       <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat text-left space-y-3">
-        <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-amber-400" />
+        <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
+          <Trophy className="w-4 h-4 text-amber-700 dark:text-amber-400" />
           <span>{t('gameOver.allRolesTitle')}</span>
         </h3>
 
@@ -80,8 +80,8 @@ export default function GameOverPhase() {
                 key={p.id}
                 className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
                   isPlayerEvil
-                    ? 'bg-rose-950/15 border-rose-500/30'
-                    : 'bg-emerald-950/15 border-emerald-500/30'
+                    ? 'bg-rose-50 dark:bg-rose-950/15 border-rose-500/30'
+                    : 'bg-emerald-50 dark:bg-emerald-950/15 border-emerald-500/30'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -101,10 +101,10 @@ export default function GameOverPhase() {
                     <span className="hidden text-lg">{roleDef.fallbackIcon}</span>
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-semibold text-slate-100 block truncate">{p.name}</span>
+                    <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 block truncate">{p.name}</span>
                     <span
                       className={`text-[10px] font-medium flex items-center gap-1 truncate ${
-                        isPlayerEvil ? 'text-rose-400' : 'text-emerald-400'
+                        isPlayerEvil ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
                       {isPlayerEvil ? <Skull className="w-3 h-3 flex-shrink-0" /> : <Shield className="w-3 h-3 flex-shrink-0" />}
@@ -116,8 +116,8 @@ export default function GameOverPhase() {
                 <span
                   className={`text-[10px] font-mono px-2 py-0.5 rounded-md flex-shrink-0 ml-2 border ${
                     p.is_alive
-                      ? 'bg-emerald-950/40 text-emerald-400 border-emerald-500/30'
-                      : 'bg-rose-950/40 text-rose-400 border-rose-500/30'
+                      ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                      : 'bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-500/30'
                   }`}
                 >
                   {p.is_alive ? t('gameOver.aliveBadge') : t('gameOver.deadBadge')}
@@ -141,7 +141,7 @@ export default function GameOverPhase() {
           </button>
         </div>
       ) : (
-        <div className="p-3 rounded-xl bg-surface-light border border-surface-border text-xs text-slate-400">
+        <div className="p-3 rounded-xl bg-surface-light border border-surface-border text-xs text-slate-600 dark:text-slate-400">
           {t('gameOver.waitingHost')}
         </div>
       )}

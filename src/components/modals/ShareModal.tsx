@@ -50,12 +50,12 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-surface-border bg-surface-light">
           <div className="flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-blood" />
+            <QrCode className="w-5 h-5 text-rose-700 dark:text-rose-400" />
             <h2 className="font-gothic font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">{t('modals.shareTitle')}</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-95"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -68,7 +68,7 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
             <span className="text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400 font-mono font-semibold">
               {t('header.room')}
             </span>
-            <div className="text-3xl sm:text-4xl font-extrabold font-mono text-blood tracking-widest my-1 select-all bg-surface-light border border-slate-300 dark:border-slate-700 py-1.5 px-4 rounded-xl shadow-inner inline-block">
+            <div className="text-3xl sm:text-4xl font-extrabold font-mono text-rose-700 dark:text-rose-400 tracking-widest my-1 select-all bg-surface-light border border-slate-300 dark:border-slate-700 py-1.5 px-4 rounded-xl shadow-inner inline-block">
               {room.code}
             </div>
           </div>
@@ -94,7 +94,7 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
               onClick={handleCopyLink}
               className="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 font-semibold text-xs sm:text-sm transition-all border border-slate-300 dark:border-slate-700 flex items-center justify-center gap-2 active:scale-95 shadow-sm"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-500" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? t('modals.copied') : t('modals.copyJoinLink')}</span>
             </button>
 

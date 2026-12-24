@@ -117,7 +117,7 @@ export default function DreamMathMinigame() {
       {/* Header & Dream Badge */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-500">
+          <div className="p-2 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-500">
             <Brain className="w-5 h-5" />
           </div>
           <div className="text-left">
@@ -135,7 +135,7 @@ export default function DreamMathMinigame() {
 
         {/* Score Counter */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300 shadow-sm">
-          <Award className="w-4 h-4 text-amber-500" />
+          <Award className="w-4 h-4 text-amber-700 dark:text-amber-500" />
           <span>{t('night.dreamScore')}: {score}</span>
           {streak > 2 && (
             <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[10px]">
@@ -173,7 +173,7 @@ export default function DreamMathMinigame() {
               } else if (isTargetCorrect) {
                 buttonStyle = 'bg-emerald-700/80 text-white border-emerald-600';
               } else {
-                buttonStyle = 'bg-surface opacity-40 border-slate-300 dark:border-slate-800 text-slate-500';
+                buttonStyle = 'bg-surface opacity-40 border-slate-300 dark:border-slate-800 text-slate-600 dark:text-slate-400';
               }
             }
 

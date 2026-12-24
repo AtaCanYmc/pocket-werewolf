@@ -101,8 +101,8 @@ export default function NightPhase() {
       {/* Night Header (Flat Dark Minimalist Style) */}
       <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-6 shadow-flat text-center relative overflow-hidden">
         <div className="flex items-center justify-center gap-2 mb-1 sm:mb-1.5">
-          <Moon className="w-4 h-4 text-indigo-400" />
-          <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest text-indigo-400 uppercase">
+          <Moon className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
+          <span className="text-[11px] sm:text-xs font-mono font-semibold tracking-widest text-indigo-700 dark:text-indigo-400 uppercase">
             {t('night.nightTag', { round: currentRound })}
           </span>
         </div>
@@ -110,7 +110,7 @@ export default function NightPhase() {
         <h2 className="font-gothic text-xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mb-1">
           {t('night.title')}
         </h2>
-        <p className="text-[11px] sm:text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+        <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
           {t('night.subtitle')}
         </p>
 
@@ -119,9 +119,9 @@ export default function NightPhase() {
           <div className="w-5 h-5 rounded-full overflow-hidden flex-shrink-0 bg-surface border border-surface-border">
             <img src={roleDef.image} alt={localizedRoleName} className="w-full h-full object-cover" />
           </div>
-          <span className="text-slate-300">
+          <span className="text-slate-700 dark:text-slate-300">
             <span>{t('night.yourRole')}</span>{' '}
-            <strong className="text-slate-100 font-gothic">{localizedRoleName}</strong>
+            <strong className="text-slate-900 dark:text-slate-100 font-gothic">{localizedRoleName}</strong>
           </span>
         </div>
 
@@ -134,9 +134,9 @@ export default function NightPhase() {
       {!isAlive ? (
         // Dead Player View
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-6 text-center space-y-2">
-          <Skull className="w-8 h-8 text-rose-500 mx-auto" />
-          <h3 className="font-gothic font-bold text-base sm:text-lg text-slate-200">{t('night.deadTitle')}</h3>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          <Skull className="w-8 h-8 text-rose-700 dark:text-rose-500 mx-auto" />
+          <h3 className="font-gothic font-bold text-base sm:text-lg text-slate-800 dark:text-slate-200">{t('night.deadTitle')}</h3>
+          <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
             {t('night.deadSubtitle')}
           </p>
         </div>
@@ -145,13 +145,13 @@ export default function NightPhase() {
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <div className="flex items-center gap-2">
-              <Skull className="w-4 h-4 text-rose-400" />
-              <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{t('night.wolfTitle')}</h3>
+              <Skull className="w-4 h-4 text-rose-700 dark:text-rose-400" />
+              <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.wolfTitle')}</h3>
             </div>
-            <span className="text-xs text-rose-400 font-mono">{t('night.wolfTargetPrompt')}</span>
+            <span className="text-xs text-rose-700 dark:text-rose-400 font-mono">{t('night.wolfTargetPrompt')}</span>
           </div>
 
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {t('night.wolfSubtitle')}
           </p>
 
@@ -166,8 +166,8 @@ export default function NightPhase() {
                   onClick={() => handleWerewolfTarget(p.id)}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
-                      ? 'bg-rose-950/30 text-rose-100 border-rose-500/60 shadow-flat-sm'
-                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-100'
+                      ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-100 border-rose-500/60 shadow-flat-sm'
+                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-900 dark:text-slate-100'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -177,11 +177,11 @@ export default function NightPhase() {
                     <div className="text-left min-w-0 truncate">
                       <span className="text-xs sm:text-sm font-semibold block truncate">{p.name}</span>
                       {isTeammate && (
-                        <span className="text-[10px] text-rose-400 font-mono font-medium block truncate">{t('night.wolfTeammate')}</span>
+                        <span className="text-[10px] text-rose-700 dark:text-rose-400 font-mono font-medium block truncate">{t('night.wolfTeammate')}</span>
                       )}
                     </div>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 text-rose-400 flex-shrink-0 ml-2" />}
+                  {isSelected && <Check className="w-4 h-4 text-rose-700 dark:text-rose-400 flex-shrink-0 ml-2" />}
                 </button>
               );
             })}
@@ -195,24 +195,24 @@ export default function NightPhase() {
               }}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null
-                  ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
-                  : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
+                  ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
+                  : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-700 dark:text-slate-300'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-surface border border-surface-border text-amber-400">
+                <div className="p-2 rounded-lg bg-surface border border-surface-border text-amber-700 dark:text-amber-400">
                   <Ban className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <span className="text-xs sm:text-sm font-bold font-gothic block text-slate-100">{t('night.skipActionTitle')}</span>
-                  <span className="text-[10px] text-slate-400">{t('night.skipActionSubtitle')}</span>
+                  <span className="text-xs sm:text-sm font-bold font-gothic block text-slate-900 dark:text-slate-100">{t('night.skipActionTitle')}</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400">{t('night.skipActionSubtitle')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
+                <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/40 border border-amber-500/30 text-amber-700 dark:text-amber-400 uppercase">
                   {t('night.skipBadge')}
                 </span>
-                {myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-400" />}
+                {myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-700 dark:text-amber-400" />}
               </div>
             </button>
           </div>
@@ -226,13 +226,13 @@ export default function NightPhase() {
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-indigo-400" />
-              <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{inspection.title}</h3>
+              <Eye className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
+              <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{inspection.title}</h3>
             </div>
-            <span className="text-xs text-indigo-400 font-mono">{inspection.prompt}</span>
+            <span className="text-xs text-indigo-700 dark:text-indigo-400 font-mono">{inspection.prompt}</span>
           </div>
 
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {inspection.subtitle}
           </p>
 
@@ -246,8 +246,8 @@ export default function NightPhase() {
                   disabled={Boolean(myAction)}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
-                      ? 'bg-indigo-950/30 text-indigo-100 border-indigo-500/60 shadow-flat-sm'
-                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-100'
+                      ? 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-100 border-indigo-500/60 shadow-flat-sm'
+                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-900 dark:text-slate-100'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -256,7 +256,7 @@ export default function NightPhase() {
                     </div>
                     <span className="text-xs sm:text-sm font-semibold truncate block">{p.name}</span>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 text-indigo-400 flex-shrink-0 ml-2" />}
+                  {isSelected && <Check className="w-4 h-4 text-indigo-700 dark:text-indigo-400 flex-shrink-0 ml-2" />}
                 </button>
               );
             })}
@@ -271,24 +271,24 @@ export default function NightPhase() {
               disabled={Boolean(myAction)}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.target_id === null
-                  ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
-                  : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
+                  ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
+                  : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-700 dark:text-slate-300'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-surface border border-surface-border text-amber-400">
+                <div className="p-2 rounded-lg bg-surface border border-surface-border text-amber-700 dark:text-amber-400">
                   <Ban className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <span className="text-xs sm:text-sm font-bold font-gothic block text-slate-100">{t('night.skipActionTitle')}</span>
-                  <span className="text-[10px] text-slate-400">{t('night.skipActionSubtitle')}</span>
+                  <span className="text-xs sm:text-sm font-bold font-gothic block text-slate-900 dark:text-slate-100">{t('night.skipActionTitle')}</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400">{t('night.skipActionSubtitle')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
+                <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/40 border border-amber-500/30 text-amber-700 dark:text-amber-400 uppercase">
                   {t('night.skipBadge')}
                 </span>
-                {myAction?.target_id === null && <Check className="w-4 h-4 text-amber-400" />}
+                {myAction?.target_id === null && <Check className="w-4 h-4 text-amber-700 dark:text-amber-400" />}
               </div>
             </button>
           </div>
@@ -297,8 +297,8 @@ export default function NightPhase() {
             <div
               className={`p-3.5 rounded-xl border mt-3 flex items-center gap-3 animate-slide-up ${
                 inspection.isAlert
-                  ? 'bg-rose-950/30 border-rose-500/50 text-rose-200'
-                  : 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
+                  ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500/50 text-rose-900 dark:text-rose-200'
+                  : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/50 text-emerald-900 dark:text-emerald-200'
               }`}
             >
               <Sparkles className="w-5 h-5 flex-shrink-0" />
@@ -307,9 +307,9 @@ export default function NightPhase() {
                   {inspectionResult.targetId ? (
                     <>
                       <span>{inspection.resultTitle}</span>{' '}
-                      <strong className="text-indigo-300">{inspectionResult.targetName}</strong>{' '}
+                      <strong className="text-indigo-800 dark:text-indigo-300">{inspectionResult.targetName}</strong>{' '}
                       {inspection.resultIs && <><span>{inspection.resultIs}</span>{' '}</>}
-                      <strong className="text-indigo-200">{inspection.finding}</strong>!
+                      <strong className="text-indigo-900 dark:text-indigo-200">{inspection.finding}</strong>!
                     </>
                   ) : (
                     <span>{t('night.skipActionTitle')} ({t('night.passSkipped')})</span>
@@ -327,13 +327,13 @@ export default function NightPhase() {
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <div className="flex items-center gap-2">
-              <Heart className="w-4 h-4 text-sky-400" />
-              <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{t('night.doctorTitle')}</h3>
+              <Heart className="w-4 h-4 text-sky-700 dark:text-sky-400" />
+              <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.doctorTitle')}</h3>
             </div>
-            <span className="text-xs text-sky-400 font-mono">{t('night.doctorTargetPrompt')}</span>
+            <span className="text-xs text-sky-700 dark:text-sky-400 font-mono">{t('night.doctorTargetPrompt')}</span>
           </div>
 
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {t('night.doctorSubtitle')}
           </p>
 
@@ -348,8 +348,8 @@ export default function NightPhase() {
                   onClick={() => handleDoctorTarget(p.id)}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
-                      ? 'bg-sky-950/30 text-sky-100 border-sky-500/60 shadow-flat-sm'
-                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-100'
+                      ? 'bg-sky-50 dark:bg-sky-950/30 text-sky-900 dark:text-sky-100 border-sky-500/60 shadow-flat-sm'
+                      : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-900 dark:text-slate-100'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -361,13 +361,13 @@ export default function NightPhase() {
                         {p.name}
                       </span>
                       {isMe && (
-                        <span className="text-[10px] text-sky-400 font-medium flex-shrink-0">
+                        <span className="text-[10px] text-sky-700 dark:text-sky-400 font-medium flex-shrink-0">
                           {t('lobby.you')}
                         </span>
                       )}
                     </div>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 text-sky-400 flex-shrink-0 ml-2" />}
+                  {isSelected && <Check className="w-4 h-4 text-sky-700 dark:text-sky-400 flex-shrink-0 ml-2" />}
                 </button>
               );
             })}
@@ -381,24 +381,24 @@ export default function NightPhase() {
               }}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                 myAction?.action_type === 'doctor_heal' && myAction?.target_id === null
-                  ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
-                  : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
+                  ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
+                  : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-700 dark:text-slate-300'
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-surface border border-surface-border text-amber-400">
+                <div className="p-2 rounded-lg bg-surface border border-surface-border text-amber-700 dark:text-amber-400">
                   <Ban className="w-4 h-4" />
                 </div>
                 <div className="text-left">
-                  <span className="text-xs sm:text-sm font-bold font-gothic block text-slate-100">{t('night.skipActionTitle')}</span>
-                  <span className="text-[10px] text-slate-400">{t('night.skipActionSubtitle')}</span>
+                  <span className="text-xs sm:text-sm font-bold font-gothic block text-slate-900 dark:text-slate-100">{t('night.skipActionTitle')}</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400">{t('night.skipActionSubtitle')}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
+                <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/40 border border-amber-500/30 text-amber-700 dark:text-amber-400 uppercase">
                   {t('night.skipBadge')}
                 </span>
-                {myAction?.action_type === 'doctor_heal' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-400" />}
+                {myAction?.action_type === 'doctor_heal' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-700 dark:text-amber-400" />}
               </div>
             </button>
           </div>
@@ -408,10 +408,10 @@ export default function NightPhase() {
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-400" />
-              <h3 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{t('night.witchTitle')}</h3>
+              <Sparkles className="w-4 h-4 text-purple-700 dark:text-purple-400" />
+              <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.witchTitle')}</h3>
             </div>
-            <span className="text-xs text-purple-400 font-mono">{t('night.witchTargetPrompt')}</span>
+            <span className="text-xs text-purple-700 dark:text-purple-400 font-mono">{t('night.witchTargetPrompt')}</span>
           </div>
 
           <div className="space-y-4">
@@ -425,9 +425,9 @@ export default function NightPhase() {
               return (
                 <>
                   <div className="p-3 rounded-xl bg-surface-light border border-surface-border space-y-2">
-                    <p className="text-xs font-semibold text-emerald-300">{t('night.witchSaveTitle')}</p>
+                    <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">{t('night.witchSaveTitle')}</p>
                     {hasUsedSave ? (
-                      <p className="text-[11px] text-slate-400">{t('night.witchUsedSave')}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('night.witchUsedSave')}</p>
                     ) : wolfVictim ? (
                       <button
                         type="button"
@@ -437,22 +437,22 @@ export default function NightPhase() {
                         }}
                         className={`w-full p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
                           isSavingThisRound
-                            ? 'bg-emerald-950/30 border-emerald-500/60 text-emerald-200'
-                            : 'bg-surface border-surface-border text-slate-200 hover:border-emerald-500/40'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/60 text-emerald-900 dark:text-emerald-200'
+                            : 'bg-surface border-surface-border text-slate-800 dark:text-slate-200 hover:border-emerald-500/40'
                         }`}
                       >
                         <span>{t('night.witchSaveBtn', { name: wolfVictim.name })}</span>
-                        {isSavingThisRound && <Check className="w-4 h-4 text-emerald-400" />}
+                        {isSavingThisRound && <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />}
                       </button>
                     ) : (
-                      <p className="text-[11px] text-slate-400">{t('night.skipActionSubtitle')}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('night.skipActionSubtitle')}</p>
                     )}
                   </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-purple-300 mb-2">{t('night.witchPoison')}</p>
+                    <p className="text-xs font-semibold text-purple-800 dark:text-purple-300 mb-2">{t('night.witchPoison')}</p>
                     {hasUsedKill ? (
-                      <p className="text-[11px] text-slate-400 p-2.5 rounded-xl bg-surface-light border border-surface-border">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 p-2.5 rounded-xl bg-surface-light border border-surface-border">
                         {t('night.witchUsedPoison')}
                       </p>
                     ) : (
@@ -463,12 +463,12 @@ export default function NightPhase() {
                             onClick={() => handleWitchPoison(p.id)}
                             className={`p-2.5 rounded-xl border text-left text-xs font-medium flex items-center justify-between transition-all active:scale-[0.98] ${
                               witchPoisonTarget === p.id
-                                ? 'bg-purple-950/30 border-purple-500/60 text-purple-200 shadow-flat-sm'
-                                : 'bg-surface-light border-surface-border text-slate-300 hover:border-slate-600'
+                                ? 'bg-purple-50 dark:bg-purple-950/30 border-purple-500/60 text-purple-900 dark:text-purple-200 shadow-flat-sm'
+                                : 'bg-surface-light border-surface-border text-slate-700 dark:text-slate-300 hover:border-slate-600'
                             }`}
                           >
                             <span>{p.avatar} {p.name}</span>
-                            {witchPoisonTarget === p.id && <Check className="w-4 h-4 text-purple-400" />}
+                            {witchPoisonTarget === p.id && <Check className="w-4 h-4 text-purple-700 dark:text-purple-400" />}
                           </button>
                         ))}
 
@@ -482,15 +482,15 @@ export default function NightPhase() {
                           }}
                           className={`p-2.5 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
                             myAction?.action_type === 'witch_kill' && myAction?.target_id === null
-                              ? 'bg-amber-950/30 text-amber-100 border-amber-500/60 shadow-flat-sm'
-                              : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-300'
+                              ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
+                              : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <div className="flex items-center gap-2">
-                            <Ban className="w-4 h-4 text-amber-400" />
-                            <span className="text-xs font-bold font-gothic text-slate-100">{t('night.skipActionTitle')}</span>
+                            <Ban className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                            <span className="text-xs font-bold font-gothic text-slate-900 dark:text-slate-100">{t('night.skipActionTitle')}</span>
                           </div>
-                          <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-950/40 border border-amber-500/30 text-amber-400 uppercase">
+                          <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/40 border border-amber-500/30 text-amber-700 dark:text-amber-400 uppercase">
                             {t('night.skipBadge')}
                           </span>
                         </button>
@@ -516,16 +516,16 @@ export default function NightPhase() {
           <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h4 className="font-gothic font-bold text-slate-100 text-sm sm:text-base">{t('night.hostControlTitle')}</h4>
+                <h4 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.hostControlTitle')}</h4>
                 <span className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                   allCompleted
-                    ? 'bg-emerald-950/40 text-emerald-400 border-emerald-500/30'
-                    : 'bg-amber-950/40 text-amber-400 border-amber-500/30'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-500/30'
                 }`}>
                   {nightProgress.completed} / {nightProgress.required}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 {allCompleted ? t('night.allActionsReady') : t('night.hostControlSubtitle')}
               </p>
             </div>
@@ -534,8 +534,8 @@ export default function NightPhase() {
               disabled={!canAdvance}
               className={`w-full sm:w-auto py-3 px-5 sm:px-6 rounded-xl font-gothic font-bold text-xs sm:text-sm tracking-wider uppercase transition-all flex items-center justify-center gap-2 flex-shrink-0 ${
                 canAdvance
-                  ? 'bg-amber-600 hover:bg-amber-500 text-white active:scale-[0.98] cursor-pointer shadow-flat-sm'
-                  : 'bg-surface-light border border-surface-border text-slate-500 cursor-not-allowed opacity-50'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white active:scale-[0.98] cursor-pointer shadow-flat-sm'
+                  : 'bg-surface-light border border-surface-border text-slate-600 dark:text-slate-400 cursor-not-allowed opacity-50'
               }`}
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sun className="w-4 h-4 fill-current" />}

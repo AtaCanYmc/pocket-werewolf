@@ -82,12 +82,12 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         {/* Modal Header */}
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-surface-border bg-surface-light">
           <div className="flex items-center gap-2">
-            <Database className="w-5 h-5 text-blood" />
+            <Database className="w-5 h-5 text-rose-700 dark:text-rose-400" />
             <h2 className="font-gothic font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">{t('modals.settingsTitle')}</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-95"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -98,7 +98,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {/* Theme Selection */}
           <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              {theme === 'dark' ? <Moon className="w-4 h-4 text-indigo-400" /> : <Sun className="w-4 h-4 text-amber-500" />}
+              {theme === 'dark' ? <Moon className="w-4 h-4 text-indigo-700 dark:text-indigo-400" /> : <Sun className="w-4 h-4 text-amber-700 dark:text-amber-500" />}
               <span>{t('header.themeToggle')}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-1">
@@ -107,11 +107,11 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 onClick={() => setTheme('dark')}
                 className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border ${
                   theme === 'dark'
-                    ? 'bg-blood/20 border-blood text-blood shadow-blood-glow'
+                    ? 'bg-blood/10 dark:bg-blood/20 border-blood text-rose-700 dark:text-rose-400 shadow-blood-glow'
                     : 'bg-surface border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
-                <Moon className="w-4 h-4 text-indigo-400" />
+                <Moon className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                 <span>{t('header.darkMode')}</span>
               </button>
               <button
@@ -119,11 +119,11 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 onClick={() => setTheme('light')}
                 className={`p-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all border ${
                   theme === 'light'
-                    ? 'bg-blood/20 border-blood text-blood shadow-blood-glow'
+                    ? 'bg-blood/10 dark:bg-blood/20 border-blood text-rose-700 dark:text-rose-400 shadow-blood-glow'
                     : 'bg-surface border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
-                <Sun className="w-4 h-4 text-amber-500" />
+                <Sun className="w-4 h-4 text-amber-700 dark:text-amber-500" />
                 <span>{t('header.lightMode')}</span>
               </button>
             </div>
@@ -133,7 +133,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-rose-400" />}
+                {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> : <VolumeX className="w-4 h-4 text-rose-700 dark:text-rose-400" />}
                 <span>{t('modals.soundSectionTitle')}</span>
               </div>
               <button
@@ -141,8 +141,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 onClick={toggleSound}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-all ${
                   soundEnabled
-                    ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300'
-                    : 'bg-rose-950/40 border-rose-500/30 text-rose-300'
+                    ? 'bg-emerald-100 dark:bg-emerald-950/40 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-rose-100 dark:bg-rose-950/40 border-rose-500/30 text-rose-800 dark:text-rose-300'
                 }`}
               >
                 {soundEnabled ? t('header.soundOn') : t('header.soundOff')}
@@ -152,7 +152,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             {/* Interactive Audio FX Preview Buttons */}
             {soundEnabled && (
               <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-mono text-slate-400 block uppercase">{t('modals.testSoundsLabel')}</span>
+                <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block uppercase">{t('modals.testSoundsLabel')}</span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   <button
                     type="button"
@@ -160,9 +160,9 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       haptics.impact();
                       sound.playWolfHowl();
                     }}
-                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
+                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
-                    <Play className="w-3 h-3 text-rose-400" />
+                    <Play className="w-3 h-3 text-rose-700 dark:text-rose-400" />
                     <span>{t('modals.soundWolf')}</span>
                   </button>
                   <button
@@ -171,9 +171,9 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       haptics.tap();
                       sound.playNightFall();
                     }}
-                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
+                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
-                    <Play className="w-3 h-3 text-indigo-400" />
+                    <Play className="w-3 h-3 text-indigo-700 dark:text-indigo-400" />
                     <span>{t('modals.soundNight')}</span>
                   </button>
                   <button
@@ -182,9 +182,9 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       haptics.tap();
                       sound.playMorningBell();
                     }}
-                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
+                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
-                    <Play className="w-3 h-3 text-amber-400" />
+                    <Play className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                     <span>{t('modals.soundDawn')}</span>
                   </button>
                   <button
@@ -193,9 +193,9 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       haptics.impact();
                       sound.playVictory();
                     }}
-                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
+                    className="p-1.5 rounded-lg bg-surface border border-surface-border hover:border-slate-500 text-[11px] text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1 active:scale-95 transition-all"
                   >
-                    <Play className="w-3 h-3 text-emerald-400" />
+                    <Play className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                     <span>{t('modals.soundVictory')}</span>
                   </button>
                 </div>
@@ -206,7 +206,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {/* Language Selection */}
           <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <Globe className="w-4 h-4 text-indigo-400" />
+              <Globe className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
               <span>{t('modals.languageSelect')}</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
@@ -217,7 +217,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   onClick={() => setLanguage(l.code)}
                   className={`p-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all border ${
                     language === l.code
-                      ? 'bg-blood/20 border-blood text-blood shadow-blood-glow'
+                      ? 'bg-blood/10 dark:bg-blood/20 border-blood text-rose-700 dark:text-rose-400 shadow-blood-glow'
                       : 'bg-surface border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -257,13 +257,13 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           <form onSubmit={handleSave} className="space-y-4">
             {/* Compact 3-Step Setup Strip */}
             <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
-              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-300 truncate">
+              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300 truncate">
                 {t('modals.setupStep1')}
               </div>
-              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-300 truncate">
+              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300 truncate">
                 {t('modals.setupStep2')}
               </div>
-              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-300 truncate">
+              <div className="px-2 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-700 dark:text-slate-300 truncate">
                 {t('modals.setupStep3')}
               </div>
             </div>
@@ -314,7 +314,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 disabled={testing}
                 className="w-full py-3 rounded-xl bg-surface border border-slate-300 dark:border-slate-700 hover:border-indigo-500/60 text-slate-800 dark:text-slate-200 font-gothic font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
               >
-                {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plug className="w-4 h-4 text-indigo-400" />}
+                {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plug className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />}
                 <span>{testing ? t('modals.testingConnection') : t('modals.testConnection')}</span>
               </button>
 
@@ -331,25 +331,25 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <div
                 className={`p-2.5 rounded-xl border text-xs flex items-center gap-2 ${
                   testResult.ok
-                    ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
                     : testResult.schemaMissing || testResult.anonymousSignInOff
-                    ? 'bg-amber-950/30 border-amber-500/30 text-amber-300'
-                    : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
+                    ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-500/30 text-amber-800 dark:text-amber-300'
+                    : 'bg-rose-50 dark:bg-rose-950/30 border-rose-500/30 text-rose-800 dark:text-rose-300'
                 }`}
               >
                 {testResult.ok ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" />
                     <span>{t('modals.testSuccess', { ms: testResult.latencyMs })}</span>
                   </>
                 ) : testResult.schemaMissing || testResult.anonymousSignInOff ? (
                   <>
-                    <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0" />
                     <span>{t(testResult.schemaMissing ? 'modals.testSchemaMissing' : 'modals.testAnonymousOff')}</span>
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 text-rose-700 dark:text-rose-400 flex-shrink-0" />
                     <span className="truncate">{testResult.error || t('modals.testFailed')}</span>
                   </>
                 )}
@@ -360,9 +360,9 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <button
                 type="button"
                 onClick={handleCopySetupLink}
-                className="w-full py-2.5 px-3 rounded-xl bg-surface-light border border-surface-border hover:border-indigo-500/50 text-slate-200 text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2.5 px-3 rounded-xl bg-surface-light border border-surface-border hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 text-xs font-medium flex items-center justify-center gap-2 transition-colors"
               >
-                {setupLinkCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-indigo-400" />}
+                {setupLinkCopied ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Link2 className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />}
                 <span>{setupLinkCopied ? t('modals.setupLinkCopied') : t('modals.copySetupLink')}</span>
               </button>
             )}
@@ -371,7 +371,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {/* Database Schema Quick Setup */}
           <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-              <FileCode className="w-4 h-4 text-indigo-400" />
+              <FileCode className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
               <span>{t('modals.sqlTitle')}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -383,14 +383,14 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 onClick={handleCopySql}
                 className="px-3 py-1.5 rounded-lg bg-surface border border-surface-border hover:border-indigo-500/50 text-xs font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors"
               >
-                {sqlCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-indigo-400" />}
+                {sqlCopied ? <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />}
                 <span>{sqlCopied ? t('modals.sqlCopied') : t('modals.copySqlBtn')}</span>
               </button>
               <a
                 href={sqlEditorUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-surface border border-surface-border hover:border-blood/50 text-xs font-semibold text-blood inline-flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-surface border border-surface-border hover:border-blood/50 text-xs font-semibold text-rose-700 dark:text-rose-400 inline-flex items-center gap-1.5 transition-colors"
               >
                 <span>{t('modals.openSqlEditor')}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -399,7 +399,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 href={githubSchemaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:underline font-medium ml-auto"
+                className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 hover:underline font-medium ml-auto"
               >
                 <span>{t('modals.viewOnGithub')}</span>
                 <ExternalLink className="w-3 h-3" />
