@@ -246,7 +246,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                             : 'bg-surface-light border border-surface-border text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                         }`}
                       >
-                        {pr.name}
+                        {t(`lobby.presets.${pr.id}`, { count: pr.minPlayers })}
                       </button>
                     ))}
                   </div>
@@ -395,7 +395,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                     : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-700'
                 }`}
               >
-                {item.enabled ? 'ON' : 'OFF'}
+                {item.enabled ? t('lobby.settingOn') : t('lobby.settingOff')}
               </span>
             </button>
           ))}

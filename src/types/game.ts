@@ -38,8 +38,8 @@ export interface RoleDeckItem {
 }
 
 export interface RolePreset {
+  /** Also the key of its name under `lobby.presets` in the translations */
   id: string;
-  name: string;
   minPlayers: number;
   deck: RoleDeckItem[];
 }
@@ -175,7 +175,18 @@ export interface GameLog {
   sender_name?: string | null;
   sender_avatar?: string | null;
   target_role?: string | null;
+  /** What happened, to show in the player's language. Null for chat and for logs from before this existed. */
+  event?: GameEvent | null;
   created_at?: string;
+}
+
+/** Written by the game functions in the database. `key` is a key under `events` in the translations. */
+export interface GameEvent {
+  key: string;
+  player?: string;
+  /** Null when the room hides roles on death */
+  role?: RoleId | null;
+  votes?: number;
 }
 
 /**

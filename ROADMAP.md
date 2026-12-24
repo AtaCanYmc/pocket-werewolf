@@ -125,7 +125,7 @@ Harden live session stability, automate phase progression, and expand testing be
 - [ ] **AFK Player Management (P1)**: Show who is inactive and let the host remove them (a phase with a time limit already goes on without them)
 - [ ] **Room Moderation and Privacy (P1)**: Extend kicking beyond the lobby, add blocking, and add backend-enforced password-protected private rooms
 - [ ] **Spectator Mode and Rematch (P1)**: Support read-only spectators and one-click rematch preserving room settings
-- [ ] **Localized System Logs (P1)**: Emit structured `game_events` keys translated per client locale
+- [x] **Localized System Logs (P1)**: Game events are stored as data and shown in each player's language, and so are database errors (done early, in v2.9.0)
 
 ### Testing Pyramid and Production Readiness
 

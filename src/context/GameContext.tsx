@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useMemo, useCallback, React
 import { getSupabaseCredentials } from '@/lib/supabase';
 import { getStoredProfile, saveStoredProfile } from '@/utils/session';
 import { sound } from '@/utils/audio';
+import { translateError } from '@/utils/errors';
+import { useTranslation } from '@/context/LanguageContext';
 import { ROLES } from '@/config/roles';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { useRoomActions } from '@/hooks/useRoomActions';
@@ -94,6 +96,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [facts, setFacts] = useState(NO_FACTS);
   const [clockOffset, setClockOffset] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
   const [soundEnabled, setSoundEnabled] = useState<boolean>(sound.enabled);
   const [onlinePresence, setOnlinePresence] = useState<RealtimePresenceState>({});
 
@@ -227,7 +230,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     clockOffset,
     logs,
     loading: roomLoading || phaseLoading,
-    error,
+    error: error && translateError(error, t),
     soundEnabled,
     toggleSound,
     onlinePresence,
