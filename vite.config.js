@@ -16,7 +16,7 @@ export default defineConfig({
     VitePWA({
       // src/utils/appUpdate.ts decides when a new version is installed
       registerType: 'prompt',
-      includeAssets: ['favicon.ico', 'icons/*.png', 'assets/roles/*.webp'],
+      includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
         name: 'Pocket Werewolf',
         short_name: 'Pocket Werewolf',
@@ -40,7 +40,9 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        // No role uses these pictures
+        globIgnores: ['**/node_modules/**/*', '**/roles/{BrutalHunter,ParityHunter,Mason,Villager2}.webp']
       }
     })
   ],

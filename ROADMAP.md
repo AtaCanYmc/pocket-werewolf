@@ -27,6 +27,8 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
 | `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
 
+The presentation has a track of its own, the [Premium Experience Roadmap](docs/design/PREMIUM_EXPERIENCE_ROADMAP.md).
+
 ## Completed (v2.8.0)
 
 - [x] Core 8-phase game loop (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`)

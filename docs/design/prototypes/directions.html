@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Werewolf: three art directions (PX-00 prototype)</title>
+<!-- Isolated design study. Nothing in src/ uses it. Open directly, or add #c-night to see one screen at full size. -->
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;800&family=Cinzel:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#5b5a5e;color:#fff;font:16px/1.45 "Alegreya Sans",sans-serif;padding:28px}
+body>h1{font-size:26px} body>p{max-width:70ch;margin:6px 0 20px}
+.row{margin:0 0 44px}.row h2{font-size:21px;margin-bottom:12px}
+.strip{display:flex;gap:18px;overflow-x:auto;padding-bottom:10px}
+figure{flex:none}figcaption{padding-top:8px;font-size:15px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;isolation:isolate}
+body.solo{padding:0;background:#000}body.solo .phone{width:100vw;height:100dvh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #000}
+svg{display:block}.abs{position:absolute}.fill{position:absolute;inset:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* A: Blood Moon Chronicles */
+.a{background:#0d1012;color:#ded8cb;font-family:"Atkinson Hyperlegible",sans-serif}
+.a img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.a .veil{position:absolute;inset:0;background:linear-gradient(#0d1012aa,transparent 25%,transparent 40%,#0d1012 78%)}
+.a h3{font:900 38px/1 Cinzel;color:#efe7d6}
+.a .btn{display:block;width:100%;min-height:56px;margin-top:10px;font-size:18px;font-weight:700;border:1px solid #8d7c5a;background:#17191a}
+.a .btn.hot{background:#6d1417;border-color:#b98d5a}
+.a .bot{position:absolute;left:24px;right:24px;bottom:28px}
+.a .frame{position:absolute;left:38px;right:38px;top:120px;height:470px;border:8px solid #2a2520;outline:1px solid #9a8458;overflow:hidden}
+.a .seats{position:absolute;inset:150px 18px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.a .seat{height:172px;border:1px solid #5d523c;position:relative;overflow:hidden;font-weight:700}
+.a .seat span{position:absolute;inset:auto 0 0;background:#0d1012dd;padding:6px;font-size:16px}
+.a .seat[aria-pressed=true]{outline:4px solid #b3262a}
+
+/* B: The Woodcut Almanac */
+.b{--ink:#16211f;--pap:#b9c8c0;--red:#a3231f;background:var(--pap);color:var(--ink);font-family:"Atkinson Hyperlegible",sans-serif}
+.b.neg{--ink:#cbd8d1;--pap:#0f1a1b;--red:#e2574c}
+.b h3{font:800 64px/.82 "Grenze Gotisch"}
+.b .btn{display:block;width:100%;min-height:58px;font-weight:700;font-size:19px;border:4px solid var(--ink);margin-top:10px}
+.b .btn.hot{background:var(--ink);color:var(--pap)}
+.b .bot{position:absolute;left:22px;right:22px;bottom:26px}
+.b .line{display:flex;align-items:center;width:100%;min-height:66px;border-top:4px solid var(--ink);font-size:21px;font-weight:700;gap:14px;text-align:left}
+.b .line[aria-pressed=true]{background:var(--red);color:#fff}
+
+/* C: Shadow Play */
+.c{--wood:#21131a;--wood2:#351f27;--bone:#f6dfb4;--madder:#a3203a;--cloth:#eda53a;--edge:#8f3514;--fig:#2a0f14;background:var(--wood);color:var(--bone);display:flex;flex-direction:column;transition:background .6s}
+.c.night{--cloth:#4a78a0;--edge:#0c1d38;--fig:#050d1c;--wood:#0c1220;--wood2:#1a2438;--bone:#dce8f2}
+.c.dawn{--cloth:#f3bfa0;--edge:#a04a4e;--fig:#3a1722}
+.c .stage{container-type:size;position:relative;flex:1 1 58%;min-height:0;overflow:hidden;background:radial-gradient(ellipse 85% 75% at 50% 48%,var(--cloth) 0,color-mix(in oklab,var(--cloth),var(--edge) 45%) 55%,var(--edge) 100%)}
+.c .stage:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.c .apron{position:relative;padding:18px 20px calc(22px + env(safe-area-inset-bottom));background:var(--wood);border-top:7px solid var(--wood2)}
+.c h3{font:400 30px/1.05 Rakkas,serif}
+.c .say{font-size:18px;line-height:1.35;margin-top:4px;min-height:49px}
+.c .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:10px;font-size:20px;font-weight:800;background:var(--wood2);border-radius:4px}
+.c .btn.hot{background:var(--madder);color:#fff;min-height:62px;font-size:22px}
+.c .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c .hud{position:absolute;z-index:3;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;color:#fff}
+.c .hud span,.c .hud button{background:color-mix(in srgb,var(--fig) 82%,transparent);padding:0 14px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;gap:8px}
+.c .cast{position:absolute;inset:auto 0 0;display:grid;justify-items:center;align-items:end}
+.c .pup{position:relative;width:100%;display:grid;justify-items:center;padding:0;color:#fff;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.c .pup svg{height:calc((100cqh - 74px)/var(--rows) - 26px);max-height:210px;width:auto;max-width:112%;overflow:visible;transition:opacity .4s}
+.c .pup b{position:relative;margin-top:-20px;background:var(--fig);padding:1px 10px;font-size:17px;border-radius:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c .cast:has([aria-pressed=true]) .pup:not([aria-pressed=true]) svg{opacity:.55}
+@media (orientation:landscape) and (max-height:500px){body.solo .c{flex-direction:row}body.solo .c .apron{flex:0 0 42%;border-top:0;border-left:7px solid var(--wood2);overflow:auto}}
+.c .pup[aria-pressed=true]{transform:translateY(-14px) scale(1.07);z-index:2}
+.c .pup[aria-pressed=true]:before{content:"";position:absolute;inset:-12% -8% 4%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#fff6d2,#ffe9a888 60%,transparent)}
+.c .pup[aria-pressed=true] b{background:var(--madder)}
+.c .pup[data-state=sending] b{background:var(--fig);outline:2px dashed #fff}
+.c .leather{position:absolute;left:50%;top:50%;width:min(74%,290px);aspect-ratio:3/4.3;transform:translate(-50%,-46%);border-radius:10px;background:#3b1620;box-shadow:0 0 0 5px #1c0a10,0 0 0 8px #6d3040;overflow:hidden;color:var(--bone);padding:0;user-select:none;-webkit-touch-callout:none}
+.c .leather .secret{position:absolute;inset:0;clip-path:circle(0 at 50% 45%);transition:clip-path .28s ease-in;background:#1c0a10}
+.c .leather.lit .secret{clip-path:circle(120% at 50% 45%);transition:clip-path .55s ease-out}
+.c .secret img{width:100%;height:64%;object-fit:cover;object-position:50% 20%}
+.c .secret div{padding:10px 14px;text-align:left;font-size:17px;line-height:1.3}.c .secret h3{font-size:32px}
+@keyframes flick{0%,100%{opacity:.9}40%{opacity:1}70%{opacity:.82}}
+.c .lamp{animation:flick 3.4s infinite}
+</style>
+</head>
+<body>
+<script>
+const ART='../../../public/assets/roles/';
+/* ---------- shadow puppets: one jointed figure, swapped hats, coats and dyes ---------- */
+const HAT={
+ turban:'M30 38C18 24 30 4 54 4C78 4 88 22 78 36C66 30 44 30 30 38Z',
+ fez:'M38 33L43 4L70 4L76 32C62 27 50 27 38 33ZM56 4L54-3L58-3L58 4ZM43 6L30 14L28 26L33 26L34 17L44 11Z',
+ hood:'M22 88C14 50 22 10 58 8C74 8 82 20 80 34C66 24 48 34 46 56C45 72 46 80 48 88Z',
+ brim:'M14 36C30 26 36 28 40 26L44 6L68 5L73 25C82 25 92 28 100 34C76 40 38 42 14 36Z',
+ scarf:'M34 92C22 70 22 22 54 14C72 11 80 22 78 36C62 26 50 42 50 58C50 74 46 86 34 92ZM34 80L16 98L30 98Z',
+ bun:'M34 58C26 44 30 20 52 16C70 13 78 24 77 37C64 30 48 32 44 60ZM34 26A12 12 0 1 1 22 12A12 12 0 0 1 34 26Z',
+ horns:'M32 40C20 30 16 14 24 0C28 14 40 18 48 20C56 14 62 6 78-2C82 14 80 26 76 36C62 28 46 30 32 40Z',
+ cap:'M30 40C28 18 46 10 60 12C74 14 80 24 80 33L96 38L78 41C64 34 46 34 30 40Z'};
+const COAT=[ // cut-outs that let the lamp through
+ '<circle cx="48" cy="104" r="3.6"/><circle cx="50" cy="118" r="3.6"/><circle cx="51" cy="132" r="3.6"/><path d="M26 140l6-9 6 9-6 9zM64 140l6-9 6 9-6 9z"/>',
+ '<path d="M30 112h36v4H30zM27 126h44v4H27zM24 140h52v4H24z"/><circle cx="48" cy="101" r="4"/>',
+ '<path d="M48 98l7 11-7 11-7-11zM48 126l7 11-7 11-7-11z"/><circle cx="30" cy="136" r="3"/><circle cx="67" cy="136" r="3"/>',
+ '<path d="M34 100q14 12 28 0l1 5q-15 12-30 0zM30 116q18 13 36 0l1 5q-19 13-38 0zM27 133q21 14 43 0l1 5q-22 14-45 0z"/>'];
+function puppet(hat,coat,dye,flip){return `<svg viewBox="0 -6 100 166" aria-hidden="true"><g ${flip?'transform="translate(100 0) scale(-1 1)"':''}>
+ <path fill="var(--fig)" d="M33 82C20 92 14 118 11 160L87 160C85 122 78 94 62 82Z"/>
+ <path fill="${dye}" d="M37 88C27 96 21 120 18 154L80 154C77 122 71 98 59 88Z" opacity=".82"/>
+ <g fill="var(--cloth)">${COAT[coat]}</g>
+ <path fill="var(--fig)" d="M36 60C28 40 38 20 56 20C69 20 75 29 75 39L85 52L76 56L78 61L73 63L75 69C73 78 65 80 59 78L60 90L36 90Z"/>
+ <path fill="var(--cloth)" d="M56 42Q64 35 71 42Q64 47 56 42Z"/><circle cx="65" cy="41.500" r="2.300" fill="var(--fig)"/>
+ <path fill="var(--fig)" d="${HAT[hat]}"/><path fill="${dye}" opacity=".9" transform="translate(9 5) scale(.83)" d="${HAT[hat]}"/>
+ <path fill="var(--fig)" d="M58 94C70 96 82 108 93 116L99 113L98 122L90 125C76 121 62 114 54 105Z"/><circle cx="58" cy="99" r="2.600" fill="var(--cloth)"/>
+ </g></svg>`}
+const CAST=[['Bruno','fez',0,'#a3203a',0],['Ezra','hood',1,'#1f6f63',1],['Hana','scarf',2,'#c2571a',0],['Kaya','brim',3,'#33508f',1],['Cleo','bun',0,'#7c3a7a',0],['Ada','turban',2,'#a3203a',1]];
+const wolf='M6 200C8 142 24 100 56 78L50 18L84 58L112 8L122 66C150 76 172 98 214 106L224 118L216 130C196 136 176 134 160 134L170 142L180 137L184 146L196 141L198 152C184 164 160 164 142 160C130 172 128 184 130 200Z';
+const hills='<path d="M0 70L40 46L78 62L120 30L170 58L214 40L262 64L310 38L350 58L390 44V120H0Z"/>';
+const cast=(cls='',list=CAST,cols=3)=>`<div class="cast" style="--rows:${Math.ceil(list.length/cols)};grid-template-columns:repeat(${cols},minmax(0,1fr));gap:14px 8px;padding:0 12px 12px">${list.map(p=>`<button class="pup ${cls}" aria-pressed="false" data-name="${p[0]}">${puppet(p[1],p[2],p[3],p[4])}<b>${p[0]}</b></button>`).join('')}</div>`;
+const MANY=['Ayşegül','Bruno','Ezra','Hana','Kaya','Cleo','Maximiliane-Sophie','Otis','Dara','Nico','Leo','Mira','Çağrı','Zoé','Jürgen','Ada'].map((n,i)=>[n,Object.keys(HAT)[(i*3)%8],(i>>1)%4,['#a3203a','#1f6f63','#c2571a','#33508f','#7c3a7a'][i%5],i%2]);
+const oil=(left)=>`<span role="timer" aria-label="${left} left"><svg class="lamp" width="15" height="20" viewBox="0 0 15 20"><path fill="#ffd166" d="M7.500 0C12 6 15 9 15 13A7.500 7 0 0 1 0 13C0 9 5 7 7.500 0Z"/></svg>${left}</span>`;
+const S={
+'a-menu':['a','Menu',`<img class="art" src="${ART}Werewolf.webp" alt=""><div class="veil"></div><div class="bot"><h3>Pocket Werewolf</h3><p style="margin:8px 0 14px">The moon is up. Who is missing?</p><button class="btn hot">Gather the village</button><button class="btn">Join with a code</button><button class="btn">Practice alone</button></div>`],
+'a-role':['a','Role reveal',`<div class="frame"><img class="art" src="${ART}Seer.webp" alt=""></div><div class="bot"><h3 style="font-size:32px">Seer</h3><p style="margin:8px 0 14px;font-size:18px">Each night, learn whether one player runs with the wolves.</p><button class="btn hot">Hide my card</button></div>`],
+'a-vote':['a','Vote',`<div class="abs" style="top:56px;left:20px"><h3 style="font-size:28px">Who hangs tonight?</h3><p>0:55 left, 3 of 6 have voted</p></div><div class="seats">${CAST.map((p,i)=>`<button class="seat" aria-pressed="${i==1}"><img class="art" style="filter:grayscale(1) brightness(.75)" src="${ART}${['Villager1','Hunter','Villager2','Mayor','Medium','Survivor'][i]}.webp" alt=""><span>${p[0]}</span></button>`).join('')}</div><div class="bot"><button class="btn">Spare everyone</button></div>`],
+'b-menu':['b neg','Menu',`<svg class="abs" style="top:0" viewBox="0 0 390 520" width="100%"><g stroke="var(--ink)" stroke-width="5">${Array.from({length:44},(_,i)=>{const a=i/44*6.283;return `<path d="M${195+118*Math.cos(a)} ${190+118*Math.sin(a)}L${195+(i%2?290:176)*Math.cos(a)} ${190+(i%2?290:176)*Math.sin(a)}"/>`}).join('')}</g><circle cx="195" cy="190" r="104" fill="var(--red)"/><path transform="translate(70 176) scale(1.150)" fill="var(--pap)" stroke="var(--ink)" stroke-width="4" d="${wolf}"/><path fill="var(--pap)" stroke="var(--ink)" stroke-width="4" d="M-5 410L40 380L90 400L150 372L230 402L300 374L395 404V530H-5Z"/></svg><div class="bot"><h3>Pocket Werewolf</h3><button class="btn hot" style="margin-top:20px">Open a village</button><button class="btn">Join with a code</button><button class="btn">Practice alone</button></div>`],
+'b-role':['b neg','Role reveal',`<svg class="abs" style="top:60px" viewBox="0 0 390 480" width="100%"><rect x="30" y="8" width="330" height="460" fill="none" stroke="var(--ink)" stroke-width="7"/><g stroke="var(--ink)" stroke-width="4" fill="none">${Array.from({length:15},(_,i)=>`<path d="M40 ${40+i*28}Q195 ${i<7?-20+i*30:80+i*28} 350 ${40+i*28}"/>`).join('')}</g><path d="M60 235Q195 90 330 235Q195 380 60 235Z" fill="var(--pap)" stroke="var(--ink)" stroke-width="9"/><circle cx="195" cy="235" r="66" fill="var(--red)"/><circle cx="195" cy="235" r="27" fill="var(--pap)"/></svg><div class="bot"><h3>The Seer</h3><p style="margin:8px 0;font-size:19px">Each night, learn whether one player runs with the wolves.</p><button class="btn hot">Turn the page back</button></div>`],
+'b-vote':['b','Vote',`<div class="abs" style="top:54px;left:22px;right:22px"><h3>Who hangs?</h3><p style="margin:12px 0 18px;font-size:18px">0:55 left, 3 of 6 have voted</p>${CAST.map((p,i)=>`<button class="line" aria-pressed="${i==1}"><svg width="54" height="62" viewBox="16 -6 72 90" style="--fig:currentColor;--cloth:${i==1?'#a3231f':'#b9c8c0'}">${puppet(p[1],0,'transparent',0).replace(/<\/?svg[^>]*>/g,'')}</svg>${p[0]}</button>`).join('')}</div><div class="bot"><button class="btn">Spare everyone</button></div>`],
+'c-menu':['c','Menu',`<div class="stage"><svg class="fill" viewBox="0 0 390 500" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><g fill="var(--fig)" opacity=".3" transform="translate(0 385)">${hills}</g><path class="lamp" transform="translate(6 70) scale(1.560)" fill="var(--fig)" opacity=".5" d="${wolf}"/><path fill="var(--fig)" d="M0 486H390V500H0Z"/><svg x="118" y="236" width="160" height="262" viewBox="0 -6 100 166">${puppet('scarf',0,'#a3203a',0).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></svg><div class="hud" style="justify-content:flex-end"><button aria-label="Settings">⚙︎</button></div></div><div class="apron"><h3 style="font-size:46px;line-height:.9">Pocket Werewolf</h3><p class="say" style="min-height:0">Everyone casts a shadow. One of them is wrong.</p><button class="btn hot">Open a village</button><div class="two"><button class="btn">Join a village</button><button class="btn">Practice</button></div></div>`],
+'c-lobby':['c','Lobby',`<div class="stage"><div class="hud"><span>Village HEQ3</span><button>Invite</button></div>${cast('',CAST.map((p,i)=>i>3?[p[0]+(i==4?' (bot)':''),...p.slice(1)]:p))}</div><div class="apron"><h3>Six at the lamp</h3><p class="say">Two wolves, a Seer, a Doctor and two villagers. A fair fight.</p><button class="btn hot">Begin</button><div class="two"><button class="btn">Change roles</button><button class="btn">House rules</button></div></div>`],
+'c-role':['c','Role reveal: hold to look',`<div class="stage"><button class="leather" aria-label="Your card. Hold to look, or press Enter to turn it." data-hold><svg class="fill" viewBox="0 0 300 430" width="100%" height="100%" fill="none" stroke="#8c4a55" stroke-width="3"><rect x="16" y="16" width="268" height="398"/><g fill="#8c4a55" stroke="none">${Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45} 150 215)" d="M150 95L166 135L150 175L134 135Z"/><circle transform="rotate(${i*45+22.5} 150 215)" cx="150" cy="112" r="6"/>`).join('')}<circle cx="150" cy="215" r="24"/></g></svg><span class="secret"></span></button></div><div class="apron"><h3>This one is yours</h3><p class="say">Hold the card against the lamp to see through it. Let go and it is dark again.</p><button class="btn" data-keep>Turn it over instead</button></div>`],
+'c-night':['c night','Night, as the Seer',`<div class="stage"><div class="hud"><span>Night 1</span>${oil('0:48')}<button aria-label="My card">Card</button></div>${cast('idle',CAST.slice(0,5))}</div><div class="apron"><h3 data-title>Whose shadow is wrong?</h3><p class="say" data-say role="status">Hold your lamp to one player. You get one look tonight.</p><button class="btn">Sleep instead</button></div>`],
+'c-dawn':['c dawn','Dawn',`<div class="stage"><div class="hud"><span>Day 1</span></div><svg class="fill" viewBox="0 0 390 500" preserveAspectRatio="xMidYMax slice" width="100%" height="100%"><g fill="var(--fig)" opacity=".25" transform="translate(0 385)">${hills}</g><path fill="var(--fig)" d="M0 486H390V500H0Z"/><svg x="100" y="330" width="250" height="250" viewBox="-20 0 190 170" overflow="visible"><g transform="translate(160 4) rotate(90)" style="--cloth:#c98c80">${puppet('hood',1,'#6b4a4e',0).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg></svg></div><div class="apron"><h3>Ezra does not get up</h3><p class="say">The wolves came in the night. Ezra was the Doctor.</p><button class="btn hot">Wake the village</button></div>`],
+'c-vote':['c','Vote',`<div class="stage"><div class="hud"><span>3 of 6 voted</span>${oil('0:55')}<button aria-label="My card">Card</button></div>${cast('idle')}</div><div class="apron"><h3 data-title>Who hangs?</h3><p class="say" data-say role="status">Tap a shadow. You can change your mind until time is up.</p><button class="btn">Spare everyone</button></div>`],
+'c-crowd':['c','Vote with 16 players',`<div class="stage"><div class="hud"><span>3 of 16 voted</span>${oil('0:55')}<button aria-label="My card">Card</button></div>${cast('idle',MANY,4)}</div><div class="apron"><h3 data-title>Who hangs?</h3><p class="say" data-say role="status">Tap a shadow. You can change your mind until time is up.</p><button class="btn">Spare everyone</button></div>`]};
+const T={a:'A. Blood Moon Chronicles',b:'B. The Woodcut Almanac',c:'C. Shadow Play (recommended; cards and players respond to touch)'};
+const phone=k=>`<div class="phone ${S[k][0]}" data-k="${k}">${S[k][2]}</div>`;
+const only=location.hash.slice(1);
+if(S[only]){document.body.className='solo';document.body.innerHTML=phone(only)}
+else document.body.innerHTML='<h1>Pocket Werewolf: three art directions</h1><p>Design study for PX-00, with invented names and no game connection. The figures are drawn in code as stand-ins for finished art.</p>'+Object.keys(T).map(d=>`<section class="row"><h2>${T[d]}</h2><div class="strip">${Object.keys(S).filter(k=>k[0]==d).map(k=>`<figure>${phone(k)}<figcaption>${S[k][1]}</figcaption></figure>`).join('')}</div></section>`).join('');
+
+/* The secret is put into the page only while the player looks at it. */
+document.querySelectorAll('[data-hold]').forEach(card=>{
+  const secret=card.querySelector('.secret'),keep=card.closest('.phone').querySelector('[data-keep]');let kept=false,gone;
+  const show=()=>{clearTimeout(gone);secret.innerHTML=`<img src="${ART}Seer.webp" alt=""><div><h3>Seer</h3>Each night, learn whether one player runs with the wolves.</div>`;card.classList.add('lit')};
+  const hide=()=>{card.classList.remove('lit');gone=setTimeout(()=>{secret.innerHTML=''},300)};
+  const toggle=()=>{kept=!kept;kept?show():hide();keep.textContent=kept?'Hide it again':'Turn it over instead'};
+  card.onpointerdown=()=>kept||show();['pointerup','pointercancel','pointerleave'].forEach(e=>card.addEventListener(e,()=>kept||hide()));
+  card.oncontextmenu=e=>e.preventDefault();card.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();toggle()}};keep.onclick=toggle;
+  const drop=()=>{if(kept)toggle();else hide()};window.addEventListener('blur',drop);document.addEventListener('visibilitychange',()=>document.hidden&&drop());
+});
+/* Chosen, then sending, then accepted: three states that look different. */
+document.querySelectorAll('.c .pup.idle').forEach(b=>b.onclick=()=>{
+  const ph=b.closest('.phone'),say=ph.querySelector('[data-say]'),night=ph.dataset.k=='c-night';
+  if(night&&ph.querySelector('[aria-pressed=true]'))return;
+  ph.querySelectorAll('.pup').forEach(x=>{x.setAttribute('aria-pressed',x==b);delete x.dataset.state});
+  b.dataset.state='sending';say.textContent=night?'You raise the lamp…':'Sending your vote…';
+  setTimeout(()=>{if(b.getAttribute('aria-pressed')!='true')return;b.dataset.state='set';if(night)ph.querySelector('.apron .btn').style.visibility='hidden';
+    say.textContent=night?`${b.dataset.name} casts an honest shadow. Not with the wolves.`:`Your vote is on ${b.dataset.name}. Tap someone else to change it.`},700)});
+</script>
+</body>
+</html>

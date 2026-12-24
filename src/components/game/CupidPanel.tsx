@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Ban, Check, HeartHandshake } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { haptics } from '@/utils/haptics';
+import { nightFeedback } from '@/utils/nightFeedback';
 
 /** Cupid's choice of two lovers, in the first night. */
 export default function CupidPanel() {
@@ -19,16 +19,16 @@ export default function CupidPanel() {
   const isSaved = linked.length === 2 && chosen.length === 2 && chosen.every(id => linked.includes(id));
 
   const toggle = (id: string) => {
-    haptics.selection();
+    nightFeedback();
     // A third choice replaces the older of the two
     setChosen(ids => (ids.includes(id) ? ids.filter(other => other !== id) : [...ids.slice(-1), id]));
   };
   const link = () => {
-    haptics.impact();
+    nightFeedback();
     linkLovers(chosen[0], chosen[1]);
   };
   const pass = () => {
-    haptics.tap();
+    nightFeedback();
     setChosen([]);
     linkLovers(null, null);
   };

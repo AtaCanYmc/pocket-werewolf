@@ -65,6 +65,10 @@ const de: TranslationTree = {
     desc: 'Liest die Ereignisse des Spiels vor. Ihr spielt im selben Raum? Dann schaltet ihn nur auf einem Handy ein.',
     sample: 'Ich erzähle euch, was im Dorf geschieht.',
   },
+  roomSound: {
+    title: 'Ton für den Raum',
+    desc: 'Spielt die Glocke, den Gong und den Schluss. Im selben Raum genügt ein Handy: das des Hosts, solange du es nicht änderst.',
+  },
   roomPassword: {
     title: 'Raumpasswort',
     on: 'Dieser Raum hat ein Passwort',

@@ -8,6 +8,7 @@ import DreamMathMinigame from '@/components/game/DreamMathMinigame';
 import CupidPanel from '@/components/game/CupidPanel';
 import TownChat from '@/components/game/TownChat';
 import { haptics } from '@/utils/haptics';
+import { nightFeedback } from '@/utils/nightFeedback';
 import { NightActionType } from '@/types/game';
 
 /**
@@ -47,7 +48,7 @@ export default function NightPhase() {
 
   // 1. Werewolf Attack Action
   const handleWerewolfTarget = (targetId: string) => {
-    haptics.selection();
+    nightFeedback();
     submitNightAction('werewolf_kill', targetId);
   };
 
@@ -73,7 +74,7 @@ export default function NightPhase() {
     isAlert: Boolean(inspectionResult?.isSeer),
   } : null;
   const handleInspectionTarget = (actionType: NightActionType, targetId: string) => {
-    haptics.selection();
+    nightFeedback();
     submitNightAction(actionType, targetId);
   };
 
@@ -92,13 +93,13 @@ export default function NightPhase() {
     targets: otherAlivePlayers,
   } : null;
   const handleProtectionTarget = (actionType: NightActionType, targetId: string) => {
-    haptics.selection();
+    nightFeedback();
     submitNightAction(actionType, targetId);
   };
 
   // 4. Witch Poison Action
   const handleWitchPoison = (targetId: string) => {
-    haptics.selection();
+    nightFeedback();
     setWitchPoisonTarget(targetId);
     submitNightAction('witch_kill', targetId);
   };
@@ -203,7 +204,7 @@ export default function NightPhase() {
             <button
               type="button"
               onClick={() => {
-                haptics.tap();
+                nightFeedback();
                 submitNightAction('werewolf_kill', null);
               }}
               aria-pressed={myAction?.action_type === 'werewolf_kill' && myAction?.target_id === null}
@@ -280,7 +281,7 @@ export default function NightPhase() {
             <button
               type="button"
               onClick={() => {
-                haptics.tap();
+                nightFeedback();
                 submitNightAction(inspection.actionType, null);
               }}
               disabled={Boolean(myAction)}
@@ -392,7 +393,7 @@ export default function NightPhase() {
             <button
               type="button"
               onClick={() => {
-                haptics.tap();
+                nightFeedback();
                 submitNightAction(protection.actionType, null);
               }}
               aria-pressed={myAction?.action_type === protection.actionType && myAction?.target_id === null}
@@ -449,7 +450,7 @@ export default function NightPhase() {
                       <button
                         type="button"
                         onClick={() => {
-                          haptics.selection();
+                          nightFeedback();
                           submitNightAction('witch_heal', wolfVictim.id);
                         }}
                         aria-pressed={isSavingThisRound}
@@ -495,7 +496,7 @@ export default function NightPhase() {
                         <button
                           type="button"
                           onClick={() => {
-                            haptics.tap();
+                            nightFeedback();
                             setWitchPoisonTarget(null);
                             submitNightAction('witch_kill', null);
                           }}

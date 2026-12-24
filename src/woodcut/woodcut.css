@@ -1,0 +1,113 @@
+/* Woodcut: one ink, one paper, one red. See docs/design/CREATIVE_DIRECTION.md. */
+
+@font-face { font-family: 'Grenze Gotisch'; font-weight: 800; font-display: swap; src: url('./fonts/grenze-gotisch-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Grenze Gotisch'; font-weight: 800; font-display: swap; src: url('./fonts/grenze-gotisch-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('./fonts/atkinson-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('./fonts/atkinson-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('./fonts/atkinson-bold-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('./fonts/atkinson-bold-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
+
+/* By day dark ink on pale paper. The phase decides, not the theme setting: the light of the page is the time of day. */
+.woodcut {
+  --ink: #16211f;
+  --paper: #b9c8c0;
+  --red: #a3231f;
+  --on-red: #fff;
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.4 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+/* The same block inverted. Nothing here may depend on who is looking. */
+.woodcut:is([data-phase='menu'], [data-phase='role_reveal'], [data-phase='night'], [data-phase='hunter_shot']) {
+  --ink: #cbd8d1;
+  --paper: #0f1a1b;
+  --red: #e2574c;
+  --on-red: #0f1a1b;
+}
+
+.woodcut-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem;
+}
+.woodcut-actions {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+}
+
+/* Large only: blackletter is slow to read */
+.woodcut-title {
+  font: 800 clamp(2.5rem, 13vw, 4rem)/0.9 'Grenze Gotisch', Georgia, serif;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.woodcut-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.375rem 1rem;
+  border: 4px solid var(--ink);
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.woodcut-button[data-main] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.woodcut-button:disabled {
+  background: none;
+  color: var(--ink);
+  border-style: dashed;
+}
+
+/* A player to choose. A mark at the end says that the choice stands, and by day so does the red. */
+.woodcut-line {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 60px;
+  border-top: 4px solid var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: left;
+}
+/* At night a red bar would show the whole table who has a role */
+.woodcut:not([data-phase='night']) .woodcut-line[aria-pressed='true'] {
+  --paper: var(--red);
+  background: var(--red);
+  color: var(--on-red);
+}
+.woodcut-line[aria-pressed='true']::after {
+  content: '✕';
+  margin-left: auto;
+  padding-right: 0.875rem;
+}
+.woodcut-head {
+  flex: none;
+  width: 3.75rem;
+  height: 3.5rem;
+}
+.woodcut-strike {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 9;
+}
+
+.woodcut :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
+}

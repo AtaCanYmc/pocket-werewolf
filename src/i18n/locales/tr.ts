@@ -65,6 +65,10 @@ const tr: TranslationTree = {
     desc: 'Oyundaki olayları sesli okur. Aynı odada oynuyorsanız yalnız bir telefonda açın.',
     sample: 'Köyde olup biteni size ben anlatacağım.',
   },
+  roomSound: {
+    title: 'Oda sesi',
+    desc: 'Çanı, gongu ve oyun sonu müziğini çalar. Aynı odadaysanız tek telefon yeter: siz değiştirmedikçe oda sahibininki.',
+  },
   roomPassword: {
     title: 'Oda şifresi',
     on: 'Bu odanın şifresi var',

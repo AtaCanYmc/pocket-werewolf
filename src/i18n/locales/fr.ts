@@ -65,6 +65,10 @@ const fr: TranslationTree = {
     desc: 'Lit les événements du jeu à voix haute. Vous jouez dans la même pièce ? Activez-le sur un seul téléphone.',
     sample: 'Je vous raconterai ce qui se passe au village.',
   },
+  roomSound: {
+    title: 'Son de la pièce',
+    desc: 'Joue la cloche, le gong et la fin de partie. Dans une même pièce, un seul téléphone suffit : celui de l’hôte, sauf si vous le changez.',
+  },
   roomPassword: {
     title: 'Mot de passe de la salle',
     on: 'Cette salle a un mot de passe',
