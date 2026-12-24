@@ -11,6 +11,7 @@ import { haptics } from '@/utils/haptics';
 import BlockedPlayers from '@/components/lobby/BlockedPlayers';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomPassword from '@/components/lobby/RoomPassword';
+import SavedDecks from '@/components/lobby/SavedDecks';
 
 interface LobbyViewProps {
   onOpenShare: () => void;
@@ -359,6 +360,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
               )}
 
               {isMeasuredMode && <DeckVerdict deck={currentDeck} />}
+
+              <SavedDecks />
 
               {/* Role Configuration List */}
               <div tabIndex={0} role="group" aria-label={t('lobby.deckTitle')} className="space-y-1.5 sm:space-y-2 max-h-60 sm:max-h-72 overflow-y-auto pr-1">

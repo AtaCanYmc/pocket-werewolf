@@ -222,6 +222,15 @@ const fr: TranslationTree = {
     goodTeam: 'Équipe Villageois',
     neutralTeam: 'Indépendant',
   },
+  savedDecks: {
+    title: 'Mes paquets',
+    name: 'Nom du paquet',
+    save: 'Enregistrer ce paquet',
+    replace: 'Remplacer',
+    delete: 'Supprimer le paquet : {name}',
+    full: 'Le nombre maximal de paquets est atteint. Supprimez-en un pour en enregistrer un autre.',
+    hint: 'Enregistré uniquement dans ce navigateur.',
+  },
   deckBalance: {
     wolves: 'Ce deck avantage les loups',
     balanced: 'Ce deck est équilibré',

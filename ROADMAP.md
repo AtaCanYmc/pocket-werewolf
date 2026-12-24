@@ -158,6 +158,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 
 - [x] **One Night Mode**: Single night and single vote for 5 to 10 minute sessions (done early, after v2.12.0)
 - [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, after v2.16.0)
+- [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, after v2.16.0)
 - [ ] **Chaos Mode**: Dynamic events and variable rulesets
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
 - [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules
