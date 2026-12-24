@@ -30,7 +30,7 @@ This needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 | `make supabase-db-reset` | Erases the local database, then applies all migrations and the sample data |
 | `make supabase-stop` | Stops Supabase |
 
-If you created `supabase/config.toml` before this was automatic, set `enable_anonymous_sign_ins = true` in it and restart Supabase.
+If you created `supabase/config.toml` or `config.jsonc` before this was automatic, set `enable_anonymous_sign_ins` to `true` in it and restart Supabase.
 
 ### Schema changes
 
@@ -66,6 +66,7 @@ WHERE name = 'Alice (Host)';
 | `npm run dev` | Starts the dev server |
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |
+| `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
 | `npm run build` | Typechecks `src/` and builds `dist/` |

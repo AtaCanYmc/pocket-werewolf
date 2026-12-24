@@ -16,7 +16,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Each npm script has a `make` equ
 - `npm run build`: `tsc && vite build`. Its `tsc` covers `src` only.
 - `make verify`: lint, test, typecheck-tests and build, in the same order as CI
 
-CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, test and build, and deploys `dist/` to GitHub Pages from `main`.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test and build, and deploys `dist/` to GitHub Pages from `main`.
 
 ## Architecture
 
@@ -27,7 +27,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, then lint, typecheck:tests, te
   - `usePhaseActions`: phase transitions and in-game actions.
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
-- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase (`make test-stack`; CI runs it).
 - Imports use the `@/` alias for `src/`, set in `vite.config.js`, `vitest.config.ts` and `tsconfig.json`.
 
 ## Supabase and data

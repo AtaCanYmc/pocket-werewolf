@@ -111,6 +111,8 @@ npm test
 npm run build
 ```
 
+CI also starts a real Supabase and runs `make test-stack` against it. Run that yourself after `make supabase-start` if you change access rules or Realtime.
+
 ## Adding Roles or Translations
 
 ### Adding a New Translation (i18n)

@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests test-stack verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -31,6 +31,9 @@ test: ## Run the Vitest suite once
 test-watch: ## Run Vitest in watch mode
 	$(NPM) run test:watch
 
+test-stack: ## Test against the running local Supabase
+	SUPABASE="$(SUPABASE)" $(NPM) run test:stack
+
 lint: ## Run ESLint
 	$(NPM) run lint
 
@@ -50,8 +53,14 @@ setup: ## Run the interactive project and local Supabase setup wizard
 
 supabase-init: ## Initialize local Supabase CLI configuration
 	$(SUPABASE) init
-	sed -i.bak 's/^enable_anonymous_sign_ins = false/enable_anonymous_sign_ins = true/' supabase/config.toml
-	rm -f supabase/config.toml.bak
+	@# Players sign in anonymously; the CLI turns this off by default. Older versions
+	@# write config.toml, newer ones config.jsonc.
+	for config in supabase/config.toml supabase/config.json supabase/config.jsonc; do \
+		if [ -f $$config ]; then \
+			sed -E -i.bak 's/(enable_anonymous_sign_ins"?( =|:)) false/\1 true/' $$config && rm -f $$config.bak; \
+		fi; \
+	done
+	grep -qE 'enable_anonymous_sign_ins"?( =|:) true' supabase/config.*
 
 supabase-start: ## Start the local Supabase stack (requires Docker)
 	$(SUPABASE) start

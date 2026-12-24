@@ -85,10 +85,7 @@ command -v docker >/dev/null 2>&1 || fail 'Docker is required for local Supabase
 docker info >/dev/null 2>&1 || fail 'Docker is not running. Start Docker, then rerun make setup.'
 
 if [[ ! -f supabase/config.toml && ! -f supabase/config.json && ! -f supabase/config.jsonc ]]; then
-  "$SUPABASE" init
-  # Players sign in anonymously; the CLI turns this off by default
-  sed -i.bak 's/^enable_anonymous_sign_ins = false/enable_anonymous_sign_ins = true/' supabase/config.toml
-  rm -f supabase/config.toml.bak
+  make supabase-init SUPABASE="$SUPABASE"
 else
   printf 'Supabase project configuration already exists; leaving it unchanged.\n'
 fi
