@@ -322,6 +322,18 @@
   margin-left: auto;
   padding-right: 0.875rem;
 }
+/* Tags go below the name when both do not fit, so that no name is cut off */
+.woodcut-name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.875rem;
+  min-width: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.woodcut-name > :first-child { min-width: 0; }
 .woodcut-tag {
   flex: none;
   font-size: 1rem;
