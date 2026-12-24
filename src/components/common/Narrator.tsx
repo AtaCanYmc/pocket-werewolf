@@ -60,8 +60,8 @@ export default function Narrator() {
 
     const oldest = Date.now() + clockOffset - FRESH_MS;
     logs
-      // Chat has no event
-      .filter(l => l.event && !l.target_role && !before.logIds.has(l.id) && Date.parse(l.created_at ?? '') >= oldest)
+      // Bots chat with events too
+      .filter(l => l.event && l.type !== 'chat' && !l.target_role && !before.logIds.has(l.id) && Date.parse(l.created_at ?? '') >= oldest)
       .forEach(l => narrator.speak(describeLog(l, t), language));
 
     if (room.status === before.status) return;

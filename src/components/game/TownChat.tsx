@@ -30,9 +30,9 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
     return true;
   });
 
-  const prevLogsLengthRef = useRef<number>(visibleLogs.length);
+  const prevLogsLengthRef = useRef<number>(0);
 
-  // Auto-scroll ONLY the internal chat container without scrolling the browser page
+  // Starts at the newest message. Auto-scroll ONLY the internal chat container without scrolling the browser page
   useEffect(() => {
     if (scrollContainerRef.current && visibleLogs.length > prevLogsLengthRef.current) {
       scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
@@ -128,7 +128,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
                           : 'bg-surface-light border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-none'
                       }`}
                     >
-                      {log.message}
+                      {describeLog(log, t)}
                     </div>
                   </div>
 

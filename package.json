@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:stack": "vitest run --config vitest.stack.config.ts",
+    "test:e2e": "playwright test",
     "typecheck:tests": "tsc --noEmit -p tsconfig.test.json",
     "preview": "vite preview"
   },
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
