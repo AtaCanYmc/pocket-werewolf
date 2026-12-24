@@ -2,16 +2,19 @@ import React, { useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import confetti from 'canvas-confetti';
-import { Trophy, RotateCcw, Skull, Shield, Loader2 } from 'lucide-react';
+import { Trophy, RotateCcw, Skull, Shield, Loader2, DoorOpen } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { haptics } from '@/utils/haptics';
+import MatchSummary from '@/components/game/MatchSummary';
 
 export default function GameOverPhase() {
-  const { room, players, isHost, resetToLobby, loading } = useGame();
+  const { room, players, isHost, startGame, resetToLobby, loading } = useGame();
   const { t } = useTranslation();
 
   const winner = room?.winner;
   const isEvilWinner = winner === 'evil';
+  // The same deck fits only while nobody has left
+  const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;
 
   useEffect(() => {
     try {
@@ -23,6 +26,11 @@ export default function GameOverPhase() {
       haptics.impact();
     } catch {}
   }, []);
+
+  const handleRematch = async () => {
+    haptics.impact();
+    await startGame();
+  };
 
   const handleResetToLobbyWithHaptics = async () => {
     haptics.impact();
@@ -128,16 +136,28 @@ export default function GameOverPhase() {
         </div>
       </div>
 
-      {/* Host Reset to Lobby Button */}
+      <MatchSummary />
+
+      {/* Host: rematch or back to the lobby */}
       {isHost ? (
-        <div className="pt-2">
+        <div className="pt-2 max-w-md mx-auto space-y-2">
+          {canRematch && (
+            <button
+              onClick={handleRematch}
+              disabled={loading}
+              className="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-gothic font-bold text-sm tracking-wider uppercase transition-all shadow-flat-sm flex items-center justify-center gap-2 active:scale-[0.98]"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
+              <span>{loading ? t('gameOver.loading') : t('gameOver.playAgainBtn')}</span>
+            </button>
+          )}
           <button
             onClick={handleResetToLobbyWithHaptics}
             disabled={loading}
-            className="w-full max-w-md mx-auto py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-gothic font-bold text-sm tracking-wider uppercase transition-all shadow-flat-sm flex items-center justify-center gap-2 active:scale-[0.98]"
+            className="w-full touch-target py-3 px-6 rounded-xl bg-surface-light border border-surface-border hover:border-indigo-500/50 disabled:opacity-60 text-slate-700 dark:text-slate-300 font-semibold text-xs transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
-            <span>{loading ? t('gameOver.loading') : t('gameOver.rematchBtn')}</span>
+            <DoorOpen className="w-4 h-4" />
+            <span>{t('gameOver.lobbyBtn')}</span>
           </button>
         </div>
       ) : (

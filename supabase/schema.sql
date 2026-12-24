@@ -806,7 +806,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 -- Match flow
 -- ------------------------------------------------------------------------------
 
--- Deals the deck and opens the role reveal.
+-- Deals the deck and opens the role reveal. After a finished game this is the
+-- rematch: same players, same deck, same settings.
 CREATE OR REPLACE FUNCTION public.start_game(p_room_id uuid)
 RETURNS void AS $$
 DECLARE
@@ -814,7 +815,9 @@ DECLARE
     dealt text[];
     player_count int;
 BEGIN
-    PERFORM private.require_lobby(room);
+    IF room.status <> 'ended' THEN
+        PERFORM private.require_lobby(room);
+    END IF;
 
     IF EXISTS (
         SELECT 1 FROM jsonb_array_elements(room.deck) AS item
@@ -1364,7 +1367,8 @@ BEGIN
         'night_actions', (
             SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY a.created_at), '[]')
             FROM public.night_actions a
-            WHERE a.room_id = p_room_id AND a.actor_id = caller.id
+            -- Once the game is over, everyone sees what happened at night
+            WHERE a.room_id = p_room_id AND (a.actor_id = caller.id OR room.status = 'ended')
         ),
 
         'votes', (

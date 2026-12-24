@@ -472,6 +472,19 @@ describe('lobby and membership', () => {
     expect(await as(2, 'claim_host')).toBe(false);
   });
 
+  it('deals a rematch after a finished game, but not during one', async () => {
+    await startNight(lobby);
+    await expect(as(HOST, 'start_game')).rejects.toThrow(/lobby/);
+    await act(0, 'werewolf_kill', 1);
+    await as(HOST, 'resolve_night');
+    expect((await getRoom()).status).toBe('ended');
+    await expect(as(1, 'start_game')).rejects.toThrow(/Only the host/);
+    await as(HOST, 'start_game');
+    expect(await getRoom()).toMatchObject({ status: 'role_reveal', round: 1, winner: null });
+    expect(await getPlayer(1)).toMatchObject({ is_alive: true, is_revealed: false, death_reason: null });
+    expect(await t.select('SELECT 1 FROM night_actions WHERE room_id = $1', [roomId])).toEqual([]);
+  });
+
   it('resets only a finished game', async () => {
     await startNight(lobby);
     await as(HOST, 'reset_to_lobby');

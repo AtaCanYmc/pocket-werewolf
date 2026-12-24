@@ -93,6 +93,10 @@ describe('get_player_view: the night', () => {
     expect((await view(0)).night_actions).toEqual([]);
     expect((await view(1)).night_actions.map(a => a.action_type)).toEqual(['werewolf_kill']);
     expect((await view(2)).night_actions[0].result).toMatchObject({ isEvil: true });
+
+    // Everyone sees them once the game is over
+    await t.asAdmin(`UPDATE rooms SET status = 'ended'`);
+    expect((await view(0)).night_actions.map(a => a.action_type)).toEqual(expect.arrayContaining(['werewolf_kill', 'seer_inspect']));
   });
 
   it('tells a Witch with a save left whom the pack attacks, but not who attacks', async () => {

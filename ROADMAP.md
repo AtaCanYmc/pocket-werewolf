@@ -54,7 +54,7 @@ Clients read a game only through `get_player_view()`. [ARCHITECTURE.md](./ARCHIT
 | `rooms` | Public match state, phase, settings | Room members |
 | `players` | Display name, avatar, ready state, alive status | Room members |
 | `players` (secret columns) | Secret role, faction, remaining abilities | Owning player, plus the roles that may know |
-| `night_actions` | Secret night targets and action results | The player who acted |
+| `night_actions` | Secret night targets and action results | The player who acted; everyone once the game is over |
 | `votes` | Ballot selections | Set by the room's anonymous voting option |
 | `game_logs` | Public events, Werewolf and Ghost chat | Room members; private channels only for their faction or the dead |
 
@@ -124,7 +124,8 @@ Harden live session stability, automate phase progression, and expand testing be
 - [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
 - [ ] **AFK Player Management (P1)**: Show who is inactive and let the host remove them (a phase with a time limit already goes on without them)
 - [ ] **Room Moderation and Privacy (P1)**: Extend kicking beyond the lobby, add blocking, and add backend-enforced password-protected private rooms
-- [ ] **Spectator Mode and Rematch (P1)**: Support read-only spectators and one-click rematch preserving room settings
+- [x] **Rematch and Match Summary (P1)**: Deal the same deck again from the end screen, and show what everyone did each night (done early, in v2.9.0)
+- [ ] **Spectator Mode (P1)**: Support read-only spectators
 - [x] **Localized System Logs (P1)**: Game events are stored as data and shown in each player's language, and so are database errors (done early, in v2.9.0)
 
 ### Testing Pyramid and Production Readiness
