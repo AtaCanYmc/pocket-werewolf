@@ -6,7 +6,7 @@ type Weights = { BASE: number; LOG_SIZE: number } & Record<Exclude<RoleId, 'Vill
 /**
  * How much each role helps the village, from tens of thousands of games between
  * normal bots. Fitted by scripts/simulate-decks.mjs; run it again for both modes
- * after a rule change.
+ * after a rule change. The Medium has no weight, because dead bots do not write.
  */
 const WEIGHTS: Record<GameMode, Weights> = {
   classic: {
@@ -24,6 +24,7 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Hunter: 0.45,
     Bodyguard: 0.11,
     Mayor: 0.89,
+    Medium: 0,
     Jester: 0.4,
     Survivor: 0.03
   },
@@ -43,6 +44,7 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Hunter: 0.74,
     Bodyguard: 0.05,
     Mayor: 0.9,
+    Medium: 0,
     Jester: 0.66,
     Survivor: -0.21
   }

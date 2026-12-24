@@ -163,6 +163,17 @@ describe('get_player_view: votes and chat', () => {
     expect(await chat(1)).toEqual(['hello', 'howl']);
     expect(await chat(2)).toEqual(['boo', 'hello']);
   });
+
+  it('lets the Medium read the dead, but not write to them', async () => {
+    await startNight(['Medium', 'Werewolf', 'Villager', 'Villager', 'Villager']);
+    await kill(2, true);
+    await as(2, 'send_chat_message', 'boo');
+    await as(0, 'send_chat_message', 'who was it?', 'Ghost').catch(() => {});
+    const chat = async (seat: number) => (await view(seat)).logs.filter(l => l.type === 'chat').map(l => l.message);
+    expect(await chat(0)).toEqual(['boo']);
+    expect(await chat(1)).toEqual([]);
+    expect(await chat(2)).toEqual(['boo']);
+  });
 });
 
 describe('outside the view', () => {

@@ -25,9 +25,8 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
     if (isWolfChannel) {
       return l.type === 'chat' && l.target_role === 'Werewolf';
     }
-    if (l.target_role === 'Werewolf') return false;
-    if (l.target_role === 'Ghost' && isAlive) return false;
-    return true;
+    // The database sends the dead's messages only to those who may read them
+    return l.target_role !== 'Werewolf';
   });
 
   const prevLogsLengthRef = useRef<number>(0);
@@ -79,7 +78,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
               )}
             </h3>
             <p className="text-[10px] text-slate-500 dark:text-slate-400">
-              {isWolfChannel ? t('chat.wolfSubtitle') : t('chat.subtitle')}
+              {t(isWolfChannel ? 'chat.wolfSubtitle' : isAlive && me.role === 'Medium' ? 'chat.mediumHint' : 'chat.subtitle')}
             </p>
           </div>
         </div>

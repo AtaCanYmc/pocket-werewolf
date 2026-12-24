@@ -362,6 +362,7 @@ const fr: TranslationTree = {
     subtitle: 'Discussion & accusations en direct',
     empty: 'Aucun message pour l’instant. Partagez vos soupçons !',
     placeholder: 'Écrivez un message au village...',
+    mediumHint: 'Vous entendez les morts 👻',
     ghostBadge: 'Fantôme',
     ghostPlaceholder: 'Chuchotez depuis l’au-delà...',
   },
@@ -678,6 +679,11 @@ const fr: TranslationTree = {
       name: 'Maire',
       teamName: 'Bien',
       desc: 'Peut se révéler pendant le jour. Son vote compte alors double, mais les loups savent qui il est.',
+    },
+    Medium: {
+      name: 'Médium',
+      teamName: 'Bien',
+      desc: 'Lit ce que les morts écrivent dans le chat, mais ne peut pas leur répondre.',
     },
   }
 };

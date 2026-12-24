@@ -363,6 +363,7 @@ const en: TranslationTree = {
     subtitle: 'Real-time discussion & accusations',
     empty: 'No messages yet. Break the silence and share your suspicions!',
     placeholder: 'Type a message to the village...',
+    mediumHint: 'You hear the dead 👻',
     ghostBadge: 'Ghost',
     ghostPlaceholder: 'Speak from the spirit realm...',
   },
@@ -646,6 +647,11 @@ const en: TranslationTree = {
       name: 'Mayor',
       teamName: 'Good',
       desc: 'Can come forward during the day. From then on their vote counts twice, but the wolves know who they are.',
+    },
+    Medium: {
+      name: 'Medium',
+      teamName: 'Good',
+      desc: 'Reads what the dead write in the chat, but cannot answer them.',
     },
   }
 };

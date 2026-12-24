@@ -362,6 +362,7 @@ const de: TranslationTree = {
     subtitle: 'Echtzeit-Diskussion & Verdächtigungen',
     empty: 'Noch keine Nachrichten. Teile deine Vermutungen mit dem Dorf!',
     placeholder: 'Nachricht an das Dorf schreiben...',
+    mediumHint: 'Du hörst die Toten 👻',
     ghostBadge: 'Geist',
     ghostPlaceholder: 'Flüstere aus dem Geisterreich...',
   },
@@ -678,6 +679,11 @@ const de: TranslationTree = {
       name: 'Bürgermeister',
       teamName: 'Gut',
       desc: 'Kann sich am Tag zu erkennen geben. Danach zählt seine Stimme doppelt, aber die Wölfe wissen, wer er ist.',
+    },
+    Medium: {
+      name: 'Medium',
+      teamName: 'Gut',
+      desc: 'Liest, was die Toten im Chat schreiben, kann ihnen aber nicht antworten.',
     },
   }
 };

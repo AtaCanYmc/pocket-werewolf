@@ -1,6 +1,6 @@
 # Playable Roles
 
-Pocket Werewolf includes 15 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
+Pocket Werewolf includes 16 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
 
 ## Good Team (`good`)
 
@@ -13,6 +13,7 @@ Pocket Werewolf includes 15 roles defined in `src/types/game.ts` (`RoleId`) and 
 | **Witch** | `Witch` | Yes (`witch_heal`, `witch_kill`) | Holds two one-time potions per game: a Save Potion to rescue the werewolf target and a Poison Potion to eliminate a player. |
 | **Hunter** | `Hunter` | On death (`hunter_shot`) | When killed at night or lynched during voting, triggers the `hunter_shot` phase to shoot one living player or pass. |
 | **Mayor** | `Mayor` | No | Can come forward once, during the day. From then on everyone knows the role, and the Mayor's vote and pass count twice. |
+| **Medium** | `Medium` | No | Reads what the dead write to each other in the chat, but cannot answer them. Dead bots do not write, so the role needs people. |
 
 ## Evil Team (`evil`)
 
@@ -65,4 +66,4 @@ The last two columns come from 300 simulated games per deck and mode with normal
 
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 
-No ready-made deck has the Bodyguard, Mayor, Jester, Survivor, Sorceress, Dream Wolf or Shadow Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.
+No ready-made deck has the Bodyguard, Mayor, Medium, Jester, Survivor, Sorceress, Dream Wolf or Shadow Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.

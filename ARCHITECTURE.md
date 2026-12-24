@@ -80,7 +80,7 @@ A living Survivor shares the win in steps 3 to 5. `rooms.winner` names only the 
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`).
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`. `death_round (INT)` holds the round.
@@ -175,6 +175,6 @@ Every browser calls `heartbeat()` every 10 seconds. `private.is_away()` is true 
 | The pack's target | A living Witch with her save potion left |
 | How many night actions are in | The host |
 | Votes | Everyone, or only the voter if the room votes anonymously. The number of votes cast is always visible |
-| Werewolf chat, Ghost chat | Wolves who can hunt; dead players |
+| Werewolf chat, Ghost chat | Wolves who can hunt; dead players and the Medium |
 
 Realtime publishes only `rooms`. Each function that changes a game also updates the room row, and that event makes every client fetch its view again. The channel `room_realtime:<room-id>` is private: policies on `realtime.messages` let only the room's members join it.
