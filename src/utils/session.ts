@@ -26,3 +26,42 @@ export function saveStoredProfile(name: string, avatar: string): void {
   if (name) localStorage.setItem('PW_PLAYER_NAME', name.trim());
   if (avatar) localStorage.setItem('PW_PLAYER_AVATAR', avatar);
 }
+
+const ACTIVE_ROOM_KEY = 'PW_ACTIVE_ROOM';
+/** Older rooms are not reopened by themselves; the database deletes stale lobbies at the same age. */
+const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+export interface ActiveRoom {
+  id: string;
+  code: string;
+  sessionId: string;
+}
+
+/**
+ * Remembers the room this browser is in, so a reload can return to it. Takes a used
+ * invite out of the address, or it would override rooms joined later.
+ */
+export function saveActiveRoom(room: ActiveRoom): void {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('code')) {
+    url.searchParams.delete('code');
+    window.history.replaceState(window.history.state, '', url);
+  }
+  localStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({ ...room, savedAt: Date.now() }));
+}
+
+export function forgetActiveRoom(): void {
+  localStorage.removeItem(ACTIVE_ROOM_KEY);
+}
+
+/** The room to return to, unless the page was opened with an invite to another one. */
+export function getActiveRoom(): ActiveRoom | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ACTIVE_ROOM_KEY) ?? 'null') as (ActiveRoom & { savedAt: number }) | null;
+    if (!saved?.id || !saved.sessionId || Date.now() - saved.savedAt > ACTIVE_ROOM_MAX_AGE_MS) return null;
+    const invitedTo = new URLSearchParams(window.location.search).get('code')?.toUpperCase();
+    return invitedTo && invitedTo !== saved.code ? null : saved;
+  } catch {
+    return null;
+  }
+}

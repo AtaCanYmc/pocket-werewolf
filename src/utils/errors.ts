@@ -6,6 +6,11 @@ import { translations } from '@/i18n/translations';
 
 const errors = translations.en.errors as Record<string, string>;
 
+/** Whether the database says the player was removed or the room no longer exists. */
+export function isNotInRoom(err: unknown): boolean {
+  return err instanceof Error && err.message === errors.notInRoom;
+}
+
 export interface PostgrestErrorLike {
   message: string;
   details?: string;
@@ -53,6 +58,8 @@ function normalizeNetworkError(msg: string): string {
     lower.includes('preflight') ||
     lower.includes('failed to fetch') ||
     lower.includes('load failed') ||
+    lower.includes('networkerror') ||
+    lower.includes('request timed out') ||
     lower.includes('access control checks')
   ) {
     return errors.unreachable;

@@ -33,6 +33,7 @@ const callbacks = {
   applyView: vi.fn(),
   clearRoom: vi.fn(),
   setError: vi.fn(),
+  setConnectionLost: vi.fn(),
   setOnlinePresence: vi.fn()
 };
 const profile = { name: 'Ada', avatar: '🐺' };
@@ -84,6 +85,19 @@ describe('useRealtimeRoom', () => {
     vi.mocked(getPlayerView).mockRejectedValueOnce(new Error('You are not in this room.'));
     await act(() => result.current.refreshRoomData('room-1'));
     expect(callbacks.clearRoom).toHaveBeenCalledOnce();
+  });
+
+  it('reports a lost connection after two failures, until a request works again', async () => {
+    const { result } = await enterRoom();
+    vi.mocked(getPlayerView).mockRejectedValue(new Error('Failed to fetch'));
+    await act(() => result.current.refreshRoomData('room-1'));
+    expect(callbacks.setConnectionLost).not.toHaveBeenCalledWith(true);
+    await act(() => result.current.refreshRoomData('room-1'));
+    expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(true);
+
+    vi.mocked(getPlayerView).mockResolvedValue(viewOf('day'));
+    await act(() => result.current.refreshRoomData('room-1'));
+    expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(false);
   });
 
   it('drops an answer that arrives after leaving', async () => {

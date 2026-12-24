@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseClient } from '@supabase/supabase-js';
-import { callRpc, ensureSignedIn, getSupabase } from '@/lib/supabase';
+import { callRpc, ensureSignedIn, fetchWithTimeout, getSupabase } from '@/lib/supabase';
 
 function clientWith(session: object | null, error: object | null = null) {
   const signInAnonymously = vi.fn(async () => ({ data: {}, error }));
@@ -24,6 +24,33 @@ describe('ensureSignedIn', () => {
   it('explains when the project has anonymous sign-ins off', async () => {
     const { client } = clientWith(null, { code: 'anonymous_provider_disabled', message: 'disabled' });
     await expect(ensureSignedIn(client)).rejects.toThrow(/Anonymous sign-ins are off/);
+  });
+});
+
+describe('fetchWithTimeout', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('gives up on a request that never answers', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', (_: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal!.addEventListener('abort', () => reject(init.signal!.reason));
+    }));
+    const outcome = expect(fetchWithTimeout('https://example.com')).rejects.toThrow('Request timed out');
+    await vi.advanceTimersByTimeAsync(10_000);
+    await outcome;
+  });
+
+  it('also gives up when the answer starts but never ends', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', async (_: string, init: RequestInit) => new Response(new ReadableStream({
+      start: (body) => init.signal!.addEventListener('abort', () => body.error(init.signal!.reason))
+    })));
+    const outcome = expect(fetchWithTimeout('https://example.com').then(r => r.text())).rejects.toThrow('Request timed out');
+    await vi.advanceTimersByTimeAsync(10_000);
+    await outcome;
   });
 });
 

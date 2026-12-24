@@ -94,6 +94,19 @@ export function saveSupabaseCredentials(url: string, key: string): void {
   window.location.reload();
 }
 
+/** Gives up on a request that hangs, as they do when a phone sleeps or changes networks. */
+const REQUEST_TIMEOUT_MS = 10_000;
+
+export function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  if (init.signal) return fetch(input, init);
+
+  const controller = new AbortController();
+  // Not cleared when the headers arrive, because the body can hang too. Once the
+  // body has been read, the abort does nothing.
+  setTimeout(() => controller.abort(new Error('Request timed out')), REQUEST_TIMEOUT_MS);
+  return fetch(input, { ...init, signal: controller.signal });
+}
+
 let supabaseInstance: SupabaseClient | null = null;
 
 /**
@@ -112,6 +125,7 @@ export function getSupabase(): SupabaseClient | null {
         persistSession: true,
         autoRefreshToken: true,
       },
+      global: { fetch: fetchWithTimeout },
       realtime: {
         params: {
           eventsPerSecond: 10,

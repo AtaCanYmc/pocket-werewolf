@@ -24,6 +24,12 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf is free, open source software (GPL-3.0).',
     },
+    connection: {
+      loading: 'Loading...',
+      lost: 'Connection lost. Reconnecting...',
+      resuming: 'Returning to your room...',
+      giveUp: 'Go to the home page',
+    },
     header: {
       room: 'ROOM:',
       copyCode: 'Copy Room Code',
@@ -471,6 +477,12 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       subtitle: 'Gerçek zamanlı, sunucusuz ve PWA çok oyunculu kurtadam oyunu',
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf ücretsiz ve açık kaynaklıdır (GPL-3.0).',
+    },
+    connection: {
+      loading: 'Yükleniyor...',
+      lost: 'Bağlantı koptu. Yeniden bağlanılıyor...',
+      resuming: 'Odana dönülüyor...',
+      giveUp: 'Ana sayfaya git',
     },
     header: {
       room: 'ODA:',
@@ -920,6 +932,12 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf est un logiciel libre et gratuit (GPL-3.0).',
     },
+    connection: {
+      loading: 'Chargement...',
+      lost: 'Connexion perdue. Reconnexion...',
+      resuming: 'Retour dans votre salon...',
+      giveUp: 'Aller à l\'accueil',
+    },
     header: {
       room: 'SALLE:',
       copyCode: 'Copier le code de la salle',
@@ -1367,6 +1385,12 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       subtitle: 'Echtzeit-, serverloses & PWA-Multiplayer-Werwolfspiel',
       pwaBadge: 'PWA',
       footer: 'Pocket Werewolf ist freie, quelloffene Software (GPL-3.0).',
+    },
+    connection: {
+      loading: 'Wird geladen ...',
+      lost: 'Verbindung unterbrochen. Neuer Versuch ...',
+      resuming: 'Zurück in deinen Raum ...',
+      giveUp: 'Zur Startseite',
     },
     header: {
       room: 'RAUM:',

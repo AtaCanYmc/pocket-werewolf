@@ -119,7 +119,7 @@ Harden live session stability, automate phase progression, and expand testing be
 
 ### Multiplayer Features
 
-- [ ] **Reliable Auto-Reconnect (P0)**: Recover cleanly after mobile screen lock, network switches, or PWA reloads
+- [x] **Reliable Auto-Reconnect (P0)**: Return to the same room after a reload, give up on requests that hang, and say when the connection is lost (done early, in v2.9.0; not yet tested on real phones)
 - [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0; not yet tested between real devices)
 - [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
 - [ ] **AFK Player Management (P1)**: Show who is inactive and let the host remove them (a phase with a time limit already goes on without them)

@@ -29,7 +29,7 @@ const FOOTER_LINKS = [
 ];
 
 export default function App() {
-  const { room, error } = useGame();
+  const { room, error, connectionLost, resuming, cancelResume } = useGame();
   const { t } = useTranslation();
   const { showError } = useToast();
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -46,6 +46,20 @@ export default function App() {
 
   // Dynamic phase renderer based on active room status
   const renderGameContent = () => {
+    if (!room && resuming) {
+      return (
+        <PhaseLoader label={t('connection.resuming')}>
+          <button
+            type="button"
+            onClick={cancelResume}
+            className="touch-target mt-4 px-4 py-2 rounded-xl bg-surface-light border border-surface-border text-xs font-medium text-slate-700 dark:text-slate-300"
+          >
+            {t('connection.giveUp')}
+          </button>
+        </PhaseLoader>
+      );
+    }
+
     if (!room) {
       return (
         <Home
@@ -89,6 +103,12 @@ export default function App() {
         onOpenGuide={() => setIsGuideOpen(true)}
         onOpenShare={() => setIsShareOpen(true)}
       />
+
+      {room && connectionLost && (
+        <div role="status" className="sticky top-0 z-40 px-4 py-2 text-center text-xs font-medium bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border-b border-amber-500/40">
+          {t('connection.lost')}
+        </div>
+      )}
 
       {/* Main Game Phase Content with Suspense Loading */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col">
