@@ -25,6 +25,7 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Bodyguard: 0.11,
     Mayor: 0.89,
     Medium: 0,
+    Cupid: -0.1,
     Jester: 0.4,
     Survivor: 0.03
   },
@@ -45,6 +46,7 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Bodyguard: 0.05,
     Mayor: 0.9,
     Medium: 0,
+    Cupid: 0.65,
     Jester: 0.66,
     Survivor: -0.21
   }

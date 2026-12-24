@@ -39,6 +39,11 @@ function checkRules({ room, players, votes }: State, before: State) {
     const old = before.players.find(p => p.id === player.id)!;
     expect(player.is_alive && !old.is_alive, 'the dead stay dead').toBe(false);
     expect(player.role, 'roles never change').toBe(old.role);
+    const lover = players.find(p => p.id === player.lover_id);
+    if (lover) {
+      expect(lover.lover_id, 'love is mutual').toBe(player.id);
+      if (room.winner !== 'jester') expect(lover.is_alive, 'lovers live and die together').toBe(player.is_alive);
+    }
     expect(player.death_reason === null, 'only the dead have a cause of death').toBe(player.is_alive);
   }
   expect(room.winner !== null, 'a game has a winner exactly when it is over').toBe(room.status === 'ended');
@@ -68,6 +73,7 @@ async function checkSecrets({ room, players }: State) {
     const me = players.find(p => p.id === viewer.id)!;
     for (const seen of view.players) {
       const real = players.find(p => p.id === seen.id)!;
+      if (seen.id !== me.id) expect(seen.lover_id).toBeNull();
       if (seen.id === me.id || real.is_revealed) expect(seen.role).toBe(real.role);
       else if (seen.role) {
         expect(me.team, `${me.role} sees ${real.role}`).toBe('evil');
@@ -102,12 +108,13 @@ async function playGame() {
       const someone = userId(1 + Math.floor(Math.random() * PEOPLE));
       const target = chance(0.1) ? null : pick(state.players).id;
       // Mostly what fits the phase, sometimes anything at all
-      const move = chance(0.1) ? pick(['act', 'vote', 'mayor', 'shoot', 'advance', 'resolve', 'expire'])
-        : { night: pick(['act', 'act', 'act', 'resolve', 'expire']), day: pick(['mayor', 'advance']), voting: pick(['vote', 'vote', 'vote', 'resolve', 'expire']),
+      const move = chance(0.1) ? pick(['act', 'love', 'vote', 'mayor', 'shoot', 'advance', 'resolve', 'expire'])
+        : { night: pick(['act', 'act', 'act', 'love', 'resolve', 'expire']), day: pick(['mayor', 'advance']), voting: pick(['vote', 'vote', 'vote', 'resolve', 'expire']),
           hunter_shot: pick(['shoot', 'expire']) }[status as string] ?? 'advance';
       const [user, name, ...args] = {
         act: [someone, 'submit_night_action', room.id, pick(ACTIONS), target],
         vote: [someone, 'submit_vote', room.id, target],
+        love: [someone, 'link_lovers', room.id, target, pick(state.players).id],
         mayor: [someone, 'reveal_mayor', room.id],
         shoot: [someone, 'resolve_hunter_shot', room.id, target],
         advance: [chance(0.9) ? userId(1) : someone, 'advance_phase', room.id, status],

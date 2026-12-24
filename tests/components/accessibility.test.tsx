@@ -47,6 +47,7 @@ describe('accessibility', () => {
     ['night of a Seer', <NightPhase />, 'Seer'],
     ['night of a Doctor', <NightPhase />, 'Doctor'],
     ['night of a Witch', <NightPhase />, 'Witch'],
+    ['night of Cupid', <NightPhase />, 'Cupid'],
     ['dawn', <DawnPhase />],
     ['day', <DayPhase />],
     ['vote', <VotingPhase />],

@@ -244,6 +244,20 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     hasNightAction: false,
     actionPrompt: null,
     actionType: null,
+  },
+  Cupid: {
+    id: 'Cupid',
+    name: 'Aşk Tanrısı',
+    team: 'good',
+    image: getAssetPath('assets/roles/Cupid.webp'),
+    fallbackIcon: '💘',
+    color: 'text-pink-400 border-pink-500/30 bg-pink-950/20',
+    glowColor: 'pink',
+    description: 'İlk gece iki kişiyi birbirine âşık eder. Biri ölürse öteki de ölür.',
+    nightOrder: 0,
+    hasNightAction: true,
+    actionPrompt: 'Birbirine âşık olacak iki kişiyi seç',
+    actionType: 'cupid_link',
   }
 };
 

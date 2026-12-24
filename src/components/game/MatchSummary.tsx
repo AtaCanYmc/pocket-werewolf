@@ -10,6 +10,7 @@ const ACTION_ICONS: Record<NightAction['action_type'], string> = {
   seer_inspect: '🔮',
   doctor_heal: '💉',
   bodyguard_guard: '🛡️',
+  cupid_link: '💘',
   witch_heal: '🧪',
   witch_kill: '☠️',
   sorceress_inspect: '🌀'

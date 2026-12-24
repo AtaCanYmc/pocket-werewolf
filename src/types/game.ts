@@ -18,7 +18,8 @@ export type RoleId =
   | 'Jester'
   | 'Survivor'
   | 'Bodyguard'
-  | 'Mayor';
+  | 'Mayor'
+  | 'Cupid';
 
 export type Team = 'good' | 'evil' | 'neutral';
 
@@ -114,6 +115,7 @@ export type DeathReason =
   | 'lynched'
   | 'witch_poison'
   | 'hunter_shot'
+  | 'heartbreak'
   | null;
 
 export interface Player {
@@ -133,6 +135,8 @@ export interface Player {
   death_round: number | null;
   witch_used_save?: boolean;
   witch_used_kill?: boolean;
+  /** Whom Cupid linked them to. Others see it only after the game. */
+  lover_id?: string | null;
   joined_at?: string;
   /** Played by the database */
   is_bot?: boolean;
@@ -147,7 +151,8 @@ export type NightActionType =
   | 'witch_heal'
   | 'witch_kill'
   | 'sorceress_inspect'
-  | 'bodyguard_guard';
+  | 'bodyguard_guard'
+  | 'cupid_link';
 
 export type NightActionResult = {
   isPass?: boolean;

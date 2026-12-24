@@ -298,6 +298,11 @@ const en: TranslationTree = {
     bodyguardTitle: 'Bodyguard Duty',
     bodyguardTargetPrompt: 'Guard 1 Player',
     bodyguardSubtitle: 'Whom will you stand in front of tonight? If the wolves attack that player, you die in their place.',
+    cupidTitle: 'Cupid\'s Arrow',
+    cupidTargetPrompt: 'Choose 2 Players',
+    cupidSubtitle: 'Who falls in love? The two learn it at dawn. If one of them dies, so does the other. You may choose yourself.',
+    cupidLinkBtn: 'Link the two',
+    cupidLinked: '{first} and {second} fall in love at dawn.',
     witchTitle: 'Witch Potions',
     witchTargetPrompt: 'Secret Spells',
     witchPoison: 'Poison Potion (Eliminate 1 Target)',
@@ -332,6 +337,7 @@ const en: TranslationTree = {
   },
   dawn: {
     hunterKillReason: 'Taken down by Hunter',
+    heartbreakReason: 'Died of a broken heart',
     hiddenRole: 'Hidden Role',
     dawnTag: 'DAWN • ROUND {round}',
     title: 'The Sun Rises Once More',
@@ -408,6 +414,9 @@ const en: TranslationTree = {
     toggleChatShow: 'Open Town Chat',
     toggleChatHide: 'Close Town Chat',
   },
+  lover: {
+    note: 'You and {player} are in love. If one of you dies, so does the other. Nobody else knows, except Cupid.',
+  },
   summary: {
     title: 'What Happened',
     round: 'Round {round}',
@@ -415,6 +424,7 @@ const en: TranslationTree = {
     seer_inspect: '{actor} looked into the mind of {target}',
     doctor_heal: '{actor} protected {target}',
     bodyguard_guard: '{actor} stood guard over {target}',
+    cupid_link: '{actor} shot an arrow of love at {target}',
     witch_heal: '{actor} used the save potion on {target}',
     witch_kill: '{actor} poisoned {target}',
     sorceress_inspect: '{actor} checked whether {target} is the Seer',
@@ -582,6 +592,7 @@ const en: TranslationTree = {
     executed: '⚖️ The village has decided: {player}{role} was executed!',
     hunterHeldFire: '🏹 The Hunter held their fire and spared everyone.',
     hunterShot: '🏹 The Hunter\'s last shot! {player}{role} was taken down!',
+    heartbreak: '💔 {player}{role} died of a broken heart.',
     botTookOver: '🤖 {player} is gone. A bot plays on in their place.',
     mayorRevealed: '🎖️ {player} is the Mayor! From now on their vote counts twice.',
     botClaimsSeer: 'I\'m the Seer. {player} is on the side of the wolves!',
@@ -673,6 +684,11 @@ const en: TranslationTree = {
       name: 'Medium',
       teamName: 'Good',
       desc: 'Reads what the dead write in the chat, but cannot answer them.',
+    },
+    Cupid: {
+      name: 'Cupid',
+      teamName: 'Good',
+      desc: 'Links two players in the first night. When one of them dies, the other dies of a broken heart.',
     },
   }
 };

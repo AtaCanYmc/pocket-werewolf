@@ -6,6 +6,7 @@ import {
   startGame as engineStartGame,
   advancePhase as engineAdvancePhase,
   submitNightAction as engineSubmitNightAction,
+  linkLovers as engineLinkLovers,
   resolveNightPhase as engineResolveNight,
   submitVote as engineSubmitVote,
   revealMayor as engineRevealMayor,
@@ -160,6 +161,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleLinkLovers = async (firstId: string | null, secondId: string | null): Promise<void> => {
+    if (!room) return;
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineLinkLovers(room.id, firstId, secondId);
+    } catch (err: unknown) {
+      logger.error('Failed to link the lovers:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleRevealMayor = async (): Promise<void> => {
     if (!room) return;
     setError(null); // So the same refusal is shown again
@@ -271,6 +283,7 @@ export function usePhaseActions({
     advanceToDay: handleAdvanceToDay,
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
+    linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,

@@ -16,6 +16,10 @@ export const submitNightAction = (
     p_target_id: targetId
   });
 
+/** Cupid links two players in the first night; two nulls are a pass. */
+export const linkLovers = (roomId: string, firstId: string | null, secondId: string | null): Promise<void> =>
+  callRpc('link_lovers', { p_room_id: roomId, p_first_id: firstId, p_second_id: secondId });
+
 /**
  * Applies the night's actions and moves on to dawn, the Hunter's shot or the end.
  */

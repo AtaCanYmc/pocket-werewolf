@@ -1,6 +1,6 @@
 # Playable Roles
 
-Pocket Werewolf includes 16 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
+Pocket Werewolf includes 17 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
 
 ## Good Team (`good`)
 
@@ -14,6 +14,7 @@ Pocket Werewolf includes 16 roles defined in `src/types/game.ts` (`RoleId`) and 
 | **Hunter** | `Hunter` | On death (`hunter_shot`) | When killed at night or lynched during voting, triggers the `hunter_shot` phase to shoot one living player or pass. |
 | **Mayor** | `Mayor` | No | Can come forward once, during the day. From then on everyone knows the role, and the Mayor's vote and pass count twice. |
 | **Medium** | `Medium` | No | Reads what the dead write to each other in the chat, but cannot answer them. Dead bots do not write, so the role needs people. |
+| **Cupid** | `Cupid` | First night (`cupid_link`) | Links two living players, who may be on different sides and may include Cupid. They learn it at dawn, but not each other's role. When one of them dies, the other dies of a broken heart. A Hunter who dies this way still shoots. Lovers win and lose with their own side. |
 
 ## Evil Team (`evil`)
 
@@ -47,7 +48,7 @@ A living Jester or Survivor counts among the players the evil team has to match 
 
 The host can pick One Night in the lobby. The night works as usual, then the village gets a single vote:
 
-- **The village** wins if an evil player dies, by the vote, the Witch's poison or the Hunter's shot. One is enough, and a minion counts. An evil player whom the pack kills by mistake does not count.
+- **The village** wins if an evil player dies, by the vote, the Witch's poison or the Hunter's shot. One is enough, and a minion counts. An evil player whom the pack kills by mistake does not count, but one who dies of a broken heart does.
 - **The evil team** wins if that does not happen.
 - **The Jester** and **the Survivor** win as usual.
 
@@ -76,4 +77,4 @@ The last two columns come from 300 simulated games per deck and mode with normal
 
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 
-No ready-made deck has the Bodyguard, Mayor, Medium, Jester, Survivor, Sorceress, Dream Wolf or Shadow Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.
+No ready-made deck has the Bodyguard, Mayor, Medium, Cupid, Jester, Survivor, Sorceress, Dream Wolf or Shadow Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.

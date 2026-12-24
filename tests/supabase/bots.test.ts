@@ -500,3 +500,51 @@ describe('a whole game', () => {
     expect((await players()).filter((p) => p.is_ready)).toHaveLength(10);
   }, 60_000);
 });
+
+describe('bots in love', () => {
+  it('link two players as Cupid, and the host need not wait for them', async () => {
+    await startNight(['Villager', 'Cupid', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    const [cupid] = await withRole('Cupid');
+    const linked = (await actions()).filter((a) => a.actor_id === cupid.id);
+    expect(linked).toHaveLength(2);
+    expect(new Set(linked.map((a) => a.target_id)).size).toBe(2);
+    await as(HOST, 'resolve_night');
+    expect((await players()).filter((p) => p.lover_id)).toHaveLength(2);
+  });
+
+  it('never turn against the one they love', async () => {
+    await startNight(['Villager', 'Seer', 'Werewolf', 'Villager']);
+    const [seer] = await withRole('Seer');
+    const [wolf] = await withRole('Werewolf');
+    await t.asAdmin(`DELETE FROM night_actions WHERE actor_id = '${seer.id}';
+      INSERT INTO night_actions (room_id, round, actor_id, action_type, target_id, result)
+      VALUES ('${room.id}', 1, '${seer.id}', 'seer_inspect', '${wolf.id}', '{"isEvil": true}')`);
+    const target = async () => (await t.select<{ id: string }>(
+      'SELECT private.bot_target(p) AS id FROM players p WHERE id = $1', [seer.id]))[0].id;
+    expect(await target()).toBe(wolf.id);
+    await t.asAdmin(`UPDATE players SET lover_id = '${wolf.id}' WHERE id = '${seer.id}'`);
+    for (let n = 0; n < 10; n++) expect(await target()).not.toBe(wolf.id);
+  });
+
+  // The Seer knows that everyone else is innocent, but will not vote for the one they
+  // love. A pass would then tie every vote, forever.
+  it('end a game in which the Seer loves the last evil player', async () => {
+    await startNight(['Seer', 'KnowingMinion', 'Villager', 'Werewolf'], 1, { nightDuration: 60, dayDuration: 60, votingDuration: 60 });
+    const [seer, minion, villager, wolf] = await players();
+    await t.asAdmin(`UPDATE players SET is_bot = true WHERE id = '${seer.id}';
+      UPDATE players SET is_alive = false, death_reason = 'lynched', death_round = 1 WHERE id = '${wolf.id}';
+      UPDATE players SET lover_id = '${minion.id}' WHERE id = '${seer.id}';
+      UPDATE players SET lover_id = '${seer.id}' WHERE id = '${minion.id}';
+      DELETE FROM night_actions;
+      INSERT INTO night_actions (room_id, round, actor_id, action_type, target_id, result) VALUES
+        ('${room.id}', 1, '${seer.id}', 'seer_inspect', '${villager.id}', '{"isEvil": false}'),
+        ('${room.id}', 1, '${seer.id}', 'seer_inspect', '${minion.id}', '{"isEvil": true}');
+      UPDATE rooms SET status = 'voting'`);
+    for (let step = 0; step < 40 && await status() !== 'ended'; step++) {
+      await t.asAdmin(`DELETE FROM private.rate_limits; UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second'`);
+      if (await status() === 'dawn') await as(HOST, 'advance_phase', 'dawn');
+      else await as(HOST, 'expire_phase');
+    }
+    expect(await status()).toBe('ended');
+  });
+});
