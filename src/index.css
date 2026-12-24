@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: dark;
     scrollbar-width: thin;
     scrollbar-color: var(--surface-border-color) transparent;
 
@@ -13,28 +13,13 @@
     --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px);
 
-    /* Light Theme Palette (Clean Sterile Flat) */
-    --bg-color: #f8fafc;
-    --surface-color: #ffffff;
-    --surface-light-color: #f1f5f9;
-    --surface-border-color: #e2e8f0;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-  }
-
-  .dark {
-    color-scheme: dark;
-    /* Dark Mode Palette (Sterile Minimalist Slate/Zinc Flat UI) */
-    --bg-color: #090d16;
-    --surface-color: #111724;
-    --surface-light-color: #182030;
-    --surface-border-color: #1e293b;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-  }
-
-  .light {
-    color-scheme: light;
+    /* For parts without a woodcut style of their own */
+    --bg-color: #0f1a1b;
+    --surface-color: #0f1a1b;
+    --surface-light-color: #0f1a1b;
+    --surface-border-color: #cbd8d1;
+    --text-main: #cbd8d1;
+    --text-muted: #cbd8d1;
   }
 
   html {
@@ -45,7 +30,7 @@
   }
 
   body {
-    @apply bg-background antialiased font-sans min-h-screen transition-colors duration-200;
+    @apply bg-background antialiased font-sans min-h-screen;
     color: var(--text-main);
     overflow-x: clip;
     padding-top: var(--sat);

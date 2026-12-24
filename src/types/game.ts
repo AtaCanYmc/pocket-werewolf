@@ -27,8 +27,6 @@ export interface RoleDefinition {
   id: RoleId;
   name: string;
   team: Team;
-  image: string;
-  fallbackIcon: string;
   color: string;
   glowColor: string;
   description: string;

@@ -23,7 +23,7 @@ export default function MyRecord() {
 
   return (
     <section className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3">
-      <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
+      <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
         {t(isWinner(me, winner) ? 'stats.youWon' : 'stats.youLost')}
       </h3>
       <p className="text-xs text-slate-600 dark:text-slate-400">

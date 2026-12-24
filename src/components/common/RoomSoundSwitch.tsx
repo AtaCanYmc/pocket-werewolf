@@ -1,9 +1,8 @@
-import { BellRing } from 'lucide-react';
-import PhoneSwitch from '@/components/common/PhoneSwitch';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
 import { setPlaysRoomSound, usePlaysRoomSound } from '@/utils/roomSound';
+import Switch from '@/woodcut/Switch';
 
 /** Chooses whether this phone plays the bell, the gong and the ending for the room. */
 export default function RoomSoundSwitch() {
@@ -21,6 +20,6 @@ export default function RoomSoundSwitch() {
   };
 
   return (
-    <PhoneSwitch icon={BellRing} title={t('roomSound.title')} description={t('roomSound.desc')} isOn={isOn} onToggle={toggle} />
+    <Switch title={t('roomSound.title')} description={t('roomSound.desc')} isOn={isOn} onToggle={toggle} />
   );
 }

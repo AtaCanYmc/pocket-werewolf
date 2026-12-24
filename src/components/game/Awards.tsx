@@ -17,7 +17,7 @@ export default function Awards() {
 
   return (
     <section className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat text-left space-y-3">
-      <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
+      <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base flex items-center gap-2">
         <Medal className="w-4 h-4 text-amber-700 dark:text-amber-400" />
         <span>{t('awards.title')}</span>
       </h3>

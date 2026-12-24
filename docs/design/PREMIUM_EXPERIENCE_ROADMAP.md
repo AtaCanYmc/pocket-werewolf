@@ -106,6 +106,8 @@ The pages for the day, the Hunter, the end and spectators are built, and all 17 
 
 ### PX-05: The story of the match
 
+The picture to share and all dialogs are done. The app icon, `og.jpg` and the pictures in the README still show the old art.
+
 - Existing summary, awards, record and result card told as scenes. New share picture. Confetti removed.
 - **Done when:** nothing from the current end screen is lost, and Rematch is visible without scrolling.
 

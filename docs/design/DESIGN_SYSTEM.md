@@ -1,6 +1,6 @@
 # Design system: Woodcut
 
-The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). Every screen of a game uses it. The dialogs (settings, role guide, invitation, record) and the picture to share still have the old look.
+The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). Every screen of a game uses it. So do the dialogs (settings, role guide, invitation, record, install guide) and the picture to share, which `src/utils/resultCard.ts` draws with the same cuts.
 
 ![The page by day and at night, with players to choose from](./prototypes/px01-woodcut.webp)
 
@@ -30,9 +30,11 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 
 ![Day, the Hunter's shot, waiting for it, the last page and a spectator](./prototypes/px05-game.webp)
 
+![Role guide, record, settings, invitation and the picture to share](./prototypes/px05-dialogs.webp)
+
 ## Colors
 
-Colors are CSS variables on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-red`. `data-phase` inverts them in the menu, at role reveal, at night and for the Hunter. A game that the werewolves win ends dark. The theme setting does not change the colors. Text reaches a contrast of 9.5 by day and 12.1 at night.
+Colors are CSS variables on `.woodcut-root`, which holds the whole app, and on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-red`. `data-phase` inverts them in the menu, at role reveal, at night and for the Hunter. A game that the werewolves win ends dark. There is no theme setting, because the time of day decides the light. The QR code of an invitation is always dark on light, since many cameras cannot read the reverse. Text reaches a contrast of 9.5 by day and 12.1 at night.
 
 ## Rules that protect the secret
 

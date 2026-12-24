@@ -7,28 +7,33 @@
 @font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('./fonts/atkinson-bold-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
 @font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('./fonts/atkinson-bold-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
 
-/* By day dark ink on pale paper. The phase decides, not the theme setting: the light of the page is the time of day. */
-.woodcut {
+/* By day dark ink on pale paper: the light of the page is the time of day. The root lights the dialogs and notices. */
+.woodcut-root, .woodcut {
   --ink: #16211f;
   --paper: #b9c8c0;
   --red: #a3231f;
   --on-red: #fff;
 
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  color-scheme: light;
   background: var(--paper);
   color: var(--ink);
   font: 400 1.125rem/1.4 'Atkinson Hyperlegible', system-ui, sans-serif;
 }
+.woodcut {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 
 /* The same block inverted. Nothing here may depend on who is looking. */
-.woodcut:is([data-phase='menu'], [data-phase='role_reveal'], [data-phase='night'], [data-phase='hunter_shot']) {
+:is(.woodcut-root, .woodcut):is([data-phase='menu'], [data-phase='role_reveal'], [data-phase='night'], [data-phase='hunter_shot']) {
   --ink: #cbd8d1;
   --paper: #0f1a1b;
   --red: #e2574c;
   --on-red: #0f1a1b;
+
+  color-scheme: dark;
 }
 
 .woodcut-body {
@@ -106,7 +111,7 @@
   stroke-width: 9;
 }
 
-.woodcut :focus-visible {
+.woodcut-root :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--paper);
@@ -195,7 +200,7 @@
   justify-content: space-between;
   column-gap: 1rem;
 }
-.woodcut-links button {
+.woodcut-links :is(a, button) {
   min-width: 44px;
   min-height: 44px;
   text-decoration: underline;
@@ -274,13 +279,9 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
+  padding-top: env(safe-area-inset-top);
   background: var(--paper);
   color: var(--ink);
-}
-.woodcut dialog:has(> .woodcut-sheet) {
-  padding: 0;
-  background: var(--paper);
-  animation: none;
 }
 .woodcut-sheet .woodcut-title { margin-bottom: 1rem; }
 
@@ -413,6 +414,9 @@
   .woodcut > .woodcut-notices { grid-area: 3 / 1 / 4 / -1; max-width: none; }
   .woodcut > .woodcut-bar ~ .woodcut-body { grid-area: 4 / 1; }
   .woodcut > .woodcut-bar ~ .woodcut-actions { grid-area: 4 / 2; width: 17rem; }
+  .woodcut-sheet { flex-direction: row; }
+  .woodcut-sheet > .woodcut-body { max-width: none; }
+  .woodcut-sheet > .woodcut-actions { flex: none; width: 17rem; }
 }
 
 /* The conversation takes what the page has left */
@@ -446,7 +450,7 @@
 .woodcut-bots > * { flex: 1; }
 .woodcut-choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: 0.625rem;
 }
 .woodcut-choices legend { margin-bottom: 0.5rem; font-weight: 700; }
@@ -470,4 +474,66 @@
   margin-top: 1.5rem;
   padding: 1rem 0 0;
   border-width: 4px 0 0;
+}
+
+/* Settings, role guide, invitation, record */
+.woodcut-entries { margin-top: 1.25rem; border-bottom: 4px solid var(--ink); hyphens: auto; overflow-wrap: anywhere; }
+.woodcut-entries li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 4px solid var(--ink);
+}
+.woodcut-entries .woodcut-role { flex: none; width: 6rem; }
+.woodcut-entries h3 { font-size: 1.375rem; font-weight: 700; }
+.woodcut-steps { padding-left: 1.5rem; list-style: decimal; }
+.woodcut-steps li + li { margin-top: 0.5rem; }
+.woodcut-steps ::marker { font-weight: 700; }
+.woodcut-line > .woodcut-role { flex: none; width: 2.75rem; margin-block: 0.375rem; }
+.woodcut-seal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-left: auto;
+  background: var(--ink);
+  color: var(--paper);
+}
+.woodcut-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1rem;
+  border-bottom: 4px solid var(--ink);
+}
+.woodcut-totals div { padding-block: 0.5rem; border-top: 4px solid var(--ink); }
+.woodcut-totals dd { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.woodcut-invitation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.woodcut-code { font-size: 3rem; line-height: 1; letter-spacing: 0.08em; user-select: all; }
+.woodcut-qr { width: min(100%, 16rem, 48dvh); height: auto; }
+.woodcut-details { border-block: 4px solid var(--ink); }
+.woodcut-details > summary { padding-block: 1rem; font-size: 1.25rem; font-weight: 700; }
+.woodcut-details > :not(summary) { margin-bottom: 1rem; }
+.woodcut-toast {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0 0.375rem 0.75rem;
+  border: 4px solid var(--ink);
+  background: var(--paper);
+}
+.woodcut-toast[data-type='error'] { border-color: var(--red); }
+.woodcut-result img {
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  margin: 0 auto 1rem;
+  border: 4px solid var(--ink);
 }

@@ -69,7 +69,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
             <MessageSquare className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-gothic font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
               <span>{isWolfChannel ? t('chat.wolfTitle') : t('chat.title')}</span>
               {!isWolfChannel && !isAlive && (
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-600 dark:text-purple-300 font-bold flex items-center gap-0.5">

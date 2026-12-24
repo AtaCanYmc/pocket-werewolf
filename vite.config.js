@@ -21,8 +21,8 @@ export default defineConfig({
         name: 'Pocket Werewolf',
         short_name: 'Pocket Werewolf',
         description: 'Real-time, mobile-first Pocket Werewolf PWA game',
-        theme_color: '#0b0f19',
-        background_color: '#0b0f19',
+        theme_color: '#0f1a1b',
+        background_color: '#0f1a1b',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
@@ -41,8 +41,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        // No role uses these pictures
-        globIgnores: ['**/node_modules/**/*', '**/roles/{BrutalHunter,ParityHunter,Mason,Villager2}.webp']
+        // The game no longer shows these paintings
+        globIgnores: ['**/node_modules/**/*', '**/roles/*']
       }
     })
   ],

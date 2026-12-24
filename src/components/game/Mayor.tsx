@@ -36,7 +36,7 @@ export function MayorReveal() {
   return (
     <section className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h3 className="font-gothic font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">{t('day.mayorTitle')}</h3>
+        <h3 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100">{t('day.mayorTitle')}</h3>
         <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">{t('day.mayorText')}</p>
       </div>
       <button

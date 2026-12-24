@@ -18,7 +18,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 
 ## Architecture
 
-- `src/main.tsx` nests providers Theme → Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
+- `src/main.tsx` nests providers Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
 - `GameContext` composes four hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useResumeRoom` (return to the room after a reload), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
@@ -37,9 +37,9 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 ## Conventions and gotchas
 
 - `tsconfig.json` has `strict: true` with `noUnused*` off. It only includes `src`; tests are typechecked separately by `npm run typecheck:tests`.
-- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, add art under `public/assets/roles/`, add it to `private.roles` and write its logic in the functions of `supabase/schema.sql` and a new migration, and add tests in `tests/supabase/`. Add its name and description to all four locales. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
+- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, draw its picture in `src/woodcut/RoleCut.tsx`, add it to `private.roles` and write its logic in the functions of `supabase/schema.sql` and a new migration, and add tests in `tests/supabase/`. Add its name and description to all four locales. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
 - UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/locales/`, and English error texts in `src/i18n/errorTexts.ts`. Default language is Turkish; tests fail on a missing key.
 - `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.
-- Styling uses Tailwind custom tokens (`blood`, `mystic`, `village`, `wolf`, `surface.*`) plus CSS variables in `src/index.css`. Dark mode is class-based (`dark` on `<html>`, default dark). Preserve safe-area classes and `.touch-target` (44px) for mobile controls.
+- Screens and dialogs are woodcut pages: use the parts in `src/woodcut/` and read `docs/design/DESIGN_SYSTEM.md` first. Colors are the CSS variables `--ink`, `--paper` and `--red`, which follow the phase of the game. There is no theme setting. Parts with older Tailwind colors sit inside `.woodcut-recut`, which overrides them. Keep touch targets at 44px.
 - Conventional Commits drive release-please. Don't manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.
 - When prose docs disagree with the code, trust `package.json`, `src/types/game.ts`, and `src/config/roles.ts` over prose.

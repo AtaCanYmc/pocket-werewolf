@@ -17,7 +17,7 @@ function screenWith(names: string[]) {
     players: names.map(name => ({ id: name, name, role: 'Seer', team: 'good', is_alive: true }) as Player),
     nightActions: []
   } as unknown as ReturnType<typeof useGame>);
-  return <LanguageProvider><ShareResult image={null} title="VILLAGERS TRIUMPH!" subtitle="Well done." /></LanguageProvider>;
+  return <LanguageProvider><ShareResult title="VILLAGERS TRIUMPH!" subtitle="Well done." /></LanguageProvider>;
 }
 
 describe('sharing the result', () => {

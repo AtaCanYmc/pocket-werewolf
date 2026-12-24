@@ -19,13 +19,7 @@ export default function GameOverPhase() {
   const { t } = useTranslation();
 
   const jester = players.find(p => p.role === 'Jester' && p.death_reason === 'lynched');
-  const result = {
-    evil: { image: ROLES.Werewolf.image, title: 'werewolvesWon' },
-    good: { image: ROLES.Villager.image, title: 'villagersWon' },
-    jester: { image: ROLES.Jester.image, title: 'jesterWon' },
-    draw: { image: null, title: 'nobodyWon' }
-  }[room?.winner ?? 'draw'];
-  const title = t(`gameOver.${result.title}`);
+  const title = t(`gameOver.${{ evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', draw: 'nobodyWon' }[room?.winner ?? 'draw']}`);
   const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: jester?.name ?? '' });
   const survivors = winningSurvivors(room, players);
   // The same deck fits only while nobody has left
@@ -78,8 +72,8 @@ export default function GameOverPhase() {
         <MyRecord />
         <Awards />
         <MatchSummary />
-        <ShareResult image={result.image} title={title} subtitle={subtitle} />
       </div>
+      <ShareResult title={title} subtitle={subtitle} />
     </PageBody>
   );
 }

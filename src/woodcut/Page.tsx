@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import { RoomStatus } from '@/types/game';
-import '@/woodcut/woodcut.css';
 
 interface FrameProps {
   /** Decides whether the page is dark ink on pale paper or the reverse. Without a room it is the menu. */

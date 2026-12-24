@@ -10,6 +10,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
 import { PageFrame } from '@/woodcut/Page';
+import { pagePhase } from '@/woodcut/pagePhase';
 import SecretPage from '@/woodcut/SecretPage';
 import Sheet from '@/woodcut/Sheet';
 
@@ -40,8 +41,7 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
   };
 
   return (
-    // The village lost: the last page stays dark
-    <PageFrame phase={room.status === 'ended' && room.winner === 'evil' ? 'night' : room.status}>
+    <PageFrame phase={pagePhase(room)}>
       {/* The light changes in one hard cut */}
       <div key={room.status} className="woodcut-cut" aria-hidden="true" />
       <h1 className="sr-only">{t('app.title')}</h1>

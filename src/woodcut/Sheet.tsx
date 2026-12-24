@@ -7,10 +7,12 @@ interface SheetProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Buttons above the one that closes the page */
+  actions?: ReactNode;
 }
 
-/** A page laid over the current one, inside a PageFrame. */
-export default function Sheet({ title, onClose, children }: SheetProps) {
+/** A page laid over the current one, in the same light. */
+export default function Sheet({ title, onClose, children, actions }: SheetProps) {
   const { error } = useGame();
   const { t } = useTranslation();
   return (
@@ -23,6 +25,7 @@ export default function Sheet({ title, onClose, children }: SheetProps) {
           {children}
         </div>
         <div className="woodcut-actions">
+          {actions}
           <button type="button" className="woodcut-button" onClick={onClose}>{t('modals.close')}</button>
         </div>
       </div>
