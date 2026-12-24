@@ -53,8 +53,14 @@ setup: ## Run the interactive project and local Supabase setup wizard
 
 supabase-init: ## Initialize local Supabase CLI configuration
 	$(SUPABASE) init
-	sed -i.bak 's/^enable_anonymous_sign_ins = false/enable_anonymous_sign_ins = true/' supabase/config.toml
-	rm -f supabase/config.toml.bak
+	@# Players sign in anonymously; the CLI turns this off by default. Older versions
+	@# write config.toml, newer ones config.jsonc.
+	for config in supabase/config.toml supabase/config.json supabase/config.jsonc; do \
+		if [ -f $$config ]; then \
+			sed -E -i.bak 's/(enable_anonymous_sign_ins"?( =|:)) false/\1 true/' $$config && rm -f $$config.bak; \
+		fi; \
+	done
+	grep -qE 'enable_anonymous_sign_ins"?( =|:) true' supabase/config.*
 
 supabase-start: ## Start the local Supabase stack (requires Docker)
 	$(SUPABASE) start
