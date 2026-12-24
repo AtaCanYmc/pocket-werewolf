@@ -449,6 +449,14 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         veteran: { name: 'Village Elder', desc: 'Finish 25 games' },
       },
     },
+    awards: {
+      title: 'Awards',
+      moment: { name: 'Moment of the game' },
+      eye: { name: 'Sharp eye', text: 'Voted for the wolves’ side {count} times.' },
+      mask: { name: 'Perfect mask', text: 'Won without a single vote against them in {count} votes.' },
+      suspect: { name: 'Wrongly accused', text: 'On the village’s side, yet got {count} votes.' },
+      first: { name: 'First to fall', text: 'The wolves came for them on the very first night.' },
+    },
     resultCard: {
       title: 'Share the result',
       highlight: 'THE MOMENT',
@@ -1098,6 +1106,14 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         roles: { name: 'Bin Bir Surat', desc: '6 farklı rol oyna' },
         veteran: { name: 'Köyün Büyüğü', desc: '25 oyun bitir' },
       },
+    },
+    awards: {
+      title: 'Ödüller',
+      moment: { name: 'Oyunun anı' },
+      eye: { name: 'Keskin göz', text: '{count} kez kurtların tarafındakilere oy verdi.' },
+      mask: { name: 'Kusursuz maske', text: '{count} oylamada tek oy almadan kazandı.' },
+      suspect: { name: 'Haksız yere suçlanan', text: 'Köyün tarafındaydı, yine de {count} oy aldı.' },
+      first: { name: 'İlk kurban', text: 'Kurtlar daha ilk gece onun kapısını çaldı.' },
     },
     resultCard: {
       title: 'Sonucu paylaş',
@@ -1749,6 +1765,14 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         veteran: { name: 'Mémoire du village', desc: 'Terminez 25 parties' },
       },
     },
+    awards: {
+      title: 'Récompenses',
+      moment: { name: 'Moment de la partie' },
+      eye: { name: 'Œil de lynx', text: 'A voté {count} fois contre le camp des loups.' },
+      mask: { name: 'Masque parfait', text: 'A gagné sans recevoir une seule voix en {count} votes.' },
+      suspect: { name: 'Accusé à tort', text: 'Dans le camp du village, et pourtant {count} voix reçues.' },
+      first: { name: 'Première victime', text: 'Les loups sont venus dès la première nuit.' },
+    },
     resultCard: {
       title: 'Partager le résultat',
       highlight: 'LE MOMENT FORT',
@@ -2398,6 +2422,14 @@ export const translations: Record<LanguageCode, TranslationTree> = {
         roles: { name: 'Viele Gesichter', desc: 'Spiele 6 verschiedene Rollen' },
         veteran: { name: 'Dorfgedächtnis', desc: 'Beende 25 Spiele' },
       },
+    },
+    awards: {
+      title: 'Auszeichnungen',
+      moment: { name: 'Moment des Spiels' },
+      eye: { name: 'Scharfes Auge', text: 'Stimmte {count}-mal gegen die Seite der Wölfe.' },
+      mask: { name: 'Perfekte Maske', text: 'Gewann ohne eine einzige Gegenstimme in {count} Abstimmungen.' },
+      suspect: { name: 'Zu Unrecht beschuldigt', text: 'Auf der Seite des Dorfes und trotzdem {count} Stimmen.' },
+      first: { name: 'Erstes Opfer', text: 'Die Wölfe kamen schon in der ersten Nacht.' },
     },
     resultCard: {
       title: 'Ergebnis teilen',

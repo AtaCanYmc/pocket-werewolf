@@ -15,7 +15,7 @@ it.each([
   ['draw', 'NOBODY WON!']
 ])('announces the winner: %s', (winner, title) => {
   vi.mocked(useGame).mockReturnValue({
-    room: { winner, deck: [] }, nightActions: [], logs: [],
+    room: { winner, deck: [] }, nightActions: [], votes: [], logs: [],
     players: [{ id: '1', name: 'Ada', role: 'Jester', team: 'neutral', death_reason: 'lynched' }]
   } as unknown as ReturnType<typeof useGame>);
   render(<LanguageProvider><GameOverPhase /></LanguageProvider>);
