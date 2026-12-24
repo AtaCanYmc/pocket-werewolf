@@ -1,6 +1,6 @@
 # Premium experience roadmap (PX track)
 
-Status: **approved on 24 December 2026, PX-01 in progress.** Based on the [screen audit](./SCREEN_AUDIT.md) and the [creative direction](./CREATIVE_DIRECTION.md). It runs beside the milestones in [ROADMAP.md](../../ROADMAP.md) and covers presentation only. PX-01 adds a link there once this is approved.
+Status: **approved on 24 December 2026, PX-01 in progress.** Based on the [screen audit](./SCREEN_AUDIT.md) and the [creative direction](./CREATIVE_DIRECTION.md). It runs beside the milestones in [ROADMAP.md](../../ROADMAP.md) and covers presentation only. The parts built so far are in [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
 
 It overlaps with one item in ROADMAP.md: "Component Decomposition" (splitting `NightPhase.tsx`, `LobbyView.tsx` and `SettingsModal.tsx`). PX does that work for the first two.
 
@@ -49,7 +49,7 @@ The app receives the whole view again every few seconds. Scenes therefore start 
 | :--- | :--- | :--- |
 | 17 role paintings | Keep. Export at 768 px for the card and 256 px for lists. | WebP, 70 KB and 15 KB |
 | Werewolf, Sorceress, KnowingMinion, BlindMinion | Improve: they have frames or a torn edge painted in. Crop, or paint again. | As above |
-| `BrutalHunter`, `ParityHunter`, `Mason`, `Villager2` | Remove from the app after the owner agrees | |
+| `BrutalHunter`, `ParityHunter`, `Mason`, `Villager2` | No longer downloaded for offline use (PX-01). The files stay until the owner agrees to delete them. | |
 | Puppet parts: 12 hats, 6 coats, 8 dyes, 4 postures | New, drawn as vectors in code | SVG, 25 KB in total, compressed |
 | Card back, faction shapes, props, wolf shadow | New | SVG, 10 KB |
 | Cloth, wood, light | CSS only | |
@@ -82,6 +82,7 @@ The brief's ten milestones become seven. Sound and motion are part of each. Time
 - Tokens, fonts, `Stage`, `Puppet`, buttons and sheets, with light theme values for the stage edge and dialogs.
 - Fixes for vibration at night, the gong after a peaceful night, and sound from every phone. Unused pictures removed.
 - **Done when:** a test proves that puppets are independent of the role; vibration and sound are equal for all roles at night; existing tests pass; script size grows by at most 5 KB compressed.
+- **Moved to PX-02:** the sheet and the secret card, which get built with the first screen that uses them.
 - **Risk:** two styles side by side. Contained by the branch.
 
 ### PX-02: Vertical slice

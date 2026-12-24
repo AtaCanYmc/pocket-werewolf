@@ -1,0 +1,170 @@
+/* Shadow Play: a lit cloth above, the wooden edge of the stage below. See docs/design/CREATIVE_DIRECTION.md. */
+
+@font-face { font-family: 'Rakkas'; font-display: swap; src: url('./fonts/rakkas-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Rakkas'; font-display: swap; src: url('./fonts/rakkas-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('./fonts/alegreya-sans-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('./fonts/alegreya-sans-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('./fonts/alegreya-sans-bold-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('./fonts/alegreya-sans-bold-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+20A0-20AB; }
+
+/* The lamp. Registered as colors, so that a change of phase can fade. */
+@property --cloth { syntax: '<color>'; inherits: true; initial-value: #eda53a; }
+@property --edge { syntax: '<color>'; inherits: true; initial-value: #8f3514; }
+
+.stage {
+  --cloth: #eda53a;
+  --edge: #8f3514;
+  --figure: #2a0f14;
+  --madder: #a3203a;
+  --wood: #e9cfae;
+  --wood-raised: #d8b78f;
+  --ink: #2a0f14;
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--wood);
+  color: var(--ink);
+  font: 400 1.125rem/1.35 'Alegreya Sans', system-ui, sans-serif;
+  transition: --cloth 1.2s ease, --edge 1.2s ease;
+}
+.dark .stage {
+  --wood: #21131a;
+  --wood-raised: #351f27;
+  --ink: #f6dfb4;
+}
+
+/* The same light for every role: nothing here may depend on who is looking */
+.stage[data-phase='night'] {
+  --cloth: #4a78a0;
+  --edge: #0c1d38;
+  --figure: #050d1c;
+  --wood: #c4d3e0;
+  --wood-raised: #a6bccf;
+  --ink: #0c1220;
+}
+.dark .stage[data-phase='night'] {
+  --wood: #0c1220;
+  --wood-raised: #1a2438;
+  --ink: #dce8f2;
+}
+.stage[data-phase='dawn'] {
+  --cloth: #f3bfa0;
+  --edge: #a04a4e;
+  --figure: #3a1722;
+}
+
+.stage-cloth {
+  position: relative;
+  flex: 1 1 58%;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  background: radial-gradient(ellipse 85% 75% at 50% 48%, var(--cloth) 0, color-mix(in oklab, var(--cloth), var(--edge) 45%) 55%, var(--edge) 100%);
+}
+.stage-cloth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background:
+    repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 3px);
+}
+
+.stage-hud {
+  position: absolute;
+  z-index: 2;
+  inset: 0.75rem 0.875rem auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #fff;
+  font-weight: 700;
+}
+.stage-hud > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border-radius: 22px;
+  background: var(--figure);
+}
+
+.stage-edge {
+  position: relative;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-top: 7px solid var(--wood-raised);
+}
+.stage-title {
+  font: 400 1.875rem/1.05 'Rakkas', Georgia, serif;
+  text-wrap: balance;
+}
+
+.stage-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  background: var(--wood-raised);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.stage-button[data-main] {
+  background: var(--madder);
+  color: #fff;
+}
+.stage-button:disabled {
+  background: transparent;
+  color: var(--ink);
+  outline: 2px dashed var(--wood-raised);
+  outline-offset: -2px;
+}
+.stage :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #000;
+}
+
+/* Everyone in the village, sized so that all rows fit on the cloth */
+.stage-cast {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem 0.5rem;
+  padding: 0 0.75rem 0.75rem;
+}
+.puppet {
+  height: calc((100cqh - 4.75rem) / var(--rows, 1) - 1.75rem);
+  max-height: 13rem;
+  max-width: 100%;
+  overflow: visible;
+}
+.puppet[data-fallen] {
+  opacity: 0.6;
+  transform-origin: 50% 100%;
+  transform: translate(-32%, -20%) rotate(84deg) scale(0.72);
+}
+
+/* Beside each other on a phone held sideways */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage { flex-direction: row; }
+  .stage-edge {
+    flex: 0 0 42%;
+    overflow: auto;
+    border-top: 0;
+    border-left: 7px solid var(--wood-raised);
+  }
+}
