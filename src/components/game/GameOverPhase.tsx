@@ -6,6 +6,7 @@ import { Trophy, RotateCcw, Skull, Shield, Drama, Loader2, DoorOpen } from 'luci
 import { ROLES } from '@/config/roles';
 import { haptics } from '@/utils/haptics';
 import MyRecord from '@/components/game/MyRecord';
+import Awards from '@/components/game/Awards';
 import MatchSummary from '@/components/game/MatchSummary';
 import ShareResult from '@/components/game/ShareResult';
 import { outcomeKey } from '@/utils/gameEvents';
@@ -145,6 +146,8 @@ export default function GameOverPhase() {
           })}
         </div>
       </div>
+
+      <Awards />
 
       <MatchSummary />
 
