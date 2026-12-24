@@ -46,6 +46,7 @@ export function findHighlight(players: Player[], nightActions: NightAction[]): H
       preyOf(a.round) === target.id && target.death_round !== a.round
       // Otherwise someone else may have saved them
       && !acts('witch_heal').some(other => other.round === a.round)
+      && !acts('doctor_heal').some(other => other.round === a.round && other.target_id === target.id && other.actor_id !== a.actor_id)
       && !acts('bodyguard_guard').some(other => other.round === a.round && other.target_id === target.id))
     ?? first('seer_inspect', 'seer', (_, target) => target.team === 'evil');
 }

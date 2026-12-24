@@ -44,6 +44,8 @@ describe('findHighlight', () => {
     expect(findHighlight(players, [heal])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('witch_heal', 'Witch', 'Ada')])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('werewolf_kill', 'Wolf2', 'Doc')])).toBeNull();
+    expect(findHighlight(players, [attack, heal, act('doctor_heal', 'Witch', 'Ada')])).toBeNull();
+    expect(findHighlight(players, [attack, heal, act('doctor_heal', 'Witch', 'Doc')])?.actor).toBe('Doc');
   });
 
   it('falls back to the Seer who found an evil player', () => {
