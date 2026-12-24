@@ -71,8 +71,8 @@ export default function GameOverPhase() {
       <div className="woodcut-recut woodcut-chronicle">
         <MyRecord />
         <Awards />
-        <MatchSummary />
       </div>
+      <MatchSummary />
       <ShareResult title={title} subtitle={subtitle} />
     </PageBody>
   );

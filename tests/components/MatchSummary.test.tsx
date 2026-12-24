@@ -26,11 +26,11 @@ describe('MatchSummary', () => {
       { id: 'a', round: 1, type: 'night_result', message: '', event: { key: 'killedAtNight', player: 'Cem' } },
       { id: 'b', round: 1, type: 'chat', message: 'hello' }
     ]);
-    expect(screen.getByText('🐺 Ada, Bob hunted Cem')).toBeTruthy();
+    expect(screen.getByText('Ada, Bob hunted Cem')).toBeTruthy();
     expect(screen.getByText(/Cem was killed during the night/)).toBeTruthy();
     expect(screen.queryByText('hello')).toBeNull();
     expect(screen.queryByText(/Ada looked/)).toBeNull();
-    expect(screen.getByText('💉 Cem protected Ada')).toBeTruthy();
+    expect(screen.getByText('Cem protected Ada')).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 4 }).map(h => h.textContent)).toEqual(['Round 1', 'Round 2']);
   });
 
@@ -48,7 +48,7 @@ describe('MatchSummary', () => {
     ], votes);
     const lines = screen.getAllByRole('listitem').slice(1).map(li => li.textContent);
     expect(lines).toHaveLength(4);
-    expect(lines.slice(1, 3)).toEqual(['🗳️ Against Cem: Ada, Bob', '🤐 Passed: Cem']);
+    expect(lines.slice(1, 3)).toEqual(['Against Cem: Ada, Bob', 'Passed: Cem']);
     expect(lines[3]).toMatch(/Cem was executed/);
   });
 
@@ -60,6 +60,14 @@ describe('MatchSummary', () => {
   it('keeps a secret vote secret', () => {
     const { container } = renderSummary([], [lynch], votes, { anonymousVoting: true });
     expect(container.textContent).not.toMatch(/Against|Passed/);
+  });
+
+  it('gives every action, vote and pass a sign of its own', () => {
+    const types = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'cupid_link', 'witch_heal', 'witch_kill', 'sorceress_inspect'];
+    const { container } = renderSummary(types.map(action_type => ({ round: 1, actor_id: '0', action_type, target_id: '1' })), [], votes);
+    const signs = [...container.querySelectorAll('svg path')].map(path => path.getAttribute('d'));
+    expect(new Set(signs.filter(Boolean)).size).toBe(types.length + 2);
+    expect(container.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
   it('shows nothing for a game without events', () => {
