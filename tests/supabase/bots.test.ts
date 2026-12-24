@@ -240,7 +240,7 @@ describe('suspicion', () => {
 
 describe('what bots know', () => {
   it.each([['asleep', false], ['awake', true]])('is no more than their own screen shows, with the Dream Wolves %s', async (_, awake) => {
-    await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter']);
+    await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor']);
     if (awake) await t.asAdmin(`UPDATE players SET is_alive = false WHERE id = '${(await withRole('Werewolf'))[0].id}'`);
     const all = await players();
     for (const bot of all.filter((p) => p.is_bot)) {
@@ -256,7 +256,7 @@ describe('what bots know', () => {
         ...screen.night_actions.filter((a) => a.action_type.endsWith('_inspect')).map((a) => a.target_id)
       ];
       expect(shown, bot.role!).toEqual(expect.arrayContaining(known.map((k) => k.player_id)));
-      if (['BlindMinion', 'Doctor', 'Witch', 'Hunter', ...(awake ? [] : ['DreamWolf'])].includes(bot.role!)) expect(known).toEqual([]);
+      if (['BlindMinion', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor', ...(awake ? [] : ['DreamWolf'])].includes(bot.role!)) expect(known).toEqual([]);
     }
   });
 });
@@ -326,6 +326,32 @@ describe('a bot that takes over a seat', () => {
   });
 });
 
+describe('a Mayor among bots', () => {
+  it('comes forward on the second day as a bot, and the village then trusts them', async () => {
+    await startNight(['Villager', 'Mayor', 'Bodyguard', 'Villager', 'Werewolf', 'Villager', 'Villager']);
+    const [mayor] = await withRole('Mayor');
+    const startDay = async (round: number) => {
+      await t.asAdmin(`UPDATE rooms SET status = 'dawn', round = ${round}`);
+      await as(HOST, 'advance_phase', 'dawn');
+      return (await withRole('Mayor'))[0].is_revealed;
+    };
+    expect(await startDay(1)).toBe(false);
+    expect(await startDay(2)).toBe(true);
+
+    const knownTo = async (role: RoleId) => t.select(
+      'SELECT k.* FROM players p, private.bot_knows(p) k WHERE p.id = $1', [(await withRole(role))[0].id]);
+    expect(await knownTo('Bodyguard')).toEqual([{ player_id: mayor.id, is_friend: true }]);
+    expect(await knownTo('Werewolf')).toEqual([]);
+  });
+
+  it('comes forward at once in a One Night game', async () => {
+    await startNight(['Villager', 'Mayor', 'Werewolf', 'Villager', 'Villager'], 1, { mode: 'one_night' });
+    await t.asAdmin(`UPDATE rooms SET status = 'dawn'`);
+    await as(HOST, 'advance_phase', 'dawn');
+    expect((await withRole('Mayor'))[0].is_revealed).toBe(true);
+  });
+});
+
 describe('a Jester bot', () => {
   it('votes for whoever looks least like a wolf, unlike the village', async () => {
     // Bots in seats 1 and 2; the Seer in seat 3 is trusted, seat 4 voted for the dead Seer in seat 5
@@ -347,7 +373,7 @@ describe('a Jester bot', () => {
 
 describe('a whole game', () => {
   it('reaches a winner with one person, who only moves the phases on, and can be played again', async () => {
-    await openLobby(['Villager', 'Werewolf', 'Werewolf', 'DreamWolf', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'Villager', 'Villager']);
+    await openLobby(['Villager', 'Werewolf', 'Werewolf', 'DreamWolf', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'Bodyguard', 'Mayor']);
     for (let game = 0; game < 8; game++) {
       await t.asAdmin('DELETE FROM private.rate_limits');
       await as(HOST, 'start_game');

@@ -13,7 +13,9 @@ export type RoleId =
   | 'BlindMinion'
   | 'KnowingMinion'
   | 'DreamWolf'
-  | 'Jester';
+  | 'Jester'
+  | 'Bodyguard'
+  | 'Mayor';
 
 export type Team = 'good' | 'evil' | 'neutral';
 
@@ -116,6 +118,7 @@ export interface Player {
   is_host: boolean;
   is_ready: boolean;
   is_alive: boolean;
+  /** Everyone knows the role: after death if the room shows roles, or a Mayor who came forward */
   is_revealed: boolean;
   role: RoleId | null;
   team: Team | null;
@@ -136,7 +139,8 @@ export type NightActionType =
   | 'doctor_heal'
   | 'witch_heal'
   | 'witch_kill'
-  | 'sorceress_inspect';
+  | 'sorceress_inspect'
+  | 'bodyguard_guard';
 
 export type NightActionResult = {
   isPass?: boolean;

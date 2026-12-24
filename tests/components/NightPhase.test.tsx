@@ -65,6 +65,20 @@ describe('NightPhase for the Sorceress', () => {
   });
 });
 
+describe('NightPhase for the Bodyguard', () => {
+  it('offers the other living players, never the Bodyguard', async () => {
+    localStorage.setItem('PW_LANGUAGE', 'en');
+    submitNightAction.mockClear();
+    const bodyguard = { ...me, role: 'Bodyguard', team: 'good' } as Player;
+    renderNight(undefined, { me: bodyguard, players: [bodyguard, ...players.slice(1)] });
+    expect(screen.queryByRole('button', { name: /Me|Bora/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Ada/ }));
+    expect(submitNightAction).toHaveBeenLastCalledWith('bodyguard_guard', 'p1');
+    await userEvent.click(screen.getByRole('button', { name: /Pass/ }));
+    expect(submitNightAction).toHaveBeenLastCalledWith('bodyguard_guard', null);
+  });
+});
+
 describe('NightPhase with what the database worked out', () => {
   beforeEach(() => {
     localStorage.setItem('PW_LANGUAGE', 'en');

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ROLES } from '@/config/roles';
-import { GameLog, NightActionResult, Player, Room, RoleId } from '@/types/game';
+import { GameLog, NightActionResult, Player, PlayerView, Room, RoleId } from '@/types/game';
 import { createTestDb, TestDb, userId } from './testDb';
 
 let t: TestDb;
@@ -400,6 +400,119 @@ describe('voting', () => {
     expect(await t.select('SELECT target_id FROM votes')).toEqual([{ target_id: await idOf(2) }]);
     await as(1, 'submit_vote', null, true);
     expect(await t.select('SELECT 1 FROM votes')).toHaveLength(0);
+  });
+});
+
+describe('the Bodyguard', () => {
+  // The Doctor in seat 3 and the Bodyguard in seat 4
+  const ROLES_IN_PLAY: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Doctor', 'Bodyguard', 'Villager'];
+  const aliveSeats = async () => (await Promise.all(ROLES_IN_PLAY.map((_, seat) => getPlayer(seat)))).map(p => p.is_alive);
+
+  it('dies in place of the player they guard', async () => {
+    await startNight(ROLES_IN_PLAY);
+    await act(1, 'werewolf_kill', 2);
+    await act(3, 'doctor_heal', null);
+    await expect(as(HOST, 'resolve_night')).rejects.toThrow('not finished');
+    await act(4, 'bodyguard_guard', 2);
+    await as(HOST, 'resolve_night');
+    expect(await aliveSeats()).toEqual([true, true, true, true, false, true]);
+    expect(await getPlayer(4)).toMatchObject({ death_reason: 'night_kill' });
+  });
+
+  it('survives when nobody attacks that player, or the Doctor heals either of them', async () => {
+    for (const [attacked, healed] of [[0, null], [2, 2], [2, 4]] as const) {
+      await startNight(ROLES_IN_PLAY);
+      await act(1, 'werewolf_kill', attacked);
+      await act(3, 'doctor_heal', healed);
+      await act(4, 'bodyguard_guard', 2);
+      await as(HOST, 'resolve_night');
+      expect((await getPlayer(4)).is_alive).toBe(true);
+      expect((await getPlayer(2)).is_alive).toBe(true);
+      await t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits');
+    }
+  });
+
+  it('cannot guard themselves, and does not stop the poison', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Witch', 'Bodyguard', 'Villager']);
+    await expect(act(4, 'bodyguard_guard', 4)).rejects.toThrow('You cannot choose this player.');
+    await expect(act(0, 'bodyguard_guard', 2)).rejects.toThrow('You cannot do this tonight.');
+    await act(1, 'werewolf_kill', null);
+    await act(3, 'witch_kill', 2);
+    await act(4, 'bodyguard_guard', 2);
+    await as(HOST, 'resolve_night');
+    expect([(await getPlayer(2)).is_alive, (await getPlayer(4)).is_alive]).toEqual([false, true]);
+  });
+
+  it('loses only one of two Bodyguards who guard the same player', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Bodyguard', 'Bodyguard', 'Villager']);
+    await act(1, 'werewolf_kill', 2);
+    await act(3, 'bodyguard_guard', 2);
+    await act(4, 'bodyguard_guard', 2);
+    await as(HOST, 'resolve_night');
+    expect((await Promise.all([2, 3, 4].map(getPlayer))).filter(p => !p.is_alive)).toHaveLength(1);
+    expect((await getPlayer(2)).is_alive).toBe(true);
+  });
+});
+
+describe('the Mayor', () => {
+  // The Mayor in seat 2
+  const startDay = async (settings: object = {}) => {
+    await startNight(['Villager', 'Werewolf', 'Mayor', 'Villager', 'Villager'], settings);
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await as(HOST, 'advance_phase', 'dawn');
+  };
+
+  it('counts once until they come forward, then twice', async () => {
+    await startDay();
+    await as(HOST, 'advance_phase', 'day');
+    for (const [voter, target] of [[0, 1], [2, 1], [1, 3], [3, 0], [4, 3]]) await vote(voter, target);
+    await as(HOST, 'resolve_voting');
+    expect((await getEvents()).at(-2)).toEqual({ key: 'voteTied' });
+
+    await t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits');
+    await startDay();
+    await as(2, 'reveal_mayor');
+    await as(2, 'reveal_mayor'); // A second tap changes nothing
+    expect((await getEvents()).filter(e => e?.key === 'mayorRevealed')).toEqual([{ key: 'mayorRevealed', player: 'P2' }]);
+    await as(HOST, 'advance_phase', 'day');
+    for (const [voter, target] of [[0, 1], [2, 1], [1, 3], [3, 0], [4, 3]]) await vote(voter, target);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+  });
+
+  it('also skips with two votes', async () => {
+    await startDay();
+    await as(2, 'reveal_mayor');
+    await as(HOST, 'advance_phase', 'day');
+    for (const [voter, target] of [[0, 1], [3, 1], [2, null], [1, 0], [4, 4]] as const) await vote(voter, target);
+    await as(HOST, 'resolve_voting');
+    expect(await getEvents()).toContainEqual({ key: 'voteSkipped', votes: 2 });
+  });
+
+  it('can come forward only alive, as the Mayor, and during the day', async () => {
+    const refused = 'Only a living Mayor can come forward';
+    await startNight(['Villager', 'Werewolf', 'Mayor', 'Villager', 'Villager']);
+    await expect(as(2, 'reveal_mayor')).rejects.toThrow(refused);
+    await act(1, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+    await as(HOST, 'advance_phase', 'dawn');
+    await expect(as(2, 'reveal_mayor')).rejects.toThrow(refused);
+    await expect(as(3, 'reveal_mayor')).rejects.toThrow(refused);
+  });
+
+  it('shows the role to everyone, and keeps it known after death in a room that hides roles', async () => {
+    await startDay({ revealRoleOnDeath: false });
+    const roleSeenBy = async (seat: number) =>
+      (await as(seat, 'get_player_view') as PlayerView).players.find(p => p.name === 'P2')!.role;
+    expect(await roleSeenBy(1)).toBeNull();
+    await as(2, 'reveal_mayor');
+    expect(await roleSeenBy(1)).toBe('Mayor');
+    await as(HOST, 'advance_phase', 'day');
+    for (const voter of [0, 1, 3, 4]) await vote(voter, 2);
+    await vote(2, null);
+    await as(HOST, 'resolve_voting');
+    expect(await roleSeenBy(1)).toBe('Mayor');
   });
 });
 

@@ -77,6 +77,7 @@ interface GameContextValue {
   advanceToDay: () => Promise<void>;
   advanceToVoting: () => Promise<void>;
   submitVote: (targetId: string | null, isRetract?: boolean) => Promise<void>;
+  revealMayor: () => Promise<void>;
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<void>;
@@ -242,6 +243,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     advanceToDay: handleAdvanceToDay,
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
+    revealMayor: handleRevealMayor,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
@@ -299,6 +301,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     advanceToDay: handleAdvanceToDay,
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
+    revealMayor: handleRevealMayor,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,

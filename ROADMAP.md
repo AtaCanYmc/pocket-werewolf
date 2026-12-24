@@ -21,7 +21,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v2.10.0` to `v2.16.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode, bots that take over from missing players, room passwords, practice game | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
-| `v3.2.0` | Gameplay Expansion | P1 | 10 more roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
+| `v3.2.0` | Gameplay Expansion | P1 | 8 more roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
 | `v3.3.0` | Solo Experience and AI | P2 | Hard bots, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
 | `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
@@ -144,7 +144,8 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 ### Faction Model and New Roles
 
 - [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions (done early, in v2.12.0)
-- [ ] **Villager Roles**: `Mayor` (revealed double vote), `Bodyguard` (intercepts attacks), `Medium` (limited dead communication), `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
+- [x] **Bodyguard and Mayor**: The Bodyguard dies in place of the player they guard, and the Mayor can come forward for a double vote (done early, after v2.16.0)
+- [ ] **More Villager Roles**: `Medium` (limited dead communication), `Jailer` (isolates and role-blocks a target at night), `Cupid` (links two lovers with shared fate)
 - [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition), `Shadow Wolf` (evades selected inspection abilities)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
 - [ ] **More Independent Roles**: `Serial Killer` (independent nightly killer), `Survivor` (wins if alive at game end regardless of winning team)

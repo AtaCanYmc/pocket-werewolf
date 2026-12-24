@@ -13,11 +13,11 @@ import { NightActionType } from '@/types/game';
  * NightPhase Component
  * 
  * Orchestrates the secret night phase. Players with active night roles (Werewolf, Seer,
- * Sorceress, Doctor, Witch) perform their abilities or choose to pass/skip, while sleeping villagers
+ * Sorceress, Doctor, Bodyguard, Witch) perform their abilities or choose to pass/skip, while sleeping villagers
  * play an interactive dream math minigame to stay engaged.
  * 
  * Features:
- * - Role-specific interactive action panels (Werewolf hunt, Seer and Sorceress inspect, Doctor heal, Witch poison/save).
+ * - Role-specific interactive action panels (Werewolf hunt, Seer and Sorceress inspect, Doctor heal, Bodyguard guard, Witch poison/save).
  * - Optional skip/pass action option for all active roles.
  * - Dream math minigame fallback for inactive roles and sleeping villagers.
  * - Real-time action status tracking for the room host.
@@ -76,10 +76,23 @@ export default function NightPhase() {
     submitNightAction(actionType, targetId);
   };
 
-  // 3. Doctor Protection Action
-  const handleDoctorTarget = (targetId: string) => {
+  // 3. Doctor and Bodyguard Protection Action
+  const protection = me.role === 'Doctor' ? {
+    actionType: 'doctor_heal' as const,
+    title: t('night.doctorTitle'),
+    prompt: t('night.doctorTargetPrompt'),
+    subtitle: t('night.doctorSubtitle'),
+    targets: room.settings?.allowSelfProtect === false ? otherAlivePlayers : alivePlayers,
+  } : me.role === 'Bodyguard' ? {
+    actionType: 'bodyguard_guard' as const,
+    title: t('night.bodyguardTitle'),
+    prompt: t('night.bodyguardTargetPrompt'),
+    subtitle: t('night.bodyguardSubtitle'),
+    targets: otherAlivePlayers,
+  } : null;
+  const handleProtectionTarget = (actionType: NightActionType, targetId: string) => {
     haptics.selection();
-    submitNightAction('doctor_heal', targetId);
+    submitNightAction(actionType, targetId);
   };
 
   // 4. Witch Poison Action
@@ -319,30 +332,30 @@ export default function NightPhase() {
             </div>
           )}
         </div>
-      ) : me.role === 'Doctor' ? (
-        // 💉 Doctor View
+      ) : protection ? (
+        // 💉 Doctor and Bodyguard View
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <div className="flex items-center gap-2">
               <Heart className="w-4 h-4 text-sky-700 dark:text-sky-400" />
-              <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('night.doctorTitle')}</h3>
+              <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{protection.title}</h3>
             </div>
-            <span className="text-xs text-sky-700 dark:text-sky-400 font-mono">{t('night.doctorTargetPrompt')}</span>
+            <span className="text-xs text-sky-700 dark:text-sky-400 font-mono">{protection.prompt}</span>
           </div>
 
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            {t('night.doctorSubtitle')}
+            {protection.subtitle}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-            {(room.settings?.allowSelfProtect === false ? otherAlivePlayers : alivePlayers).map((p) => {
+            {protection.targets.map((p) => {
               const isSelected = myAction?.target_id === p.id;
               const isMe = p.id === me.id;
 
               return (
                 <button
                   key={p.id}
-                  onClick={() => handleDoctorTarget(p.id)}
+                  onClick={() => handleProtectionTarget(protection.actionType, p.id)}
                   className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] ${
                     isSelected
                       ? 'bg-sky-50 dark:bg-sky-950/30 text-sky-900 dark:text-sky-100 border-sky-500/60 shadow-flat-sm'
@@ -369,15 +382,15 @@ export default function NightPhase() {
               );
             })}
 
-            {/* Doctor Skip / Pass Card */}
+            {/* Doctor and Bodyguard Skip / Pass Card */}
             <button
               type="button"
               onClick={() => {
                 haptics.tap();
-                submitNightAction('doctor_heal', null);
+                submitNightAction(protection.actionType, null);
               }}
               className={`p-3 rounded-xl border flex items-center justify-between transition-all active:scale-[0.98] col-span-1 sm:col-span-2 ${
-                myAction?.action_type === 'doctor_heal' && myAction?.target_id === null
+                myAction?.action_type === protection.actionType && myAction?.target_id === null
                   ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100 border-amber-500/60 shadow-flat-sm'
                   : 'bg-surface-light border-surface-border hover:border-slate-600 text-slate-700 dark:text-slate-300'
               }`}
@@ -395,7 +408,7 @@ export default function NightPhase() {
                 <span className="text-[9px] font-mono font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/40 border border-amber-500/30 text-amber-700 dark:text-amber-400 uppercase">
                   {t('night.skipBadge')}
                 </span>
-                {myAction?.action_type === 'doctor_heal' && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-700 dark:text-amber-400" />}
+                {myAction?.action_type === protection.actionType && myAction?.target_id === null && <Check className="w-4 h-4 text-amber-700 dark:text-amber-400" />}
               </div>
             </button>
           </div>

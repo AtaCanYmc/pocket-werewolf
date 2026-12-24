@@ -1,6 +1,6 @@
 # Playable Roles
 
-Pocket Werewolf includes 11 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
+Pocket Werewolf includes 13 roles defined in `src/types/game.ts` (`RoleId`) and configured in `src/config/roles.ts`.
 
 ## Good Team (`good`)
 
@@ -9,8 +9,10 @@ Pocket Werewolf includes 11 roles defined in `src/types/game.ts` (`RoleId`) and 
 | **Villager** | `Villager` | No | Sleeps at night. Participates in day discussions and voting to eliminate werewolves. |
 | **Seer** | `Seer` | Yes (`seer_inspect`) | Inspects one living player each night to learn whether they are on the side of the wolves. |
 | **Doctor** | `Doctor` | Yes (`doctor_heal`) | Protects one living player each night from werewolf attacks. Self-protection is controlled by the `allowSelfProtect` room setting. |
+| **Bodyguard** | `Bodyguard` | Yes (`bodyguard_guard`) | Guards one other living player each night. If the pack attacks that player, the Bodyguard dies instead, unless the Doctor heals either of them. Does not stop the Witch's poison. |
 | **Witch** | `Witch` | Yes (`witch_heal`, `witch_kill`) | Holds two one-time potions per game: a Save Potion to rescue the werewolf target and a Poison Potion to eliminate a player. |
 | **Hunter** | `Hunter` | On death (`hunter_shot`) | When killed at night or lynched during voting, triggers the `hunter_shot` phase to shoot one living player or pass. |
+| **Mayor** | `Mayor` | No | Can come forward once, during the day. From then on everyone knows the role, and the Mayor's vote and pass count twice. |
 
 ## Evil Team (`evil`)
 
@@ -58,4 +60,4 @@ A Dream Wolf sleeps through the only night.
 
 The last two columns come from 300 simulated games per deck and mode with normal bots in every seat. People talk and bluff, so expect other results at a real table.
 
-No ready-made deck has the Jester, Sorceress or Dream Wolf. The host can add them in the lobby.
+No ready-made deck has the Bodyguard, Mayor, Jester, Sorceress or Dream Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.

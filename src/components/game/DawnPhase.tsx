@@ -12,7 +12,6 @@ export default function DawnPhase() {
   if (!room) return null;
 
   const currentRound = room.round || 1;
-  const revealRole = room.settings?.revealRoleOnDeath !== false;
 
   // Find night casualties for this round
   const deadTonight = players.filter(
@@ -52,6 +51,7 @@ export default function DawnPhase() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {deadTonight.map((p) => {
               const roleDef = (p.role && ROLES[p.role]) ? ROLES[p.role] : ROLES.Villager;
+              const revealRole = p.is_revealed;
               const localizedRoleName = t(`roles.${roleDef.id}.name`) || roleDef.name;
 
               return (

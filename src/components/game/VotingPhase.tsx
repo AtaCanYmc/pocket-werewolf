@@ -4,6 +4,8 @@ import { useTranslation } from '@/context/LanguageContext';
 import PhaseTimer from '@/components/game/PhaseTimer';
 import { Vote, Check, Skull, Ban, MessageSquare, Loader2 } from 'lucide-react';
 import TownChat from '@/components/game/TownChat';
+import { MayorBadge } from '@/components/game/Mayor';
+import { voteWeight } from '@/utils/votes';
 import { haptics } from '@/utils/haptics';
 
 /**
@@ -43,9 +45,9 @@ export default function VotingPhase() {
 
   roundVotes.forEach(v => {
     if (v.target_id === null) {
-      skipVoteCount++;
+      skipVoteCount += voteWeight(v.voter_id, players);
     } else {
-      voteTally[v.target_id] = (voteTally[v.target_id] || 0) + 1;
+      voteTally[v.target_id] = (voteTally[v.target_id] || 0) + voteWeight(v.voter_id, players);
     }
   });
 
@@ -193,6 +195,7 @@ export default function VotingPhase() {
                         {t('lobby.you')}
                       </span>
                     )}
+                    <MayorBadge player={p} />
                   </div>
                   <span className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 block truncate">
                     {isSelected ? t('voting.yourVoteOn') : t('voting.tapToVote')}

@@ -62,14 +62,15 @@ A dead Hunter shoots before steps 2 to 5 are checked.
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`).
+   - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`. `death_round (INT)` holds the round.
    - `witch_used_save (BOOLEAN)`, `witch_used_kill (BOOLEAN)`: One-time Witch potion flags.
 3. `public.night_actions`:
-   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`).
+   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`).
 4. `public.votes`:
-   - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote.
+   - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote. `private.vote_weight()` says how much a ballot counts: two for a Mayor who has come forward, otherwise one. `src/utils/votes.ts` does the same for the tally on screen.
 5. `public.game_logs`:
    - Stores narrative events and chat messages. `target_role` isolates Werewolf night chat (`'Werewolf'`) and Ghost chat (`'Ghost'`).
    - `event` says what happened as data, such as `{"key": "executed", "player": "Ada", "role": "Seer"}`. Each phone shows it in its own language; `message` holds the English text for clients that do not know the event.
@@ -91,6 +92,7 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `start_game` | The host, in the lobby or as a rematch after a finished game |
 | `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
 | `submit_night_action` | Living players whose role has that action, at night |
+| `reveal_mayor` | A living Mayor, during the day |
 | `submit_vote` | Living players, during voting |
 | `resolve_hunter_shot` | The dead Hunter; the host may only hold fire |
 | `set_timer_paused` | The host |
@@ -127,9 +129,9 @@ Each phone counts down to that time, corrected by `server_time` from `get_player
 
 A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can sign in with. There is no bot process: `private.play_bots()` runs inside the calls of the people in the room.
 
-- At night the bots act as soon as the night starts, through the same `private.take_night_action()` as people. If a person hunts with the pack, the bots leave the choice of prey to them. A bot Witch acts when the night ends.
+- At night the bots act as soon as the night starts, through the same `private.take_night_action()` as people. If a person hunts with the pack, the bots leave the choice of prey to them. A bot Witch acts when the night ends. A bot Mayor comes forward on the second day, or on the only day of a One Night game.
 - Bots vote once every living person has voted, or when the time is up. Those that know an enemy vote first, and the others lean towards whoever already has votes, unless voting is anonymous.
-- `private.suspicion()` scores a player from the votes of earlier rounds and the roles that deaths have revealed, so votes are kept until the next game. Bots use it unless `settings.botLevel` is `easy` or voting is anonymous.
+- `private.suspicion()` scores a player from the votes of earlier rounds and the roles that everyone knows, so votes are kept until the next game. Bots use it unless `settings.botLevel` is `easy` or voting is anonymous.
 - `private.bot_knows()` is the only place where a bot looks at other players' roles. `tests/supabase/bots.test.ts` checks that it returns nothing the bot's own `get_player_view()` would hide. Keep to that when you make bots smarter.
 - When a person leaves a running game or the host replaces them, `private.hand_to_bot()` turns their row into a bot. The seat keeps its name, role, votes and night actions, so the deck stays complete. Until the room returns to the lobby, the person can only watch.
 - A bot never becomes host, and the room is deleted when the last person leaves.

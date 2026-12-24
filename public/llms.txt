@@ -25,8 +25,10 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Villager:** Sleeps at night; identifies and votes out werewolves during the day.
 - **Seer:** Inspects one player each night to learn whether they are on the side of the wolves.
 - **Doctor:** Selects one player each night to protect from werewolf attacks.
+- **Bodyguard:** Guards another player each night, and dies in their place if the wolves attack.
 - **Witch:** Holds one healing potion (saves werewolf target) and one lethal poison potion.
 - **Hunter:** When eliminated (by vote or night attack), takes down another player of choice.
+- **Mayor:** Can come forward during the day; their vote then counts twice.
 
 ### Werewolf Team (Evil)
 - **Werewolf:** Wakes each night with the wolf pack to choose a villager to eliminate.

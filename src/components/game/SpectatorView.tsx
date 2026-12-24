@@ -7,6 +7,8 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { RoomStatus } from '@/types/game';
 import { describeLog } from '@/utils/gameEvents';
+import { MayorBadge } from '@/components/game/Mayor';
+import { voteWeight } from '@/utils/votes';
 import { haptics } from '@/utils/haptics';
 
 const MAX_LOGS = 30;
@@ -19,7 +21,9 @@ export default function SpectatorView() {
   if (!room) return null;
 
   const isVoting = room.status === 'voting';
-  const votesFor = (id: string) => votes.filter(v => v.round === room.round && v.target_id === id).length;
+  const votesFor = (id: string) => votes
+    .filter(v => v.round === room.round && v.target_id === id)
+    .reduce((sum, v) => sum + voteWeight(v.voter_id, players), 0);
 
   return (
     <div className="max-w-2xl w-full mx-auto space-y-4 animate-fade-in">
@@ -70,6 +74,7 @@ export default function SpectatorView() {
                   <span className={`flex-1 min-w-0 truncate ${p.is_alive ? 'text-slate-900 dark:text-slate-100' : 'line-through text-slate-600 dark:text-slate-400'}`}>
                     {p.name}
                   </span>
+                  {p.is_alive && <MayorBadge player={p} />}
                   {!p.is_alive && (
                     <span className="flex items-center gap-1 text-xs text-rose-700 dark:text-rose-400">
                       <Skull className="w-3.5 h-3.5" aria-hidden="true" />
