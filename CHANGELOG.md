@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.9.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.8.0...pocket-werewolf-v2.9.0) (2026-12-24)
+
+
+### ✨ Features
+
+* add a rematch button and a match summary ([#107](https://github.com/AtaCanYmc/pocket-werewolf/issues/107)) ([e19b122](https://github.com/AtaCanYmc/pocket-werewolf/commit/e19b122a8789411c415767d8f9556ba4b65378e7))
+* add versioned database migrations ([#101](https://github.com/AtaCanYmc/pocket-werewolf/issues/101)) ([e44360b](https://github.com/AtaCanYmc/pocket-werewolf/commit/e44360b7cd2c43ff1fddfe31906c522032df3b72))
+* create and join rooms through database functions ([#93](https://github.com/AtaCanYmc/pocket-werewolf/issues/93)) ([4abd31e](https://github.com/AtaCanYmc/pocket-werewolf/commit/4abd31e190ccf8a7cf8a26779369052a5b1b0d99))
+* give every phone the same phase timer ([#103](https://github.com/AtaCanYmc/pocket-werewolf/issues/103)) ([e5b8251](https://github.com/AtaCanYmc/pocket-werewolf/commit/e5b82510586908c2d19346f847dedef04be417d1))
+* give the Sorceress her night action ([#98](https://github.com/AtaCanYmc/pocket-werewolf/issues/98)) ([4a948e3](https://github.com/AtaCanYmc/pocket-werewolf/commit/4a948e3f242b2e19e2c28c6e0a93db901ba5a9e6))
+* limit how often one user can create rooms, act and chat ([#108](https://github.com/AtaCanYmc/pocket-werewolf/issues/108)) ([3ccb0b0](https://github.com/AtaCanYmc/pocket-werewolf/commit/3ccb0b0ce274df212bea1e237afca65d29442cc7))
+* redesign the landing page and refresh the docs ([#92](https://github.com/AtaCanYmc/pocket-werewolf/issues/92)) ([b212d34](https://github.com/AtaCanYmc/pocket-werewolf/commit/b212d34587c47dd50efd80c9dc21a7d4958cc712))
+* return to the game after a reload or lost connection ([#106](https://github.com/AtaCanYmc/pocket-werewolf/issues/106)) ([e16a006](https://github.com/AtaCanYmc/pocket-werewolf/commit/e16a0065623fda4556bcf95ceaf537c6c73ed8bc))
+* show each player only what they may know ([#100](https://github.com/AtaCanYmc/pocket-werewolf/issues/100)) ([f667dff](https://github.com/AtaCanYmc/pocket-werewolf/commit/f667dfff43b4d3babfe7cd8974c8455ac2df5ea0))
+* show game events and errors in the player's language ([#105](https://github.com/AtaCanYmc/pocket-werewolf/issues/105)) ([eada79a](https://github.com/AtaCanYmc/pocket-werewolf/commit/eada79a19033c7bfa582d9122ae4b0aa909738de))
+* sign players in anonymously and run the game rules in the database ([#97](https://github.com/AtaCanYmc/pocket-werewolf/issues/97)) ([11fdf77](https://github.com/AtaCanYmc/pocket-werewolf/commit/11fdf7757d0904fb782533af86210efecae9a9b8))
+* update ROADMAP with strategic direction, milestone details, and security hardening plans ([5ee33ca](https://github.com/AtaCanYmc/pocket-werewolf/commit/5ee33ca84f995f3bc3006c8bb633f80839740015))
+
+
+### 🐛 Bug Fixes
+
+* **deps:** pin typescript to ^6.0.3 for typescript-eslint compatibility ([07b99f2](https://github.com/AtaCanYmc/pocket-werewolf/commit/07b99f2520cdc360f3927ac1532a82e19272498c))
+* make every screen readable in the light theme ([#104](https://github.com/AtaCanYmc/pocket-werewolf/issues/104)) ([884ccbd](https://github.com/AtaCanYmc/pocket-werewolf/commit/884ccbd64e52170cea90a00d8d8862d122601897))
+
+
+### 📚 Documentation
+
+* add CLAUDE.md and correct stale agent instructions ([#87](https://github.com/AtaCanYmc/pocket-werewolf/issues/87)) ([0661b46](https://github.com/AtaCanYmc/pocket-werewolf/commit/0661b4608846abec7db2fd4454c584f38dfb8d13))
+
+
+### 🧪 Tests
+
+* give the migration checks time on slow CI runners ([#102](https://github.com/AtaCanYmc/pocket-werewolf/issues/102)) ([518f0d1](https://github.com/AtaCanYmc/pocket-werewolf/commit/518f0d1deebba21eb72204ee0b00792b18e9eea7))
+* run the security tests on a real Supabase in CI ([#109](https://github.com/AtaCanYmc/pocket-werewolf/issues/109)) ([3071abe](https://github.com/AtaCanYmc/pocket-werewolf/commit/3071abe05f5bd5053359569eb7178d6872ab3ed1))
+
 ## [2.8.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.7.0...pocket-werewolf-v2.8.0) (2026-12-06)
 
 
