@@ -62,6 +62,6 @@ A Dream Wolf sleeps through the only night.
 
 The last two columns come from 300 simulated games per deck and mode with normal bots in every seat. People talk and bluff, so expect other results at a real table.
 
-The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of classic games with random decks and fits a weight for each role, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. After a rule change, run `node scripts/simulate-decks.mjs` (Node 22.18 or newer, about a minute) and copy the weights over.
+The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 
 No ready-made deck has the Bodyguard, Mayor, Jester, Survivor, Sorceress or Dream Wolf. The host can add them in the lobby. Putting the Bodyguard, the Mayor or both in place of Villagers in the 8-player deck changed the village's win rate by about one point in 300 simulated games each.

@@ -161,8 +161,8 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [ ] **Chaos Mode**: Dynamic events and variable rulesets
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
 - [ ] **Custom Sandbox**: Configurable roles, timers, win conditions, and voting rules
-- [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, after v2.16.0)
-- [ ] **Role Balance Simulator**: Role survival rates, first-night elimination rates and average round counts from the same simulation, and weights for One Night games
+- [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side, in both modes. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, after v2.16.0)
+- [ ] **Role Balance Simulator**: Role survival rates, first-night elimination rates and average round counts from the same simulation
 
 ## Milestone 5: v3.3.0 Solo Experience and AI
 
