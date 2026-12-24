@@ -37,6 +37,7 @@
 }
 
 .woodcut-body {
+  position: relative; /* Keeps .sr-only texts from making the page itself scroll */
   flex: 1;
   min-height: 0;
   overflow-y: auto;
