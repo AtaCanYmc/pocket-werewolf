@@ -94,9 +94,9 @@ else
 fi
 
 if ask_yes_no 'Start local Supabase and apply the project schema and TEST seed room?'; then
-  "$SUPABASE" start --no-seed
-  "$SUPABASE" db execute --local --file supabase/schema.sql
-  "$SUPABASE" db execute --local --file supabase/seed.sql
+  "$SUPABASE" start
+  "$SUPABASE" migration up
+  "$SUPABASE" db query --file supabase/seed.sql
   "$SUPABASE" status
   printf '\nLocal Supabase is ready. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to the local API URL and anon key shown above.\n'
 else

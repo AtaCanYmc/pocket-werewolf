@@ -1,15 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-/**
- * Runs the real schema in an in-process Postgres and calls it the way a signed-in
- * browser does: as the "authenticated" role, with the user ID in the JWT claims.
- */
-export async function createTestDb() {
-  const schema = readFileSync('supabase/schema.sql', 'utf8');
+/** An in-process Postgres with what a Supabase project provides before the schema runs. */
+export async function createEmptyProject() {
   const db = new PGlite();
-
-  // What a Supabase project provides before the schema runs
   await db.exec(`
     CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
     CREATE SCHEMA auth;
@@ -27,6 +21,16 @@ export async function createTestDb() {
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon, authenticated, service_role;
   `);
+  return db;
+}
+
+/**
+ * Runs the real schema in an in-process Postgres and calls it the way a signed-in
+ * browser does: as the "authenticated" role, with the user ID in the JWT claims.
+ */
+export async function createTestDb() {
+  const schema = readFileSync('supabase/schema.sql', 'utf8');
+  const db = await createEmptyProject();
   await db.exec(schema);
   await db.exec(schema); // documented as safe to re-run
   await db.exec('SET ROLE authenticated');

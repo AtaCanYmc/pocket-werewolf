@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-apply-schema supabase-db-reset
+.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -54,8 +54,8 @@ supabase-init: ## Initialize local Supabase CLI configuration
 	rm -f supabase/config.toml.bak
 
 supabase-start: ## Start the local Supabase stack (requires Docker)
-	$(SUPABASE) start --no-seed
-	$(SUPABASE) db execute --local --file supabase/schema.sql
+	$(SUPABASE) start
+	$(SUPABASE) migration up
 
 supabase-stop: ## Stop the local Supabase stack
 	$(SUPABASE) stop
@@ -63,10 +63,8 @@ supabase-stop: ## Stop the local Supabase stack
 supabase-status: ## Show local Supabase service status
 	$(SUPABASE) status
 
-supabase-apply-schema: ## Apply schema.sql to the local database
-	$(SUPABASE) db execute --local --file supabase/schema.sql
+supabase-migrate: ## Apply new migrations to the local database
+	$(SUPABASE) migration up
 
-supabase-db-reset: ## Reset the local database, then apply schema.sql and seed.sql (destructive)
-	$(SUPABASE) db reset --local --no-seed
-	$(SUPABASE) db execute --local --file supabase/schema.sql
-	$(SUPABASE) db execute --local --file supabase/seed.sql
+supabase-db-reset: ## Reset the local database, then apply all migrations and seed.sql (destructive)
+	$(SUPABASE) db reset

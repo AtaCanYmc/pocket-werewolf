@@ -35,6 +35,8 @@ A match progresses through 8 discrete phases coordinated by the room host and sy
 
 ## 3. Database Schema (`supabase/schema.sql`)
 
+[`supabase/migrations/`](./supabase/migrations) holds the same schema as ordered changes. A test keeps the two equal.
+
 1. `public.rooms`:
    - `id (UUID)`: Primary key.
    - `code (VARCHAR 8)`: Unique 4-character room code.

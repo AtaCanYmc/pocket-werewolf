@@ -24,12 +24,28 @@ This needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 | Command | What it does |
 | :--- | :--- |
 | `make supabase-init` | Creates the CLI configuration, once per checkout |
-| `make supabase-start` | Starts Supabase and applies the schema |
+| `make supabase-start` | Starts Supabase and applies the migrations |
+| `make supabase-migrate` | Applies new migrations, for example after a `git pull` |
 | `make supabase-status` | Shows the local URL and anon key for `.env` |
-| `make supabase-db-reset` | Erases the local database, then applies the schema and sample data |
+| `make supabase-db-reset` | Erases the local database, then applies all migrations and the sample data |
 | `make supabase-stop` | Stops Supabase |
 
 If you created `supabase/config.toml` before this was automatic, set `enable_anonymous_sign_ins = true` in it and restart Supabase.
+
+### Schema changes
+
+The schema lives in two places, and every change goes in both:
+
+- [`supabase/migrations/`](../supabase/migrations) holds the changes in order. The Supabase CLI runs the ones a database does not have yet.
+- [`supabase/schema.sql`](../supabase/schema.sql) is the complete current schema, for people who set up a project in the SQL Editor. The app's Settings dialog copies this file.
+
+To change the schema:
+
+1. Run `supabase migration new <name>` and write the change in the file it creates. For a function, include the whole `CREATE OR REPLACE FUNCTION` statement.
+2. Make the same change in `supabase/schema.sql`.
+3. Run `npm test`. [`migrations.test.ts`](../tests/supabase/migrations.test.ts) builds one database from each and lists what differs.
+
+Do not edit a migration that is already on `main`: databases that ran it will not run it again. Write each migration so that it can run on a database that already has the change, for example with `IF NOT EXISTS`. A project that was set up in the SQL Editor has no migration history and runs them all the first time. The test checks this too.
 
 ### Sample room
 

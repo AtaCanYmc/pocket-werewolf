@@ -18,7 +18,24 @@ UPDATE public.app_settings SET value = 'your-password' WHERE key = 'admin_passwo
 
 The database checks this password whenever a room is created. Other [known limits](../SECURITY.md#known-limits) still apply.
 
-When you update the app, run `supabase/schema.sql` again before you deploy. The app reads and changes games through functions in that file, and an older schema does not have them. Update while no game is running, because browsers that still have the old app open stop working until they reload. Players in a running game lose their place when you update from a version without anonymous sign-ins.
+### Update the database
+
+Update the database before you deploy a new version of the app. The app reads and changes games through database functions, and an older schema does not have them. There are two ways:
+
+- **SQL Editor**: run the new `supabase/schema.sql` again.
+- **Supabase CLI**: apply the new files in [`supabase/migrations/`](../supabase/migrations). Link the project once, then push. `--dry-run` lists the migrations without applying them.
+
+  ```bash
+  supabase link --project-ref <project-ref>
+  supabase db push --remote --dry-run
+  supabase db push --remote
+  ```
+
+  These flags are from version 3 of the CLI. You can also start with the CLI on a project that was set up in the SQL Editor. The first push then runs every migration, which is safe to do.
+
+Supabase can also apply new migrations by itself when you push to `main`: connect your repository in the project's integration settings and turn on **Deploy to production**. The app may then go live shortly before the database is ready.
+
+Update while no game is running, because browsers that still have the old app open stop working until they reload. Players in a running game lose their place when you update from a version without anonymous sign-ins.
 
 Supabase limits anonymous sign-ins per IP address and hour. A browser signs in once and is remembered, but a large group on one network can reach the limit. You can raise it in the project's Authentication settings.
 
