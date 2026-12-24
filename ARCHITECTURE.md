@@ -55,9 +55,11 @@ After every night, vote and Hunter's shot the database checks, in this order, wh
 2. Nobody is alive: a draw.
 3. No evil player is alive: the village wins.
 4. In One Night mode (`settings.mode` is `one_night`), the vote decides instead of step 5. The village wins if an evil player has died, unless the pack killed them; otherwise the evil team wins after the vote. The game ends at dawn if only evil players are left.
-5. Living evil players equal or outnumber everyone else, a living Jester included: the evil team wins.
+5. Living evil players equal or outnumber everyone else, a living Jester or Survivor included: the evil team wins.
 
 A dead Hunter shoots before steps 2 to 5 are checked.
+
+A living Survivor shares the win in steps 3 to 5. `rooms.winner` names only the side; `isWinner()` and `winningSurvivors()` add the Survivor on the end screen.
 
 ---
 
@@ -78,7 +80,7 @@ A dead Hunter shoots before steps 2 to 5 are checked.
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`).
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, or `null`. `death_round (INT)` holds the round.

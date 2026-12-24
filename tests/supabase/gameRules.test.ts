@@ -516,6 +516,21 @@ describe('the Mayor', () => {
   });
 });
 
+describe('the Survivor', () => {
+  it('belongs to no side, does not look evil and does not keep the village from winning', async () => {
+    await startNight(['Seer', 'Survivor', 'Werewolf', 'Villager', 'Villager']);
+    expect((await getPlayer(1)).team).toBe('neutral');
+    expect(await act(0, 'seer_inspect', 1)).toMatchObject({ isEvil: false });
+    await act(2, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const seat of [0, 1, 2, 3, 4]) await vote(seat, 2);
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'good' });
+    expect((await getPlayer(1)).is_alive).toBe(true);
+  });
+});
+
 describe('the Jester', () => {
   const roles: RoleId[] = ['Villager', 'Jester', 'Werewolf', 'Villager', 'Villager', 'Villager'];
   async function toVoting(deal: RoleId[] = roles) {

@@ -22,6 +22,14 @@ describe('player statistics', () => {
     expect(isWinner(player('Seer'), 'draw')).toBe(false);
   });
 
+  it('lets a living Survivor win with either side, but not with the Jester', () => {
+    expect(isWinner(player('Survivor'), 'good')).toBe(true);
+    expect(isWinner(player('Survivor'), 'evil')).toBe(true);
+    expect(isWinner(player('Survivor', { is_alive: false }), 'good')).toBe(false);
+    expect(isWinner(player('Survivor'), 'jester')).toBe(false);
+    expect(play(empty, 'a', 'Survivor', 'good').newBadges).toEqual(['firstGame', 'firstWin']);
+  });
+
   it('counts each game once', () => {
     const once = play(empty, 'a', 'Seer', 'good');
     expect(once).toMatchObject({ played: 1, won: 1, survived: 1, streak: 1, roles: { Seer: { played: 1, won: 1 } } });

@@ -21,6 +21,7 @@ function randomDeck() {
   const roles = ['Werewolf'];
   while (roles.length < evil) roles.push(pick(EXTRA_EVIL));
   if (Math.random() < 0.25) roles.push('Jester');
+  if (Math.random() < 0.25) roles.push('Survivor');
   const special = Math.random();
   while (roles.length < size) roles.push(Math.random() < special ? pick(GOOD) : 'Villager');
   return roles.reduce((deck, role) => ({ ...deck, [role]: (deck[role] ?? 0) + 1 }), {});
@@ -69,7 +70,7 @@ async function play() {
 
 /** Logistic regression with Newton's method: does the village beat the wolves? */
 function fit(results) {
-  const roles = [...EXTRA_EVIL, ...GOOD, 'Jester'];
+  const roles = [...EXTRA_EVIL, ...GOOD, 'Jester', 'Survivor'];
   const samples = results.map(({ deck, wins }) => {
     const size = Object.values(deck).reduce((a, b) => a + b, 0);
     const good = wins.good ?? 0;

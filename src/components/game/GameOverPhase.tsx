@@ -9,7 +9,7 @@ import MyRecord from '@/components/game/MyRecord';
 import Awards from '@/components/game/Awards';
 import MatchSummary from '@/components/game/MatchSummary';
 import ShareResult from '@/components/game/ShareResult';
-import { outcomeKey } from '@/utils/gameEvents';
+import { outcomeKey, winningSurvivors } from '@/utils/gameEvents';
 
 export default function GameOverPhase() {
   const { room, players, isHost, startGame, resetToLobby, loading } = useGame();
@@ -24,6 +24,7 @@ export default function GameOverPhase() {
   }[room?.winner ?? 'draw'];
   const title = t(`gameOver.${result.title}`);
   const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: jester?.name ?? '' });
+  const survivors = winningSurvivors(room, players);
   // The same deck fits only while nobody has left
   const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;
 
@@ -71,6 +72,11 @@ export default function GameOverPhase() {
         <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
           {subtitle}
         </p>
+        {survivors && (
+          <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+            <span aria-hidden="true">🏮</span> {t('gameOver.survivorWon', { names: survivors })}
+          </p>
+        )}
       </div>
 
       <MyRecord />

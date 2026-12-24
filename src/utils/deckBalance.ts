@@ -6,21 +6,22 @@ import { RoleDeckItem, RoleId } from '@/types/game';
  * between normal bots. Fitted by scripts/simulate-decks.mjs; run it again after a
  * rule change.
  */
-const BASE = -1.69;
-const LOG_SIZE = 1.2;
+const BASE = -1.82;
+const LOG_SIZE = 1.24;
 const WEIGHTS: Record<Exclude<RoleId, 'Villager'>, number> = {
-  Werewolf: -2.63,
-  Sorceress: -2.32,
-  BlindMinion: -2.19,
-  KnowingMinion: -2.03,
-  DreamWolf: -2.78,
-  Seer: 1.89,
-  Doctor: 0.41,
-  Witch: 0.74,
-  Hunter: 0.42,
+  Werewolf: -2.42,
+  Sorceress: -2.48,
+  BlindMinion: -2.18,
+  KnowingMinion: -2.19,
+  DreamWolf: -2.93,
+  Seer: 1.82,
+  Doctor: 0.48,
+  Witch: 0.73,
+  Hunter: 0.55,
   Bodyguard: 0.04,
-  Mayor: 0.81,
-  Jester: 0.44
+  Mayor: 0.79,
+  Jester: 0.43,
+  Survivor: -0.1
 };
 
 export type DeckVerdict = 'wolves' | 'balanced' | 'village';

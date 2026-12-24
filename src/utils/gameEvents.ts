@@ -1,4 +1,4 @@
-import { GameLog, Room } from '@/types/game';
+import { GameLog, Player, Room } from '@/types/game';
 
 type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 
@@ -32,4 +32,10 @@ export function outcomeKey(room: Room | null): string {
     case 'jester': return 'jesterWonSub';
     default: return 'nobodyWonSub';
   }
+}
+
+/** The living Survivors of a finished game, who win along with a side. */
+export function winningSurvivors(room: Room | null, players: Player[]): string {
+  if (room?.winner !== 'good' && room?.winner !== 'evil') return '';
+  return players.filter(p => p.role === 'Survivor' && p.is_alive).map(p => p.name).join(', ');
 }

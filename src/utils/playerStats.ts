@@ -21,7 +21,7 @@ const EMPTY: PlayerStats = {
   gameIds: [], played: 0, won: 0, survived: 0, streak: 0, bestStreak: 0, moments: 0, roles: {}, newBadges: []
 };
 
-const winsOf = (stats: PlayerStats, team: 'good' | 'evil' | 'neutral') =>
+const winsOf = (stats: PlayerStats, team: 'good' | 'evil') =>
   Object.entries(stats.roles).reduce((sum, [role, { won }]) => sum + (ROLES[role as RoleId]?.team === team ? won : 0), 0);
 
 /** Names and descriptions are under `stats.badges` in the translations. */
@@ -31,7 +31,7 @@ export const BADGES = [
   { id: 'streak', icon: '🔥', goal: 3, count: (s: PlayerStats) => s.bestStreak },
   { id: 'village', icon: '🏡', goal: 5, count: (s: PlayerStats) => winsOf(s, 'good') },
   { id: 'pack', icon: '🐺', goal: 5, count: (s: PlayerStats) => winsOf(s, 'evil') },
-  { id: 'jester', icon: '🃏', goal: 1, count: (s: PlayerStats) => winsOf(s, 'neutral') },
+  { id: 'jester', icon: '🃏', goal: 1, count: (s: PlayerStats) => s.roles.Jester?.won ?? 0 },
   { id: 'survivor', icon: '🛡️', goal: 10, count: (s: PlayerStats) => s.survived },
   { id: 'moment', icon: '✨', goal: 1, count: (s: PlayerStats) => s.moments },
   { id: 'roles', icon: '🎭', goal: 6, count: (s: PlayerStats) => Object.keys(s.roles).length },
@@ -45,6 +45,8 @@ export const hasBadge = (stats: PlayerStats, badge: (typeof BADGES)[number]) => 
 /** Whether this player is among the winners of a finished game. */
 export function isWinner(player: Player, winner: WinnerTeam): boolean {
   if (winner === 'jester') return player.role === 'Jester' && player.death_reason === 'lynched';
+  // The Survivor shares the win of whichever side it is
+  if (player.role === 'Survivor') return player.is_alive && (winner === 'good' || winner === 'evil');
   return winner !== null && player.role !== null && ROLES[player.role]?.team === winner;
 }
 
