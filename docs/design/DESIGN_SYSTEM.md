@@ -1,28 +1,28 @@
-# Design system: Shadow Play
+# Design system: Woodcut
 
-The code is in `src/stage/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). No screen uses it yet: the first ones follow in PX-02.
+The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREATIVE_DIRECTION.md). No screen uses it yet: the first ones follow in PX-02.
 
-![The stage in the lobby, at night and at dawn, with a dark and a light edge](./prototypes/px01-stage.webp)
+![The page by day and at night, with players to choose from](./prototypes/px01-woodcut.webp)
 
 ## Parts
 
 | Part | Job |
 | :--- | :--- |
-| `Stage` | The cloth above, the wooden edge below. `phase` sets the light. |
-| `Puppet` | A player as everyone sees them. Hidden from screen readers, so always show the name next to it. |
-| `.stage-cast` | Places puppets. Set `--columns` and `--rows`, and all rows fit on the cloth. |
-| `.stage-title` | The one line in Rakkas on a screen |
-| `.stage-button` | An action, 56 px high. `data-main` marks the most important one. |
+| `Page` | A screen: content that can scroll, and `actions` that stay at the bottom. `phase` sets day or night. |
+| `Head` | A player as everyone sees them. Hidden from screen readers, so always show the name next to it. |
+| `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
+| `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |
+| `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. |
 
 ## Colors
 
-Colors are CSS variables on `.stage`, and `data-phase` changes them: `--cloth`, `--edge`, `--figure`, `--wood`, `--wood-raised`, `--ink`, `--madder`. The light theme changes the wood and the ink only; the cloth is lit in both. Text reaches a contrast of at least 7 to 1 on its background.
+Colors are CSS variables on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-red`. `data-phase` inverts them in the menu, at role reveal, at night and for the Hunter. The theme setting does not change them. Text reaches a contrast of 9.5 by day and 12.1 at night.
 
 ## Rules that protect the secret
 
-- A puppet gets public facts one by one, never a player object. `tests/components/Puppet.test.tsx` checks this.
-- No headwear, coat or color may resemble a role. Red is left out of the dyes, because it marks a choice.
-- The light of the night is the same for every role.
+- A head gets public facts one by one, never a player object. `tests/components/Head.test.tsx` checks this.
+- No headwear, pattern or face may resemble a role.
+- At night a chosen line gets a mark but no color.
 - Every tap at night calls `nightFeedback()`, which takes no arguments. `tests/components/nightFeedback.test.tsx` plays all roles.
 
 ## Sound
@@ -31,4 +31,4 @@ The bell, the gong and the ending belong to the room, so one phone plays them: t
 
 ## Fonts
 
-Rakkas and Alegreya Sans, both under the SIL Open Font License (`public/licenses/`), taken from Google Fonts and hosted with the app.
+Grenze Gotisch and Atkinson Hyperlegible, both under the SIL Open Font License (`public/licenses/`), taken from Google Fonts and hosted with the app.

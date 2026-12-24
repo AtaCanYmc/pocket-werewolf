@@ -12,28 +12,29 @@ Database schema, RPCs, RLS, `src/services`, `useRealtimeRoom` fetching, `GameCon
 
 ### New code
 
-One folder, `src/stage/`:
+One folder, `src/woodcut/`:
 
 | File | Job |
 | :--- | :--- |
-| `Stage.tsx` | Cloth, HUD and stage edge. Sets `data-phase` from `room.status`; CSS does the light. |
-| `Puppet.tsx`, `puppetParts.ts` | Draws a player from public data only |
-| `SecretCard.tsx` | Hold to look, replaces `CardFlip` |
-| `Sheet.tsx` | Drawer for chat, notes, deck and rules, built on the existing `Modal` |
-| `stage.css` | Tokens as CSS variables, exposed through `tailwind.config.js` |
+| `Page.tsx` | Content and actions of a screen. Sets `data-phase` from `room.status`; CSS does day and night. |
+| `Head.tsx`, `headParts.ts` | Draws a player from public data only |
+| `SecretPage.tsx` | Turn to look, replaces `CardFlip` (PX-02) |
+| `RoleCut.tsx` | The woodcut of each role (first ones in PX-02) |
+| `Sheet.tsx` | Page for chat, notes, deck and rules, built on the existing `Modal` (PX-02) |
+| `woodcut.css` | Fonts, colors as CSS variables, and the few shared styles |
 
 Phase components keep their logic and get new markup. `App.tsx` keeps choosing the screen from `room.status`. No new runtime dependency; `canvas-confetti` can go in PX-05.
 
 ### Rules that keep secrets safe
 
-1. `Puppet` receives `id`, `name`, `avatar`, `is_alive`, `is_bot`, `is_away` and `is_host`, and never the player object. TypeScript then rejects a role in a puppet, and a test checks that the drawing is the same for every role.
-2. The secret is put into the page only while the card is open, and removed when it closes, when the app goes to the background and when the window loses focus. The prototype does this; a script confirmed it for holding, keyboard and loss of focus.
+1. `Head` receives the ID, the avatar and whether the player is alive, and never the player object. TypeScript then rejects a role in a head, and a test checks that the drawing is the same for every role.
+2. The secret is put into the page only while the page is turned, and removed when it is turned back, when the app goes to the background and when the window loses focus.
 3. Night sounds and vibration come from one function that does not know the role.
 4. No request is added to prepare an animation.
 
-### Puppets without a database change
+### Heads without a database change
 
-The database stores the avatar as text and shortens it to 10 characters in chat. The 12 existing emoji stay the stored value, and each maps to a hat and coat. The dye comes from a hash of the player's ID, so three people with the same emoji still look different. Bots all share one emoji, so theirs comes entirely from the ID. Unknown values fall back to the hash. Old clients keep showing the emoji.
+The database stores the avatar as text and shortens it to 10 characters in chat. The 12 existing emoji stay the stored value, and each maps to a headwear. The cut pattern and the face come from a hash of the player's ID, so three people with the same emoji still look different. Bots all share one emoji, so theirs comes entirely from the ID. Unknown values fall back to the hash. Old clients keep showing the emoji.
 
 ### Animations and repeated updates
 
@@ -47,19 +48,18 @@ The app receives the whole view again every few seconds. Scenes therefore start 
 
 | Asset | Decision | Format and budget |
 | :--- | :--- | :--- |
-| 17 role paintings | Keep. Export at 768 px for the card and 256 px for lists. | WebP, 70 KB and 15 KB |
-| Werewolf, Sorceress, KnowingMinion, BlindMinion | Improve: they have frames or a torn edge painted in. Crop, or paint again. | As above |
+| 17 role paintings | Replace with woodcuts, then remove from the app | |
+| 17 role woodcuts | New, drawn as vectors in code. Seer, Werewolf, Doctor and Villager in PX-02, because the practice game needs them; the others in PX-04. | SVG, 2 KB each, compressed |
 | `BrutalHunter`, `ParityHunter`, `Mason`, `Villager2` | No longer downloaded for offline use (PX-01). The files stay until the owner agrees to delete them. | |
-| Puppet parts: 12 hats, 6 coats, 8 dyes, 4 postures | New, drawn as vectors in code | SVG, 25 KB in total, compressed |
-| Card back, faction shapes, props, wolf shadow | New | SVG, 10 KB |
-| Cloth, wood, light | CSS only | |
-| Fonts: Rakkas, Alegreya Sans | New, both under the Open Font License; hosted with the app so it also works offline | WOFF2, Latin and Latin Extended, 90 KB |
+| Heads: 12 kinds of headwear, 6 cut patterns, 5 faces | New, drawn as vectors in code (PX-01) | 2 KB, compressed |
+| Closed page, faction shapes, wolf and sun | New | SVG, 10 KB |
+| Fonts: Grenze Gotisch, Atkinson Hyperlegible | New, both under the Open Font License; hosted with the app so it also works offline | WOFF2, Latin and Latin Extended, 66 KB |
 | Sounds | New, made with the existing Web Audio code. No recordings in the first version. | No download |
 | App icon, share picture, README images | New in PX-06, from the menu scene | |
 
-Every raster file gets a line in `docs/design/ASSETS.md` with origin, license and date. The origin of the existing paintings is not recorded anywhere, and only the owner can supply it.
+Every raster file gets a line in `docs/design/ASSETS.md` with origin, license and date. The origin of the existing paintings is not recorded anywhere, so they have to be out of the app, or explained by the owner, before the release.
 
-If a painting does not load, the card shows the role's name and text on leather. If a font does not load, Georgia and the system font take over.
+If a font does not load, Georgia and the system font take over.
 
 ## Milestones
 
@@ -75,14 +75,14 @@ The brief's ten milestones become seven. Sound and motion are part of each. Time
 | PX-04 | All roles, day, Hunter, spectator, end | Review | 1.5 to 2.5 h |
 | PX-05 | The story of the match, sharing | PX-04 | 45 to 60 min |
 | PX-06 | Hardening | PX-05 | 1 to 2 h |
-| Later | More puppets, seasons, TV screen | Player feedback | Not planned |
+| Later | More heads, seasons, TV screen | Player feedback | Not planned |
 
 ### PX-01: Foundation and defect fixes
 
-- Tokens, fonts, `Stage`, `Puppet`, buttons and sheets, with light theme values for the stage edge and dialogs.
+- Colors, fonts, `Page`, `Head`, lines and buttons.
 - Fixes for vibration at night, the gong after a peaceful night, and sound from every phone. Unused pictures removed.
-- **Done when:** a test proves that puppets are independent of the role; vibration and sound are equal for all roles at night; existing tests pass; script size grows by at most 5 KB compressed.
-- **Moved to PX-02:** the sheet and the secret card, which get built with the first screen that uses them.
+- **Done when:** a test proves that heads are independent of the role; vibration and sound are equal for all roles at night; existing tests pass; script size grows by at most 5 KB compressed.
+- **Moved to PX-02:** the sheet and the secret page, which get built with the first screen that uses them.
 - **Risk:** two styles side by side. Contained by the branch.
 
 ### PX-02: Vertical slice
@@ -91,7 +91,7 @@ See below.
 
 ### PX-03: Menu, lobby and settings
 
-- Joining by link in one step, puppet choice, record, role book from the current landing page. Self-hosting moves into settings, except when no server is set up.
+- Joining by link in one step, head choice, record, role book from the current landing page. Self-hosting moves into settings, except when no server is set up.
 - All lobby functions: passwords, blocked players, saved decks, surprise deck, balance verdict, pace, bots, events, narrator.
 - **Done when:** every function in today's lobby is reachable, checked against a list; a returning player opens a room with one tap; the ready or begin button is always visible at 320 x 568; LCP is at most 2.5 s in the audit's setup.
 - **Risk:** the lobby has the most functions, so the most to forget.
@@ -125,9 +125,11 @@ See below.
 
 **Screens:** menu, lobby (players, invite, ready, bots, begin; deck and rules in a sheet with today's controls), role reveal, night as Seer, Werewolf and sleeper, dawn, voting.
 
-**Transition:** nightfall. The lamp dims from saffron to blue over 1.2 seconds and the puppets sink; at dawn, the light returns before the headline. With reduced motion, the colors change at once.
+**Pictures:** the wolf and sun for the menu, and the woodcuts of the Seer, Werewolf, Doctor and Villager.
 
-**Sound:** one drum stroke at nightfall and one reed note at dawn, on the phone that plays the sound.
+**Transition:** nightfall. The page is inverted in one hard cut, line by line from the top within half a second; at dawn the same in reverse. With reduced motion, at once.
+
+**Sound:** one low wood knock at nightfall and two high ones at dawn, on the phone that plays the sound.
 
 **Left out:** other night roles, day, Hunter, end and spectator. They keep today's look inside the branch.
 
@@ -144,13 +146,11 @@ See below.
 | Risk | Answer |
 | :--- | :--- |
 | The look is charming but not tense enough | The slice includes nightfall and dawn to test exactly that |
-| Shadow theater is handled carelessly | Rules in the creative direction; review by someone who knows the tradition before release |
-| Paintings and shadows clash | Tested in the slice; fallback is a lamplit color treatment |
-| A visual cue reveals a role | Restricted `Puppet` data, one night feedback function, tests |
+| 17 role pictures of uneven quality | Four first, reviewed by the owner, before the rest |
+| Old paintings and new woodcuts side by side | Contained by the branch until all are replaced |
+| A visual cue reveals a role | Restricted `Head` data, no color for a choice at night, one night feedback function, tests |
 | The long branch drifts from `main` | Merge `main` after each release; few files outside components change |
-| Old phones struggle with large gradients | Static layers; only position and opacity move; tested on a real mid-range phone |
 
-## Decision needed
+## Still open
 
-1. The direction: C, Shadow Play, or another.
-2. The origin and license of the current role paintings. This does not block PX-01 or PX-02, but it does block the release.
+The origin and license of the current role paintings, unless all 17 are replaced before the release.

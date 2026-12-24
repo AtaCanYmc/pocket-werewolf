@@ -32,18 +32,28 @@ export const HEADWEAR: string[] = [
   'M30 40C26 20 44 9 62 12C76 14 82 22 82 32L97 38L79 41C64 34 46 34 30 40Z'
 ];
 
-/** Cut-outs in the coat that let the lamp through */
-export const COATS: string[] = [
-  'M44.4 104a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M46.4 118a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M47.4 132a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0M26 140l6-9 6 9-6 9zM64 140l6-9 6 9-6 9z',
-  'M30 112h36v4H30zM27 126h44v4H27zM24 140h52v4H24z',
-  'M48 98l7 11-7 11-7-11zM48 126l7 11-7 11-7-11zM27 136a3 3 0 1 0 6 0a3 3 0 1 0-6 0M64 136a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
-  'M34 100q14 12 28 0l1 5q-15 12-30 0zM30 116q18 13 36 0l1 5q-19 13-38 0zM27 133q21 14 43 0l1 5q-22 14-45 0z',
-  'M46 98h5v48h-5zM30 120l10 4v5l-10-4zM68 120l-10 4v5l10-4zM27 136l13 4v5l-13-4zM71 136l-13 4v5l13-4z',
-  'M48 104l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1zM28 142l4-6 4 6-4 6zM46 142l4-6 4 6-4 6zM64 142l4-6 4 6-4 6z'
+/** Lines cut into the headwear, as tiles of 12 by 12 */
+export const CUTS: string[] = [
+  '',
+  'M0 3H12M0 9H12',
+  'M3 0V12M9 0V12',
+  'M-3 9L9 -3M3 15L15 3',
+  'M0 6H12M6 0V12',
+  'M4 4h4v4h-4z'
 ];
 
-/** Dyed leather. Red is left out: it marks a choice. */
-export const DYES: string[] = ['#1f6f63', '#c2571a', '#33508f', '#7c3a7a', '#5d6b1e', '#9a5a2e', '#2f7d92', '#a34a72'];
+/** Marks on the face: `ink` adds to it, `cut` is carved out of it */
+export const FACES: { ink?: string; cut?: string }[] = [
+  {},
+  // Beard
+  { ink: 'M44 64L74 66L77 78L70 94L58 98L48 86Z', cut: 'M56 78L58 92M64 78L64 92M71 77L69 88' },
+  // Spectacles
+  { cut: 'M57 43a8 8 0 1 0 16 0a8 8 0 1 0-16 0M57 43L42 40' },
+  // Earring
+  { cut: 'M41 60a4 4 0 1 0 8 0a4 4 0 1 0-8 0' },
+  // Lined cheek
+  { cut: 'M50 56L62 60M49 63L61 66M50 70L60 72' }
+];
 
 /** The same for the same text on every phone (FNV-1a, then mixed so that every bit counts) */
 function hash(text: string): number {
@@ -55,13 +65,13 @@ function hash(text: string): number {
 }
 
 /** How a player looks to everyone, from what everyone knows. */
-export function puppetLook(id: string, avatar: string) {
+export function headLook(id: string, avatar: string) {
   const seed = hash(id);
   const chosen = AVATARS.indexOf(avatar);
   return {
     // Bots and avatars of newer versions have no headwear of their own
     headwear: HEADWEAR[chosen >= 0 ? chosen : seed % HEADWEAR.length],
-    coat: COATS[(seed >>> 8) % COATS.length],
-    dye: DYES[(seed >>> 16) % DYES.length]
+    cut: CUTS[(seed >>> 8) % CUTS.length],
+    face: FACES[(seed >>> 16) % FACES.length]
   };
 }
