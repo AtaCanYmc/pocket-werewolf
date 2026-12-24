@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests test-stack verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -34,6 +34,9 @@ test-watch: ## Run Vitest in watch mode
 test-stack: ## Test against the running local Supabase
 	SUPABASE="$(SUPABASE)" $(NPM) run test:stack
 
+test-e2e: ## Play a game in two browsers against the running local Supabase
+	SUPABASE="$(SUPABASE)" $(NPM) run test:e2e
+
 lint: ## Run ESLint
 	$(NPM) run lint
 
@@ -63,7 +66,7 @@ supabase-init: ## Initialize local Supabase CLI configuration
 	grep -qE 'enable_anonymous_sign_ins"?( =|:) true' supabase/config.*
 
 supabase-start: ## Start the local Supabase stack (requires Docker)
-	$(SUPABASE) start
+	$(SUPABASE) start $(SUPABASE_START_FLAGS)
 	$(SUPABASE) migration up
 
 supabase-stop: ## Stop the local Supabase stack

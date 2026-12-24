@@ -1,0 +1,76 @@
+import { Browser, expect, Page, test } from '@playwright/test';
+
+/** A phone of its own: other storage, so another anonymous user. */
+async function openPhone(browser: Browser, name: string, path = '/') {
+  const context = await browser.newContext();
+  await context.addInitScript(player => {
+    localStorage.setItem('PW_LANGUAGE', 'en');
+    localStorage.setItem('PW_PLAYER_NAME', player);
+  }, name);
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(path);
+  await page.getByLabel('Player Name').fill(name);
+  return { page, errors };
+}
+
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name }).first();
+
+/** Chooses the last option, which is to pass, if this player still has to choose. */
+async function passIfAsked(page: Page) {
+  const options = page.locator('main button[aria-pressed]:enabled');
+  if (await options.count() === 0 || await page.locator('main button[aria-pressed="true"]').count() > 0) return;
+  await options.last().click();
+}
+
+test('two phones and four bots play a game to the end', async ({ browser }) => {
+  const host = await openPhone(browser, 'Ada');
+  await host.page.locator('form').getByRole('button', { name: 'CREATE ROOM' }).click();
+  await host.page.getByText('One Night').first().click();
+  const code = await host.page.evaluate(() => JSON.parse(localStorage.getItem('PW_ACTIVE_ROOM')!).code as string);
+
+  // The invitation link fills in the code
+  const guest = await openPhone(browser, 'Bora', `/?code=${code}`);
+  await guest.page.locator('form').getByRole('button', { name: 'ENTER ROOM' }).click();
+  await expect(guest.page.getByText('Ada').first()).toBeVisible();
+  await expect(host.page.getByText('Bora').first()).toBeVisible();
+
+  await button(guest.page, 'I AM READY').click();
+  await button(host.page, /^Fill \d+ seats with bots$/).click();
+  await button(host.page, 'START GAME').click();
+
+  for (const { page } of [host, guest]) await expect(page.getByText('TAP TO REVEAL')).toBeVisible();
+  await button(host.page, /^START NIGHT/).click();
+  for (const { page } of [host, guest]) await expect(page.getByText('NIGHT 1', { exact: true })).toBeVisible();
+
+  // A phone that is reloaded in the middle of the night comes back to the same game
+  await guest.page.reload();
+  await expect(guest.page.getByText('NIGHT 1', { exact: true })).toBeVisible();
+
+  await passIfAsked(host.page);
+  await passIfAsked(guest.page);
+  await button(host.page, 'BRING DAWN').click();
+  await button(host.page, 'START DAY DISCUSSION').click();
+
+  // What one phone writes, the other one reads. The dead write to a channel of their own.
+  const chatBoxes = [host, guest].map(({ page }) => page.getByRole('textbox', { name: /message to the village|spirit realm/ }));
+  await Promise.all(chatBoxes.map(box => expect(box).toBeVisible()));
+  const hostIsAlive = await host.page.getByRole('textbox', { name: /message to the village/ }).isVisible();
+  const [writer, reader] = hostIsAlive ? [host, guest] : [guest, host];
+  const message = 'I was asleep all night';
+  await writer.page.getByRole('textbox', { name: /message to the village/ }).fill(message);
+  await button(writer.page, 'Send').click();
+  await expect(reader.page.getByText(message)).toBeVisible();
+
+  await button(host.page, /^PROCEED TO VOTING/).click();
+  for (const { page } of [host, guest]) await expect(page.getByRole('heading', { name: 'Whom Will You Execute?' })).toBeVisible();
+  await passIfAsked(host.page);
+  await passIfAsked(guest.page);
+  await button(host.page, /^TALLY VOTES/).click();
+
+  for (const { page, errors } of [host, guest]) {
+    await expect(page.getByText('MATCH CONCLUDED')).toBeVisible();
+    expect(errors).toEqual([]);
+  }
+});
