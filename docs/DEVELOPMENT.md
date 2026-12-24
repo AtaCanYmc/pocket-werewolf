@@ -66,6 +66,7 @@ WHERE name = 'Alice (Host)';
 | `npm run dev` | Starts the dev server |
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |
+| `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
 | `npm run build` | Typechecks `src/` and builds `dist/` |

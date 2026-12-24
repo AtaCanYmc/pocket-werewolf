@@ -11,7 +11,7 @@ The following versions of Pocket Werewolf receive security updates:
 
 ## Known Limits
 
-These are known and planned for [v2.9.0](./ROADMAP.md), so they do not need a report:
+These are known, so they do not need a report:
 
 - There is no login. Each browser signs in anonymously, and a player who clears their browser data loses their place in the game.
 - When a Hunter dies, the room's data names them so they can take their last shot. In a room that hides roles at death, a technically minded player could look that up.

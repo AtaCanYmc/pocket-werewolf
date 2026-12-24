@@ -1,6 +1,6 @@
 # Pocket Werewolf Roadmap
 
-Completed milestones, active security hardening, and planned releases for Pocket Werewolf. Version targets build on the current `v2.8.0` release in [package.json](./package.json).
+Completed milestones and planned releases for Pocket Werewolf. Version targets build on the current `v2.9.0` release in [package.json](./package.json).
 
 ## Strategic Direction
 
@@ -16,8 +16,8 @@ Approximate effort ranges assume a single developer and depend on test depth and
 
 | Version | Milestone | Priority | Target Scope | Est. Effort |
 | :--- | :--- | :--- | :--- | :--- |
-| `v2.8.0` | Current Release | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
-| `v2.9.0` | Security and Integrity | P0 | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | In progress: 12 of 15 items done |
+| `v2.8.0` | Foundation | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
+| `v2.9.0` | Security and Integrity (current release) | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
 | `v3.2.0` | Gameplay Expansion | P1 | Neutral faction, 11 new roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
@@ -89,8 +89,8 @@ All of these identify the caller with `auth.uid()`. The ones that change a game 
 - [x] `SEC-011`: Limit how often one user may create rooms (10 in 10 minutes), act (60 in 10 seconds) and chat (10 in 10 seconds)
 - [x] `SEC-012`: Move admin password verification from client code to the `create_room` RPC (room passwords arrive with private rooms in v3.1.0)
 - [x] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`), kept equal to `supabase/schema.sql` by a test
-- [ ] `SEC-014`: Run the security tests against a real Supabase stack, including private Realtime channels and concurrent calls (RLS, access and game rules are already tested in CI with PGlite)
-- [ ] `SEC-015`: Add a version badge and measured latency to [README.md](./README.md) (its security guarantees are up to date)
+- [x] `SEC-014`: Run security tests against a real Supabase stack in CI, including private Realtime channels and concurrent calls
+- [x] `SEC-015`: Add a version badge and measured latency to [README.md](./README.md)
 
 ## Milestone 2: v3.0.0 Game Engine V2
 
@@ -120,7 +120,7 @@ Harden live session stability, automate phase progression, and expand testing be
 ### Multiplayer Features
 
 - [x] **Reliable Auto-Reconnect (P0)**: Return to the same room after a reload, give up on requests that hang, and say when the connection is lost (done early, in v2.9.0; not yet tested on real phones)
-- [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0; not yet tested between real devices)
+- [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0)
 - [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
 - [ ] **AFK Player Management (P1)**: Show who is inactive and let the host remove them (a phase with a time limit already goes on without them)
 - [ ] **Room Moderation and Privacy (P1)**: Extend kicking beyond the lobby, add blocking, and add backend-enforced password-protected private rooms
@@ -130,7 +130,7 @@ Harden live session stability, automate phase progression, and expand testing be
 
 ### Testing Pyramid and Production Readiness
 
-- [ ] **Concurrency Tests**: Cover concurrent phase advances, joins and votes with several database connections (secret access, unauthorized phase transitions and dead-player votes are covered since v2.9.0)
+- [x] **Concurrency Tests**: Cover concurrent phase advances, joins, votes and host claims with several database connections (done early, in v2.9.0)
 - [ ] **Property-Based and E2E Tests**: Add `fast-check` tests for night action conflicts and Hunter death chains, plus Playwright multiplayer E2E suites (10-player full game, host disconnect, mobile reconnect, PWA update)
 - [ ] **Load and Accessibility Checks**: Run `k6` concurrency benchmarks and automated `axe-core` accessibility audits
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures

@@ -25,6 +25,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Ten roles on two sides.** The village has the Villager, Seer, Doctor, Witch and Hunter. The pack has the Werewolf, Dream Wolf, Sorceress, Blind Minion and Knowing Minion. [What each one does](./docs/ROLES.md).
 - **Ready-made or custom decks.** Presets for 4, 6, 8 and 10 players, or build your own. A game needs at least three players.
 - **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous.
+- **Rematch and match summary.** After a game, see what everyone did each night, then deal the same deck again with one tap.
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.
 - **Four languages.** English, Turkish, French and German.
 - **Sound without downloads.** Howls, bells and gongs are synthesized in the browser with the Web Audio API.
@@ -33,7 +34,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 ![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until a side wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
 
-The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. The host moves the game between phases; the countdown during the day is a guide and does not advance the phase by itself.
+The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. The night, the day and the vote have a time limit that the host picks in the lobby. When it runs out the game moves on by itself, and whoever has not acted is skipped. The host can also move on early, pause, or play without limits.
 
 ## Run it locally
 
@@ -62,7 +63,9 @@ You can skip `.env` and enter the same two values in the app's Settings instead.
 
 ![Browsers send moves to Postgres; Realtime tells every browser when something changed](./docs/diagrams/system-architecture.svg)
 
-Every browser sends its moves to Postgres, which checks them, deals the roles, and resolves nights and votes. Each browser gets back only what its player may know. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh every three seconds, so a missed update corrects itself.
+Every browser sends its moves to Postgres, which checks them, deals the roles, and resolves nights and votes. Each browser gets back only what its player may know. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh every three seconds, so a missed update corrects itself. A player who reloads the page or loses the connection returns to the same game.
+
+A move reaches the other players in about half a second: median 0.55 s and 90% within 0.75 s, measured in December 2026 from a home connection against the hosted game. [`scripts/measure-latency.mjs`](./scripts/measure-latency.mjs) measures your own project.
 
 Built with React, TypeScript, Vite, Tailwind CSS and Supabase. [ARCHITECTURE.md](./ARCHITECTURE.md) has the details.
 
