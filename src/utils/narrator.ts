@@ -1,0 +1,54 @@
+import { useSyncExternalStore } from 'react';
+import { LanguageCode } from '@/types/game';
+
+/**
+ * Reads the game aloud with the phone's own voice (Web Speech API). Off by
+ * default, and set per phone: in one living room, one narrator is enough.
+ */
+const STORAGE_KEY = 'PW_NARRATOR';
+const SPEECH_LOCALES: Record<LanguageCode, string> = { en: 'en-US', tr: 'tr-TR', fr: 'fr-FR', de: 'de-DE' };
+const listeners = new Set<() => void>();
+let enabled = localStorage.getItem(STORAGE_KEY) === 'true';
+
+const engine = (): SpeechSynthesis | null =>
+  typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis ?? null : null;
+
+export const narrator = {
+  get supported(): boolean {
+    return engine() !== null;
+  },
+
+  setEnabled(next: boolean): void {
+    enabled = next;
+    localStorage.setItem(STORAGE_KEY, String(next));
+    if (!next) this.stop();
+    listeners.forEach(notify => notify());
+  },
+
+  /** Reads the text after whatever is being read now. */
+  speak(text: string, language: LanguageCode): void {
+    const speech = engine();
+    if (!speech) return;
+    // Some voices read out the names of emoji
+    const words = text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
+    const utterance = new SpeechSynthesisUtterance(words);
+    // The phone picks its own voice for the language. The first match in getVoices()
+    // can be a joke voice, such as Albert on Apple devices.
+    utterance.lang = SPEECH_LOCALES[language];
+    speech.speak(utterance);
+  },
+
+  stop(): void {
+    engine()?.cancel();
+  }
+};
+
+export function useNarratorEnabled(): boolean {
+  return useSyncExternalStore(
+    notify => {
+      listeners.add(notify);
+      return () => { listeners.delete(notify); };
+    },
+    () => enabled
+  );
+}

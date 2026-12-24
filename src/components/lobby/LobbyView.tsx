@@ -7,6 +7,7 @@ import { RoleId } from '@/types/game';
 import { PACES, PACE_IDS, paceOf } from '@/config/pace';
 import { haptics } from '@/utils/haptics';
 import BlockedPlayers from '@/components/lobby/BlockedPlayers';
+import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomPassword from '@/components/lobby/RoomPassword';
 
 interface LobbyViewProps {
@@ -548,6 +549,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
           </div>
           <p className="text-[11px] text-slate-600 dark:text-slate-400">{t('lobby.paceHint')}</p>
         </fieldset>
+
+        <NarratorSwitch />
       </div>
 
       {/* Mobile Sticky Bottom CTA Bar */}

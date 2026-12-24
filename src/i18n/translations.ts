@@ -77,6 +77,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       unblock: 'Let back in',
       hint: 'They cannot join this room again until you let them back in.',
     },
+    narrator: {
+      title: 'Narrator',
+      desc: 'Reads the game\'s events aloud. Playing in one room? Turn it on for one phone only.',
+      sample: 'I will tell you what happens in the village.',
+    },
     roomPassword: {
       title: 'Room password',
       on: 'This room has a password',
@@ -670,6 +675,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       title: 'Çıkarılan oyuncular',
       unblock: 'Engeli kaldır',
       hint: 'Engeli kaldırana kadar bu odaya yeniden giremezler.',
+    },
+    narrator: {
+      title: 'Anlatıcı',
+      desc: 'Oyundaki olayları sesli okur. Aynı odada oynuyorsanız yalnız bir telefonda açın.',
+      sample: 'Köyde olup biteni size ben anlatacağım.',
     },
     roomPassword: {
       title: 'Oda şifresi',
@@ -1265,6 +1275,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       unblock: 'Débloquer',
       hint: 'Ils ne peuvent plus rejoindre cette salle tant que vous ne les débloquez pas.',
     },
+    narrator: {
+      title: 'Narrateur',
+      desc: 'Lit les événements du jeu à voix haute. Vous jouez dans la même pièce ? Activez-le sur un seul téléphone.',
+      sample: 'Je vous raconterai ce qui se passe au village.',
+    },
     roomPassword: {
       title: 'Mot de passe de la salle',
       on: 'Cette salle a un mot de passe',
@@ -1858,6 +1873,11 @@ export const translations: Record<LanguageCode, TranslationTree> = {
       title: 'Entfernte Spieler',
       unblock: 'Entsperren',
       hint: 'Sie können diesem Raum erst wieder beitreten, wenn du sie entsperrst.',
+    },
+    narrator: {
+      title: 'Erzähler',
+      desc: 'Liest die Ereignisse des Spiels vor. Ihr spielt im selben Raum? Dann schaltet ihn nur auf einem Handy ein.',
+      sample: 'Ich erzähle euch, was im Dorf geschieht.',
     },
     roomPassword: {
       title: 'Raumpasswort',

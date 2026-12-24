@@ -6,6 +6,7 @@ import { X, Database, Key, Check, AlertCircle, RefreshCw, Globe, Sun, Moon, Exte
 import { getSupabaseCredentials, saveSupabaseCredentials, testSupabaseConnection, SupabaseTestResult, parseProjectRef, buildSetupShareUrl } from '@/lib/supabase';
 import schemaSql from '../../../supabase/schema.sql?raw';
 import { sound } from '@/utils/audio';
+import NarratorSwitch from '@/components/common/NarratorSwitch';
 import { haptics } from '@/utils/haptics';
 
 interface SettingsModalProps {
@@ -202,6 +203,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               </div>
             )}
           </div>
+
+          <NarratorSwitch />
 
           {/* Language Selection */}
           <div className="bg-surface-light border border-slate-300 dark:border-slate-800 rounded-xl p-4 space-y-2">
