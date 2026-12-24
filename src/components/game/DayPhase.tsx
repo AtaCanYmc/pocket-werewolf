@@ -149,7 +149,7 @@ export default function DayPhase() {
             </div>
 
             {deadPlayers.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+              <div tabIndex={0} role="group" aria-label={t('day.graveyardTitle', { count: deadPlayers.length })} className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
                 {deadPlayers.map((p) => {
                   const roleDef = (p.role && ROLES[p.role]) ? ROLES[p.role] : ROLES.Villager;
                   const localizedRoleName = t(`roles.${roleDef.id}.name`) || roleDef.name;
@@ -188,7 +188,7 @@ export default function DayPhase() {
       {isHost ? (
         <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h4 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('day.finishDiscussionTitle')}</h4>
+            <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-sm sm:text-base">{t('day.finishDiscussionTitle')}</h3>
             <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {t('day.finishDiscussionSubtitle')}
             </p>

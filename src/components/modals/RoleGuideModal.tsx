@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Modal from '@/components/common/Modal';
 import { useTranslation } from '@/context/LanguageContext';
 import { X, BookOpen, Shield, Skull, Sparkles, Search, Drama } from 'lucide-react';
 import { ROLES } from '@/config/roles';
@@ -32,7 +33,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+    <Modal label={t('modals.guideTitle')} onClose={handleClose}>
       <div className="bg-surface border border-surface-border rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-surface-border bg-surface-light flex-shrink-0">
@@ -62,6 +63,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                 haptics.tap();
                 setFilterTeam('all');
               }}
+              aria-pressed={filterTeam === 'all'}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'all'
                   ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white shadow-flat-sm'
@@ -75,6 +77,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                 haptics.tap();
                 setFilterTeam('good');
               }}
+              aria-pressed={filterTeam === 'good'}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'good'
                   ? 'bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 shadow-flat-sm'
@@ -89,6 +92,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                 haptics.tap();
                 setFilterTeam('evil');
               }}
+              aria-pressed={filterTeam === 'evil'}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'evil'
                   ? 'bg-rose-100 dark:bg-rose-950/40 border border-rose-500/40 text-rose-800 dark:text-rose-300 shadow-flat-sm'
@@ -103,6 +107,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                 haptics.tap();
                 setFilterTeam('neutral');
               }}
+              aria-pressed={filterTeam === 'neutral'}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all active:scale-95 ${
                 filterTeam === 'neutral'
                   ? 'bg-amber-100 dark:bg-amber-950/40 border border-amber-500/40 text-amber-900 dark:text-amber-300 shadow-flat-sm'
@@ -121,6 +126,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label={t('modals.searchRolesPlaceholder')}
               placeholder={t('modals.searchRolesPlaceholder')}
               className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface-light border border-surface-border text-slate-900 dark:text-slate-100 placeholder:text-slate-400 text-xs focus:outline-none focus:border-slate-500"
             />
@@ -128,7 +134,7 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
         </div>
 
         {/* Scrollable Role Cards List */}
-        <div className="p-3 sm:p-5 overflow-y-auto space-y-2.5 flex-1 overscroll-contain">
+        <div tabIndex={0} role="group" aria-label={t('modals.guideTitle')} className="p-3 sm:p-5 overflow-y-auto space-y-2.5 flex-1 overscroll-contain">
           {roleList.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               {roleList.map((role) => {
@@ -167,9 +173,9 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
                           <span className="hidden text-xl">{role.fallbackIcon}</span>
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate">
+                          <h3 className="font-gothic font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate">
                             {localizedRoleName}
-                          </h4>
+                          </h3>
                           <span
                             className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md mt-0.5 border ${
                               {
@@ -222,6 +228,6 @@ export default function RoleGuideModal({ isOpen, onClose }: RoleGuideModalProps)
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

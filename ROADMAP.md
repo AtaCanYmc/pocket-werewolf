@@ -134,7 +134,8 @@ Harden live session stability, automate phase progression, and expand testing be
 
 - [x] **Concurrency Tests**: Cover concurrent phase advances, joins, votes and host claims with several database connections (done early, in v2.9.0)
 - [ ] **Property-Based and E2E Tests**: Add `fast-check` tests for night action conflicts and Hunter death chains, plus Playwright multiplayer E2E suites (10-player full game, host disconnect, mobile reconnect, PWA update)
-- [ ] **Load and Accessibility Checks**: Run `k6` concurrency benchmarks and automated `axe-core` accessibility audits
+- [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests; color contrast is checked by hand in a browser (done early, after v2.16.0)
+- [ ] **Load Checks**: Run `k6` concurrency benchmarks
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
 
 ## Milestone 4: v3.2.0 Gameplay Expansion

@@ -86,7 +86,13 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
       </div>
 
       {/* Messages Scroll Area */}
-      <div ref={scrollContainerRef} className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3">
+      <div
+        ref={scrollContainerRef}
+        role="log"
+        tabIndex={0}
+        aria-label={isWolfChannel ? t('chat.wolfTitle') : t('chat.title')}
+        className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3"
+      >
         {visibleLogs.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-600 dark:text-slate-400">
             <Sparkles className="w-8 h-8 text-indigo-700 dark:text-indigo-400 mb-2 opacity-50" />
@@ -171,6 +177,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
+          aria-label={!isAlive ? t('chat.ghostPlaceholder') : t('chat.placeholder')}
           placeholder={!isAlive ? t('chat.ghostPlaceholder') : t('chat.placeholder')}
           maxLength={280}
           className="flex-1 px-3.5 py-2 rounded-xl bg-surface border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 shadow-inner"
@@ -179,6 +186,7 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
         <button
           type="submit"
           disabled={sending || !inputText.trim()}
+          aria-label={t('chat.send')}
           className="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-all shadow-md active:scale-95 flex-shrink-0"
         >
           <Send className="w-4 h-4" />

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Modal from '@/components/common/Modal';
 import { useTranslation } from '@/context/LanguageContext';
 import { X, Copy, Check, QrCode, Share2 } from 'lucide-react';
 import { useGame } from '@/context/GameContext';
@@ -45,7 +46,7 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+    <Modal label={t('modals.shareTitle')} onClose={onClose}>
       <div className="bg-surface border border-surface-border rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-surface-border bg-surface-light">
@@ -55,6 +56,7 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
           </div>
           <button
             onClick={onClose}
+            aria-label={t('modals.close')}
             className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
@@ -77,6 +79,7 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
           <div className="bg-white p-3.5 sm:p-4 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center transition-transform hover:scale-102">
             <QRCodeSVG
               value={joinUrl}
+              title={t('modals.scanQr')}
               size={170}
               level="M"
               includeMargin={false}
@@ -123,6 +126,6 @@ export default function ShareModal({ isOpen, onClose }: ShareModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
