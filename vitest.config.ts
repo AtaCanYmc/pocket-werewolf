@@ -8,9 +8,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    // tests/stack needs a running Supabase (see vitest.stack.config.ts), and
-    // .claude can hold other checkouts of this repository
-    exclude: [...configDefaults.exclude, 'tests/stack/**', '.claude/**'],
+    // tests/stack and tests/e2e need a running Supabase, and .claude can hold
+    // other checkouts of this repository
+    exclude: [...configDefaults.exclude, 'tests/stack/**', 'tests/e2e/**', '.claude/**'],
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }

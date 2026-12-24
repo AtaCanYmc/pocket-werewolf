@@ -134,7 +134,8 @@ Harden live session stability, automate phase progression, and expand testing be
 
 - [x] **Concurrency Tests**: Cover concurrent phase advances, joins, votes and host claims with several database connections (done early, in v2.9.0)
 - [x] **Random Game Tests**: `tests/supabase/randomGames.test.ts` plays whole games with random moves, allowed or not, and checks the rules and the secrets after every move (done early, after v2.16.0)
-- [ ] **E2E Tests**: Add Playwright multiplayer E2E suites (10-player full game, host disconnect, mobile reconnect, PWA update)
+- [x] **Two-Browser Test**: CI plays a whole One Night game in two mobile browsers on a real Supabase, with an invitation link, a reload at night and the chat (done early, after v2.16.0)
+- [ ] **More E2E Tests**: Host disconnect, mobile reconnect and PWA update
 - [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests; color contrast is checked by hand in a browser (done early, after v2.16.0)
 - [ ] **Load Checks**: Run `k6` concurrency benchmarks
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures

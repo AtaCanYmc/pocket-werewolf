@@ -59,13 +59,16 @@ jobs:
         with:
           path: './dist'
 
-  # The same schema on a real Supabase: sign-in, API, Realtime and concurrent calls
+  # The same schema on a real Supabase: sign-in, API, Realtime, concurrent calls
+  # and a whole game in two browsers
   stack:
     name: Test on Supabase
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       SUPABASE: npx --yes supabase@3.8.0
+      # The app does not use these, and the image registry limits how much we download
+      SUPABASE_START_FLAGS: -x studio,postgres-meta,storage-api,imgproxy,edge-runtime,mailpit,logflare,vector,supavisor
 
     steps:
       - name: Checkout Code
@@ -85,6 +88,20 @@ jobs:
 
       - name: Run Tests Against Supabase
         run: make test-stack SUPABASE="$SUPABASE"
+
+      - name: Install Browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Play a Game in Two Browsers
+        run: make test-e2e SUPABASE="$SUPABASE"
+
+      - name: Upload Browser Trace
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-trace
+          path: test-results
+          if-no-files-found: ignore
 
   # Continuous Deployment (CD): Deploy to GitHub Pages
   deploy:

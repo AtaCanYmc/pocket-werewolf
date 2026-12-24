@@ -211,10 +211,11 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 </button>
 
                 <div className="flex-1 min-w-0">
-                  <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="player-name" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t('home.playerName')}
                   </label>
                   <input
+                    id="player-name"
                     type="text"
                     value={name}
                     maxLength={20}
@@ -306,11 +307,12 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
 
                 {requiresAdminPassword && (
                   <div className="space-y-1.5 text-left animate-slide-up">
-                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <label htmlFor="admin-password" className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-500" />
                       <span>{t('home.adminPasswordLabel')}</span>
                     </label>
                     <input
+                      id="admin-password"
                       type="password"
                       value={adminPasswordInput}
                       onChange={(e) => {
@@ -354,10 +356,11 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
             ) : (
               <form onSubmit={handleJoin} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 text-center">
+                  <label htmlFor="room-code" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5 text-center">
                     {t('home.joinSubtitle')}
                   </label>
                   <input
+                    id="room-code"
                     type="text"
                     value={joinCode}
                     onChange={(e) => {
