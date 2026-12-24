@@ -6,7 +6,7 @@ import { GameLog, PlayerView, Room, RoomStatus } from '@/types/game';
 import { sound } from '@/utils/audio';
 
 const { channel, supabase } = vi.hoisted(() => {
-  const channel = { on: vi.fn(), subscribe: vi.fn(), presenceState: vi.fn(), track: vi.fn() };
+  const channel = { on: vi.fn(), subscribe: vi.fn() };
   channel.on.mockReturnValue(channel);
   return {
     channel,
@@ -33,17 +33,14 @@ const callbacks = {
   applyView: vi.fn(),
   clearRoom: vi.fn(),
   setError: vi.fn(),
-  setConnectionLost: vi.fn(),
-  setOnlinePresence: vi.fn()
+  setConnectionLost: vi.fn()
 };
-const profile = { name: 'Ada', avatar: '🐺' };
 const players: never[] = [];
-const presence = {};
 
 /** Renders the hook in room-1 and waits for the first view. */
 async function enterRoom(isSpectator = false) {
   const hook = renderHook(({ current }: { current: Room | null }) => useRealtimeRoom({
-    room: current, players, isSpectator, onlinePresence: presence, sessionId: 'me', profile, ...callbacks
+    room: current, players, isSpectator, sessionId: 'me', ...callbacks
   }), { initialProps: { current: room as Room | null } });
   await act(async () => {});
   return hook;
@@ -57,9 +54,7 @@ describe('useRealtimeRoom', () => {
 
   it('joins a private channel, after setting the player’s token', async () => {
     await enterRoom();
-    expect(supabase.channel).toHaveBeenCalledWith('room_realtime:room-1', {
-      config: { private: true, presence: { key: 'me' } }
-    });
+    expect(supabase.channel).toHaveBeenCalledWith('room_realtime:room-1', { config: { private: true } });
     expect(supabase.realtime.setAuth.mock.invocationCallOrder[0])
       .toBeLessThan(channel.subscribe.mock.invocationCallOrder[0]);
   });

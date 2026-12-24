@@ -9,7 +9,6 @@ import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { useResumeRoom } from '@/hooks/useResumeRoom';
 import { useRoomActions } from '@/hooks/useRoomActions';
 import { usePhaseActions } from '@/hooks/usePhaseActions';
-import { RealtimePresenceState } from '@supabase/supabase-js';
 import {
   Room,
   Player,
@@ -57,7 +56,6 @@ interface GameContextValue {
   cancelResume: () => void;
   soundEnabled: boolean;
   toggleSound: () => void;
-  onlinePresence: RealtimePresenceState;
   createRoom: (customDeck?: RoleDeckItem[] | null, settings?: RoomSettings, adminPassword?: string) => Promise<Room>;
   startPractice: (adminPassword?: string) => Promise<void>;
   joinRoom: (code: string, password?: string) => Promise<Room>;
@@ -117,7 +115,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const { t } = useTranslation();
   const [soundEnabled, setSoundEnabled] = useState<boolean>(sound.enabled);
-  const [onlinePresence, setOnlinePresence] = useState<RealtimePresenceState>({});
 
   // Profile Update
   const updateProfile = (name: string, avatar: string) => {
@@ -196,14 +193,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     room,
     players,
     isSpectator: facts.isSpectator,
-    onlinePresence,
     sessionId,
-    profile,
     applyView,
     clearRoom,
     setError,
-    setConnectionLost,
-    setOnlinePresence
+    setConnectionLost
   });
 
   // Hook 2: Room Lifecycle Actions
@@ -282,7 +276,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     error: error && translateError(error, t),
     soundEnabled,
     toggleSound,
-    onlinePresence,
     createRoom: handleCreateRoom,
     startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
