@@ -52,6 +52,11 @@ describe('MatchSummary', () => {
     expect(lines[3]).toMatch(/Cem was executed/);
   });
 
+  it('names the rule of a day with a village event', () => {
+    renderSummary([], [lynch, { id: 'd', round: 1, type: 'info', message: '', event: { key: 'dayNoPass' } }], votes);
+    expect(screen.getByText(/passes do not count today/)).toBeTruthy();
+  });
+
   it('keeps a secret vote secret', () => {
     const { container } = renderSummary([], [lynch], votes, { anonymousVoting: true });
     expect(container.textContent).not.toMatch(/Against|Passed/);

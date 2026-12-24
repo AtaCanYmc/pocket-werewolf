@@ -15,6 +15,9 @@ const ACTION_ICONS: Record<NightAction['action_type'], string> = {
   sorceress_inspect: '🌀'
 };
 
+/** The rules that pick_day_event() in the database can choose. */
+const DAY_EVENTS = ['dayMajority', 'dayNoPass', 'dayLot'];
+
 function Outcomes({ logs }: { logs: GameLog[] }) {
   const { t } = useTranslation();
   return (
@@ -66,6 +69,7 @@ export default function MatchSummary() {
       }));
   };
 
+  const rules = logs.filter(log => DAY_EVENTS.includes(log.event?.key ?? ''));
   const outcomes = logs.filter(log => log.type === 'night_result' || log.type === 'lynch');
   const rounds = [...new Set([...outcomes, ...nightActions, ...votes].map(entry => entry.round))].sort((a, b) => a - b);
   if (rounds.length === 0) return null;
@@ -87,6 +91,7 @@ export default function MatchSummary() {
               {describeNight(round).map(({ key, text }) => <li key={key}>{text}</li>)}
             </ul>
             <Outcomes logs={outcomes.filter(log => log.round === round && log.type === 'night_result')} />
+            <Outcomes logs={rules.filter(log => log.round === round)} />
             <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-300 empty:hidden">
               {describeVotes(round).map(({ key, text }) => <li key={key}>{text}</li>)}
             </ul>
