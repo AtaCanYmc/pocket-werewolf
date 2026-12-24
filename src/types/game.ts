@@ -122,6 +122,8 @@ export interface Player {
   joined_at?: string;
   /** Played by the database */
   is_bot?: boolean;
+  /** Their browser has not reported in for a while */
+  is_away?: boolean;
 }
 
 export type NightActionType =

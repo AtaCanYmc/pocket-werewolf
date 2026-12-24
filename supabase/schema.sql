@@ -808,16 +808,23 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- Lets the bots do what the current phase waits for. They vote after the people,
--- who can this way lead the vote. Safe to call again.
+-- who can this way lead the vote. A dead bot Hunter shoots. Safe to call again.
 CREATE OR REPLACE FUNCTION private.play_bots(p_room_id uuid)
 RETURNS void AS $$
 DECLARE
     room public.rooms;
+    hunter public.players;
 BEGIN
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
 
     IF room.status = 'night' THEN
         PERFORM private.play_bot_night(room);
+    ELSIF room.status = 'hunter_shot' THEN
+        SELECT * INTO hunter FROM public.players
+        WHERE room_id = p_room_id AND is_bot AND id::text = room.settings->'pendingHunter'->>'hunterId';
+        IF hunter.id IS NOT NULL THEN
+            PERFORM private.apply_hunter_shot(room, private.bot_target(hunter));
+        END IF;
     ELSIF room.status = 'voting' AND NOT EXISTS (
         SELECT 1 FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_alive AND NOT p.is_bot
@@ -889,7 +896,6 @@ CREATE OR REPLACE FUNCTION private.after_deaths(p_room_id uuid, p_dead uuid[], p
 RETURNS void AS $$
 DECLARE
     hunter public.players;
-    room public.rooms;
 BEGIN
     SELECT * INTO hunter FROM public.players
     WHERE room_id = p_room_id AND id = ANY(p_dead) AND role = 'Hunter'
@@ -906,17 +912,41 @@ BEGIN
                 'nextRound', CASE WHEN p_next = 'night' THEN round + 1 ELSE round END
             )),
             updated_at = now()
-        WHERE id = p_room_id
-        RETURNING * INTO room;
-
-        IF hunter.is_bot THEN
-            PERFORM private.apply_hunter_shot(room, private.bot_target(hunter));
-        END IF;
+        WHERE id = p_room_id;
+        PERFORM private.play_bots(p_room_id);
     ELSE
         PERFORM private.continue_game(p_room_id, p_next);
     END IF;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Puts a bot in the seat of a person who is gone, so that a running game keeps all
+-- of its roles. The bot takes over the name, the role and what the person did.
+CREATE OR REPLACE FUNCTION private.hand_to_bot(p_player public.players)
+RETURNS void AS $$
+BEGIN
+    UPDATE public.players
+    SET is_bot = true, session_id = 'bot:' || gen_random_uuid(), avatar = '🤖', is_host = false, is_ready = true
+    WHERE id = p_player.id;
+    DELETE FROM private.player_heartbeats WHERE player_id = p_player.id;
+
+    IF p_player.is_alive THEN
+        PERFORM private.add_log(p_player.room_id, (SELECT round FROM public.rooms WHERE id = p_player.room_id),
+            format('🤖 %s is gone. A bot plays on in their place.', p_player.name), 'info',
+            jsonb_build_object('key', 'botTookOver', 'player', p_player.name));
+    END IF;
+    -- The game may have been waiting for this person
+    PERFORM private.play_bots(p_player.room_id);
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Whether a person's browser has not reported in for 25 seconds.
+CREATE OR REPLACE FUNCTION private.is_away(p_player public.players)
+RETURNS boolean AS $$
+    SELECT NOT p_player.is_bot AND COALESCE(
+        (SELECT seen_at FROM private.player_heartbeats WHERE player_id = p_player.id), p_player.joined_at
+    ) <= clock_timestamp() - INTERVAL '25 seconds';
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 -- Starts the countdown of a phase that has one. The durations come from the room
 -- settings in seconds; 0 or nothing means no limit.
@@ -976,11 +1006,21 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
+-- Removes a player from the lobby. Once the game has begun, a bot takes the seat.
 CREATE OR REPLACE FUNCTION public.kick_player(p_room_id uuid, p_player_id uuid)
 RETURNS void AS $$
+DECLARE
+    room public.rooms := private.lock_room_as_host(p_room_id);
+    target public.players;
 BEGIN
-    PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
-    DELETE FROM public.players WHERE id = p_player_id AND room_id = p_room_id AND NOT is_host;
+    SELECT * INTO target FROM public.players
+    WHERE id = p_player_id AND room_id = p_room_id AND NOT is_host;
+
+    IF room.status = 'lobby' THEN
+        DELETE FROM public.players WHERE id = target.id;
+    ELSIF NOT target.is_bot THEN
+        PERFORM private.hand_to_bot(target);
+    END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -1005,8 +1045,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
--- Removes the caller. A leaving host hands over to the longest-present person, and
--- the last person to leave deletes the room.
+-- Removes the caller, or puts a bot in their seat once the game has begun. A leaving
+-- host hands over to the longest-present person, and the last person to leave
+-- deletes the room.
 CREATE OR REPLACE FUNCTION public.leave_room(p_room_id uuid)
 RETURNS void AS $$
 DECLARE
@@ -1026,9 +1067,11 @@ BEGIN
     IF caller.is_host THEN
         PERFORM private.make_host(p_room_id, next_host);
     END IF;
-    DELETE FROM public.players WHERE id = caller.id;
-    -- The bots may have been waiting for this person
-    PERFORM private.play_bots(p_room_id);
+    IF (SELECT status FROM public.rooms WHERE id = p_room_id) = 'lobby' THEN
+        DELETE FROM public.players WHERE id = caller.id;
+    ELSE
+        PERFORM private.hand_to_bot(caller);
+    END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -1054,9 +1097,7 @@ BEGIN
 
     IF EXISTS (
         SELECT 1 FROM public.players p
-        LEFT JOIN private.player_heartbeats h ON h.player_id = p.id
-        WHERE p.room_id = p_room_id AND p.is_host
-          AND COALESCE(h.seen_at, p.joined_at) > clock_timestamp() - INTERVAL '25 seconds'
+        WHERE p.room_id = p_room_id AND p.is_host AND NOT private.is_away(p)
     ) THEN
         RETURN false;
     END IF;
@@ -1643,6 +1684,7 @@ BEGIN
                 THEN '{}'::jsonb ELSE '{"role": null, "team": null}'::jsonb END
                 || CASE WHEN p.id = caller.id
                 THEN '{}'::jsonb ELSE '{"witch_used_save": null, "witch_used_kill": null}'::jsonb END
+                || jsonb_build_object('is_away', private.is_away(p))
                 ORDER BY p.joined_at, p.id
             )
             FROM public.players p WHERE p.room_id = p_room_id

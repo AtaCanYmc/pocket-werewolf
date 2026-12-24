@@ -130,7 +130,10 @@ export function useRoomActions({
   const handleKickPlayer = async (playerId: string): Promise<void> => {
     if (!isHost || !room) return;
 
-    setPlayers(prev => prev.filter(p => p.id !== playerId));
+    // During a game a bot takes the seat
+    setPlayers(prev => room.status === 'lobby'
+      ? prev.filter(p => p.id !== playerId)
+      : prev.map(p => p.id === playerId ? { ...p, is_bot: true, is_away: false } : p));
     try {
       await kickPlayer(room.id, playerId);
     } catch (err: unknown) {

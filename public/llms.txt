@@ -8,7 +8,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 
 - **Real-Time Multiplayer:** Moves reach the other players in about half a second through Supabase Realtime.
 - **Automated Game Engine:** Eliminates the moderator role; resolves night kills, doctor protections, witch potions, seer visions, and daytime lynch votes.
-- **Bots:** Fill empty seats, so even one person can play. Easy and normal levels.
+- **Bots:** Fill empty seats, so even one person can play. Easy and normal levels. A bot also takes over from a player who leaves a running game.
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
 - **Phase Timers:** One countdown for the whole room, with quick, normal, relaxed and unlimited pace.
 - **Secret Roles Stay Secret:** Each player receives only what they may know.

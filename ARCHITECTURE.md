@@ -84,7 +84,8 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | :--- | :--- |
 | `create_room`, `join_room` | Any signed-in user |
 | `leave_room`, `set_ready`, `heartbeat`, `send_chat_message` | Room members |
-| `update_deck`, `update_settings`, `kick_player`, `add_bots` | The host, in the lobby |
+| `update_deck`, `update_settings`, `add_bots` | The host, in the lobby |
+| `kick_player` | The host. In the lobby it removes the player; later a bot takes the seat |
 | `start_game` | The host, in the lobby or as a rematch after a finished game |
 | `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
 | `submit_night_action` | Living players whose role has that action, at night |
@@ -110,7 +111,12 @@ A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can
 - Bots vote once every living person has voted, or when the time is up. Those that know an enemy vote first, and the others lean towards whoever already has votes, unless voting is anonymous.
 - `private.suspicion()` scores a player from the votes of earlier rounds and the roles that deaths have revealed, so votes are kept until the next game. Bots use it unless `settings.botLevel` is `easy` or voting is anonymous.
 - `private.bot_knows()` is the only place where a bot looks at other players' roles. `tests/supabase/bots.test.ts` checks that it returns nothing the bot's own `get_player_view()` would hide. Keep to that when you make bots smarter.
+- When a person leaves a running game or the host replaces them, `private.hand_to_bot()` turns their row into a bot. The seat keeps its name, role, votes and night actions, so the deck stays complete. The person cannot come back to that room until it returns to the lobby.
 - A bot never becomes host, and the room is deleted when the last person leaves.
+
+### Who is away
+
+Every browser calls `heartbeat()` every 10 seconds. `private.is_away()` is true for a person who has been silent for 25 seconds. `get_player_view()` returns it as `is_away` for each player, and `claim_host()` uses the same rule.
 
 ### Reading a game
 
