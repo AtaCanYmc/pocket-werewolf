@@ -39,6 +39,8 @@ interface GameContextValue {
   canHunt: boolean;
   packTargetId: string | null;
   nightProgress: PlayerView['night_progress'];
+  /** Milliseconds to add to this device's clock to get the database's */
+  clockOffset: number;
   logs: GameLog[];
   loading: boolean;
   error: string | null;
@@ -63,6 +65,8 @@ interface GameContextValue {
   submitHunterShot: (targetId: string | null) => Promise<void>;
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<void>;
   resetToLobby: () => Promise<void>;
+  expirePhase: () => Promise<void>;
+  setTimerPaused: (paused: boolean) => Promise<void>;
   refreshRoomData: (roomId: string) => Promise<void>;
 }
 
@@ -88,6 +92,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [votes, setVotes] = useState<Vote[]>([]);
   const [logs, setLogs] = useState<GameLog[]>([]);
   const [facts, setFacts] = useState(NO_FACTS);
+  const [clockOffset, setClockOffset] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(sound.enabled);
   const [onlinePresence, setOnlinePresence] = useState<RealtimePresenceState>({});
@@ -118,6 +123,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [me]);
 
   const applyView = useCallback((view: PlayerView) => {
+    // Each answer is late by its own travel time; follow only a real difference,
+    // so the countdown does not jump back and forth
+    const offset = Date.parse(view.server_time) - Date.now();
+    setClockOffset(current => Math.abs(offset - current) > 1000 ? offset : current);
     setRoom(view.room);
     setPlayers(view.players);
     setNightActions(view.night_actions);
@@ -189,7 +198,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
-    resetToLobby: handleResetToLobby
+    resetToLobby: handleResetToLobby,
+    expirePhase: handleExpirePhase,
+    setTimerPaused: handleSetTimerPaused
   } = usePhaseActions({
     room,
     me,
@@ -213,6 +224,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     nightActions,
     votes,
     ...facts,
+    clockOffset,
     logs,
     loading: roomLoading || phaseLoading,
     error,
@@ -237,6 +249,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     resetToLobby: handleResetToLobby,
+    expirePhase: handleExpirePhase,
+    setTimerPaused: handleSetTimerPaused,
     refreshRoomData
   };
 

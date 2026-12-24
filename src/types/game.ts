@@ -184,6 +184,8 @@ export interface GameLog {
  */
 export interface PlayerView {
   room: Room;
+  /** The database's clock, to count down to room.phase_end_time */
+  server_time: string;
   players: Player[];
   night_actions: NightAction[];
   /** Only the player's own vote when the room votes anonymously */

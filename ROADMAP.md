@@ -72,7 +72,7 @@ All of these identify the caller with `auth.uid()`. The ones that change a game 
 - [x] Single transactions for room creation, role assignment, and host migration
 - [x] Row-level locks and phase checks, so a repeated or late click cannot start a game or advance a phase twice
 - [x] Unique room code retry on collision
-- [ ] Show an error when a vote, night action or chat message is refused (`usePhaseActions.ts` only logs these; the next refresh restores the real state)
+- [x] Show an error when a vote, night action or chat message is refused
 
 ### First Sprint Checklist (v2.9.0 Security Hardening)
 
@@ -121,8 +121,8 @@ Harden live session stability, automate phase progression, and expand testing be
 
 - [ ] **Reliable Auto-Reconnect (P0)**: Recover cleanly after mobile screen lock, network switches, or PWA reloads
 - [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0; not yet tested between real devices)
-- [ ] **Phase Timers and Auto-Advance (P1)**: Activate countdown UI and automatic phase progression using `phase_end_time` and room duration settings
-- [ ] **AFK Player Management (P1)**: Detect inactive players and apply configurable timeout actions
+- [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
+- [ ] **AFK Player Management (P1)**: Show who is inactive and let the host remove them (a phase with a time limit already goes on without them)
 - [ ] **Room Moderation and Privacy (P1)**: Extend kicking beyond the lobby, add blocking, and add backend-enforced password-protected private rooms
 - [ ] **Spectator Mode and Rematch (P1)**: Support read-only spectators and one-click rematch preserving room settings
 - [ ] **Localized System Logs (P1)**: Emit structured `game_events` keys translated per client locale
