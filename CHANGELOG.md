@@ -7,6 +7,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.17.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.16.0...pocket-werewolf-v2.17.0) (2026-12-24)
+
+
+### ✨ Features
+
+* add a narrator that reads the game aloud ([#132](https://github.com/AtaCanYmc/pocket-werewolf/issues/132)) ([c904f7a](https://github.com/AtaCanYmc/pocket-werewolf/commit/c904f7af9aec9e01a56a444994c533b0bcab04e6))
+* add a result card to share after a game ([#133](https://github.com/AtaCanYmc/pocket-werewolf/issues/133)) ([b0d8bb3](https://github.com/AtaCanYmc/pocket-werewolf/commit/b0d8bb3c3dca7df15c4d059193aeadb256012d7b))
+* add hard bots that weigh Seer claims ([#161](https://github.com/AtaCanYmc/pocket-werewolf/issues/161)) ([f8351c1](https://github.com/AtaCanYmc/pocket-werewolf/commit/f8351c1dbcf4e9ed6746868ee3b6e5d284aaa3c5))
+* add the Bodyguard and the Mayor ([#131](https://github.com/AtaCanYmc/pocket-werewolf/issues/131)) ([97496d8](https://github.com/AtaCanYmc/pocket-werewolf/commit/97496d88c1db5883094b61564eb250276c076603))
+* add the Medium ([#154](https://github.com/AtaCanYmc/pocket-werewolf/issues/154)) ([7de9cd1](https://github.com/AtaCanYmc/pocket-werewolf/commit/7de9cd1ec8f18ad20f206e22f2cf7f085f1da5ae))
+* add the Shadow Wolf ([#152](https://github.com/AtaCanYmc/pocket-werewolf/issues/152)) ([84d3b14](https://github.com/AtaCanYmc/pocket-werewolf/commit/84d3b14f60110f7b6e6718019aa0216cfba8b26a))
+* add the Survivor ([#144](https://github.com/AtaCanYmc/pocket-werewolf/issues/144)) ([dcd36ba](https://github.com/AtaCanYmc/pocket-werewolf/commit/dcd36bae7ce42609ea39f9835d1bf2ac3ae343b7))
+* add village events that change the daily vote ([#156](https://github.com/AtaCanYmc/pocket-werewolf/issues/156)) ([2b8953d](https://github.com/AtaCanYmc/pocket-werewolf/commit/2b8953d7e2cde472357cf10b6b3f7598ba02921e))
+* give awards after a game ([#140](https://github.com/AtaCanYmc/pocket-werewolf/issues/140)) ([12c6a69](https://github.com/AtaCanYmc/pocket-werewolf/commit/12c6a694daaefa42aba74b4c2ab9c523ca17230c))
+* judge One Night decks too ([#148](https://github.com/AtaCanYmc/pocket-werewolf/issues/148)) ([aaf1501](https://github.com/AtaCanYmc/pocket-werewolf/commit/aaf15012e5870bea1de2089d72029d06bde66f3d))
+* keep a personal record with badges ([#136](https://github.com/AtaCanYmc/pocket-werewolf/issues/136)) ([d1d1a10](https://github.com/AtaCanYmc/pocket-werewolf/commit/d1d1a10f09ab0387016596031921b0f80442e381))
+* keep players the host removed out of the room ([#128](https://github.com/AtaCanYmc/pocket-werewolf/issues/128)) ([b704ed0](https://github.com/AtaCanYmc/pocket-werewolf/commit/b704ed07a8581ed10940ae1c7572c023f4fedaca))
+* let bots talk during the day ([#149](https://github.com/AtaCanYmc/pocket-werewolf/issues/149)) ([b88b95b](https://github.com/AtaCanYmc/pocket-werewolf/commit/b88b95ba94338d166df4f6efc6b475f64e3fa837))
+* let late arrivals watch a running game ([#130](https://github.com/AtaCanYmc/pocket-werewolf/issues/130)) ([70dee60](https://github.com/AtaCanYmc/pocket-werewolf/commit/70dee60f3f39ee8ae129d73bbe7f36ae6f33e347))
+* let players keep private notes during a game ([#134](https://github.com/AtaCanYmc/pocket-werewolf/issues/134)) ([a6dae57](https://github.com/AtaCanYmc/pocket-werewolf/commit/a6dae5700f6e468980f9d021290fc87c31168238))
+* let the host set the time of each phase ([#155](https://github.com/AtaCanYmc/pocket-werewolf/issues/155)) ([cbf38a5](https://github.com/AtaCanYmc/pocket-werewolf/commit/cbf38a55ac5c92c98d5cb2bdfa53020f303cc21b))
+* make dialogs and controls work with a keyboard and a screen reader ([#135](https://github.com/AtaCanYmc/pocket-werewolf/issues/135)) ([a50960e](https://github.com/AtaCanYmc/pocket-werewolf/commit/a50960edffbd6dd4c1b644f429c8b44071580c53))
+* name the rule of the day in the match summary ([#159](https://github.com/AtaCanYmc/pocket-werewolf/issues/159)) ([2a58ed4](https://github.com/AtaCanYmc/pocket-werewolf/commit/2a58ed4cf41bfa446937dd995200f9e69cb862c2))
+* poll less often in hidden tabs and while the server is away ([#141](https://github.com/AtaCanYmc/pocket-werewolf/issues/141)) ([6c8c69f](https://github.com/AtaCanYmc/pocket-werewolf/commit/6c8c69f160df5e162d66ad9f5d699fe091ea5593))
+* save decks for the next room ([#151](https://github.com/AtaCanYmc/pocket-werewolf/issues/151)) ([e184f26](https://github.com/AtaCanYmc/pocket-werewolf/commit/e184f263a574ebe305e79025ef731e9d1167e0a9))
+* show in the lobby whether a deck is balanced ([#139](https://github.com/AtaCanYmc/pocket-werewolf/issues/139)) ([870dbb9](https://github.com/AtaCanYmc/pocket-werewolf/commit/870dbb91d4c43366e6f027e7a0b044eded08731b))
+* show the phase in the browser tab ([#160](https://github.com/AtaCanYmc/pocket-werewolf/issues/160)) ([62f9da3](https://github.com/AtaCanYmc/pocket-werewolf/commit/62f9da3ba1e22d9128484609514d646f70cca24e))
+* show who voted for whom after the game ([#157](https://github.com/AtaCanYmc/pocket-werewolf/issues/157)) ([6d6bd41](https://github.com/AtaCanYmc/pocket-werewolf/commit/6d6bd4178d81f87e74238092e5a881f59124849a))
+
+
+### 🐛 Bug Fixes
+
+* do not reload for an update in the middle of a game ([#150](https://github.com/AtaCanYmc/pocket-werewolf/issues/150)) ([3227178](https://github.com/AtaCanYmc/pocket-werewolf/commit/32271785055b6cf7c7629f1b7bc4938be8b072e8))
+* replace a lost host without Realtime ([#153](https://github.com/AtaCanYmc/pocket-werewolf/issues/153)) ([6a37d37](https://github.com/AtaCanYmc/pocket-werewolf/commit/6a37d37eba5e55a1e68a078cc3a4685a1c4393bd))
+* show messages above an open dialog ([#143](https://github.com/AtaCanYmc/pocket-werewolf/issues/143)) ([30f0738](https://github.com/AtaCanYmc/pocket-werewolf/commit/30f0738312232c6e3b6a31dd6d3be4569a58c130))
+* stop bots from repeating a tied vote forever ([#137](https://github.com/AtaCanYmc/pocket-werewolf/issues/137)) ([7b36e2e](https://github.com/AtaCanYmc/pocket-werewolf/commit/7b36e2e83057c06c3b44ee37e35fcec8aeac3024))
+
+
+### ⚡ Performance Improvements
+
+* start with only the language in use ([#146](https://github.com/AtaCanYmc/pocket-werewolf/issues/146)) ([41f003a](https://github.com/AtaCanYmc/pocket-werewolf/commit/41f003a1384978e92d95ac632cc27b5b17e899d2))
+
+
+### 📚 Documentation
+
+* bring the roadmap and llms.txt up to v2.17.0 ([#162](https://github.com/AtaCanYmc/pocket-werewolf/issues/162)) ([af0a57b](https://github.com/AtaCanYmc/pocket-werewolf/commit/af0a57b81d4daddbf6abd05158244f8493aa7b68))
+* refresh the README screenshots ([#142](https://github.com/AtaCanYmc/pocket-werewolf/issues/142)) ([4b8b03d](https://github.com/AtaCanYmc/pocket-werewolf/commit/4b8b03dcaef0142f77ab1ee141e6d4235d4b8374))
+
+
+### 🧪 Tests
+
+* check in a browser that an update waits for the game ([#158](https://github.com/AtaCanYmc/pocket-werewolf/issues/158)) ([41658a8](https://github.com/AtaCanYmc/pocket-werewolf/commit/41658a84f65155e016cabe66d88c8f8eb337afe0))
+* play a whole game in two browsers in CI ([#147](https://github.com/AtaCanYmc/pocket-werewolf/issues/147)) ([32b97e8](https://github.com/AtaCanYmc/pocket-werewolf/commit/32b97e80323bc5ff89ad0eba1fd165c4e235224a))
+* play random games and check every rule after each move ([#145](https://github.com/AtaCanYmc/pocket-werewolf/issues/145)) ([f60ad64](https://github.com/AtaCanYmc/pocket-werewolf/commit/f60ad646f4564b06fb0fcaab0e5edd655a5279e6))
+
+
+### 👷 Continuous Integration
+
+* stop pull requests from cancelling each other's checks ([#138](https://github.com/AtaCanYmc/pocket-werewolf/issues/138)) ([5be55b3](https://github.com/AtaCanYmc/pocket-werewolf/commit/5be55b3dff19fa88b8be43773daea4ac0161233f))
+
 ## [2.16.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.15.0...pocket-werewolf-v2.16.0) (2026-12-24)
 
 
