@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { Trophy, RotateCcw, Skull, Shield, Drama, Loader2, DoorOpen } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { haptics } from '@/utils/haptics';
+import MyRecord from '@/components/game/MyRecord';
 import MatchSummary from '@/components/game/MatchSummary';
 import ShareResult from '@/components/game/ShareResult';
 import { outcomeKey } from '@/utils/gameEvents';
@@ -70,6 +71,8 @@ export default function GameOverPhase() {
           {subtitle}
         </p>
       </div>
+
+      <MyRecord />
 
       {/* Complete Roster & Real Identities (Responsive Mobile Grid) */}
       <div className="bg-surface border border-surface-border rounded-2xl p-4 sm:p-5 shadow-flat text-left space-y-3">

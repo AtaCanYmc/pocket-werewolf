@@ -180,7 +180,8 @@ Decouple permanent match records from ephemeral rooms and add retention features
 - [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, after v2.16.0)
 - [ ] **Post-Game Match Analysis**: Survival stats and an MVP. The timeline of nights and votes is in the match summary
 - [ ] **Match Replay**: Step-by-step playback driven by the deterministic event log
-- [ ] **Player Profiles and Progression**: Personal statistics, achievements, role mastery, profile levels, and seasonal stats
+- [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, after v2.16.0)
+- [ ] **Player Profiles and Progression**: Statistics that follow a player across devices, role mastery, profile levels, and seasonal stats
 - [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications
 
 ## Milestone 7: v4.0.0 Pocket Werewolf Platform

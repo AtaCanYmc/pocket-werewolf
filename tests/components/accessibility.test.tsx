@@ -10,6 +10,7 @@ import VotingPhase from '@/components/game/VotingPhase';
 import PwaGuideModal from '@/components/modals/PwaGuideModal';
 import RoleGuideModal from '@/components/modals/RoleGuideModal';
 import SettingsModal from '@/components/modals/SettingsModal';
+import StatsModal from '@/components/modals/StatsModal';
 import ShareModal from '@/components/modals/ShareModal';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
@@ -52,6 +53,7 @@ describe('accessibility', () => {
     ['settings', <SettingsModal isOpen onClose={close} />],
     ['role guide', <RoleGuideModal isOpen onClose={close} />],
     ['install guide', <PwaGuideModal isOpen onClose={close} />],
+    ['my record', <StatsModal onClose={close} />],
     ['invitation', <ShareModal isOpen onClose={close} />]
   ])('has no known violation: %s', async (_name, ui, role) => {
     const { container } = show(ui, role);
