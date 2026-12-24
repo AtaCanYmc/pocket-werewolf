@@ -71,7 +71,8 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | :--- | :--- |
 | `create_room`, `join_room` | Any signed-in user |
 | `leave_room`, `set_ready`, `heartbeat`, `send_chat_message` | Room members |
-| `update_deck`, `update_settings`, `kick_player`, `start_game` | The host, in the lobby |
+| `update_deck`, `update_settings`, `kick_player` | The host, in the lobby |
+| `start_game` | The host, in the lobby or as a rematch after a finished game |
 | `advance_phase`, `resolve_night`, `resolve_voting`, `reset_to_lobby` | The host |
 | `submit_night_action` | Living players whose role has that action, at night |
 | `submit_vote` | Living players, during voting |
