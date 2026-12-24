@@ -210,6 +210,8 @@ const de: TranslationTree = {
     botLevelDesc_easy: 'Raten meistens',
     botLevel_normal: 'Normal',
     botLevelDesc_normal: 'Lernen aus früheren Abstimmungen',
+    botLevel_hard: 'Schwer',
+    botLevelDesc_hard: 'Beachten auch, wer sich als Seherin ausgibt',
     readyBtn: 'ICH BIN BEREIT',
     cancelReadyBtn: 'Bereit (Abbrechen)',
     addRole: '{role} hinzufügen',

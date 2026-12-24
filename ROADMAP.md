@@ -178,7 +178,8 @@ Enable solo play and fill under-populated lobbies without requiring paid LLM API
 - [x] **Easy Bots**: Fill empty seats from the lobby with bots that act at night, vote and follow the lead of others (done early, in v2.10.0)
 - [x] **Normal Bots**: Suspect players from the vote history and the roles that deaths reveal (done early, in v2.11.0)
 - [x] **Talking Bots**: Bots name suspects, claim to be the Seer and bluff in the town chat, in each player's language (done early, after v2.16.0)
-- [ ] **Hard Bots**: Role deduction, alliances and strategic voting
+- [x] **Hard Bots**: A level that acts on Seer claims in the chat: the village follows and protects, the pack hunts (done early, after v2.16.0)
+- [ ] **Smarter Bots**: Role deduction from what people write, and alliances
 - [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, in v2.10.0)
 - [x] **Tutorial and Practice Mode**: One tap opens a game with five bots, no time limits and a tip for every step (done early, in v2.16.0)
 - [x] **Narrator**: Reads the public events of the game aloud with the phone's own voice, in all four languages (done early, after v2.16.0)

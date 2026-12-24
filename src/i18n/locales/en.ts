@@ -211,6 +211,8 @@ const en: TranslationTree = {
     botLevelDesc_easy: 'Mostly guess',
     botLevel_normal: 'Normal',
     botLevelDesc_normal: 'Learn from earlier votes',
+    botLevel_hard: 'Hard',
+    botLevelDesc_hard: 'Also act on who claims to be the Seer',
     readyBtn: 'I AM READY',
     cancelReadyBtn: 'Ready (Cancel)',
     addRole: 'Add {role}',

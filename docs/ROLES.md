@@ -72,7 +72,7 @@ The win rates below and the lobby's verdict on a deck were measured without thes
 | 8 | 2 Werewolves, Doctor, Seer, Witch, Hunter, 2 Villagers | 55% | 34% |
 | 10 | 2 Werewolves, Knowing Minion, Doctor, Seer, Witch, Hunter, 3 Villagers | 56% | 39% |
 
-The last two columns come from 300 simulated games per deck and mode with normal bots in every seat. People talk and bluff, so expect other results at a real table.
+The last two columns come from 300 simulated games per deck and mode with normal bots in every seat. With hard bots the village won 4 to 6 points more often in decks of 6, 8 and 10. People talk and bluff, so expect other results at a real table.
 
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 

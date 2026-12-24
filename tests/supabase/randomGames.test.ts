@@ -86,7 +86,7 @@ async function playGame() {
     anonymousVoting: chance(0.3),
     revealRoleOnDeath: chance(0.7),
     villageEvents: chance(0.5),
-    botLevel: pick(['easy', 'normal'])
+    botLevel: pick(['easy', 'normal', 'hard'])
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);
   const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P1', '🐺', JSON.stringify(surpriseDeck(size)), JSON.stringify(settings));
