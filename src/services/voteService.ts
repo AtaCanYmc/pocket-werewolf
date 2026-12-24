@@ -10,6 +10,10 @@ export const submitVote = (
 ): Promise<void> =>
   callRpc('submit_vote', { p_room_id: roomId, p_target_id: targetId, p_retract: isRetract });
 
+/** Lets the Mayor come forward, so that their vote counts twice. */
+export const revealMayor = (roomId: string): Promise<void> =>
+  callRpc('reveal_mayor', { p_room_id: roomId });
+
 /**
  * Counts the votes, applies the execution and moves on.
  */

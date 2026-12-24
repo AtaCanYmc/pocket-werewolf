@@ -8,6 +8,7 @@ import {
   submitNightAction as engineSubmitNightAction,
   resolveNightPhase as engineResolveNight,
   submitVote as engineSubmitVote,
+  revealMayor as engineRevealMayor,
   resolveVotingPhase as engineResolveVoting,
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
@@ -159,6 +160,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleRevealMayor = async (): Promise<void> => {
+    if (!room) return;
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineRevealMayor(room.id);
+    } catch (err: unknown) {
+      logger.error('Failed to reveal the Mayor:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleResolveVoting = async (): Promise<void> => {
     if (!room || !isHost) return;
     setPhaseLoading(true);
@@ -259,6 +271,7 @@ export function usePhaseActions({
     advanceToDay: handleAdvanceToDay,
     advanceToVoting: handleAdvanceToVoting,
     submitVote: handleVote,
+    revealMayor: handleRevealMayor,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,

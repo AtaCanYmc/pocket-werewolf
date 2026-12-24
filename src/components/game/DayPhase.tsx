@@ -5,6 +5,7 @@ import PhaseTimer from '@/components/game/PhaseTimer';
 import TownChat from '@/components/game/TownChat';
 import { Users, Vote, Shield, Skull } from 'lucide-react';
 import { ROLES } from '@/config/roles';
+import { MayorBadge, MayorReveal } from '@/components/game/Mayor';
 import { haptics } from '@/utils/haptics';
 
 /**
@@ -67,6 +68,8 @@ export default function DayPhase() {
         </div>
       </div>
 
+      <MayorReveal />
+
       {/* Main Discussion Layout: Players & Live Chat (Responsive Grid) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* Left Column: Living Players & Graveyard (6 Cols) */}
@@ -114,6 +117,7 @@ export default function DayPhase() {
                               {t('lobby.you')}
                             </span>
                           )}
+                          <MayorBadge player={p} />
                         </div>
                         <span className="text-[10px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mt-0.5">
                           <Shield className="w-2.5 h-2.5" />
@@ -147,7 +151,6 @@ export default function DayPhase() {
                 {deadPlayers.map((p) => {
                   const roleDef = (p.role && ROLES[p.role]) ? ROLES[p.role] : ROLES.Villager;
                   const localizedRoleName = t(`roles.${roleDef.id}.name`) || roleDef.name;
-                  const revealRole = room.settings?.revealRoleOnDeath !== false;
 
                   return (
                     <div
@@ -159,7 +162,7 @@ export default function DayPhase() {
                         <span className="font-medium text-slate-700 dark:text-slate-300 line-through truncate">{p.name}</span>
                       </div>
                       <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono ml-1 flex-shrink-0">
-                        {revealRole ? localizedRoleName : t('dawn.hiddenRole')}
+                        {p.is_revealed ? localizedRoleName : t('dawn.hiddenRole')}
                       </span>
                     </div>
                   );
