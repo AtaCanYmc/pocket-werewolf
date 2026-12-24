@@ -182,6 +182,7 @@ Enable solo play and fill under-populated lobbies without requiring paid LLM API
 - [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, in v2.10.0)
 - [x] **Tutorial and Practice Mode**: One tap opens a game with five bots, no time limits and a tip for every step (done early, in v2.16.0)
 - [x] **Narrator**: Reads the public events of the game aloud with the phone's own voice, in all four languages (done early, after v2.16.0)
+- [x] **Phase in the Tab Title**: Players who talk in another browser tab see when the vote begins (done early, after v2.16.0)
 - [ ] **AI Narrator**: Generated stories and voices that adapt to what happens in the game
 - [ ] **Optional AI Personality Layer**: Opt-in LLM-backed bot dialogue layered on top of the rule-based engine
 
