@@ -27,7 +27,7 @@ CI (`.github/workflows/ci-cd.yml`) runs `npm ci`, `npm run lint`, `npm run typec
 
 ## Supabase and data
 
-- No migration framework; put schema changes in `supabase/schema.sql`. Apply it in the Supabase SQL editor, or locally with `make supabase-start` / `make supabase-apply-schema` (needs Docker and the Supabase CLI). It is written to be re-run (policies are dropped and recreated).
+- Every schema change goes in two places: a new file in `supabase/migrations/` (create it with `supabase migration new <name>`) and `supabase/schema.sql`, the complete current schema that people paste into the SQL Editor. `tests/supabase/migrations.test.ts` fails when the two differ. Never edit a migration that is on `main`, and write each one so that it can run on a database that already has the change. Apply them locally with `make supabase-start` / `make supabase-migrate` (needs Docker and the Supabase CLI).
 - `supabase/seed.sql` inserts room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (`.env` or CI secrets). Users can override them in the Settings modal; overrides go to localStorage `PW_SUPABASE_URL` / `PW_SUPABASE_KEY` and reload the page.
 - Players sign in with Supabase Anonymous Auth. All changes go through the RPCs. Clients read the game only through `get_player_view()`, which leaves out what that player may not know. RLS denies everything else, except a member's room and own player row, which Realtime needs. Filter any new secret in `get_player_view()` and test it in `tests/supabase/playerView.test.ts`.

@@ -17,7 +17,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | Version | Milestone | Priority | Target Scope | Est. Effort |
 | :--- | :--- | :--- | :--- | :--- |
 | `v2.8.0` | Current Release | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
-| `v2.9.0` | Security and Integrity | P0 | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | In progress: 11 of 15 items done |
+| `v2.9.0` | Security and Integrity | P0 | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | In progress: 12 of 15 items done |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
 | `v3.2.0` | Gameplay Expansion | P1 | Neutral faction, 11 new roles, One Night and Chaos modes, Balance Simulator | 2 to 4 weeks |
@@ -43,7 +43,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 
 ## Milestone 1: v2.9.0 Security and Integrity (P0)
 
-Move authorization and secret data from the client to Supabase PostgreSQL, without adding a separate game server. Game rules and reads now run in [supabase/schema.sql](./supabase/schema.sql). Rate limiting, versioned migrations and tests against a real Supabase stack are still open.
+Move authorization and secret data from the client to Supabase PostgreSQL, without adding a separate game server. Game rules and reads now run in [supabase/schema.sql](./supabase/schema.sql). Rate limiting and tests against a real Supabase stack are still open.
 
 ### Data Isolation Model
 
@@ -88,7 +88,7 @@ All of these identify the caller with `auth.uid()`. The ones that change a game 
 - [x] `SEC-010`: Enforce backend host authorization for phase control and room management
 - [ ] `SEC-011`: Add rate limiting and abuse protection on room creation and actions
 - [x] `SEC-012`: Move admin password verification from client code to the `create_room` RPC (room passwords arrive with private rooms in v3.1.0)
-- [ ] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`)
+- [x] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`), kept equal to `supabase/schema.sql` by a test
 - [ ] `SEC-014`: Run the security tests against a real Supabase stack, including private Realtime channels and concurrent calls (RLS, access and game rules are already tested in CI with PGlite)
 - [ ] `SEC-015`: Add a version badge and measured latency to [README.md](./README.md) (its security guarantees are up to date)
 

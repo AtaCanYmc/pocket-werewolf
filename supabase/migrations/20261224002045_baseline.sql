@@ -1,0 +1,1149 @@
+-- ==============================================================================
+-- POCKET WEREWOLF - SUPABASE POSTGRESQL SCHEMA
+-- BaaS (Backend as a Service) & Realtime Channels Configuration
+-- ==============================================================================
+
+-- 1. Rooms Table
+CREATE TABLE IF NOT EXISTS public.rooms (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    code VARCHAR(8) UNIQUE NOT NULL,
+    host_session_id TEXT NOT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'lobby', -- 'lobby', 'role_reveal', 'night', 'hunter_shot', 'dawn', 'day', 'voting', 'ended'
+    round INT NOT NULL DEFAULT 1,
+    phase_timer_seconds INT DEFAULT 60,
+    phase_end_time TIMESTAMPTZ,
+    is_timer_paused BOOLEAN DEFAULT FALSE,
+    timer_remaining_ms INT DEFAULT 0,
+    deck JSONB DEFAULT '[]'::jsonb,
+    settings JSONB DEFAULT '{
+        "revealRoleOnDeath": true,
+        "nightDuration": 45,
+        "dayDuration": 90,
+        "votingDuration": 45,
+        "allowSelfProtect": true,
+        "anonymousVoting": false
+    }'::jsonb,
+    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'draw'
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 2. Players Table
+CREATE TABLE IF NOT EXISTS public.players (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    avatar TEXT DEFAULT '🐺',
+    is_host BOOLEAN DEFAULT FALSE,
+    is_ready BOOLEAN DEFAULT FALSE,
+    is_alive BOOLEAN DEFAULT TRUE,
+    is_revealed BOOLEAN DEFAULT FALSE,
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf'
+    team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil'
+    death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot'
+    death_round INT DEFAULT NULL,
+    witch_used_save BOOLEAN DEFAULT FALSE,
+    witch_used_kill BOOLEAN DEFAULT FALSE,
+    joined_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 3. Night Actions Table
+CREATE TABLE IF NOT EXISTS public.night_actions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    round INT NOT NULL,
+    actor_id UUID NOT NULL REFERENCES public.players(id) ON DELETE CASCADE,
+    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect'
+    target_id UUID REFERENCES public.players(id) ON DELETE SET NULL,
+    result JSONB DEFAULT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 4. Votes Table
+CREATE TABLE IF NOT EXISTS public.votes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    round INT NOT NULL,
+    voter_id UUID NOT NULL REFERENCES public.players(id) ON DELETE CASCADE,
+    target_id UUID REFERENCES public.players(id) ON DELETE CASCADE, -- NULL indicates a Blank / Skip (Pas) vote
+    created_at TIMESTAMPTZ DEFAULT now(),
+    CONSTRAINT unique_voter_per_round UNIQUE (room_id, round, voter_id)
+);
+
+-- 5. Game Logs & Town Chat Table (Narrative Events & Player Discussion)
+CREATE TABLE IF NOT EXISTS public.game_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    round INT NOT NULL DEFAULT 1,
+    message TEXT NOT NULL,
+    type VARCHAR(32) NOT NULL DEFAULT 'info', -- 'info', 'night_result', 'lynch', 'warning', 'chat'
+    sender_id UUID REFERENCES public.players(id) ON DELETE SET NULL,
+    sender_name VARCHAR(50) DEFAULT NULL,
+    sender_avatar VARCHAR(10) DEFAULT NULL,
+    target_role VARCHAR(50) DEFAULT NULL, -- Null is visible to all; 'Werewolf' visible only to wolves
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- ==============================================================================
+-- Indexes (For Optimized Query Performance)
+-- ==============================================================================
+CREATE INDEX IF NOT EXISTS idx_rooms_code ON public.rooms(code);
+CREATE INDEX IF NOT EXISTS idx_players_room_id ON public.players(room_id);
+CREATE INDEX IF NOT EXISTS idx_players_session_id ON public.players(session_id);
+CREATE INDEX IF NOT EXISTS idx_night_actions_room_round ON public.night_actions(room_id, round);
+CREATE INDEX IF NOT EXISTS idx_votes_room_round ON public.votes(room_id, round);
+CREATE INDEX IF NOT EXISTS idx_game_logs_room ON public.game_logs(room_id);
+
+-- ==============================================================================
+-- Row Level Security (RLS) Configuration
+-- Clients may read, but there are no write policies: every change goes through
+-- the functions in sections 7 and 8.
+-- ==============================================================================
+DO $$
+DECLARE
+    game_table text;
+    operation text;
+BEGIN
+    FOREACH game_table IN ARRAY ARRAY['rooms', 'players', 'night_actions', 'votes', 'game_logs'] LOOP
+        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', game_table);
+
+        -- Earlier versions of this schema also allowed insert, update and delete
+        FOREACH operation IN ARRAY ARRAY['read', 'insert', 'update', 'delete'] LOOP
+            EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I',
+                'Allow public ' || operation || ' on ' || game_table, game_table);
+        END LOOP;
+
+        EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT USING (true)',
+            'Allow public read on ' || game_table, game_table);
+    END LOOP;
+END $$;
+
+-- ==============================================================================
+-- Realtime Publication Setup (Supabase Realtime)
+-- ==============================================================================
+DO $$
+BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.rooms;
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.players;
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.night_actions;
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.votes;
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.game_logs;
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
+
+-- ==============================================================================
+-- Automated Stale Rooms Cleanup Stored Procedure
+-- Purges abandoned lobbies (> 6 hours) and finished/stale matches (> 24 hours).
+-- Cascades automatically to players, actions, votes, and logs.
+-- ==============================================================================
+CREATE INDEX IF NOT EXISTS idx_rooms_status_created_at ON public.rooms(status, created_at);
+
+CREATE OR REPLACE FUNCTION public.cleanup_stale_rooms()
+RETURNS integer AS $$
+DECLARE
+    deleted_count integer;
+BEGIN
+    WITH deleted_rooms AS (
+        DELETE FROM public.rooms
+        WHERE (status = 'lobby' AND created_at < now() - INTERVAL '6 hours')
+           OR (created_at < now() - INTERVAL '24 hours')
+        RETURNING id
+    )
+    SELECT count(*) INTO deleted_count FROM deleted_rooms;
+    
+    RETURN deleted_count;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+-- ==============================================================================
+-- Daily 02:00 AM Game Logs & Maintenance Cleanup
+-- Purges old chat logs and game events every day at 02:00 AM (server time).
+-- ==============================================================================
+CREATE OR REPLACE FUNCTION public.cleanup_daily_game_logs()
+RETURNS integer AS $$
+DECLARE
+    deleted_count integer;
+BEGIN
+    -- Delete all game logs older than 24 hours
+    WITH deleted_logs AS (
+        DELETE FROM public.game_logs
+        WHERE created_at < now() - INTERVAL '24 hours'
+        RETURNING id
+    )
+    SELECT count(*) INTO deleted_count FROM deleted_logs;
+    
+    -- Also trigger stale rooms purge
+    PERFORM public.cleanup_stale_rooms();
+    
+    RETURN deleted_count;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+-- Grant execution permissions
+GRANT EXECUTE ON FUNCTION public.cleanup_stale_rooms() TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.cleanup_daily_game_logs() TO anon, authenticated, service_role;
+
+-- Optional pg_cron scheduling at 02:00 AM every night (if pg_cron extension is active)
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+        PERFORM cron.unschedule('daily-game-logs-cleanup');
+        PERFORM cron.schedule(
+            'daily-game-logs-cleanup',
+            '0 2 * * *',
+            'SELECT public.cleanup_daily_game_logs();'
+        );
+    END IF;
+EXCEPTION
+    WHEN OTHERS THEN NULL;
+END $$;
+
+-- ==============================================================================
+-- 6. System Settings & Admin Security (Configurable via Supabase Dashboard)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT,
+    description TEXT,
+    updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Seed default admin_password setting (empty by default = room creation is public)
+INSERT INTO public.app_settings (key, value, description)
+VALUES ('admin_password', '', 'Password required to create rooms. If empty, room creation is public.')
+ON CONFLICT (key) DO NOTHING;
+
+-- Enable RLS on app_settings to prevent exposing raw values via public REST API
+ALTER TABLE public.app_settings ENABLE ROW LEVEL SECURITY;
+
+-- 1. Checks if room creation requires an admin password (returns boolean without exposing password)
+CREATE OR REPLACE FUNCTION public.is_admin_password_required()
+RETURNS boolean AS $$
+DECLARE
+    pwd text;
+BEGIN
+    SELECT value INTO pwd FROM public.app_settings WHERE key = 'admin_password';
+    RETURN (pwd IS NOT NULL AND length(trim(pwd)) > 0);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+-- 2. Securely verifies the provided admin password inside PostgreSQL
+CREATE OR REPLACE FUNCTION public.verify_admin_password(input_password text)
+RETURNS boolean AS $$
+DECLARE
+    actual_pwd text;
+BEGIN
+    SELECT value INTO actual_pwd FROM public.app_settings WHERE key = 'admin_password';
+    
+    -- If no password is set in database, verification passes automatically
+    IF actual_pwd IS NULL OR length(trim(actual_pwd)) = 0 THEN
+        RETURN true;
+    END IF;
+    
+    RETURN (input_password IS NOT NULL AND trim(input_password) = trim(actual_pwd));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+-- Clients may ask whether a password is needed; only create_room() may check one.
+GRANT EXECUTE ON FUNCTION public.is_admin_password_required() TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.verify_admin_password(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO service_role;
+
+-- ==============================================================================
+-- 7. Room Creation and Joining
+-- SECURITY DEFINER functions are the only way for clients to insert rooms and
+-- players. Each call is one transaction, so a failure leaves nothing behind.
+-- ==============================================================================
+
+-- Earlier versions took the session ID from the client, which allowed impersonation.
+DROP FUNCTION IF EXISTS public.create_room(text, text, text, jsonb, jsonb, text);
+DROP FUNCTION IF EXISTS public.join_room(text, text, text, text);
+
+-- Creates a room with its host player, enforcing the admin password.
+CREATE OR REPLACE FUNCTION public.create_room(
+    p_name text,
+    p_avatar text,
+    p_deck jsonb,
+    p_settings jsonb,
+    p_admin_password text DEFAULT NULL
+)
+RETURNS jsonb AS $$
+DECLARE
+    -- 32 characters, so "byte % 32" is unbiased. I, O, 0 and 1 are left out.
+    caller_id constant text := auth.uid()::text;
+    alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    random_bytes bytea;
+    new_code text;
+    new_room public.rooms;
+    new_player public.players;
+BEGIN
+    IF caller_id IS NULL THEN
+        RAISE EXCEPTION 'You must be signed in to create a room.';
+    END IF;
+
+    IF NOT public.verify_admin_password(p_admin_password) THEN
+        RAISE EXCEPTION 'Incorrect admin password. Room creation is restricted.';
+    END IF;
+
+    -- Retry when the generated code is already taken.
+    FOR attempt IN 1..10 LOOP
+        -- The first 4 bytes of a v4 UUID are cryptographically random.
+        random_bytes := uuid_send(gen_random_uuid());
+        SELECT string_agg(substr(alphabet, get_byte(random_bytes, i) % 32 + 1, 1), '')
+        INTO new_code
+        FROM generate_series(0, 3) AS i;
+
+        INSERT INTO public.rooms (code, host_session_id, deck, settings)
+        VALUES (new_code, caller_id, p_deck, p_settings)
+        ON CONFLICT (code) DO NOTHING
+        RETURNING * INTO new_room;
+
+        EXIT WHEN new_room.id IS NOT NULL;
+    END LOOP;
+
+    IF new_room.id IS NULL THEN
+        RAISE EXCEPTION 'Could not generate a unique room code. Please try again.';
+    END IF;
+
+    INSERT INTO public.players (room_id, session_id, name, avatar, is_host, is_ready)
+    VALUES (new_room.id, caller_id, p_name, p_avatar, true, true)
+    RETURNING * INTO new_player;
+
+    RETURN jsonb_build_object('room', to_jsonb(new_room), 'player', to_jsonb(new_player));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+-- Adds a player to a lobby, or reconnects a player who is already in the room.
+CREATE OR REPLACE FUNCTION public.join_room(
+    p_code text,
+    p_name text,
+    p_avatar text
+)
+RETURNS jsonb AS $$
+DECLARE
+    caller_id constant text := auth.uid()::text;
+    found_room public.rooms;
+    found_player public.players;
+BEGIN
+    IF caller_id IS NULL THEN
+        RAISE EXCEPTION 'You must be signed in to join a room.';
+    END IF;
+
+    -- The row lock serializes joins, so one session cannot join twice at once.
+    SELECT * INTO found_room FROM public.rooms
+    WHERE code = upper(trim(p_code))
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Room not found. Please verify the room code.';
+    END IF;
+
+    SELECT * INTO found_player FROM public.players
+    WHERE room_id = found_room.id AND session_id = caller_id
+    ORDER BY joined_at
+    LIMIT 1;
+
+    IF found_room.status = 'lobby' THEN
+        IF found_player.id IS NULL THEN
+            INSERT INTO public.players (room_id, session_id, name, avatar)
+            VALUES (found_room.id, caller_id, p_name, p_avatar)
+            RETURNING * INTO found_player;
+        ELSE
+            UPDATE public.players SET name = p_name, avatar = p_avatar
+            WHERE id = found_player.id
+            RETURNING * INTO found_player;
+        END IF;
+    ELSIF found_player.id IS NULL THEN
+        RAISE EXCEPTION 'Game is already in progress!';
+    END IF;
+
+    RETURN jsonb_build_object('room', to_jsonb(found_room), 'player', to_jsonb(found_player));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.join_room(text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text) TO authenticated;
+
+-- ==============================================================================
+-- 8. Game Rules
+-- Clients change game state only through the public functions below. Each one
+-- identifies the caller with auth.uid() and locks the room row first, so calls
+-- for the same room run one at a time.
+-- Helpers live in the "private" schema, which the API does not expose.
+-- ==============================================================================
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC;
+
+-- Mirrors src/config/roles.ts; tests/supabase/gameRules.test.ts compares the two.
+CREATE TABLE IF NOT EXISTS private.roles (
+    id TEXT PRIMARY KEY,
+    team TEXT NOT NULL,
+    name TEXT NOT NULL
+);
+INSERT INTO private.roles (id, team, name) VALUES
+    ('Werewolf', 'evil', 'Kurtadam'),
+    ('Villager', 'good', 'Köylü'),
+    ('Seer', 'good', 'Gözcü (Kahin)'),
+    ('Doctor', 'good', 'Doktor'),
+    ('Witch', 'good', 'Cadı'),
+    ('Hunter', 'good', 'Avcı'),
+    ('Sorceress', 'evil', 'Büyücü'),
+    ('BlindMinion', 'evil', 'Kör Minyon'),
+    ('KnowingMinion', 'evil', 'Bilen Minyon'),
+    ('DreamWolf', 'evil', 'Rüya Kurdu')
+ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
+
+-- When each player's browser last reported in. Kept out of public.players so a
+-- heartbeat does not send a Realtime event to the whole room.
+CREATE TABLE IF NOT EXISTS private.player_heartbeats (
+    player_id UUID PRIMARY KEY REFERENCES public.players(id) ON DELETE CASCADE,
+    seen_at TIMESTAMPTZ NOT NULL
+);
+
+-- ------------------------------------------------------------------------------
+-- Helpers
+-- ------------------------------------------------------------------------------
+
+-- Locks the room and returns the caller's player row in it.
+CREATE OR REPLACE FUNCTION private.lock_room_as_member(p_room_id uuid)
+RETURNS public.players AS $$
+DECLARE
+    caller public.players;
+BEGIN
+    PERFORM 1 FROM public.rooms WHERE id = p_room_id FOR UPDATE;
+
+    SELECT * INTO caller FROM public.players
+    WHERE room_id = p_room_id AND session_id = auth.uid()::text
+    ORDER BY joined_at
+    LIMIT 1;
+
+    IF caller.id IS NULL THEN
+        RAISE EXCEPTION 'You are not in this room.';
+    END IF;
+    RETURN caller;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Locks the room and returns it, if the caller is its host.
+CREATE OR REPLACE FUNCTION private.lock_room_as_host(p_room_id uuid)
+RETURNS public.rooms AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    locked_room public.rooms;
+BEGIN
+    IF NOT caller.is_host THEN
+        RAISE EXCEPTION 'Only the host can do this.';
+    END IF;
+    SELECT * INTO locked_room FROM public.rooms WHERE id = p_room_id;
+    RETURN locked_room;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION private.require_lobby(p_room public.rooms)
+RETURNS void AS $$
+BEGIN
+    IF p_room.status <> 'lobby' THEN
+        RAISE EXCEPTION 'This can only be changed in the lobby.';
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION private.add_log(p_room_id uuid, p_round int, p_message text, p_type text)
+RETURNS void AS $$
+    INSERT INTO public.game_logs (room_id, round, message, type)
+    VALUES (p_room_id, p_round, p_message, p_type);
+$$ LANGUAGE sql SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION private.make_host(p_room_id uuid, p_player_id uuid)
+RETURNS void AS $$
+BEGIN
+    UPDATE public.players SET is_host = (id = p_player_id)
+    WHERE room_id = p_room_id AND is_host IS DISTINCT FROM (id = p_player_id);
+
+    UPDATE public.rooms SET updated_at = now(), host_session_id = (
+        SELECT session_id FROM public.players WHERE id = p_player_id
+    )
+    WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- A Dream Wolf hunts with the pack once a regular Werewolf has died.
+CREATE OR REPLACE FUNCTION private.can_hunt(p_player public.players)
+RETURNS boolean AS $$
+    SELECT p_player.is_alive AND (
+        p_player.role = 'Werewolf'
+        OR (p_player.role = 'DreamWolf' AND EXISTS (
+            SELECT 1 FROM public.players
+            WHERE room_id = p_player.room_id AND role = 'Werewolf' AND NOT is_alive
+        ))
+    );
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+-- Marks a player dead and returns the role suffix for the log, e.g. " (Doktor)",
+-- which is empty when the room hides roles on death.
+CREATE OR REPLACE FUNCTION private.kill_player(p_player_id uuid, p_reason text)
+RETURNS text AS $$
+DECLARE
+    reveal boolean;
+    role_name text;
+BEGIN
+    UPDATE public.players p
+    SET is_alive = false,
+        death_reason = p_reason,
+        death_round = r.round,
+        is_revealed = COALESCE((r.settings->>'revealRoleOnDeath')::boolean, true)
+    FROM public.rooms r
+    WHERE p.id = p_player_id AND r.id = p.room_id
+    RETURNING p.is_revealed, (SELECT name FROM private.roles WHERE id = p.role)
+    INTO reveal, role_name;
+
+    RETURN CASE WHEN reveal AND role_name IS NOT NULL THEN ' (' || role_name || ')' ELSE '' END;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION private.start_night(p_room_id uuid, p_round int)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.add_log(p_room_id, p_round,
+        format('Night %s falls. The entire village falls into deep sleep...', p_round), 'info');
+    UPDATE public.rooms SET status = 'night', round = p_round, updated_at = now()
+    WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Ends the game if a side has won; otherwise moves on to 'dawn' or the next 'night'.
+CREATE OR REPLACE FUNCTION private.continue_game(p_room_id uuid, p_next text)
+RETURNS void AS $$
+DECLARE
+    alive int;
+    evil int;
+    good int;
+    won_by text;
+    current_round int;
+BEGIN
+    SELECT count(*), count(*) FILTER (WHERE team = 'evil'), count(*) FILTER (WHERE team = 'good')
+    INTO alive, evil, good
+    FROM public.players
+    WHERE room_id = p_room_id AND is_alive;
+
+    won_by := CASE
+        WHEN alive = 0 THEN 'draw'
+        WHEN evil = 0 THEN 'good'
+        WHEN evil >= good THEN 'evil'
+    END;
+
+    UPDATE public.rooms
+    SET status = CASE WHEN won_by IS NOT NULL THEN 'ended' WHEN p_next = 'dawn' THEN 'dawn' ELSE status END,
+        winner = won_by,
+        settings = settings - 'pendingHunter',
+        updated_at = now()
+    WHERE id = p_room_id
+    RETURNING round INTO current_round;
+
+    IF won_by IS NULL AND p_next = 'night' THEN
+        PERFORM private.start_night(p_room_id, current_round + 1);
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Gives a Hunter among the newly dead a last shot, or continues the game.
+CREATE OR REPLACE FUNCTION private.after_deaths(p_room_id uuid, p_dead uuid[], p_next text)
+RETURNS void AS $$
+DECLARE
+    hunter_id uuid;
+BEGIN
+    SELECT id INTO hunter_id FROM public.players
+    WHERE room_id = p_room_id AND id = ANY(p_dead) AND role = 'Hunter'
+    ORDER BY joined_at
+    LIMIT 1;
+
+    IF hunter_id IS NOT NULL
+       AND EXISTS (SELECT 1 FROM public.players WHERE room_id = p_room_id AND is_alive) THEN
+        UPDATE public.rooms
+        SET status = 'hunter_shot',
+            settings = settings || jsonb_build_object('pendingHunter', jsonb_build_object(
+                'hunterId', hunter_id,
+                'returnTo', p_next,
+                'nextRound', CASE WHEN p_next = 'night' THEN round + 1 ELSE round END
+            )),
+            updated_at = now()
+        WHERE id = p_room_id;
+    ELSE
+        PERFORM private.continue_game(p_room_id, p_next);
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- ------------------------------------------------------------------------------
+-- Lobby and membership
+-- ------------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION public.set_ready(p_room_id uuid, p_ready boolean)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+BEGIN
+    UPDATE public.players SET is_ready = p_ready WHERE id = caller.id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION public.update_deck(p_room_id uuid, p_deck jsonb)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
+    UPDATE public.rooms SET deck = p_deck, updated_at = now() WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION public.update_settings(p_room_id uuid, p_changes jsonb)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
+    UPDATE public.rooms
+    SET settings = settings || (p_changes - 'pendingHunter'), updated_at = now()
+    WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+CREATE OR REPLACE FUNCTION public.kick_player(p_room_id uuid, p_player_id uuid)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
+    DELETE FROM public.players WHERE id = p_player_id AND room_id = p_room_id AND NOT is_host;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Removes the caller. A leaving host hands over to the longest-present player,
+-- and the last player to leave deletes the room.
+CREATE OR REPLACE FUNCTION public.leave_room(p_room_id uuid)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    next_host uuid;
+BEGIN
+    SELECT id INTO next_host FROM public.players
+    WHERE room_id = p_room_id AND id <> caller.id
+    ORDER BY joined_at
+    LIMIT 1;
+
+    IF next_host IS NULL THEN
+        DELETE FROM public.rooms WHERE id = p_room_id;
+        RETURN;
+    END IF;
+
+    IF caller.is_host THEN
+        PERFORM private.make_host(p_room_id, next_host);
+    END IF;
+    DELETE FROM public.players WHERE id = caller.id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Records that the caller's browser is still in the room.
+CREATE OR REPLACE FUNCTION public.heartbeat(p_room_id uuid)
+RETURNS void AS $$
+    INSERT INTO private.player_heartbeats (player_id, seen_at)
+    SELECT id, clock_timestamp() FROM public.players
+    WHERE room_id = p_room_id AND session_id = auth.uid()::text
+    ON CONFLICT (player_id) DO UPDATE SET seen_at = EXCLUDED.seen_at;
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Makes the caller host if the current host has been silent for 25 seconds.
+-- Returns whether the caller is the host now.
+CREATE OR REPLACE FUNCTION public.claim_host(p_room_id uuid)
+RETURNS boolean AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+BEGIN
+    IF caller.is_host THEN
+        RETURN true;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM public.players p
+        LEFT JOIN private.player_heartbeats h ON h.player_id = p.id
+        WHERE p.room_id = p_room_id AND p.is_host
+          AND COALESCE(h.seen_at, p.joined_at) > clock_timestamp() - INTERVAL '25 seconds'
+    ) THEN
+        RETURN false;
+    END IF;
+
+    PERFORM private.make_host(p_room_id, caller.id);
+    PERFORM public.heartbeat(p_room_id);
+    RETURN true;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- ------------------------------------------------------------------------------
+-- Match flow
+-- ------------------------------------------------------------------------------
+
+-- Deals the deck and opens the role reveal.
+CREATE OR REPLACE FUNCTION public.start_game(p_room_id uuid)
+RETURNS void AS $$
+DECLARE
+    room public.rooms := private.lock_room_as_host(p_room_id);
+    dealt text[];
+    player_count int;
+BEGIN
+    PERFORM private.require_lobby(room);
+
+    IF EXISTS (
+        SELECT 1 FROM jsonb_array_elements(room.deck) AS item
+        LEFT JOIN private.roles r ON r.id = item->>'role'
+        WHERE r.id IS NULL OR COALESCE((item->>'count')::int, -1) NOT BETWEEN 0 AND 50
+    ) THEN
+        RAISE EXCEPTION 'The deck contains an invalid role or count.';
+    END IF;
+
+    -- gen_random_uuid() is cryptographically random, unlike random()
+    SELECT array_agg(item->>'role' ORDER BY gen_random_uuid()) INTO dealt
+    FROM jsonb_array_elements(room.deck) AS item,
+         generate_series(1, (item->>'count')::int);
+
+    SELECT count(*) INTO player_count FROM public.players WHERE room_id = p_room_id;
+    IF player_count < 3 THEN
+        RAISE EXCEPTION 'At least 3 players are needed to start.';
+    END IF;
+    IF COALESCE(cardinality(dealt), 0) <> player_count THEN
+        RAISE EXCEPTION 'The deck must have exactly one role per player.';
+    END IF;
+
+    UPDATE public.players p
+    SET role = r.id, team = r.team, is_alive = true, is_revealed = false,
+        death_reason = NULL, death_round = NULL,
+        witch_used_save = false, witch_used_kill = false
+    FROM (
+        SELECT id, row_number() OVER (ORDER BY id) AS seat
+        FROM public.players WHERE room_id = p_room_id
+    ) AS seats
+    JOIN private.roles r ON r.id = dealt[seats.seat]
+    WHERE p.id = seats.id;
+
+    DELETE FROM public.night_actions WHERE room_id = p_room_id;
+    DELETE FROM public.votes WHERE room_id = p_room_id;
+    DELETE FROM public.game_logs WHERE room_id = p_room_id;
+    PERFORM private.add_log(p_room_id, 1, 'A new game has begun. Roles have been distributed!', 'info');
+
+    UPDATE public.rooms
+    SET status = 'role_reveal', round = 1, winner = NULL,
+        settings = settings - 'pendingHunter', updated_at = now()
+    WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Moves on from a phase that has nothing to resolve. p_from is the phase the
+-- host saw, so a repeated or late click does nothing.
+CREATE OR REPLACE FUNCTION public.advance_phase(p_room_id uuid, p_from text)
+RETURNS void AS $$
+DECLARE
+    room public.rooms := private.lock_room_as_host(p_room_id);
+BEGIN
+    IF room.status <> p_from THEN
+        RETURN;
+    END IF;
+
+    CASE p_from
+        WHEN 'role_reveal' THEN
+            PERFORM private.start_night(p_room_id, room.round);
+        WHEN 'dawn' THEN
+            PERFORM private.add_log(p_room_id, room.round,
+                format('Day %s: Villagers gather in the town square to discuss suspicions!', room.round), 'info');
+            UPDATE public.rooms SET status = 'day', updated_at = now() WHERE id = p_room_id;
+        WHEN 'day' THEN
+            DELETE FROM public.votes WHERE room_id = p_room_id;
+            PERFORM private.add_log(p_room_id, room.round,
+                'Voting has begun! Cast your vote on the suspect.', 'info');
+            UPDATE public.rooms SET status = 'voting', updated_at = now() WHERE id = p_room_id;
+        ELSE
+            RAISE EXCEPTION 'The % phase cannot be skipped.', p_from;
+    END CASE;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Records the caller's night action; a NULL target is a pass. Returns the result
+-- to show the caller, which for an inspection is what they learned.
+CREATE OR REPLACE FUNCTION public.submit_night_action(p_room_id uuid, p_action_type text, p_target_id uuid)
+RETURNS jsonb AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+    target public.players;
+    outcome jsonb;
+    is_inspection constant boolean := p_action_type IN ('seer_inspect', 'sorceress_inspect');
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF room.status <> 'night' THEN
+        RAISE EXCEPTION 'It is not night.';
+    END IF;
+
+    IF NOT caller.is_alive OR NOT COALESCE(CASE p_action_type
+        WHEN 'werewolf_kill' THEN private.can_hunt(caller)
+        WHEN 'seer_inspect' THEN caller.role = 'Seer'
+        WHEN 'doctor_heal' THEN caller.role = 'Doctor'
+        WHEN 'witch_heal' THEN caller.role = 'Witch' AND NOT caller.witch_used_save
+        WHEN 'witch_kill' THEN caller.role = 'Witch' AND NOT caller.witch_used_kill
+        WHEN 'sorceress_inspect' THEN caller.role = 'Sorceress'
+    END, false) THEN
+        RAISE EXCEPTION 'You cannot do this tonight.';
+    END IF;
+
+    IF is_inspection AND EXISTS (
+        SELECT 1 FROM public.night_actions
+        WHERE room_id = p_room_id AND round = room.round AND actor_id = caller.id
+    ) THEN
+        RAISE EXCEPTION 'You have already used your ability tonight.';
+    END IF;
+
+    IF p_target_id IS NULL THEN
+        outcome := '{"isPass": true}';
+    ELSE
+        SELECT * INTO target FROM public.players
+        WHERE id = p_target_id AND room_id = p_room_id AND is_alive;
+
+        IF target.id IS NULL OR NOT (CASE p_action_type
+            WHEN 'doctor_heal' THEN
+                target.id <> caller.id OR COALESCE((room.settings->>'allowSelfProtect')::boolean, true)
+            -- The save potion only works on someone the pack is attacking
+            WHEN 'witch_heal' THEN EXISTS (
+                SELECT 1 FROM public.night_actions
+                WHERE room_id = p_room_id AND round = room.round
+                  AND action_type = 'werewolf_kill' AND target_id = target.id
+            )
+            ELSE target.id <> caller.id
+        END) THEN
+            RAISE EXCEPTION 'You cannot choose this player.';
+        END IF;
+
+        IF is_inspection THEN
+            outcome := jsonb_build_object('targetId', target.id, 'targetName', target.name)
+                || CASE p_action_type
+                    WHEN 'seer_inspect' THEN jsonb_build_object('isEvil', target.team = 'evil')
+                    ELSE jsonb_build_object('isSeer', target.role = 'Seer')
+                END;
+        END IF;
+    END IF;
+
+    UPDATE public.night_actions
+    SET target_id = p_target_id, result = outcome, created_at = now()
+    WHERE room_id = p_room_id AND round = room.round
+      AND actor_id = caller.id AND action_type = p_action_type;
+    IF NOT FOUND THEN
+        INSERT INTO public.night_actions (room_id, round, actor_id, action_type, target_id, result)
+        VALUES (p_room_id, room.round, caller.id, p_action_type, p_target_id, outcome);
+    END IF;
+
+    RETURN outcome;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Applies this night's actions once the pack, the Seer, the Doctor and the
+-- Sorceress are done. The Witch may act but is not waited for.
+CREATE OR REPLACE FUNCTION public.resolve_night(p_room_id uuid)
+RETURNS void AS $$
+DECLARE
+    room public.rooms := private.lock_room_as_host(p_room_id);
+    wolf_target uuid;
+    poison_target uuid;
+    dead uuid[] := '{}';
+    victim record;
+BEGIN
+    IF room.status <> 'night' THEN
+        RETURN;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM public.players p
+        WHERE p.room_id = p_room_id AND p.is_alive AND p.role IN ('Seer', 'Doctor', 'Sorceress')
+          AND NOT EXISTS (
+              SELECT 1 FROM public.night_actions a
+              WHERE a.actor_id = p.id AND a.round = room.round
+          )
+    ) OR (
+        EXISTS (SELECT 1 FROM public.players p WHERE p.room_id = p_room_id AND private.can_hunt(p))
+        AND NOT EXISTS (
+            SELECT 1 FROM public.night_actions
+            WHERE room_id = p_room_id AND round = room.round AND action_type = 'werewolf_kill'
+        )
+    ) THEN
+        RAISE EXCEPTION 'Some players have not finished their night action yet.';
+    END IF;
+
+    -- The pack's most chosen target; the earliest choice breaks a tie
+    SELECT target_id INTO wolf_target FROM public.night_actions
+    WHERE room_id = p_room_id AND round = room.round
+      AND action_type = 'werewolf_kill' AND target_id IS NOT NULL
+    GROUP BY target_id
+    ORDER BY count(*) DESC, min(created_at)
+    LIMIT 1;
+
+    SELECT target_id INTO poison_target FROM public.night_actions
+    WHERE room_id = p_room_id AND round = room.round
+      AND action_type = 'witch_kill' AND target_id IS NOT NULL
+    LIMIT 1;
+
+    IF wolf_target IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM public.night_actions
+        WHERE room_id = p_room_id AND round = room.round
+          AND action_type IN ('doctor_heal', 'witch_heal') AND target_id = wolf_target
+    ) THEN
+        dead := dead || wolf_target;
+        PERFORM private.kill_player(wolf_target, 'night_kill');
+    END IF;
+    IF poison_target IS NOT NULL AND poison_target <> ALL(dead) THEN
+        dead := dead || poison_target;
+        PERFORM private.kill_player(poison_target, 'witch_poison');
+    END IF;
+
+    -- Each potion works once per game
+    UPDATE public.players p
+    SET witch_used_save = p.witch_used_save OR EXISTS (
+            SELECT 1 FROM public.night_actions
+            WHERE actor_id = p.id AND round = room.round
+              AND action_type = 'witch_heal' AND target_id IS NOT NULL
+        ),
+        witch_used_kill = p.witch_used_kill OR EXISTS (
+            SELECT 1 FROM public.night_actions
+            WHERE actor_id = p.id AND round = room.round
+              AND action_type = 'witch_kill' AND target_id IS NOT NULL
+        )
+    WHERE p.room_id = p_room_id AND p.role = 'Witch';
+
+    FOR victim IN
+        SELECT name FROM public.players WHERE id = ANY(dead) ORDER BY array_position(dead, id)
+    LOOP
+        PERFORM private.add_log(p_room_id, room.round,
+            format('☀️ Dawn breaks... %s was brutally murdered during the night!', victim.name), 'night_result');
+    END LOOP;
+    IF cardinality(dead) = 0 THEN
+        PERFORM private.add_log(p_room_id, room.round,
+            '☀️ Dawn breaks... A peaceful night for the village; no casualties were found!', 'night_result');
+    END IF;
+
+    PERFORM private.after_deaths(p_room_id, dead, 'dawn');
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Casts, changes or (p_retract) removes the caller's vote. A NULL target skips.
+CREATE OR REPLACE FUNCTION public.submit_vote(p_room_id uuid, p_target_id uuid, p_retract boolean DEFAULT false)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF room.status <> 'voting' THEN
+        RAISE EXCEPTION 'Voting is not open.';
+    END IF;
+    IF NOT caller.is_alive THEN
+        RAISE EXCEPTION 'Dead players cannot vote.';
+    END IF;
+
+    IF p_retract THEN
+        DELETE FROM public.votes
+        WHERE room_id = p_room_id AND round = room.round AND voter_id = caller.id;
+        RETURN;
+    END IF;
+
+    IF p_target_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM public.players WHERE id = p_target_id AND room_id = p_room_id AND is_alive
+    ) THEN
+        RAISE EXCEPTION 'You cannot choose this player.';
+    END IF;
+
+    INSERT INTO public.votes (room_id, round, voter_id, target_id)
+    VALUES (p_room_id, room.round, caller.id, p_target_id)
+    ON CONFLICT (room_id, round, voter_id) DO UPDATE SET target_id = EXCLUDED.target_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Counts the votes once every living player has voted, and executes the result.
+CREATE OR REPLACE FUNCTION public.resolve_voting(p_room_id uuid)
+RETURNS void AS $$
+DECLARE
+    room public.rooms := private.lock_room_as_host(p_room_id);
+    skips int;
+    top_votes int;
+    top_targets uuid[];
+    executed public.players;
+    role_suffix text;
+BEGIN
+    IF room.status <> 'voting' THEN
+        RETURN;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM public.players p
+        WHERE p.room_id = p_room_id AND p.is_alive
+          AND NOT EXISTS (SELECT 1 FROM public.votes v WHERE v.voter_id = p.id AND v.round = room.round)
+    ) THEN
+        RAISE EXCEPTION 'Some players have not voted yet.';
+    END IF;
+
+    SELECT count(*) INTO skips FROM public.votes
+    WHERE room_id = p_room_id AND round = room.round AND target_id IS NULL;
+
+    SELECT votes, array_agg(target_id) INTO top_votes, top_targets
+    FROM (
+        SELECT target_id, count(*) AS votes FROM public.votes
+        WHERE room_id = p_room_id AND round = room.round AND target_id IS NOT NULL
+        GROUP BY target_id
+    ) AS tally
+    GROUP BY votes
+    ORDER BY votes DESC
+    LIMIT 1;
+
+    IF skips > 0 AND skips >= COALESCE(top_votes, 0) THEN
+        PERFORM private.add_log(p_room_id, room.round,
+            format('⚖️ The village voted to skip execution (%s pass votes). No one was executed today!', skips), 'lynch');
+    ELSIF COALESCE(cardinality(top_targets), 0) <> 1 THEN
+        PERFORM private.add_log(p_room_id, room.round,
+            '⚖️ Voting resulted in a tie or insufficient votes. No one was executed today!', 'lynch');
+    ELSE
+        SELECT * INTO executed FROM public.players WHERE id = top_targets[1];
+        role_suffix := private.kill_player(executed.id, 'lynched');
+        PERFORM private.add_log(p_room_id, room.round,
+            format('⚖️ The village made its decision: %s%s was executed!', executed.name, role_suffix), 'lynch');
+    END IF;
+
+    PERFORM private.after_deaths(p_room_id, ARRAY[executed.id], 'night');
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Takes the dead Hunter's last shot. A NULL target holds fire, which the host
+-- may also choose when the Hunter does not respond.
+CREATE OR REPLACE FUNCTION public.resolve_hunter_shot(p_room_id uuid, p_target_id uuid)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+    return_to text;
+    log_type text;
+    target public.players;
+    role_suffix text;
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF room.status <> 'hunter_shot' THEN
+        RETURN;
+    END IF;
+
+    IF caller.id::text IS DISTINCT FROM room.settings->'pendingHunter'->>'hunterId'
+       AND NOT (caller.is_host AND p_target_id IS NULL) THEN
+        RAISE EXCEPTION 'Only the Hunter can take this shot.';
+    END IF;
+
+    return_to := room.settings->'pendingHunter'->>'returnTo';
+    log_type := CASE WHEN return_to = 'dawn' THEN 'night_result' ELSE 'lynch' END;
+
+    IF p_target_id IS NULL THEN
+        PERFORM private.add_log(p_room_id, room.round,
+            '🏹 The Hunter held their fire and spared everyone.', log_type);
+    ELSE
+        SELECT * INTO target FROM public.players
+        WHERE id = p_target_id AND room_id = p_room_id AND is_alive;
+        IF target.id IS NULL THEN
+            RAISE EXCEPTION 'You cannot choose this player.';
+        END IF;
+        role_suffix := private.kill_player(target.id, 'hunter_shot');
+        PERFORM private.add_log(p_room_id, room.round,
+            format('🏹 Hunter''s final shot! %s%s was taken down!', target.name, role_suffix), log_type);
+    END IF;
+
+    PERFORM private.continue_game(p_room_id, return_to);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Returns a finished game to the lobby with the same players.
+CREATE OR REPLACE FUNCTION public.reset_to_lobby(p_room_id uuid)
+RETURNS void AS $$
+DECLARE
+    room public.rooms := private.lock_room_as_host(p_room_id);
+BEGIN
+    IF room.status <> 'ended' THEN
+        RETURN;
+    END IF;
+
+    UPDATE public.players
+    SET role = NULL, team = NULL, is_alive = true, is_revealed = false, is_ready = false,
+        death_reason = NULL, death_round = NULL,
+        witch_used_save = false, witch_used_kill = false
+    WHERE room_id = p_room_id;
+
+    DELETE FROM public.night_actions WHERE room_id = p_room_id;
+    DELETE FROM public.votes WHERE room_id = p_room_id;
+    DELETE FROM public.game_logs WHERE room_id = p_room_id;
+
+    UPDATE public.rooms SET status = 'lobby', round = 1, winner = NULL, updated_at = now()
+    WHERE id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Sends a chat message. The dead always write to the ghost channel, and only
+-- players who can hunt tonight may write to the pack.
+CREATE OR REPLACE FUNCTION public.send_chat_message(p_room_id uuid, p_message text, p_target_role text DEFAULT NULL)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+    clean_message text := left(trim(p_message), 280);
+    channel text;
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF COALESCE(clean_message, '') = '' THEN
+        RETURN;
+    END IF;
+
+    IF NOT caller.is_alive THEN
+        channel := 'Ghost';
+    ELSIF p_target_role IS NOT NULL THEN
+        IF p_target_role <> 'Werewolf' OR room.status <> 'night'
+           OR NOT COALESCE(private.can_hunt(caller), false) THEN
+            RAISE EXCEPTION 'You cannot write to this channel.';
+        END IF;
+        channel := 'Werewolf';
+    END IF;
+
+    INSERT INTO public.game_logs (room_id, round, message, type, sender_id, sender_name, sender_avatar, target_role)
+    VALUES (p_room_id, room.round, clean_message, 'chat', caller.id, caller.name, left(caller.avatar, 10), channel);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- Only signed-in players may call the functions above
+DO $$
+DECLARE
+    signature text;
+BEGIN
+    FOREACH signature IN ARRAY ARRAY[
+        'set_ready(uuid, boolean)',
+        'update_deck(uuid, jsonb)',
+        'update_settings(uuid, jsonb)',
+        'kick_player(uuid, uuid)',
+        'leave_room(uuid)',
+        'heartbeat(uuid)',
+        'claim_host(uuid)',
+        'start_game(uuid)',
+        'advance_phase(uuid, text)',
+        'submit_night_action(uuid, text, uuid)',
+        'resolve_night(uuid)',
+        'submit_vote(uuid, uuid, boolean)',
+        'resolve_voting(uuid)',
+        'resolve_hunter_shot(uuid, uuid)',
+        'reset_to_lobby(uuid)',
+        'send_chat_message(uuid, text, text)'
+    ] LOOP
+        EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', signature);
+        EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated', signature);
+    END LOOP;
+END $$;
+
+-- Make the API pick up the new functions without a restart
+NOTIFY pgrst, 'reload schema';
