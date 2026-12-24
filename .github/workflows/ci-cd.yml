@@ -13,10 +13,11 @@ permissions:
   pages: write
   id-token: write
 
-# Allow one concurrent deployment at a time without cancelling active in-progress deployment
+# One run at a time for each branch or PR, so that they do not cancel each other's
+# waiting runs. A new push to a PR replaces its old run; a run on main always finishes.
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Continuous Integration (CI): Lint, Type Check & Build
