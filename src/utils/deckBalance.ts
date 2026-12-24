@@ -49,11 +49,12 @@ const WEIGHTS: Record<GameMode, Weights> = {
 export type DeckVerdict = 'wolves' | 'balanced' | 'village';
 
 const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.count, 0);
+const evilIn = (deck: RoleDeckItem[]) => sizeOf(deck.filter(item => ROLES[item.role].team === 'evil'));
 
 /** The share of bot games that the village wins against the wolves with this deck. */
 export function villageChance(deck: RoleDeckItem[], mode: GameMode = 'classic'): number {
   const size = sizeOf(deck);
-  const evil = sizeOf(deck.filter(item => ROLES[item.role].team === 'evil'));
+  const evil = evilIn(deck);
   // The first kill would already leave the evil team in the majority. The weights
   // describe games with a vote, so they do not see this.
   if (mode === 'classic' && evil >= size - evil - 1) return 0;
@@ -69,6 +70,9 @@ export function villageChance(deck: RoleDeckItem[], mode: GameMode = 'classic'):
 export function judgeDeck(deck: RoleDeckItem[], mode: GameMode = 'classic'): DeckVerdict | null {
   const size = sizeOf(deck);
   if (size < 4 || size > 14 || !deck.some(item => item.role === 'Werewolf' && item.count > 0)) return null;
+  // More evil players than the simulated decks had. In a classic game the wolves
+  // win those anyway, but the One Night weights would favor the village.
+  if (mode === 'one_night' && evilIn(deck) > Math.max(1, Math.round(size * 0.4))) return null;
   const chance = villageChance(deck, mode);
   return chance < 0.35 ? 'wolves' : chance > 0.65 ? 'village' : 'balanced';
 }

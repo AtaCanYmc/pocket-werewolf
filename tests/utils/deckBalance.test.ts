@@ -33,6 +33,8 @@ describe('judgeDeck', () => {
     expect(judgeDeck([{ role: 'Werewolf', count: 1 }, { role: 'Villager', count: 2 }])).toBeNull();
     expect(judgeDeck([{ role: 'Villager', count: 6 }])).toBeNull();
     expect(judgeDeck([{ role: 'Werewolf', count: 4 }, { role: 'Villager', count: 11 }])).toBeNull();
+    expect(judgeDeck([{ role: 'Werewolf', count: 4 }], 'one_night')).toBeNull();
+    expect(judgeDeck([{ role: 'Werewolf', count: 3 }, { role: 'Seer', count: 2 }], 'one_night')).toBeNull();
   });
 });
 
