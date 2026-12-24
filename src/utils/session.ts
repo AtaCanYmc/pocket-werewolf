@@ -37,8 +37,16 @@ export interface ActiveRoom {
   sessionId: string;
 }
 
-/** Remembers the room this browser is in, so a reload can return to it. */
+/**
+ * Remembers the room this browser is in, so a reload can return to it. Takes a used
+ * invite out of the address, or it would override rooms joined later.
+ */
 export function saveActiveRoom(room: ActiveRoom): void {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('code')) {
+    url.searchParams.delete('code');
+    window.history.replaceState(window.history.state, '', url);
+  }
   localStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({ ...room, savedAt: Date.now() }));
 }
 

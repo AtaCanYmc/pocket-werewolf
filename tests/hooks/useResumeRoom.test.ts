@@ -59,6 +59,14 @@ describe('useResumeRoom', () => {
     expect(getActiveRoom()).toBeNull();
   });
 
+  it('takes a used invite out of the address, so it cannot override a later room', () => {
+    window.history.replaceState(null, '', '/?code=ABCD&lang=tr');
+    saveActiveRoom({ id: 'room-1', code: 'ABCD', sessionId: 'me' });
+    expect(window.location.search).toBe('?lang=tr');
+    saveActiveRoom({ id: 'room-2', code: 'WXYZ', sessionId: 'me' });
+    expect(getActiveRoom()?.id).toBe('room-2');
+  });
+
   it('follows an invite to another room, and ignores an old one', () => {
     window.history.replaceState(null, '', '/?code=wxyz');
     expect(getActiveRoom()).toBeNull();

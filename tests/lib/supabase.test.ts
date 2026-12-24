@@ -42,6 +42,16 @@ describe('fetchWithTimeout', () => {
     await vi.advanceTimersByTimeAsync(10_000);
     await outcome;
   });
+
+  it('also gives up when the answer starts but never ends', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', async (_: string, init: RequestInit) => new Response(new ReadableStream({
+      start: (body) => init.signal!.addEventListener('abort', () => body.error(init.signal!.reason))
+    })));
+    const outcome = expect(fetchWithTimeout('https://example.com').then(r => r.text())).rejects.toThrow('Request timed out');
+    await vi.advanceTimersByTimeAsync(10_000);
+    await outcome;
+  });
 });
 
 describe('callRpc', () => {
