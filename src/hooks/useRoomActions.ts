@@ -3,7 +3,8 @@ import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { formatErrorMessage, needsRoomPassword } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
-import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, setRoomPassword, updateDeck, updateSettings } from '@/services/roomService';
+import { PRACTICE_BOTS, PRACTICE_DECK, PRACTICE_SETTINGS } from '@/config/tutorial';
+import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, leaveRoom, setReady, setRoomPassword, startGame, updateDeck, updateSettings } from '@/services/roomService';
 import { Room, Player, PlayerView, RoleDeckItem, RoomSettings, UserProfile } from '@/types/game';
 
 interface UseRoomActionsProps {
@@ -56,6 +57,32 @@ export function useRoomActions({
       const formatted = formatErrorMessage(err);
       setError(formatted);
       logger.error('Failed to create room:', err);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /** Opens a room full of bots and deals the roles, for someone who wants to learn the game. */
+  const handleStartPractice = async (adminPassword?: string): Promise<void> => {
+    setLoading(true);
+    setError(null);
+    let roomId: string | null = null;
+    try {
+      const { room: newRoom, player } = await createRoom(
+        profile.name, profile.avatar, PRACTICE_DECK, PRACTICE_SETTINGS, adminPassword
+      );
+      roomId = newRoom.id;
+      await addBots(roomId, PRACTICE_BOTS);
+      await startGame(roomId);
+      const view = await getPlayerView(roomId);
+      setSessionId(player.session_id);
+      applyView(view);
+    } catch (err: unknown) {
+      setError(formatErrorMessage(err));
+      logger.error('Failed to start a practice game:', err);
+      // Nobody will see this room
+      if (roomId) leaveRoom(roomId).catch((e: unknown) => logger.debug('Failed to close the practice room:', e));
       throw err;
     } finally {
       setLoading(false);
@@ -187,6 +214,7 @@ export function useRoomActions({
   return {
     loading,
     createRoom: handleCreateRoom,
+    startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,

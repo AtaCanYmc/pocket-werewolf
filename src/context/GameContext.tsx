@@ -56,6 +56,7 @@ interface GameContextValue {
   toggleSound: () => void;
   onlinePresence: RealtimePresenceState;
   createRoom: (customDeck?: RoleDeckItem[] | null, settings?: RoomSettings, adminPassword?: string) => Promise<Room>;
+  startPractice: (adminPassword?: string) => Promise<void>;
   joinRoom: (code: string, password?: string) => Promise<Room>;
   leaveRoom: () => Promise<void>;
   toggleReady: () => Promise<void>;
@@ -196,6 +197,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const {
     loading: roomLoading,
     createRoom: handleCreateRoom,
+    startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,
@@ -267,6 +269,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleSound,
     onlinePresence,
     createRoom: handleCreateRoom,
+    startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     toggleReady: handleToggleReady,

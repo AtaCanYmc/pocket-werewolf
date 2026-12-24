@@ -5,6 +5,7 @@ import { useToast } from '@/context/ToastContext';
 import Header from '@/components/common/Header';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
+import TutorialTip from '@/components/game/TutorialTip';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 
 // Code Splitting & Dynamic Imports for Phase & Modal Components
@@ -115,6 +116,7 @@ export default function App() {
 
       {/* Main Game Phase Content with Suspense Loading */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 py-2.5 sm:py-6 flex flex-col">
+        <TutorialTip />
         {isPlaying && <AwayPlayers />}
         <Suspense fallback={<PhaseLoader />}>
           {renderGameContent()}

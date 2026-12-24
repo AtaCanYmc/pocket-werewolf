@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { Play, Plus, ArrowRight, Sparkles, Users, Lock, Loader2, BookOpen, Download, Database, Copy, Check, ExternalLink, Settings } from 'lucide-react';
+import { Play, Plus, ArrowRight, Sparkles, Users, Lock, Loader2, BookOpen, Download, Database, Copy, Check, ExternalLink, Settings, GraduationCap } from 'lucide-react';
 import { AVATARS } from '@/utils/session';
 import { checkAdminPasswordRequired } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
@@ -22,7 +22,7 @@ const PACK_ROLES = ROLE_LIST.filter((role) => role.team === 'evil');
 const SOLO_ROLES = ROLE_LIST.filter((role) => role.team === 'neutral');
 
 export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: HomeProps) {
-  const { profile, updateProfile, createRoom, joinRoom, credentials, loading, error } = useGame();
+  const { profile, updateProfile, createRoom, startPractice, joinRoom, credentials, loading, error } = useGame();
   const { t } = useTranslation();
   const initialJoinCode = new URLSearchParams(window.location.search).get('code')?.toUpperCase() ?? '';
   const [name, setName] = useState<string>(profile.name);
@@ -70,8 +70,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
     updateProfile(name, avatar);
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const openRoom = async (open: (adminPassword: string) => Promise<unknown>) => {
     haptics.tap();
     if (!credentials.isConfigured) {
       onOpenSettings();
@@ -85,7 +84,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
 
     updateProfile(name, avatar);
     try {
-      await createRoom(null, undefined, adminPasswordInput.trim());
+      await open(adminPasswordInput.trim());
       if (requiresAdminPassword) {
         sessionStorage.setItem('PW_ADMIN_PASSWORD', adminPasswordInput.trim());
       }
@@ -96,6 +95,11 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
         setAdminPasswordError(t('home.adminPasswordError'));
       }
     }
+  };
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    openRoom((adminPassword) => createRoom(null, undefined, adminPassword));
   };
 
   const handleJoin = async (e: React.FormEvent) => {
@@ -313,6 +317,19 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
                 >
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-white" />}
                   <span>{loading ? t('home.creatingBtn') : t('home.createBtn')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => openRoom(startPractice)}
+                  className="touch-target w-full p-3 rounded-xl bg-surface-light border border-surface-border hover:border-indigo-500/60 disabled:opacity-40 text-left flex items-center gap-3 transition-colors"
+                >
+                  <GraduationCap className="w-5 h-5 flex-shrink-0 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{t('tutorial.startBtn')}</span>
+                    <span className="block text-xs text-slate-600 dark:text-slate-400">{t('tutorial.startDesc')}</span>
+                  </span>
                 </button>
               </form>
             ) : (
