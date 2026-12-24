@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.11.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.10.0...pocket-werewolf-v2.11.0) (2026-12-24)
+
+
+### ✨ Features
+
+* balance the 6 and 10 player decks ([#114](https://github.com/AtaCanYmc/pocket-werewolf/issues/114)) ([801687a](https://github.com/AtaCanYmc/pocket-werewolf/commit/801687a0be4fdaf02d8be8eca41f771528817555))
+* let bots learn from earlier votes ([#112](https://github.com/AtaCanYmc/pocket-werewolf/issues/112)) ([0f4b0ee](https://github.com/AtaCanYmc/pocket-werewolf/commit/0f4b0ee000af9f97cbc6ed0b35ca65cb38652bf1))
+
 ## [2.10.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.9.0...pocket-werewolf-v2.10.0) (2026-12-24)
 
 
