@@ -15,6 +15,12 @@ All of these are true:
 5. The group wants another game, and finds its score, its rules and its deck where it left them.
 6. It keeps the measured limits: main content within 2.5 s, taps answered within 200 ms, text at 200%, and a screen reader for a whole game.
 
+## Now: a site and a game
+
+- [ ] **The Game at Its Own Address**: Cloudflare serves the game at `pocketwerewolf.atacanymc.com.tr`, next to GitHub Pages at first
+- [ ] **A Site for the Game**: The present address becomes a site that shows what the game is, in four languages, with a button to play
+- [ ] **The Move**: Invitations and deck links to the old address lead to the new one, and records move along
+
 ## Stage 1: Proven
 
 Nothing new for players until this stage is done, apart from fixes.

@@ -117,7 +117,7 @@ Set an admin password in the `app_settings` table of your Supabase project. The 
 | Read this | To |
 | :--- | :--- |
 | [Roles](./docs/ROLES.md) | Look up every role and what it can do |
-| [Deployment](./docs/DEPLOYMENT.md) | Host your own copy on GitHub Pages, Vercel or any static host |
+| [Deployment](./docs/DEPLOYMENT.md) | Host your own copy on GitHub Pages, Cloudflare, Vercel or any static host |
 | [Development](./docs/DEVELOPMENT.md) | Set up the project, run checks, use local Supabase |
 | [Architecture](./ARCHITECTURE.md) | Understand the state flow and the database |
 | [Contributing](./CONTRIBUTING.md) | Send a change, add a role or a language |

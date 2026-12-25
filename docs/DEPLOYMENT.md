@@ -71,6 +71,17 @@ One fetch is 5 KB, and 25 KB after 60 chat messages. Compressed it is 1 to 4 KB.
 3. In **Settings > Secrets and variables > Actions**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 4. Push to `main`. [`ci-cd.yml`](../.github/workflows/ci-cd.yml) lints, typechecks, tests and builds the app, then publishes `dist/`.
 
+### Cloudflare
+
+Serving files from Cloudflare Workers is [free and without a limit on requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). [`wrangler.jsonc`](../wrangler.jsonc) describes the deployment and [`public/_headers`](../public/_headers) the cache.
+
+1. In `wrangler.jsonc`, replace the address with one of a domain whose DNS is at Cloudflare. In a copy without a domain, remove `routes` and set `workers_dev` to `true`.
+2. In the Cloudflare dashboard, create an account API token with the preset **Edit Cloudflare Workers**. Limit it to your account and your domain.
+3. In the GitHub repository's **Settings > Secrets and variables > Actions**, add the token as the secret `CLOUDFLARE_API_TOKEN` and the account ID as the variable `CLOUDFLARE_ACCOUNT_ID`. The job **Deploy to Cloudflare** is skipped until the variable exists.
+4. Push to `main`.
+
+A browser keeps records, settings and the player's identity for each address, so they do not follow the app to a new one. Players can take their record along with a code from **My record**.
+
 ### Vercel
 
 1. Import the repository. [`vercel.json`](../vercel.json) already sets the build command, output folder and cache headers.
