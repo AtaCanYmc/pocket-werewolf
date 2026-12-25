@@ -23,6 +23,7 @@ import {
   SupabaseCredentials,
   RoleDefinition,
   RoleDeckItem,
+  GhostGuessType,
   NightActionType,
   RoomSettings, RoleId
 } from '@/types/game';
@@ -87,6 +88,7 @@ interface GameContextValue {
   linkLovers: (firstId: string | null, secondId: string | null) => Promise<void>;
   revealMayor: () => Promise<void>;
   jailPlayer: (targetId: string | null) => Promise<void>;
+  guessAsGhost: (guess: GhostGuessType, targetId: string | null) => Promise<void>;
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<boolean>;
@@ -278,6 +280,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
     jailPlayer: handleJailPlayer,
+    guessAsGhost: handleGuessAsGhost,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
@@ -341,6 +344,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
     jailPlayer: handleJailPlayer,
+    guessAsGhost: handleGuessAsGhost,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,

@@ -184,6 +184,9 @@ export type NightActionType =
   | 'jail'
   | 'white_kill';
 
+/** What the dead guess: the wolves' victim at night, and a suspect by day */
+export type GhostGuessType = 'ghost_victim' | 'ghost_suspect';
+
 export type NightActionResult = {
   /** The victim of an Alpha Wolf joined the pack */
   turned?: boolean;
@@ -201,7 +204,7 @@ export interface NightAction {
   room_id: string;
   round: number;
   actor_id: string;
-  action_type: NightActionType;
+  action_type: NightActionType | GhostGuessType;
   target_id: string | null;
   result?: NightActionResult;
   created_at?: string;

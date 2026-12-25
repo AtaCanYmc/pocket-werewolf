@@ -35,6 +35,19 @@ describe('findAwards', () => {
     ]);
   });
 
+  it('rewards the ghost who guessed right most often', () => {
+    const guess = (actor_id: string, action_type: string, round: number, target_id: string) => ({ actor_id, action_type, round, target_id }) as NightAction;
+    const dead = (id: string, round: number, extra: Partial<Player> = {}) => player(id, { is_alive: false, death_reason: 'lynched', death_round: round, ...extra });
+    const cem = dead('Cem', 2, { death_reason: 'night_kill' });
+    const turned = player('Deniz', { role: 'Werewolf', team: 'evil', turned_from: 'Villager' });
+    const players = [wolf, dead('Minion', 1, { team: 'evil' }), dead('Ada', 1), dead('Bora', 1), cem, turned];
+    const ghost = (...guesses: NightAction[]) => findAwards(players, guesses, [], 'evil').filter(a => a.id === 'ghost');
+    expect(ghost(guess('Ada', 'ghost_victim', 2, 'Cem'), guess('Ada', 'ghost_suspect', 1, 'Wolf'), guess('Bora', 'ghost_suspect', 1, 'Wolf')))
+      .toEqual([{ id: 'ghost', playerId: 'Ada', count: 2 }]);
+    // The wrong night, someone who may have turned later, and a wolf who names another wolf
+    expect(ghost(guess('Ada', 'ghost_victim', 3, 'Cem'), guess('Bora', 'ghost_suspect', 1, 'Deniz'), guess('Minion', 'ghost_suspect', 1, 'Wolf'))).toEqual([]);
+  });
+
   it('gives a player only their first title', () => {
     const inspect = { action_type: 'seer_inspect', actor_id: 'Ada', target_id: 'Wolf', round: 1, result: { isEvil: true } } as NightAction;
     const votes = [vote(1, 'Ada', 'Wolf'), vote(2, 'Ada', 'Wolf')];

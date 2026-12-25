@@ -310,7 +310,7 @@ const tr: TranslationTree = {
     witchUsedSave: 'İyileştirme iksiri zaten kullanıldı.',
     nightTag: '{round}. gece',
     title: 'Köy uyuyor',
-    deadSubtitle: 'Hayatınızı kaybettiniz. Yaşayanlar arasındaki mücadeleyi sessizce izleyin.',
+    deadSubtitle: 'Hayatınızı kaybettiniz. Sizce kurtlar bu gece kimi alacak? Yaşayanlar tahmininizi görmez.',
     wolfSubtitle: 'Bu gece hangi köylüyü avlamak istiyorsunuz? Saldırmak istediğiniz hedefe dokunun:',
     wolfTeammate: 'Kurt Arkadaşın',
     seerSubtitle: 'Bu gece kimin gerçek kimliğini öğrenmek istiyorsunuz?',
@@ -435,6 +435,13 @@ const tr: TranslationTree = {
     next: 'İleri',
     restart: 'Baştan',
   },
+  ghost: {
+    open: 'Şüphelinizi seçin',
+    chosen: 'Şüpheliniz: {name}',
+    title: 'Hayaletin şüphesi',
+    ask: 'Kurtların tarafında kim var? Yaşayanlar bunu oyun bitene kadar öğrenmez. Oylama bitene kadar fikrinizi değiştirebilirsiniz.',
+    foresaw: 'Bildiniz: kurtlar dün gece onu aldı.'
+  },
   jail: {
     open: 'Bu gecenin mahkûmunu seç',
     chosen: 'Bu gecenin mahkûmu: {name}',
@@ -520,6 +527,7 @@ const tr: TranslationTree = {
     moment: { name: 'Oyunun anı' },
     eye: { name: 'Keskin göz', text: '{count} kez kurtların tarafındakilere oy verdi.' },
     mask: { name: 'Kusursuz maske', text: '{count} oylamada tek oy almadan kazandı.' },
+    ghost: { name: 'En iyi hayalet', text: 'Öldükten sonra {count} kez doğru tahmin etti.' },
     suspect: { name: 'Haksız yere suçlanan', text: 'Köyün tarafındaydı, yine de {count} oy aldı.' },
     first: { name: 'İlk kurban', text: 'Kurtlar daha ilk gece onun kapısını çaldı.' },
   },
@@ -713,6 +721,7 @@ const tr: TranslationTree = {
     votesMissing: 'Bazı oyuncular henüz oy vermedi.',
     lastWordOnly: 'Yalnız asılacak kişi son söz söyleyebilir, o da bir kez.',
     hunterOnly: 'Bu atışı yalnızca Avcı yapabilir.',
+    ghostOnly: 'Yalnızca ölüler, yalnızca sonuç belli olmadan tahmin yapabilir.',
     mayorOnly: 'Yalnızca yaşayan Muhtar, yalnızca gündüz kimliğini açıklayabilir.',
     noBotRoom: 'Başka bir bot için yer yok.',
     recordInvalid: 'Bu karne kopyalanamıyor.',

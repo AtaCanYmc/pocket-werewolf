@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ChatButton from '@/components/game/ChatButton';
+import { GhostSuspect } from '@/components/game/GhostGuess';
 import Jail from '@/components/game/Jail';
 import LastWord from '@/components/game/LastWord';
 import { MayorBadge } from '@/components/game/Mayor';
@@ -101,6 +102,7 @@ export default function VotingPhase() {
       {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t(middleCount(room.settings) > 0 ? 'voting.middleSubtitle' : 'voting.oneNightSubtitle')}</p>}
       <VillageEvent />
       <Jail />
+      <GhostSuspect />
       <Lines count={suspects.length + 1} label={t('voting.title')}>
         {suspects.map(choice)}
         {choice(null)}

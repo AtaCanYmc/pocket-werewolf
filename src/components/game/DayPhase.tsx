@@ -1,4 +1,5 @@
 import ChatButton from '@/components/game/ChatButton';
+import { GhostSuspect } from '@/components/game/GhostGuess';
 import Jail from '@/components/game/Jail';
 import { MayorBadge, MayorReveal } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
@@ -50,6 +51,7 @@ export default function DayPhase() {
       <p className="woodcut-ask">{t(middleCount(room.settings) > 0 ? 'voting.middleSubtitle' : room.settings?.mode === 'one_night' ? 'voting.oneNightSubtitle' : 'day.aliveSubtitle')}</p>
       <VillageEvent />
       <Jail />
+      <GhostSuspect />
       <div className="woodcut-recut"><MayorReveal /></div>
       <Lines count={living.length} label={t('day.aliveTitle', { count: living.length })}>
         {living.map(p => (

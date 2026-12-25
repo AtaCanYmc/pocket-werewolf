@@ -56,7 +56,7 @@ These need the project owner and other people. Each one ends with a list of prob
 
 New features for the table itself, in this order. The first three remove something that bothers a group in every game.
 
-- [ ] **Something to Do for the Dead**: Whoever dies early can only watch and chat today. The dead guess each night whom the wolves will take, and name their suspects by day. Nobody alive learns the guesses, not even a Medium. The last page shows the best ghost
+- [x] **Something to Do for the Dead**: The dead guess each night whom the wolves will take, and name their suspects by day. Nobody alive learns the guesses, not even a Medium. The last page shows the best ghost
 - [ ] **A Deck That Follows the Table**: The deck adjusts itself when someone joins or leaves the lobby, and stays balanced, until the host changes it by hand. Today a wrong number of roles keeps the game from starting
 - [ ] **Votes So Far**: By day, a page shows who voted for whom in earlier rounds, so that people can argue about it. Not with anonymous voting
 - [ ] **The Trial**: A house rule for groups that like speeches. Someone is accused, a second player supports it, the accused has 30 seconds to speak, and the village votes yes or no

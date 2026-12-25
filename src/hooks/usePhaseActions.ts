@@ -12,6 +12,7 @@ import {
   submitVote as engineSubmitVote,
   revealMayor as engineRevealMayor,
   jailPlayer as engineJailPlayer,
+  guessAsGhost as engineGuessAsGhost,
   resolveVotingPhase as engineResolveVoting,
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
@@ -22,7 +23,7 @@ import {
   setTimerPaused as engineSetTimerPaused
 } from '@/services/gameEngine';
 import type { Phrase } from '@/services/chatService';
-import { Room, Player, NightAction, Vote, GameLog, NightActionType } from '@/types/game';
+import { Room, Player, NightAction, Vote, GameLog, NightActionType, GhostGuessType } from '@/types/game';
 
 interface UsePhaseActionsProps {
   room: Room | null;
@@ -194,6 +195,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleGuessAsGhost = async (guess: GhostGuessType, targetId: string | null): Promise<void> => {
+    if (!room) return;
+    setError(null);
+    try {
+      await engineGuessAsGhost(room.id, guess, targetId);
+    } catch (err: unknown) {
+      logger.error('Failed to guess:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleResolveVoting = async (): Promise<void> => {
     if (!room || !isHost) return;
     setPhaseLoading(true);
@@ -327,6 +339,7 @@ export function usePhaseActions({
     linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
     jailPlayer: handleJailPlayer,
+    guessAsGhost: handleGuessAsGhost,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,

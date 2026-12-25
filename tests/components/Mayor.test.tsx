@@ -19,7 +19,7 @@ function renderPhase(status: RoomStatus, mayor: Partial<Player>, isMe: boolean) 
   const vote = (voter_id: string, target_id: string | null) => ({ id: voter_id, room_id: 'r', round: 1, voter_id, target_id });
   vi.mocked(useGame).mockReturnValue({
     room: { id: 'r', round: 1, status, settings: {} }, players, me: players[isMe ? 0 : 1], isHost: false,
-    votes: [vote('m', 'b'), vote('a', 'm'), vote('b', null)], votesCast: 3, revealMayor
+    votes: [vote('m', 'b'), vote('a', 'm'), vote('b', null)], votesCast: 3, nightActions: [], revealMayor
   } as unknown as ReturnType<typeof useGame>);
   render(<LanguageProvider>{status === 'day' ? <DayPhase /> : <VotingPhase />}</LanguageProvider>);
 }

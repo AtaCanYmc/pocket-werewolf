@@ -1,7 +1,8 @@
 import { GameLog, NightAction, Player, Room, Vote } from '@/types/game';
+import { rightGuesses } from '@/utils/ghostGuesses';
 import { findHighlight } from '@/utils/highlight';
 
-export type AwardId = 'moment' | 'eye' | 'mask' | 'suspect' | 'first';
+export type AwardId = 'moment' | 'eye' | 'mask' | 'ghost' | 'suspect' | 'first';
 
 export interface Award {
   id: AwardId;
@@ -41,6 +42,8 @@ export function findAwards(players: Player[], nightActions: NightAction[], votes
   if (winner === 'evil' && votedRounds >= 2 && unnoticed.length === 1) {
     awards.push({ id: 'mask', playerId: unnoticed[0].id, count: votedRounds });
   }
+
+  give('ghost', players, p => rightGuesses(p, nightActions, players), 1);
 
   give('suspect', players.filter(p => p.team === 'good'), votesAgainst, 3);
 

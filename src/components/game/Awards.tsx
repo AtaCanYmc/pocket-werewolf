@@ -4,7 +4,7 @@ import { AwardId, findAwards } from '@/utils/awards';
 import { findHighlight } from '@/utils/highlight';
 import Sign, { SignName } from '@/woodcut/Sign';
 
-const SIGNS: Record<AwardId, SignName> = { moment: 'star', eye: 'seer_inspect', mask: 'mask', suspect: 'vote', first: 'candle' };
+const SIGNS: Record<AwardId, SignName> = { moment: 'star', eye: 'seer_inspect', mask: 'mask', ghost: 'ghost', suspect: 'vote', first: 'candle' };
 
 /** Titles for the players who stood out in a finished game. */
 export default function Awards() {
