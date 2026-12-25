@@ -102,7 +102,7 @@ A living Survivor shares the win in steps 4 to 6. `rooms.winner` names only the 
 
 Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINER` function, which finds the caller with `auth.uid()`, locks the room row and runs in one transaction.
 
-`callRpc()` sends a call again, up to two times, when it got lost on a weak connection. It does so only for functions marked `isRepeatable`, where running twice in a row does the same as running once. Such calls of one function go out one after the other, so that a repeated old choice cannot replace a newer one. Creating a room or sending a chat message is never repeated.
+`callRpc()` sends a call again, up to two times, when it got lost on a weak connection. It does so only for functions marked `isRepeatable`, where running twice in a row does the same as running once. Such calls of one function go out one after the other, so that a repeated old choice cannot replace a newer one. A request that hung for more than 3 seconds is not repeated, because it could then reach the next night. Creating a room or sending a chat message is never repeated.
 
 | Function | Who may call it |
 | :--- | :--- |

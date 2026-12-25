@@ -155,8 +155,12 @@ export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
 
 /** The waits before a repeated call, long enough for a phone to change networks. */
 const REPEAT_DELAYS_MS = [700, 2000];
-/** After requests that hung this long the player is told, instead of waiting for more. */
-const REPEAT_UNTIL_MS = 12_000;
+/**
+ * Only a call that failed quickly is repeated, so the last repeat leaves within 5 seconds
+ * of the first try. After a request that hung, the game may be a night further, where the
+ * same choice would mean something else. The player is told instead.
+ */
+const REPEAT_UNTIL_MS = 3000;
 /** No answer at all, or none from the database: nobody knows whether the call arrived. */
 const isLost = (status: number) => [0, 502, 503, 504].includes(status);
 

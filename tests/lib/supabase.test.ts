@@ -121,10 +121,10 @@ describe('callRpc', () => {
       expect(sent).toEqual(['old', 'old', 'old', 'new']);
     });
 
-    it('does not keep the player waiting when requests hang', async () => {
+    it('does not repeat a request that hung, because the game may have moved on', async () => {
       rpc.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve(lost), 10_000)));
       await call(true);
-      expect(rpc).toHaveBeenCalledTimes(2);
+      expect(rpc).toHaveBeenCalledTimes(1);
     });
   });
 
