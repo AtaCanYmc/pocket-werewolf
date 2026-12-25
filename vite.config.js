@@ -53,7 +53,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2,m4a}'],
-        globIgnores: ['**/node_modules/**/*']
+        globIgnores: ['**/node_modules/**/*'],
+        // The short link in public/_redirects needs the network, or its source is not counted
+        navigateFallbackDenylist: [/^\/ig\/?(\?|$)/]
       }
     })
   ],
