@@ -1,5 +1,5 @@
 import { ROLES } from '@/config/roles';
-import { GameMode, RoleDeckItem, RoleId } from '@/types/game';
+import type { GameMode, RoleDeckItem, RoleId } from '@/types/game';
 
 type Weights = { BASE: number; LOG_SIZE: number } & Record<Exclude<RoleId, 'Villager'>, number>;
 

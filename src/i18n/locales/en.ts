@@ -581,6 +581,8 @@ const en: TranslationTree = {
     evilTeamFilter: 'Werewolves (Evil)',
     neutralTeamFilter: 'Independent',
     hasNightAction: 'Has Night Action',
+    roleFigures: 'Wins {wins}%. Alive at the end {survives}%, killed in the first night {firstNight}%.',
+    roleFiguresHint: 'The figures come from thousands of Classic games between bots with balanced decks. People play differently.',
     guideObjective: 'Objective: Villagers must eliminate werewolves; werewolves must conquer the village.',
     shareTitle: 'Invite Players',
     scanQr: 'Scan with your phone camera to join instantly',

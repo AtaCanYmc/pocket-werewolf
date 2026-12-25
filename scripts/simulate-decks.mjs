@@ -4,10 +4,9 @@
  *
  * Needs Node 22.18 or newer: node scripts/simulate-decks.mjs [seconds] [classic|one_night]
  */
-import { availableParallelism } from 'node:os';
-import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { inThreads, openTable } from './botGames.mjs';
 
-const HOST = '00000000-0000-4000-8000-000000000001';
 const GAMES_PER_DECK = 5;
 const EXTRA_EVIL = ['Werewolf', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'ShadowWolf', 'AlphaWolf'];
 const GOOD = ['Seer', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor', 'Cupid', 'Jailer'];
@@ -30,40 +29,18 @@ function randomDeck() {
 }
 
 async function play() {
-  const { createTestDb } = await import('../tests/supabase/testDb.ts');
-  const t = await createTestDb();
-  const { room } = await t.rpc(HOST, 'create_room', 'Host', '🐺', '[]', '{}');
-  const roomId = room.id;
-  const status = async () => (await t.select('SELECT status, winner FROM rooms'))[0];
-  const limitsOff = `DELETE FROM private.rate_limits;`;
+  const table = await openTable();
   const until = Date.now() + workerData.seconds * 1000;
 
   while (Date.now() < until) {
     const deck = randomDeck();
-    const size = Object.values(deck).reduce((a, b) => a + b, 0);
-    const items = JSON.stringify(Object.entries(deck).map(([role, count]) => ({ role, count })));
-    await t.asAdmin(`${limitsOff} DELETE FROM players WHERE session_id <> '${HOST}';
-      UPDATE rooms SET status = 'lobby', deck = '${items}'::jsonb,
-        settings = settings || '{"mode": "${workerData.mode}"}';
-      UPDATE players SET is_bot = false`);
-    await t.rpc(HOST, 'add_bots', roomId, size - 1);
-    await t.asAdmin('UPDATE players SET is_bot = true');
+    await table.setUp(Object.entries(deck).map(([role, count]) => ({ role, count })), { mode: workerData.mode });
     const wins = {};
     for (let game = 0; game < GAMES_PER_DECK; game++) {
-      await t.asAdmin(limitsOff);
-      await t.rpc(HOST, 'start_game', roomId);
-      let now = await status();
-      for (let step = 0; step < 1000 && now.status !== 'ended'; step++) {
-        await t.asAdmin(`${limitsOff} UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second'`);
-        if (['role_reveal', 'dawn'].includes(now.status)) await t.rpc(HOST, 'advance_phase', roomId, now.status);
-        else await t.rpc(HOST, 'expire_phase', roomId);
-        now = await status();
-      }
-      const winner = now.status === 'ended' ? now.winner : 'stuck';
+      const winner = await table.play();
       wins[winner] = (wins[winner] ?? 0) + 1;
       if (winner === 'stuck') {
         console.error('A game did not end:', JSON.stringify(deck));
-        await t.asAdmin("UPDATE rooms SET status = 'lobby'");
         break;
       }
     }
@@ -126,12 +103,7 @@ function check(samples) {
 if (isMainThread) {
   const seconds = Number(process.argv[2] ?? 60);
   const mode = process.argv[3] ?? 'classic';
-  const results = [];
-  const threads = Math.max(1, Math.floor(availableParallelism() / 2));
-  await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { seconds, mode } });
-    worker.on('message', result => results.push(result)).on('error', reject).on('exit', resolve);
-  })));
+  const results = await inThreads(import.meta.url, { seconds, mode });
   const games = results.reduce((sum, { wins }) => sum + Object.values(wins).reduce((a, b) => a + b, 0), 0);
   console.log(`${games} ${mode} games with ${results.length} decks`);
   const share = (role, winner) => {

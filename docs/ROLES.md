@@ -102,6 +102,8 @@ The last two columns come from 300 simulated games per deck and mode with normal
 
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 
+The role guide in the app shows how often each role wins, lives to the end and dies in the first night. `scripts/simulate-roles.mjs` measures that and writes `src/config/roleFigures.ts`; run it again after a change to a role or to the bots.
+
 ### Ready-made evenings
 
 The list of roles also has six scenarios. Each sets the deck and all house rules in one tap. The village's share of wins comes from about 1,450 games each between normal bots:

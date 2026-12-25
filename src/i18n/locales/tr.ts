@@ -580,6 +580,8 @@ const tr: TranslationTree = {
     evilTeamFilter: 'Kurtadamlar (Kötü)',
     neutralTeamFilter: 'Bağımsız',
     hasNightAction: 'Gece Aksiyonu Var',
+    roleFigures: 'Kazanma: %{wins}. Sona kadar yaşama: %{survives}, ilk gece ölme: %{firstNight}.',
+    roleFiguresHint: 'Oranlar, botların dengeli destelerle oynadığı binlerce Klasik oyundan. İnsanlar farklı oynar.',
     guideObjective: 'Temel Amaç: Köylüler kurtları asmalı, kurtlar köyü ele geçirmeli.',
     shareTitle: 'Arkadaşlarını Davet Et',
     scanQr: 'Odaya anında katılmak için telefon kamerasıyla okutun',

@@ -1,5 +1,5 @@
 import { ROLES } from '@/config/roles';
-import { Player, WinnerTeam } from '@/types/game';
+import type { Player, WinnerTeam } from '@/types/game';
 
 /** Whether this player is among the winners of a finished game. private.count_game() in the database decides the same. */
 export function isWinner(player: Player, winner: WinnerTeam): boolean {
