@@ -26,6 +26,9 @@ export default function VotingPhase() {
 
   const isAnonymous = Boolean(room.settings?.anonymousVoting);
   const living = players.filter(p => p.is_alive);
+  // After a tie, everyone votes again between those who were tied
+  const runoff = room.settings?.runoff;
+  const suspects = runoff ? living.filter(p => runoff.includes(p.id)) : living;
   const roundVotes = votes.filter(v => v.round === (room.round || 1));
   const myVote = roundVotes.find(v => v.voter_id === me.id);
   const allVoted = living.length > 0 && votesCast >= living.length;
@@ -95,8 +98,8 @@ export default function VotingPhase() {
       {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t('voting.oneNightSubtitle')}</p>}
       <VillageEvent />
       <Jail />
-      <Lines count={living.length + 1} label={t('voting.title')}>
-        {living.map(choice)}
+      <Lines count={suspects.length + 1} label={t('voting.title')}>
+        {suspects.map(choice)}
         {choice(null)}
       </Lines>
     </PageBody>

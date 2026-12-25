@@ -57,6 +57,11 @@ function checkRules({ room, players, votes }: State, before: State) {
   }
   expect(room.winner !== null, 'a game has a winner exactly when it is over').toBe(room.status === 'ended');
   expect(room.round).toBeGreaterThanOrEqual(before.room.round);
+  const { runoff } = room.settings;
+  if (runoff) {
+    expect(room.status, 'a second vote ends with the vote').toBe('voting');
+    expect(votes.every(v => v.round !== room.round || v.target_id === null || runoff.includes(v.target_id))).toBe(true);
+  }
   expect(new Set(votes.map(v => `${v.round} ${v.voter_id}`)).size).toBe(votes.length);
 
   if (room.settings.mode === 'one_night') {
@@ -114,6 +119,8 @@ async function playGame() {
     revealRoleOnDeath: chance(0.7),
     villageEvents: chance(0.5),
     nightEvents: chance(0.5),
+    calmFirstNight: chance(0.3),
+    runoffVote: chance(0.5),
     botLevel: pick(['easy', 'normal', 'hard'])
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);
