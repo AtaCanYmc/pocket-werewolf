@@ -17,9 +17,9 @@ All of these are true:
 
 ## Now: a site and a game
 
-- [ ] **The Game at Its Own Address**: Cloudflare serves the game at `pocketwerewolf.atacanymc.com.tr`, next to GitHub Pages at first
-- [ ] **A Site for the Game**: The present address becomes a site that shows what the game is, in four languages, with a button to play
-- [ ] **The Move**: Invitations and deck links to the old address lead to the new one, and records move along
+- [x] **The Game at Its Own Address**: Cloudflare serves the game at `pocketwerewolf.atacanymc.com.tr`
+- [x] **A Site for the Game**: The present address becomes a site that shows what the game is, in four languages, with a button to play
+- [x] **The Move**: Invitations and deck links to the old address lead to the new one, and records move along
 
 ## Stage 1: Proven
 

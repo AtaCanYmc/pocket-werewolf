@@ -16,7 +16,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Each npm script has a `make` equ
 - `npm run build`: `tsc && vite build`. Its `tsc` covers `src` only.
 - `make verify`: lint, test, typecheck-tests and build, in the same order as CI
 
-CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test and build, and deploys `dist/` to GitHub Pages from `main`.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test, build and build:site. From `main` it deploys the game (`dist/`) to Cloudflare and the website (`site/`, built to `dist-site/`) to GitHub Pages.
 
 ## Architecture
 

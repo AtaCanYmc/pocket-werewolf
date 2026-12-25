@@ -77,7 +77,7 @@ Serving files from Cloudflare Workers is [free and without a limit on requests](
 
 1. In `wrangler.jsonc`, replace the address with one of a domain whose DNS is at Cloudflare. In a copy without a domain, remove `routes` and set `workers_dev` to `true`.
 2. In the Cloudflare dashboard, create an account API token with the preset **Edit Cloudflare Workers**. Limit it to your account and your domain.
-3. In the GitHub repository's **Settings > Secrets and variables > Actions**, add the token as the secret `CLOUDFLARE_API_TOKEN` and the account ID as the variable `CLOUDFLARE_ACCOUNT_ID`. The job **Deploy to Cloudflare** is skipped until the variable exists.
+3. In the GitHub repository's **Settings > Secrets and variables > Actions**, add the token as the secret `CLOUDFLARE_API_TOKEN` and the account ID as the variable `CLOUDFLARE_ACCOUNT_ID`. The job **Deploy to Cloudflare** is skipped until the variable exists. From then on, GitHub Pages gets the website in `site/` instead of the game; its two addresses are at the top of `scripts/build-site.mjs`.
 4. Push to `main`.
 
 A browser keeps records, settings and the player's identity for each address, so they do not follow the app to a new one. Players can take their record along with a code from **My record**.
@@ -99,7 +99,7 @@ Upload `dist/`. Asset paths are relative, so the app also works from a subfolder
 
 ## 3. Point link previews at your copy
 
-Social previews need absolute addresses. In a fork, replace `https://atacanymc.com.tr/pocket-werewolf/` with your own address in `index.html`, `public/robots.txt`, `public/sitemap.xml` and both copies of `security.txt` under `public/`.
+Social previews need absolute addresses. In a fork, replace `https://pocketwerewolf.atacanymc.com.tr/` with your own address in `index.html`, `public/robots.txt`, `public/sitemap.xml` and both copies of `security.txt` under `public/`.
 
 ## Changing credentials without a rebuild
 

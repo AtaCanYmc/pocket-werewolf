@@ -6,6 +6,7 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import { GameProvider } from '@/context/GameContext';
 import { detectLanguage, loadTranslations } from '@/i18n/translations';
 import { updateIsReady } from '@/utils/appUpdate';
+import { unpackArrival } from '@/utils/arrival';
 import { watchForErrors } from '@/utils/errorReports';
 import { registerSW } from 'virtual:pwa-register';
 import { ToastProvider } from '@/context/ToastContext';
@@ -24,6 +25,7 @@ if (!rootElement) {
 }
 
 watchForErrors();
+unpackArrival();
 
 // The first screen needs its texts. Without them there is no page that could say so.
 const language = detectLanguage();
