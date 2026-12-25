@@ -23,6 +23,7 @@ async function open(address: string) {
 beforeEach(async () => {
   request.mockClear();
   vi.stubGlobal('fetch', request);
+  vi.stubEnv('PROD', true);
   vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
   vi.stubEnv('VITE_SUPABASE_URL', SERVER);
   localStorage.clear();
@@ -135,6 +136,7 @@ describe('what must never be sent', () => {
 
 describe('who is left out', () => {
   it.each([
+    ['the development server', () => vi.stubEnv('PROD', false)],
     ['a build without a key', () => vi.stubEnv('VITE_POSTHOG_KEY', '')],
     ['a server of their own', () => localStorage.setItem('PW_SUPABASE_URL', 'https://mine.supabase.co')],
     ['Do Not Track', () => vi.spyOn(navigator, 'doNotTrack', 'get').mockReturnValue('1')],

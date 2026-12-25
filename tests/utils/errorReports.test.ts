@@ -56,6 +56,7 @@ describe('what PostHog learns about an error', () => {
   beforeEach(() => {
     request.mockClear();
     vi.stubGlobal('fetch', request);
+    vi.stubEnv('PROD', true);
     vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
     vi.stubEnv('VITE_SUPABASE_URL', 'https://game.supabase.co');
   });

@@ -36,7 +36,8 @@ export default defineConfig({
     // The production build, so that code splitting and the service worker are tested too
     command: 'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
     url: 'http://localhost:4173',
-    env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key },
+    // An empty key, or the one in .env would count these games as real ones
+    env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key, VITE_POSTHOG_KEY: '' },
     timeout: 60_000
   }
 });
