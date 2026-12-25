@@ -31,7 +31,7 @@ Two selectable 6-second openings lead into the same 42-second body so both hooks
 | 30.0–36.0 s | 900–1080 | Day | `phone-voting` and `tv-voting` side by side. Selected suspect turns solid `--red`. | EN: "Accuse. Defend. Vote who hangs." / TR: "Suçla. Savun. Kimin asılacağına oy ver." | `call` (f900), `tap` (f960, f990) |
 | 36.0–41.0 s | 1080–1230 | Night | Three rapid 50-frame twist slams: `phone-hunter` (Hunter's last shot), `RoleCut` Jester (wins if hanged), `RoleCut` WhiteWolf (betrays the pack). | EN: "Every role breaks the rules." / TR: "Her rol oyunu tersine çevirir." | `death` (f1080), `alone` (f1130), `drum_pulse` (f1180) |
 | 41.0–45.5 s | 1230–1365 | Day | Clean 3-column woodcut fact grid: TV square (`/?tv`), bots for empty seats, shared phone & printable paper cards. | EN: "No moderator. No downloads. No trust." / TR: "Hakem yok. İndirme yok. Güven yok." | `dawn` (f1230), `tap` (f1290) |
-| 45.5–48.0 s | 1365–1440 | Night | `SonicLogoEndcard`: `WolfAndSun` + `Pocket Werewolf` + `pocketwerewolf.atacanymc.com.tr`. | EN: "Free · Open Source · Play in Browser" / TR: "Ücretsiz · Açık Kaynak · Tarayıcıda Oyna" | `sonic_logo` (f1365) |
+| 45.5–48.0 s | 1365–1440 | Night | `SonicLogoEndcard`: `WolfAndSun` + `Pocket Werewolf` + `pocketwerewolf.com.tr`. | EN: "Free · Open Source · Play in Browser" / TR: "Ücretsiz · Açık Kaynak · Tarayıcıda Oyna" | `sonic_logo` (f1365) |
 
 ---
 

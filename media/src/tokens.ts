@@ -41,7 +41,7 @@ export const SAFE_ZONES_9_16 = {
 /** Verified product facts derived directly from the repository. */
 export const GAME_FACTS = {
   roleCount: Object.keys(ROLES).length,
-  playUrl: 'pocketwerewolf.atacanymc.com.tr',
+  playUrl: 'pocketwerewolf.com.tr',
   siteUrl: 'atacanymc.com.tr/pocket-werewolf',
   minPlayers: 3,
   maxTvPlayers: 16,

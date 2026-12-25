@@ -8,7 +8,7 @@ import { createClient } from '@supabase/supabase-js';
  */
 
 const API = 'https://api.supabase.com';
-const GAME = 'https://pocketwerewolf.atacanymc.com.tr/';
+const GAME = 'https://pocketwerewolf.com.tr/';
 const DASHBOARD = 'https://supabase.com/dashboard';
 
 /** Something the person can solve, so the command shows the message without a stack. */

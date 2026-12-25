@@ -50,7 +50,7 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
 
       // The real address is longer than the one of the test server
       if (scene === 'lobby') await page.locator('.woodcut-tv > section > p').last().evaluate((line, address) => {
-        line.textContent = line.textContent!.replace(address, 'pocketwerewolf.atacanymc.com.tr');
+        line.textContent = line.textContent!.replace(address, 'pocketwerewolf.com.tr');
       }, new URL(page.url()).host);
       if (scene === 'lobby') {
         const code = (await page.locator('.woodcut-tv-qr').boundingBox())!;

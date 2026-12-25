@@ -6,7 +6,7 @@
   "assets": { "directory": "./dist" },
   "routes": [
     { "pattern": "pocketwerewolf.com.tr", "custom_domain": true },
-    // The first address. A room is played to its end where it began.
+    // The first address, which sends players on to the new one: src/utils/departure.ts
     { "pattern": "pocketwerewolf.atacanymc.com.tr", "custom_domain": true }
   ],
   "workers_dev": false,

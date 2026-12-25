@@ -7,7 +7,7 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://pocketwerewolf.atacanymc.com.tr/sitemap.xml
+Sitemap: https://pocketwerewolf.com.tr/sitemap.xml
 
 # Crawl-delay for aggressive bots
 Crawl-delay: 1

@@ -3,7 +3,7 @@ import { playerStats, readStats } from '@/utils/playerStats';
 import { MAX_DECK_NAME, MAX_DECKS, NamedDeck, savedDecks } from '@/utils/savedDecks';
 import { AVATARS } from '@/utils/session';
 
-const MARK = '#from-old-address=';
+export const OLD_ADDRESS_MARK = '#from-old-address=';
 const LANGUAGES = ['tr', 'en', 'de', 'fr'];
 
 const isDeck = (value: unknown): value is NamedDeck => {
@@ -13,16 +13,16 @@ const isDeck = (value: unknown): value is NamedDeck => {
 };
 
 /**
- * The game used to live where its website is now, and a browser keeps what it stores for each
- * address. site/move.js hands it over behind the #, which no server sees. Anyone can write such a
+ * The game has moved twice, and a browser keeps what it stores for each address. site/move.js and
+ * src/utils/departure.ts hand it over behind the #, which no server sees. Anyone can write such a
  * link, so it only fills what is still empty here, and never the address of a server.
  */
 export function unpackArrival(): void {
   const { hash, pathname, search } = window.location;
-  if (!hash.startsWith(MARK)) return;
+  if (!hash.startsWith(OLD_ADDRESS_MARK)) return;
   window.history.replaceState({}, '', pathname + search);
   try {
-    const luggage = JSON.parse(decodeURIComponent(hash.slice(MARK.length))) as Record<string, unknown>;
+    const luggage = JSON.parse(decodeURIComponent(hash.slice(OLD_ADDRESS_MARK.length))) as Record<string, unknown>;
     const keep = (key: string, value: unknown, isValid: (text: string) => boolean) => {
       if (localStorage.getItem(key) === null && typeof value === 'string' && isValid(value)) localStorage.setItem(key, value);
     };

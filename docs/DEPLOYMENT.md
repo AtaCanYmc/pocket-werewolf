@@ -1,6 +1,6 @@
 # Deployment guide
 
-You do not need any of this to play: the game is at <https://pocketwerewolf.atacanymc.com.tr>. This guide is for running it yourself, for example to keep the rooms in your own database, to protect the creation of rooms with a password, or to have limits that you share with nobody.
+You do not need any of this to play: the game is at <https://pocketwerewolf.com.tr>. This guide is for running it yourself, for example to keep the rooms in your own database, to protect the creation of rooms with a password, or to have limits that you share with nobody.
 
 Pocket Werewolf builds to static files, so any static host works. You also need a Supabase project for the rooms.
 
@@ -166,7 +166,7 @@ A funnel of these four events, broken down by `source`, shows where people drop 
 
 ## 4. Point link previews at your copy
 
-Social previews need absolute addresses. In a fork, replace `https://pocketwerewolf.atacanymc.com.tr/` with your own address in `index.html`, `public/robots.txt`, `public/sitemap.xml` and both copies of `security.txt` under `public/`.
+Social previews need absolute addresses. In a fork, replace `https://pocketwerewolf.com.tr/` with your own address in `index.html`, `public/robots.txt`, `public/sitemap.xml` and both copies of `security.txt` under `public/`.
 
 ## Changing credentials without a rebuild
 

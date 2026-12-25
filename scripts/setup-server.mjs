@@ -40,7 +40,7 @@ async function askSecret(question) {
 console.log(`A server of your own for Pocket Werewolf
 
 You only need this if you want your own database. To play, just open the game:
-https://pocketwerewolf.atacanymc.com.tr
+https://pocketwerewolf.com.tr
 `);
 
 try {

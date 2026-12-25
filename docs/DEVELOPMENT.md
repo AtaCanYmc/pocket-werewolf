@@ -146,3 +146,5 @@ Only CC0 or public domain recordings may go into the game.
 ## The website
 
 `site/` is the page that shows what the game is. `npm run build:site` writes it to `dist-site/`, plain pages in each language: one for the game, one with cards to print, one about privacy (`site/privacy.ts`, to change with whatever the game stores) and one for each role, whose texts are in `site/roles/`. It draws with the parts in `src/woodcut/` and takes the names and descriptions of the roles from `src/i18n/locales/`; its own texts are in `site/texts.ts`. GitHub Pages serves it at https://atacanymc.com.tr/pocket-werewolf/, where the game used to be. `site/move.js` therefore sends old invitations and deck links on to the game and hands over the name, the record and the saved decks of this browser, which `src/utils/arrival.ts` unpacks. `site/sw.js` retires the service worker of the old app.
+
+The game then lived at `pocketwerewolf.atacanymc.com.tr`. That address still serves the same files, and `src/utils/departure.ts` sends players on to `pocketwerewolf.com.tr` with the same things. Whoever is in a room or uses a server of their own stays.

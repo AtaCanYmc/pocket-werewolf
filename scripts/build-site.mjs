@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { build, createServer } from 'vite';
 
 const SITE = 'https://atacanymc.com.tr/pocket-werewolf/';
-const GAME = 'https://pocketwerewolf.atacanymc.com.tr/';
+const GAME = 'https://pocketwerewolf.com.tr/';
 const OUT = fileURLToPath(new URL('../dist-site/', import.meta.url));
 const alias = { '@': fileURLToPath(new URL('../src', import.meta.url)) };
 const escape = text => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
