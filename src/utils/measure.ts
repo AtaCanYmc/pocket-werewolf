@@ -30,7 +30,7 @@ const source = (() => {
 })();
 
 /** Never with a name, a room, a role or anything that was written. The privacy page lists what is sent. */
-function send(event: string, facts: Record<string, string | number> = {}): void {
+function send(event: string, facts: Record<string, unknown> = {}): void {
   if (!mayMeasure()) return;
   fetch(ADDRESS, {
     method: 'POST',
@@ -51,6 +51,22 @@ function send(event: string, facts: Record<string, string | number> = {}): void 
 
 export const countVisit = (language: LanguageCode): void => send('visit', { language });
 export const countRoom = (): void => send('room created');
+
+/** A line of the built app. Any other place could hold a part of an address, such as a room code. */
+const BUILT_LINE = /^assets\/[\w.-]+\.js:\d+:\d+$/;
+
+/**
+ * A mistake in the code, for PostHog's error tracking. Never with the text of the error, which can
+ * quote a name or a room: only the error reports in the project's own database have it. PostHog
+ * groups by type and value, so the place in the code stands where it expects the text.
+ */
+export function countError(error: Error, place: string, phase: string, browser: string): void {
+  if (!BUILT_LINE.test(place)) return;
+  send('$exception', {
+    $exception_list: [{ type: error.name, value: place }],
+    version: import.meta.env.VITE_APP_VERSION ?? 'dev', phase, browser
+  });
+}
 
 /** Call on the host's phone with each new state of the room, so that every game is counted once. */
 export function followGame(room: Room, players: Player[]): void {

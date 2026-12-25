@@ -44,3 +44,20 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 - Screens and dialogs are woodcut pages: use the parts in `src/woodcut/` and read `docs/design/DESIGN_SYSTEM.md` first. Colors are the CSS variables `--ink`, `--paper` and `--red`, which follow the phase of the game. There is no theme setting. Parts with older Tailwind colors sit inside `.woodcut-recut`, which overrides them. Keep touch targets at 44px.
 - Conventional Commits drive release-please. Don't manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.
 - When prose docs disagree with the code, trust `package.json`, `src/types/game.ts`, and `src/config/roles.ts` over prose.
+- PostHog gets only the facts in the table of `docs/DEPLOYMENT.md`, sent by `src/utils/measure.ts` without PostHog's library. Never add the library, autocapture, recordings, or a name, room, role, chat or error text. A new fact also needs `site/privacy.ts` in four languages and a test. This goes before the skills named below.
+
+<!-- posthog:setup:start -->
+## PostHog
+
+This folder sends data to PostHog project 418072 on https://eu.posthog.com, set in `posthog.json`. Start PostHog tasks with these commands:
+
+- Adding tracking for a new feature: `hog skills read instrument-product-analytics`
+- Feature flags and experiments: `hog skills read instrument-feature-flags`, `hog skills read instrument-experiments`
+- Debugging errors (error tracking): `hog skills read instrument-error-tracking`
+- Logs, metrics, and tracing (APM): `hog skills read instrument-logs`, `hog skills read instrument-metrics`, `hog skills read instrument-tracing`
+- Querying data from other tools (data warehouse): `hog skills read instrument-data-warehouse`
+- Tracking how agents use an MCP server (MCP analytics): `hog skills read instrument-mcp-analytics`
+- Checking metrics or answering product questions: pass the HogQL on stdin, as in `hog query run - < query.sql` (see `hog skills search query data` for how to write HogQL)
+- Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
+- Anything else: `hog skills search <keywords>`
+<!-- posthog:setup:end -->

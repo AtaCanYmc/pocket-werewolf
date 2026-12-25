@@ -161,8 +161,11 @@ Optional. The app can tell [PostHog](https://posthog.com) how many visits turn i
 | `room created` | The host's phone, but not for practice with bots | `source` |
 | `game started` | The host's phone, with 3 or more people | `source`, `people`, `game` (2 or more is a rematch in the same room) |
 | `game finished` | The host's phone, with 3 or more people | `source`, `people` |
+| `$exception` | A phone on which the app fails, once for each mistake and 5 at most | `source`, the kind of error, its place in the code, `version`, `phase`, `browser` |
 
-A funnel of these four events, broken down by `source`, shows where people drop out. Each opened page has a random ID that is not stored, so a host who reloads the page starts a new row in the funnel; compare the plain totals too. Players on a server of their own, and browsers with Do Not Track or Global Privacy Control, send nothing. `src/utils/measure.ts` sends the events without PostHog's library, so nothing else is collected. The privacy page in `site/privacy.ts` describes all this; change both together, and take the paragraph out of your copy if you do not measure.
+PostHog lists the errors under **Error tracking**. The text of an error stays in `private.error_reports` of the database, because it can quote a name or a room.
+
+A funnel of the first four events, broken down by `source`, shows where people drop out. Each opened page has a random ID that is not stored, so a host who reloads the page starts a new row in the funnel; compare the plain totals too. Players on a server of their own, and browsers with Do Not Track or Global Privacy Control, send nothing. `src/utils/measure.ts` sends the events without PostHog's library, so nothing else is collected. The privacy page in `site/privacy.ts` describes all this; change both together, and take the paragraph out of your copy if you do not measure.
 
 ## 4. Point link previews at your copy
 
