@@ -94,6 +94,10 @@ export interface RoomSettings {
   calmFirstNight?: boolean;
   /** A tie leads to a second vote, between those who were tied */
   runoffVote?: boolean;
+  /** Whom the village condemns may say one sentence before the execution */
+  lastWord?: boolean;
+  /** Who may say it now, by ID */
+  condemned?: string;
   /** Who is in the second vote that is going on, by ID */
   runoff?: string[];
   /** Normal if absent */
@@ -238,6 +242,8 @@ export interface GameEvent {
   player?: string;
   /** The names of those who are in a second vote */
   players?: string;
+  /** What the condemned said */
+  words?: string;
   /** Two players can share a name. Only for the shot of a Hunter and a broken heart. */
   playerId?: string;
   /** Null when the room hides roles on death */

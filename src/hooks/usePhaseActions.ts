@@ -15,6 +15,7 @@ import {
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
   sayPhrase as engineSayPhrase,
+  sayLastWord as engineSayLastWord,
   resetToLobby as engineResetToLobby,
   expirePhase as engineExpirePhase,
   setTimerPaused as engineSetTimerPaused
@@ -270,6 +271,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleSayLastWord = async (words: string): Promise<void> => {
+    if (!room) return;
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineSayLastWord(room.id, words);
+    } catch (err: unknown) {
+      logger.error('Failed to say the last word:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleResetToLobby = async (): Promise<void> => {
     if (!room || !isHost) return;
     try {
@@ -317,6 +329,7 @@ export function usePhaseActions({
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused

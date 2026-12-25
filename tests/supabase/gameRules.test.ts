@@ -461,6 +461,56 @@ describe('house rules', () => {
     expect(room.settings.runoff).toBeUndefined();
     expect(await getEvents()).toContainEqual({ key: 'voteTied' });
   });
+
+  /** The village condemns P0. */
+  async function condemn(settings: object = {}, roles = deck) {
+    await startNight(roles, { lastWord: true, ...settings });
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const voter of [1, 2, 3, 4]) await vote(voter, 0);
+    await vote(0, null);
+    await as(HOST, 'resolve_voting');
+  }
+
+  it('let the condemned say one sentence before the execution', async () => {
+    await condemn({ votingDuration: 120 });
+    const { status, settings, phase_end_time } = await getRoom();
+    expect(status).toBe('voting');
+    expect(settings.condemned).toBe(await idOf(0));
+    expect(new Date(phase_end_time!).getTime()).toBeLessThan(Date.now() + 46_000);
+    expect((await getPlayer(0)).is_alive).toBe(true);
+    await expect(vote(1, 2)).rejects.toThrow('Voting is not open.');
+    await expect(as(2, 'say_last_word', 'Me too')).rejects.toThrow('Only the condemned');
+    await as(0, 'say_last_word', '  It was P1!  ');
+    await expect(as(0, 'say_last_word', 'Again')).rejects.toThrow('Only the condemned');
+    expect(await getEvents()).toContainEqual({ key: 'lastWord', player: 'P0', words: 'It was P1!' });
+    await as(HOST, 'resolve_voting');
+    expect(await getPlayer(0)).toMatchObject({ is_alive: false, death_reason: 'lynched' });
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'night', round: 2 });
+    expect(room.settings.condemned).toBeUndefined();
+  });
+
+  it('execute a condemned who says nothing when the time is up', async () => {
+    await condemn({ votingDuration: 60 });
+    await runOutTheClock();
+    await as(2, 'expire_phase');
+    expect((await getPlayer(0)).is_alive).toBe(false);
+  });
+
+  it('do not wait for a condemned who has left', async () => {
+    await condemn();
+    await as(0, 'leave_room');
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+  });
+
+  it('still let a condemned Jester win', async () => {
+    await condemn({}, ['Jester', 'Werewolf', 'Villager', 'Villager', 'Villager']);
+    expect((await getRoom()).status).toBe('voting');
+    await as(HOST, 'resolve_voting');
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'jester' });
+  });
 });
 
 describe('night events', () => {

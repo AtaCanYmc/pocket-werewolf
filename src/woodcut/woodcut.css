@@ -507,6 +507,12 @@
   color: var(--paper);
 }
 
+/* The last word */
+.woodcut-condemned .woodcut-head { width: 8rem; height: 7.625rem; margin: 1.5rem auto 0; }
+.woodcut-condemned { border-bottom: 4px solid var(--ink); }
+.woodcut-quote { margin-block: 1.25rem; font-size: 1.75rem; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.woodcut-condemned ~ .woodcut-form { margin-top: 1.25rem; }
+
 /* The day, the shot and the last page */
 .woodcut-subtitle { margin-block: 1.5rem 0.5rem; font-weight: 700; }
 .woodcut-aim { width: min(70%, 40dvh); margin: 8dvh auto 0; }

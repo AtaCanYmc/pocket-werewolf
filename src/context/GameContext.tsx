@@ -90,6 +90,7 @@ interface GameContextValue {
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<boolean>;
   /** Resolves to whether it was said. */
   sayPhrase: (phrase: Phrase, playerId: string) => Promise<boolean>;
+  sayLastWord: (words: string) => Promise<void>;
   resetToLobby: () => Promise<void>;
   expirePhase: () => Promise<void>;
   setTimerPaused: (paused: boolean) => Promise<void>;
@@ -277,6 +278,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused
@@ -339,6 +341,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused,

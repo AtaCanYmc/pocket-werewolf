@@ -15,7 +15,9 @@ export function describeLog(log: GameLog, t: Translate): string {
     count: event.count ?? 0,
     role: event.role ? ` (${t(`roles.${event.role}.name`)})` : '',
     player: event.player ?? '',
-    players: event.players ?? ''
+    players: event.players ?? '',
+    // Last, because a player wrote this and it may contain anything
+    words: event.words ?? ''
   });
   // An event newer than this version of the app
   return text === key ? log.message : text;

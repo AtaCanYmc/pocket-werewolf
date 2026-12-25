@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ChatButton from '@/components/game/ChatButton';
 import Jail from '@/components/game/Jail';
+import LastWord from '@/components/game/LastWord';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
 import VillageEvent from '@/components/game/VillageEvent';
@@ -23,6 +24,7 @@ export default function VotingPhase() {
   const [sending, setSending] = useState<string | null>(null);
 
   if (!room || !me) return null;
+  if (room.settings?.condemned) return <LastWord condemnedId={room.settings.condemned} />;
 
   const isAnonymous = Boolean(room.settings?.anonymousVoting);
   const living = players.filter(p => p.is_alive);

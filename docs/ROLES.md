@@ -68,6 +68,7 @@ Two switches in the lobby, both off at first:
 
 - **Quiet first night:** Neither the wolves nor a Serial Killer can kill in the first night. The Witch's poison still works. It changes nothing in One Night.
 - **Second vote:** After a tie between suspects, everyone votes once more, only between those who were tied, with the full time. If that is a tie too, nobody is executed.
+- **Last word:** Whom the village condemns may write one sentence before the execution. They have the time of a vote, at most 45 seconds, and the host can end it earlier. A bot says nothing.
 
 ### Village events
 

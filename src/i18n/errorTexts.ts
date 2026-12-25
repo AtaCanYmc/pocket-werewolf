@@ -31,6 +31,7 @@ export const errorTexts = {
   votingClosed: 'Voting is not open.',
   deadCannotVote: 'Dead players cannot vote.',
   votesMissing: 'Some players have not voted yet.',
+  lastWordOnly: 'Only the condemned can have a last word, and only one.',
   hunterOnly: 'Only the Hunter can take this shot.',
   mayorOnly: 'Only a living Mayor can come forward, and only during the day.',
   noBotRoom: 'There is no room for another bot.',
