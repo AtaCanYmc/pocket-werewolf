@@ -22,7 +22,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
     title: 'Gizlilik',
     lede: 'Hesap yok, reklam yok, reklam için izleme yok. Oyunun ne sakladığı, nerede ve ne kadar süre sakladığı burada yazıyor.',
     scope: 'Bu sayfa oyunun kendi sunucusunu ve bu siteyi anlatır, 6698 sayılı Kanun (KVKK) kapsamındaki aydınlatma metnidir. Başka birinin kurduğu sunucuda oynuyorsan verilerinden o kişi sorumludur.',
-    updated: 'Son güncelleme: 25 Aralık 2026',
+    updated: 'Son güncelleme: 26 Aralık 2026',
     rows: [
       ['Kim sorumlu?', 'Veri sorumlusu, oyunu yapan Ata Can Yaymacı.'],
       ['Oynarken ne saklanır?', 'Yazdığın ad, seçtiğin baş, rolün, hamlelerin, oyların, sohbet mesajların ve oyunun sonucu. Tarayıcın ayrıca rastgele bir kullanıcı numarası alır; oyun seni bununla tanır. Gerçek adını yazman gerekmez.'],
@@ -34,6 +34,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
       ['Telefonunda ne durur?', 'Adın, dilin, ayarların, destelerin, notların ve karnen tarayıcında saklanır. Reklam veya izleme çerezi yoktur. Tarayıcıdan bu sitelerin verilerini silersen hepsi gider. Karneni başka telefona taşırken bir kopyası kısa süre sunucuda durur; kodu 15 dakika geçerlidir.'],
       ['Nerede?', 'Veritabanı İrlanda’da, Supabase üzerinde. Sayılan olaylar Almanya’da, PostHog’da durur. Supabase, Cloudflare, GitHub ve PostHog ABD merkezli şirketlerdir. Yani verilerin Türkiye dışında işlenir.'],
       ['Neden?', 'Oyunu oynatmak, kötüye kullanımı önlemek, hataları düzeltmek ve oyunun ne kadar oynandığını görmek için. Veriler sen oynarken otomatik olarak toplanır. Hukuki sebep, istediğin hizmeti sunmak ve oyunu güvenli tutup geliştirmekteki meşru menfaattir (KVKK m. 5/2-c ve f). Veriler satılmaz ve reklam için kullanılmaz.'],
+      ['Sohbette hukuka aykırı bir şey mi yazıldı?', 'Bu sayfanın altındaki adrese yaz: oda kodu, saat ve ne yazıldığı yeter. Hukuka aykırı içeriği sileriz. Odalar kısa sürede silindiği için ekran görüntüsü al ve aynı gün yaz.'],
       ['Hakların', 'KVKK’nın 11. maddesine göre hakkında ne saklandığını sorabilir, düzeltilmesini veya silinmesini isteyebilir, işlenmesine itiraz edebilirsin. Hesap olmadığı için oda kodunu, yazdığın adı ve saati de belirt. Cevaptan memnun kalmazsan Kişisel Verileri Koruma Kurulu’na şikâyet edebilirsin.']
     ],
     contact: 'İletişim adresi'
@@ -44,7 +45,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
     title: 'Privacy',
     lede: 'No account, no ads, no tracking for ads. This page says what the game keeps, where, and for how long.',
     scope: 'It covers the game’s own server and this website. If you play on a server that someone else set up, that person is responsible for your data.',
-    updated: 'Last changed: 25 December 2026',
+    updated: 'Last changed: 26 December 2026',
     rows: [
       ['Who is responsible?', 'Ata Can Yaymacı, who makes the game.'],
       ['What is kept while you play?', 'The name you type, the head you choose, your role, your moves, your votes, your chat messages and the result of the game. Your browser also gets a random user number, by which the game knows you again. You do not have to type your real name.'],
@@ -56,6 +57,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
       ['What stays on your phone?', 'Your name, language, settings, decks, notes and record are kept in your browser. There are no cookies for ads or tracking. If you clear the data of these sites in your browser, all of it is gone. When you take your record to another phone, a copy is on the server for a short time; its code works for 15 minutes.'],
       ['Where?', 'The database is in Ireland, at Supabase. Counted events are in Germany, at PostHog. Supabase, Cloudflare, GitHub and PostHog are companies based in the USA, so data may also be processed outside your country.'],
       ['Why?', 'To run the game, prevent abuse, fix errors and see how much it is played. The data is collected automatically while you play. The legal basis is providing the service you ask for, and the legitimate interest in keeping it safe and improving it (GDPR Art. 6(1)(b) and (f)). Nothing is sold or used for ads.'],
+      ['Did someone write something illegal in the chat?', 'Write to the address at the bottom of this page with the room code, the time and what was written. We delete illegal content. Rooms are deleted soon, so take a screenshot and write on the same day.'],
       ['Your rights', 'You can ask what is kept about you, have it corrected or deleted, and object to its use. As there are no accounts, also give the room code, the name you typed and the time. You can complain to the data protection authority of your country.']
     ],
     contact: 'Contact address'
@@ -66,7 +68,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
     title: 'Datenschutz',
     lede: 'Kein Konto, keine Werbung, kein Tracking für Werbung. Hier steht, was das Spiel speichert, wo und wie lange.',
     scope: 'Diese Seite gilt für den eigenen Server des Spiels und für diese Website. Wenn du auf dem Server einer anderen Person spielst, ist sie für deine Daten verantwortlich.',
-    updated: 'Letzte Änderung: 25. Dezember 2026',
+    updated: 'Letzte Änderung: 26. Dezember 2026',
     rows: [
       ['Wer ist verantwortlich?', 'Ata Can Yaymacı, von dem das Spiel stammt.'],
       ['Was wird beim Spielen gespeichert?', 'Der Name, den du eingibst, der gewählte Kopf, deine Rolle, deine Züge, deine Stimmen, deine Nachrichten im Chat und das Ergebnis. Dein Browser bekommt außerdem eine zufällige Nutzernummer, an der dich das Spiel wiedererkennt. Du musst nicht deinen echten Namen eingeben.'],
@@ -78,6 +80,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
       ['Was bleibt auf deinem Handy?', 'Name, Sprache, Einstellungen, Decks, Notizen und deine Bilanz liegen in deinem Browser. Es gibt keine Cookies für Werbung oder Tracking. Wenn du die Daten dieser Websites im Browser löschst, ist alles weg. Nimmst du deine Bilanz auf ein anderes Handy mit, liegt kurz eine Kopie auf dem Server; ihr Code gilt 15 Minuten.'],
       ['Wo?', 'Die Datenbank steht in Irland, bei Supabase. Gezählte Ereignisse liegen in Deutschland, bei PostHog. Supabase, Cloudflare, GitHub und PostHog sind Unternehmen mit Sitz in den USA. Daten können also auch außerhalb der EU verarbeitet werden.'],
       ['Warum?', 'Um das Spiel zu betreiben, Missbrauch zu verhindern, Fehler zu beheben und zu sehen, wie viel gespielt wird. Die Daten werden beim Spielen automatisch erhoben. Rechtsgrundlage sind die Bereitstellung des gewünschten Dienstes und das berechtigte Interesse an seiner Sicherheit und Verbesserung (Art. 6 Abs. 1 lit. b und f DSGVO). Nichts wird verkauft oder für Werbung genutzt.'],
+      ['Hat jemand im Chat etwas Rechtswidriges geschrieben?', 'Schreib an die Adresse unten auf dieser Seite: Raumcode, Uhrzeit und was geschrieben wurde. Rechtswidrige Inhalte löschen wir. Räume werden bald gelöscht, mach also einen Screenshot und schreib noch am selben Tag.'],
       ['Deine Rechte', 'Du kannst fragen, was über dich gespeichert ist, es berichtigen oder löschen lassen und der Nutzung widersprechen. Da es keine Konten gibt, nenne auch den Raumcode, den eingegebenen Namen und die Uhrzeit. Du kannst dich bei der Datenschutzbehörde deines Landes beschweren.']
     ],
     contact: 'Kontaktadresse'
@@ -88,7 +91,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
     title: 'Vie privée',
     lede: 'Pas de compte, pas de publicité, pas de suivi publicitaire. Cette page dit ce que le jeu conserve, où et combien de temps.',
     scope: 'Elle concerne le serveur du jeu et ce site. Si vous jouez sur le serveur d’une autre personne, c’est elle qui est responsable de vos données.',
-    updated: 'Dernière modification : 25 décembre 2026',
+    updated: 'Dernière modification : 26 décembre 2026',
     rows: [
       ['Qui est responsable ?', 'Ata Can Yaymacı, qui crée le jeu.'],
       ['Que conserve le jeu pendant la partie ?', 'Le nom que vous écrivez, la tête choisie, votre rôle, vos actions, vos votes, vos messages et le résultat. Votre navigateur reçoit aussi un numéro d’utilisateur aléatoire, qui permet au jeu de vous reconnaître. Vous n’avez pas à donner votre vrai nom.'],
@@ -100,6 +103,7 @@ export const PRIVACY: Record<LanguageCode, PrivacyText> = {
       ['Que garde votre téléphone ?', 'Votre nom, la langue, les réglages, vos paquets, vos notes et votre bilan sont dans votre navigateur. Il n’y a pas de cookies de publicité ou de suivi. Si vous effacez les données de ces sites dans le navigateur, tout disparaît. Quand vous emportez votre bilan sur un autre téléphone, une copie reste peu de temps sur le serveur ; son code est valable 15 minutes.'],
       ['Où ?', 'La base de données est en Irlande, chez Supabase. Les événements comptés sont en Allemagne, chez PostHog. Supabase, Cloudflare, GitHub et PostHog sont des entreprises basées aux États-Unis. Des données peuvent donc aussi être traitées hors de l’UE.'],
       ['Pourquoi ?', 'Pour faire fonctionner le jeu, empêcher les abus, corriger les erreurs et voir combien il est joué. Les données sont recueillies automatiquement pendant que vous jouez. La base légale est la fourniture du service demandé et l’intérêt légitime à le garder sûr et à l’améliorer (art. 6, par. 1, points b et f du RGPD). Rien n’est vendu ni utilisé pour la publicité.'],
+      ['Quelqu’un a écrit quelque chose d’illégal dans les messages ?', 'Écrivez à l’adresse en bas de cette page avec le code du salon, l’heure et ce qui a été écrit. Nous supprimons les contenus illégaux. Les salons sont vite supprimés : faites une capture d’écran et écrivez le jour même.'],
       ['Vos droits', 'Vous pouvez demander ce qui est conservé sur vous, le faire corriger ou supprimer, et vous opposer à son utilisation. Comme il n’y a pas de compte, indiquez aussi le code du salon, le nom écrit et l’heure. Vous pouvez saisir l’autorité de protection des données de votre pays.']
     ],
     contact: 'Adresse de contact'

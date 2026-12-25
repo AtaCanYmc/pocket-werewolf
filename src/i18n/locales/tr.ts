@@ -141,6 +141,7 @@ const tr: TranslationTree = {
     playerName: 'Oyuncu Adınız',
     changeAvatar: 'Avatar Değiştir',
     enterName: 'Adınızı girin',
+    privacyNotice: 'Adınız ve oyununuz nasıl saklanır?',
     joinTab: 'Odaya katıl',
     createBtn: 'Oda oluştur',
     creatingBtn: 'Oluşturuluyor...',

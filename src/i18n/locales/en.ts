@@ -142,6 +142,7 @@ const en: TranslationTree = {
     playerName: 'Player Name',
     changeAvatar: 'Change Avatar',
     enterName: 'Enter your name',
+    privacyNotice: 'How are your name and game kept?',
     joinTab: 'Join room',
     createBtn: 'Create room',
     creatingBtn: 'Creating...',

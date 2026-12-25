@@ -36,6 +36,8 @@ describe('opening an invitation', () => {
     expect(screen.getAllByRole('textbox')).toEqual([nameField()]);
     expect(nameField().value).toBe('');
     expect(join().disabled).toBe(true);
+    expect(screen.getByRole('link', { name: 'How are your name and game kept?' }).getAttribute('href'))
+      .toBe('https://about.pocketwerewolf.com.tr/en/privacy/');
 
     fireEvent.change(nameField(), { target: { value: 'Ada' } });
     fireEvent.click(join());

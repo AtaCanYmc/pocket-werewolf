@@ -141,6 +141,7 @@ const fr: TranslationTree = {
     playerName: 'Nom du joueur',
     changeAvatar: 'Changer d’avatar',
     enterName: 'Entrez votre nom',
+    privacyNotice: 'Comment sont conservés votre nom et la partie ?',
     joinTab: 'Rejoindre',
     createBtn: 'Créer une salle',
     creatingBtn: 'Création...',
