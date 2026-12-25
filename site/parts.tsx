@@ -5,16 +5,19 @@ import { TEXTS } from './texts';
 
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
+/** The page of a role, or the cards to print. Without one, the start page of a language. */
+type PageName = RoleId | 'cards';
+
 /** Where a page is, seen from the first page of the website, which is in Turkish */
-export const pathOf = (language: LanguageCode, role?: RoleId) =>
+export const pathOf = (language: LanguageCode, page?: PageName) =>
   (language === 'tr' ? '' : `${language}/`)
-  + (role ? `roles/${role.replace(/(?<=.)[A-Z]/g, '-$&').toLowerCase()}/` : '');
+  + (page === 'cards' ? 'cards/' : page ? `roles/${page.replace(/(?<=.)[A-Z]/g, '-$&').toLowerCase()}/` : '');
 
 /** The same page in the other languages. root leads from this page to the first one. */
-export const LanguageNav = ({ language, root, role }: { language: LanguageCode; root: string; role?: RoleId }) => (
+export const LanguageNav = ({ language, root, page }: { language: LanguageCode; root: string; page?: PageName }) => (
   <nav className="languages" aria-label="Language">
     {LANGUAGES.map(code => (
-      <a key={code} href={(root + pathOf(code, role)) || './'} hrefLang={code} lang={code} aria-current={code === language ? 'page' : undefined}>
+      <a key={code} href={(root + pathOf(code, page)) || './'} hrefLang={code} lang={code} aria-current={code === language ? 'page' : undefined}>
         {TEXTS[code].languageName}
       </a>
     ))}

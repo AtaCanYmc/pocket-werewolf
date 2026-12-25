@@ -102,6 +102,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
           <div className="words">
             <h2 id="roles">{t.roles.title}</h2>
             <p>{t.roles.text}</p>
+            <p><a href={root + pathOf(language, 'cards')}>{t.cards.link}</a></p>
           </div>
           {(['good', 'evil', 'neutral'] as const).map(side => (
             <section key={side}>

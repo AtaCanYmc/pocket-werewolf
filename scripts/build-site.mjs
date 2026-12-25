@@ -1,5 +1,5 @@
-// Writes the website of the game to dist-site/: plain pages, one for the game and one for each role,
-// in each language. Their only script
+// Writes the website of the game to dist-site/: plain pages for the game, each role and the cards
+// to print, in each language. Their only script
 // takes along what players of the old address had there (site/move.js).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -26,13 +26,13 @@ await build({
 const paths = [];
 const server = await createServer({ configFile: false, logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, resolve: { alias } });
 try {
-  const [{ default: Site }, { default: RolePage }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
-    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
+  const [{ default: Site }, { default: RolePage }, { default: CardsPage }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
+    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
   );
   const languages = Object.keys(TEXTS);
 
-  const writePage = async (language, role, title, description, component, props) => {
-    const path = pathOf(language, role);
+  const writePage = async (language, page, title, description, component, props) => {
+    const path = pathOf(language, page);
     const root = '../'.repeat(path.split('/').length - 1) || './';
     const body = renderToStaticMarkup(createElement(component, { language, playUrl: GAME, root, ...props }));
     paths.push(path);
@@ -48,7 +48,7 @@ ${move}</script>
 <meta name="description" content="${escape(description)}">
 <meta name="theme-color" content="#0f1a1b">
 <link rel="canonical" href="${SITE}${path}">
-${languages.map(code => `<link rel="alternate" hreflang="${code}" href="${SITE}${pathOf(code, role)}">`).join('\n')}
+${languages.map(code => `<link rel="alternate" hreflang="${code}" href="${SITE}${pathOf(code, page)}">`).join('\n')}
 <link rel="icon" type="image/svg+xml" href="${root}icons/favicon.svg">
 <link rel="apple-touch-icon" href="${root}icons/apple-touch-icon.png">
 <link rel="stylesheet" href="${root}assets/site.css">
@@ -69,6 +69,8 @@ ${body}
   for (const language of languages) {
     const { default: { roles, modals } } = await server.ssrLoadModule(`/src/i18n/locales/${language}.ts`);
     await writePage(language, undefined, TEXTS[language].title, TEXTS[language].description, Site, { roles });
+    const { cards } = TEXTS[language];
+    await writePage(language, 'cards', cards.tabTitle, cards.lede, CardsPage, { roles });
     for (const role of Object.keys(ROLES)) {
       const title = ROLE_PAGES[language].title.replace('{name}', roles[role].name);
       await writePage(language, role, title, roles[role].desc, RolePage, { role, roles, guide: modals });
