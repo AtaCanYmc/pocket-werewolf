@@ -71,6 +71,15 @@ export interface PendingHunter {
   nextRound: number;
 }
 
+/** How far a trial is: accusing until two players name the same person, who then speaks, and the others judge. */
+export interface Court {
+  stage: 'accusing' | 'defence' | 'verdict';
+  /** Who stands trial, by ID */
+  accused?: string;
+  /** Who was acquitted today, by ID. The trial after that is the last of the day. */
+  acquitted?: string;
+}
+
 export type GameMode = 'classic' | 'one_night';
 
 export interface RoomSettings {
@@ -98,6 +107,10 @@ export interface RoomSettings {
   lastWord?: boolean;
   /** One Night only: three more roles than players, which nobody gets */
   middleCards?: boolean;
+  /** Two players accuse someone, who speaks, and the others judge. Not in One Night. */
+  trial?: boolean;
+  /** The trial that is going on. The status of the room stays `voting`. */
+  court?: Court;
   /** Who may say it now, by ID */
   condemned?: string;
   /** Who is in the second vote that is going on, by ID */

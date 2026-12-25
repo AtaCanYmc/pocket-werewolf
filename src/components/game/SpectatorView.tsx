@@ -6,7 +6,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { describeLog } from '@/utils/gameEvents';
 import { haptics } from '@/utils/haptics';
-import { voteWeight } from '@/utils/votes';
+import { votersOf, voteWeight } from '@/utils/votes';
 import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
 
@@ -54,7 +54,9 @@ export default function SpectatorView() {
     >
       <div role="status"><h2 className="woodcut-title">{phase}</h2></div>
       <p className="woodcut-ask">{t('spectator.title')}. {t(isLobby ? 'spectator.lobbyHint' : 'spectator.hint')}</p>
-      {isVoting && <p className="woodcut-ask">{t('voting.voted', { count: votesCast, total: players.filter(p => p.is_alive).length })}</p>}
+      {isVoting && room.settings?.court?.stage !== 'defence' && (
+        <p className="woodcut-ask">{t('voting.voted', { count: votesCast, total: votersOf(room, players).length })}</p>
+      )}
       <VillageEvent />
       <ul className="woodcut-register" aria-label={t('spectator.players')}>
         {players.map(p => (

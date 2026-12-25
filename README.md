@@ -33,7 +33,7 @@ It runs in the browser and can be installed to a phone's home screen. There is n
 - **One Night mode.** One night, one vote, done in 5 to 10 minutes. The village wins if it catches a single evil player.
 - **Watch and join later.** Friends who come after the game has begun can watch it, without seeing any secrets, and take a seat in the next one.
 - **Private rooms.** Set a room password, and only friends who know it can join. Anyone the host removes from the lobby stays out until the host lets them back in.
-- **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous. If they are not, the village can look up who voted for whom in earlier rounds. Groups can also play a quiet first night, a second vote after a tie, a last word for the condemned, and three extra cards in the middle for One Night.
+- **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous. If they are not, the village can look up who voted for whom in earlier rounds. Groups can also play a quiet first night, a second vote after a tie, a trial with a defence and a verdict, a last word for the condemned, and three extra cards in the middle for One Night.
 - **Rematch and match summary.** After a game, see what everyone did each night and who voted for whom, then deal the same deck again with one tap.
 - **Awards.** After a game, titles such as *Sharp eye* or *Perfect mask* go to the players who stood out.
 - **Replay.** Go through a finished game step by step, with every role and every secret move in view.

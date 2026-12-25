@@ -33,6 +33,7 @@ Test these three first. They cover the quiet, the relieved and the grave tone:
 | `runoff`, `survivorWon` | One or more names |
 | `jesterWon`, `serialKillerWon`, `whiteWolfWon` | The winner's name |
 | `lastWord` | The name, then the player's words |
+| `accused`, `verdictOpens`, `acquitted` | The player's name |
 | `snowTracks` | A number |
 
 ## Türkçe
@@ -53,6 +54,8 @@ votingOpens            | [seriously] Oylama başladı. Şüphelini seç.
 quietNight             | [warmly] Şafak söktü... Sakin bir geceydi, kimse ölmedi.
 voteSkipped            | [calmly] Köy pas geçti. Bugün kimse infaz edilmedi.
 voteTied               | [calmly] Oylar eşit çıktı veya yetersiz kaldı. Bugün kimse infaz edilmedi.
+courtOpens             | [seriously] Mahkeme açıldı. İki kişinin suçladığı oyuncu yargılanır.
+noTrial                | [calmly] Hiçbir suçlamaya ikinci bir kişi katılmadı. Bugün kimse infaz edilmedi.
 stalemate              | [mysteriously] Üç turdur kimse ölmedi. Beraberliği kader bozuyor.
 hunterTurn             | [tense] Avcı, son atışını yapıyor.
 hunterHeldFire         | [relieved] Avcı ateş etmedi. Herkesin canını bağışladı.
@@ -77,6 +80,9 @@ mayorRevealed          | [surprised] Muhtar kimliğini açıkladı! Artık oyu i
 botTookOver            | [calmly] Biri köyden ayrıldı, yerine bir bot oynuyor. Ayrılan:
 runoff                 | [tense] Oylar eşit! Köy yeniden oyluyor, yalnız şunlar arasında:
 lastWord               | [softly] [slowly] Ve işte son söz...
+accused                | [tense] Mahkemenin önüne çıkan:
+verdictOpens           | [seriously] Köy karar veriyor. Suçlu mu, suçsuz mu:
+acquitted              | [relieved] Aklanan:
 snowTracks             | [mysteriously] Kardaki izlere bakın... Kurtların tarafında yaşayanların sayısı:
 jesterWon              | [mischievously] En başından beri asılmak istiyordu, köy de bu isteği yerine getirdi. Kazanan Soytarı:
 serialKillerWon        | [ominously] Onu durdurabilecek herkesten uzun yaşadı. Kazanan Seri Katil:
@@ -102,6 +108,8 @@ votingOpens            | [seriously] The vote is open. Choose your suspect.
 quietNight             | [warmly] Dawn breaks... A peaceful night. Nobody died.
 voteSkipped            | [calmly] The village chose to pass. Nobody was executed today.
 voteTied               | [calmly] The vote was tied, or had too few votes. Nobody was executed today.
+courtOpens             | [seriously] The court is open. Whoever two players accuse stands trial.
+noTrial                | [calmly] No accusation found a second voice. Nobody was executed today.
 stalemate              | [mysteriously] Nobody has died for three rounds. Fate breaks the tie.
 hunterTurn             | [tense] The Hunter takes a last shot.
 hunterHeldFire         | [relieved] The Hunter held their fire, and spared everyone.
@@ -126,6 +134,9 @@ mayorRevealed          | [surprised] The Mayor has come forward! From now on, th
 botTookOver            | [calmly] Someone has left the village, and a bot plays on in their place. Gone is:
 runoff                 | [tense] A tie! The village votes again, only between:
 lastWord               | [softly] [slowly] And now, a last word...
+accused                | [tense] Standing trial:
+verdictOpens           | [seriously] The village judges. Guilty or innocent:
+acquitted              | [relieved] Acquitted:
 snowTracks             | [mysteriously] Look at the tracks in the snow... Still alive on the wolves' side:
 jesterWon              | [mischievously] They wanted to be executed all along, and the village obliged. The winning Jester:
 serialKillerWon        | [ominously] They outlived everyone who could have stopped them. The winning Serial Killer:
@@ -151,6 +162,8 @@ votingOpens            | [seriously] Die Abstimmung ist eröffnet. Wen verdächt
 quietNight             | [warmly] Der Morgen graut... Eine ruhige Nacht. Niemand ist gestorben.
 voteSkipped            | [calmly] Das Dorf hat gepasst. Heute wurde niemand hingerichtet.
 voteTied               | [calmly] Gleichstand, oder zu wenige Stimmen. Heute wurde niemand hingerichtet.
+courtOpens             | [seriously] Das Gericht ist eröffnet. Wen zwei Spieler anklagen, der kommt vor Gericht.
+noTrial                | [calmly] Keine Anklage fand eine zweite Stimme. Heute wurde niemand hingerichtet.
 stalemate              | [mysteriously] Seit drei Runden ist niemand gestorben. Nun entscheidet das Los.
 hunterTurn             | [tense] Der Jäger schießt ein letztes Mal.
 hunterHeldFire         | [relieved] Der Jäger hat nicht geschossen, und alle verschont.
@@ -175,6 +188,9 @@ mayorRevealed          | [surprised] Das Bürgermeisteramt ist kein Geheimnis me
 botTookOver            | [calmly] Jemand hat das Dorf verlassen, ein Bot spielt weiter. Gegangen ist:
 runoff                 | [tense] Gleichstand! Das Dorf stimmt noch einmal ab, nur zwischen:
 lastWord               | [softly] [slowly] Und nun, ein letztes Wort...
+accused                | [tense] Vor Gericht steht:
+verdictOpens           | [seriously] Das Dorf urteilt. Schuldig oder unschuldig:
+acquitted              | [relieved] Freigesprochen:
 snowTracks             | [mysteriously] Seht die Spuren im Schnee... So viele leben noch auf der Seite der Wölfe:
 jesterWon              | [mischievously] Diese Hinrichtung war von Anfang an gewollt, und das Dorf hat mitgespielt. Als Narr gewinnt:
 serialKillerWon        | [ominously] Niemand ist mehr übrig, der das Morden aufhalten könnte. Es gewinnt:
@@ -200,6 +216,8 @@ votingOpens            | [seriously] Le vote est ouvert. Choisissez votre suspec
 quietNight             | [warmly] L'aube se lève... Une nuit paisible. Personne n'est mort.
 voteSkipped            | [calmly] Le village a choisi de passer. Personne n'a été exécuté aujourd'hui.
 voteTied               | [calmly] Égalité, ou votes insuffisants. Personne n'a été exécuté aujourd'hui.
+courtOpens             | [seriously] La séance est ouverte. Une personne accusée par deux joueurs passe en procès.
+noTrial                | [calmly] Aucune accusation n'a été suivie. Personne n'a été exécuté aujourd'hui.
 stalemate              | [mysteriously] Personne n'est mort depuis trois tours. Le sort départage.
 hunterTurn             | [tense] Le Chasseur tire une dernière fois.
 hunterHeldFire         | [relieved] Le Chasseur n'a pas tiré, et a épargné tout le monde.
@@ -224,6 +242,9 @@ mayorRevealed          | [surprised] Le Maire s'est révélé ! Son vote compte 
 botTookOver            | [calmly] Quelqu'un a quitté le village, un bot joue à sa place. Nous quitte :
 runoff                 | [tense] Égalité ! Le village revote, seulement entre :
 lastWord               | [softly] [slowly] Et maintenant, un dernier mot...
+accused                | [tense] En procès :
+verdictOpens           | [seriously] Le village juge. Coupable ou innocent :
+acquitted              | [relieved] Acquittement :
 snowTracks             | [mysteriously] Regardez les traces dans la neige... Joueurs encore en vie dans le camp des loups :
 jesterWon              | [mischievously] Cette exécution était voulue depuis le début, et le village l'a offerte. Le Bouffon qui gagne :
 serialKillerWon        | [ominously] Plus personne ne peut arrêter le massacre. Le Tueur en série qui gagne :

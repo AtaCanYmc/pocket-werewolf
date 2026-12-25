@@ -69,6 +69,7 @@ Two switches in the lobby, both off at first:
 - **Quiet first night:** Neither the wolves nor a Serial Killer can kill in the first night. The Witch's poison still works. It changes nothing in One Night.
 - **Second vote:** After a tie between suspects, everyone votes once more, only between those who were tied, with the full time. If that is a tie too, nobody is executed.
 - **Last word:** Whom the village condemns may write one sentence before the execution. They have the time of a vote, at most 45 seconds, and the host can end it earlier. A bot says nothing.
+- **Trial:** Instead of the vote, the village holds court. Everyone accuses a player or nobody, and an accusation needs a second voice. The accused then has 30 seconds to speak, and the host can end this earlier. After that everyone else judges, and more votes for guilty than for innocent mean execution. After an acquittal the village can put one more player on trial that day, but not the same one. Accusations are open even if votes are anonymous, and the verdict is not. There is no trial in One Night, with two players left, or once nobody has died for three rounds: then the usual vote decides. The village event in which passes do not count is left out.
 - **Cards in the middle:** Only in One Night. The deck needs three more roles than there are players, and three random ones stay in the middle until the game is over. If no evil player was dealt, the village wins by executing nobody; if it executes someone, nobody wins, except for a Jester. Otherwise the usual rules apply.
 
 ### Village events
