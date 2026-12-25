@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- One picture of the game on every device. scripts/capture-readme.mjs fills in the pictures. -->
+<style>
+  body { margin: 0; width: 1600px; height: 900px; position: relative; overflow: hidden; background: #b9c7bf; }
+  .table { position: absolute; inset: 790px 0 0; background: #0f1a1b; }
+  figure { margin: 0; position: absolute; box-sizing: border-box; border: solid #0f1a1b; background: #0f1a1b; outline: 3px solid #b9c7bf; }
+  img { display: block; width: 100%; }
+  .tv { left: 330px; top: 50px; width: 940px; border-width: 14px; border-radius: 10px; }
+  .foot { position: absolute; left: 700px; top: 590px; width: 200px; height: 200px; background: #0f1a1b; }
+  .laptop { left: 50px; top: 452px; width: 580px; border-width: 14px 14px 24px; border-radius: 14px 14px 0 0; }
+  .base { position: absolute; left: 5px; top: 830px; width: 670px; height: 22px; background: #0f1a1b; outline: 3px solid #b9c7bf; border-radius: 0 0 14px 14px; }
+  .tablet { left: 1180px; top: 340px; width: 360px; border-width: 16px; border-radius: 22px; }
+  .phone { width: 200px; border-width: 9px; border-radius: 28px; overflow: hidden; }
+</style>
+<div class="table"></div>
+<div class="foot"></div>
+<figure class="tv"><img src="{{tv}}"></figure>
+<figure class="laptop"><img src="{{desktop}}"></figure><div class="base"></div>
+<figure class="tablet"><img src="{{tablet}}"></figure>
+<figure class="phone" style="left: 725px; top: 425px"><img src="{{role}}"></figure>
+<figure class="phone" style="left: 950px; top: 425px"><img src="{{vote}}"></figure>
