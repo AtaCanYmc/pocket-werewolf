@@ -268,6 +268,7 @@ const fr: TranslationTree = {
     doctorSubtitle: 'Qui souhaitez-vous protéger des loups cette nuit ? (Vous pouvez vous protéger)',
     bodyguardSubtitle: 'Devant qui vous placerez-vous cette nuit ? Si les loups attaquent ce joueur, vous mourrez à sa place.',
     serialKillerSubtitle: 'Qui tuez-vous cette nuit ? Vous agissez seul et personne ne vous connaît.',
+    inJail: 'Vous êtes en prison cette nuit. Vous ne pouvez rien faire, mais personne ne peut vous tuer.',
     cupidSubtitle: 'Qui tombera amoureux ? Les deux l\'apprendront à l\'aube. Si l\'un meurt, l\'autre meurt aussi. Vous pouvez vous choisir.',
     cupidLinkBtn: 'Unir les deux',
     cupidLinked: '{first} et {second} tomberont amoureux à l\'aube.',
@@ -366,6 +367,14 @@ const fr: TranslationTree = {
     next: 'Suivant',
     restart: 'Depuis le début',
   },
+  jail: {
+    open: 'Choisir le prisonnier de cette nuit',
+    chosen: 'Prisonnier de cette nuit : {name}',
+    title: 'La prison',
+    ask: 'Qui passe la nuit en prison ? Ce joueur ne peut rien faire jusqu’à l’aube, et personne ne peut le tuer. Vous pouvez changer d’avis jusqu’à la fin du vote.',
+    lastNight: 'Ici la nuit dernière',
+    nobody: 'Personne'
+  },
   summary: {
     title: 'Ce qui s\'est passé',
     round: 'Tour {round}',
@@ -375,6 +384,7 @@ const fr: TranslationTree = {
     bodyguard_guard: '{actor} a monté la garde devant {target}',
     cupid_link: '{actor} a décoché une flèche d\'amour sur {target}',
     serial_kill: '{actor} a poignardé {target}',
+    jail: '{actor} a enfermé {target}',
     alpha_turn: '{actor} a voulu transformer {target} en loup',
     witch_heal: '{actor} a utilisé la potion de soin sur {target}',
     witch_kill: '{actor} a empoisonné {target}',
@@ -577,7 +587,9 @@ const fr: TranslationTree = {
     invalidDeck: 'Le paquet contient un rôle ou un nombre invalide.',
     tooFewPlayers: 'Il faut au moins 3 joueurs pour commencer.',
     deckSize: 'Le paquet doit contenir exactement un rôle par joueur.',
-    killerOneNight: 'Le Tueur en série a besoin de plus d’une nuit. Retirez ce rôle du paquet ou jouez en mode Classique.',
+    moreNights: 'Le Tueur en série et le Geôlier ont besoin de plus d’une nuit. Retirez-les du paquet ou jouez en mode Classique.',
+    inJail: 'Vous êtes en prison cette nuit.',
+    jailerOnly: 'Seul un Geôlier vivant peut choisir un prisonnier, et seulement pendant le jour.',
     notNight: 'Ce n\'est pas la nuit.',
     notTonight: 'Vous ne pouvez pas faire cela cette nuit.',
     abilityUsed: 'Vous avez déjà utilisé votre pouvoir cette nuit.',
@@ -676,6 +688,11 @@ const fr: TranslationTree = {
       name: 'Garde du corps',
       teamName: 'Bien',
       desc: 'Garde un autre joueur chaque nuit. Si les loups attaquent ce joueur, le Garde du corps meurt à sa place.',
+    },
+    Jailer: {
+      name: 'Geôlier',
+      teamName: 'Bien',
+      desc: 'Choisit un joueur le jour et l’enferme la nuit. Le prisonnier ne peut rien faire cette nuit-là, mais personne ne peut le tuer.',
     },
     Mayor: {
       name: 'Maire',

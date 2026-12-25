@@ -46,6 +46,9 @@ describe('findHighlight', () => {
     expect(findHighlight(players, [attack, heal], [{ round: 1, event: { key: 'nightTruce' } } as GameLog])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('witch_heal', 'Witch', 'Ada')])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('werewolf_kill', 'Wolf2', 'Doc')])).toBeNull();
+    // In jail nobody could have killed Ada anyway
+    const jailed = { ...act('jail', 'Witch', 'Ada', 1), result: { jailed: true } };
+    expect(findHighlight(players, [{ ...attack, round: 2 }, { ...heal, round: 2 }, jailed])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('doctor_heal', 'Witch', 'Ada')])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('doctor_heal', 'Witch', 'Doc')])?.actor).toBe('Doc');
   });

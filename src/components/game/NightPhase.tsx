@@ -136,7 +136,7 @@ export default function NightPhase() {
     );
   };
 
-  const task = me.is_alive ? taskOf() : null;
+  const task = me.is_alive && !me.in_jail ? taskOf() : null;
   const isReady = nightProgress !== null && nightProgress !== undefined && nightProgress.completed >= nightProgress.required;
 
   return (
@@ -161,6 +161,7 @@ export default function NightPhase() {
       <h2 className="woodcut-title">{t('night.title')}</h2>
       {/* The same for everyone, like the title */}
       <VillageEvent />
+      {me.is_alive && me.in_jail && <p className="woodcut-ask">{t('night.inJail')}</p>}
       {!me.is_alive ? <p className="woodcut-ask">{t('night.deadSubtitle')}</p>
         : task ? renderTask(task)
         : me.role === 'Cupid' && round === 1 ? <CupidPanel />

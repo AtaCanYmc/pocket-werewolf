@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid', 'SerialKiller', 'AlphaWolf'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid', 'SerialKiller', 'AlphaWolf', 'Jailer'
     team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
     death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot', 'heartbreak'
     death_round INT DEFAULT NULL,
@@ -48,11 +48,13 @@ CREATE TABLE IF NOT EXISTS public.players (
     joined_at TIMESTAMPTZ DEFAULT now(),
     is_bot BOOLEAN NOT NULL DEFAULT FALSE,
     lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL, -- Whom Cupid linked them to; secret
-    turned_from VARCHAR(50) DEFAULT NULL -- The role before an Alpha Wolf turned them; secret
+    turned_from VARCHAR(50) DEFAULT NULL, -- The role before an Alpha Wolf turned them; secret
+    in_jail BOOLEAN NOT NULL DEFAULT FALSE -- In the current night, or the last one by day; secret
 );
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS is_bot BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS turned_from VARCHAR(50) DEFAULT NULL;
+ALTER TABLE public.players ADD COLUMN IF NOT EXISTS in_jail BOOLEAN NOT NULL DEFAULT FALSE;
 
 -- 3. Night Actions Table
 CREATE TABLE IF NOT EXISTS public.night_actions (
@@ -60,7 +62,7 @@ CREATE TABLE IF NOT EXISTS public.night_actions (
     room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
     round INT NOT NULL,
     actor_id UUID NOT NULL REFERENCES public.players(id) ON DELETE CASCADE,
-    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'bodyguard_guard', 'cupid_link', 'serial_kill', 'alpha_turn'
+    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'bodyguard_guard', 'cupid_link', 'serial_kill', 'alpha_turn', 'jail'
     target_id UUID REFERENCES public.players(id) ON DELETE SET NULL,
     result JSONB DEFAULT NULL,
     created_at TIMESTAMPTZ DEFAULT now()
@@ -512,7 +514,8 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('ShadowWolf', 'evil', 'Gölge Kurt'),
     ('AlphaWolf', 'evil', 'Alfa Kurt'),
     ('Medium', 'good', 'Medyum'),
-    ('Cupid', 'good', 'Aşk Tanrısı')
+    ('Cupid', 'good', 'Aşk Tanrısı'),
+    ('Jailer', 'good', 'Gardiyan')
 ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
 
 -- When each player's browser last reported in. Kept out of public.players so a
@@ -694,7 +697,7 @@ $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 -- A Mayor who has come forward stays the Mayor, as everyone would see the new role.
 CREATE OR REPLACE FUNCTION private.can_turn(p_alpha public.players, p_target public.players)
 RETURNS boolean AS $$
-    SELECT p_alpha.role = 'AlphaWolf' AND p_alpha.is_alive
+    SELECT p_alpha.role = 'AlphaWolf' AND p_alpha.is_alive AND NOT p_alpha.in_jail
         AND p_target.id <> p_alpha.id AND NOT p_target.is_revealed AND NOT private.can_hunt(p_target)
         AND p_target.id = private.pack_target(p_alpha.room_id, (SELECT round FROM public.rooms WHERE id = p_alpha.room_id))
         AND NOT EXISTS (
@@ -711,7 +714,7 @@ CREATE OR REPLACE FUNCTION private.night_progress(p_room_id uuid, p_round int, O
             SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_round
         ) AS done
         FROM public.players p
-        WHERE p.room_id = p_room_id AND p.is_alive AND (
+        WHERE p.room_id = p_room_id AND p.is_alive AND NOT p.in_jail AND (
             p.role IN ('Seer', 'Doctor', 'Bodyguard', 'Sorceress', 'SerialKiller') OR (p.role = 'Cupid' AND p_round = 1)
         )
         UNION ALL
@@ -719,7 +722,7 @@ CREATE OR REPLACE FUNCTION private.night_progress(p_room_id uuid, p_round int, O
             SELECT 1 FROM public.night_actions
             WHERE room_id = p_room_id AND round = p_round AND action_type = 'werewolf_kill'
         )
-        WHERE EXISTS (SELECT 1 FROM public.players p WHERE p.room_id = p_room_id AND private.can_hunt(p))
+        WHERE EXISTS (SELECT 1 FROM public.players p WHERE p.room_id = p_room_id AND private.can_hunt(p) AND NOT p.in_jail)
     ) AS expected;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
@@ -891,12 +894,12 @@ DECLARE
     prey uuid;
     pair uuid[];
     people_hunt constant boolean := EXISTS (
-        SELECT 1 FROM public.players p WHERE p.room_id = p_room.id AND NOT p.is_bot AND private.can_hunt(p)
+        SELECT 1 FROM public.players p WHERE p.room_id = p_room.id AND NOT p.is_bot AND private.can_hunt(p) AND NOT p.in_jail
     );
 BEGIN
     FOR bot IN
         SELECT * FROM public.players p
-        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND NOT EXISTS (
+        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND NOT p.in_jail AND NOT EXISTS (
             SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_room.round
         )
         ORDER BY p.role = 'DreamWolf' DESC, p.joined_at, p.id
@@ -975,7 +978,7 @@ DECLARE
 BEGIN
     FOR bot IN
         SELECT * FROM public.players p
-        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND p.role = 'Witch'
+        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND NOT p.in_jail AND p.role = 'Witch'
           -- A person may have used a potion tonight before the bot took the seat
           AND NOT EXISTS (
               SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_room.round
@@ -1115,6 +1118,46 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- Whether this Jailer held the player in the night before this day. Nobody can be held twice in a row.
+CREATE OR REPLACE FUNCTION private.was_prisoner(p_jailer_id uuid, p_target_id uuid, p_day int)
+RETURNS boolean AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM public.night_actions
+        WHERE actor_id = p_jailer_id AND target_id = p_target_id AND round = p_day - 1 AND (result->>'jailed')::boolean
+    );
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+-- Opens the jail and locks up whom the living Jailers chose on this day. The night has to be open.
+CREATE OR REPLACE FUNCTION private.lock_up(p_room_id uuid, p_day int)
+RETURNS void AS $$
+BEGIN
+    -- Bots choose last, so that they know how the village voted
+    INSERT INTO public.night_actions (room_id, round, actor_id, action_type, target_id)
+    SELECT p_room_id, p_day, choice.jailer_id, 'jail', choice.target_id
+    FROM (
+        SELECT j.id AS jailer_id, private.bot_target(j) AS target_id FROM public.players j
+        WHERE j.room_id = p_room_id AND p_day > 0 AND j.is_bot AND j.is_alive AND j.role = 'Jailer'
+          AND NOT EXISTS (
+              SELECT 1 FROM public.night_actions a
+              WHERE a.actor_id = j.id AND a.round = p_day AND a.action_type = 'jail'
+          )
+    ) AS choice
+    WHERE choice.target_id IS NOT NULL AND NOT private.was_prisoner(choice.jailer_id, choice.target_id, p_day);
+
+    UPDATE public.night_actions a SET result = '{"jailed": true}'
+    FROM public.players j, public.players target
+    WHERE a.room_id = p_room_id AND a.round = p_day AND a.action_type = 'jail'
+      AND j.id = a.actor_id AND j.is_alive AND j.role = 'Jailer'
+      AND target.id = a.target_id AND target.is_alive;
+
+    UPDATE public.players p SET in_jail = EXISTS (
+        SELECT 1 FROM public.night_actions a
+        WHERE a.room_id = p_room_id AND a.round = p_day AND a.target_id = p.id AND (a.result->>'jailed')::boolean
+    )
+    WHERE p.room_id = p_room_id;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
 CREATE OR REPLACE FUNCTION private.start_night(p_room_id uuid, p_round int)
 RETURNS void AS $$
 BEGIN
@@ -1123,6 +1166,7 @@ BEGIN
         jsonb_build_object('key', 'nightFalls'));
     UPDATE public.rooms SET status = 'night', round = p_round, updated_at = now()
     WHERE id = p_room_id;
+    PERFORM private.lock_up(p_room_id, p_round - 1);
     -- The first night is hard enough to follow without a special rule
     IF p_round > 1 AND (SELECT (settings->>'nightEvents')::boolean FROM public.rooms WHERE id = p_room_id) THEN
         PERFORM private.pick_event(p_room_id, 'night');
@@ -1543,14 +1587,14 @@ BEGIN
     IF COALESCE(cardinality(dealt), 0) <> player_count THEN
         RAISE EXCEPTION 'The deck must have exactly one role per player.';
     END IF;
-    IF room.settings->>'mode' = 'one_night' AND 'SerialKiller' = ANY(dealt) THEN
-        RAISE EXCEPTION 'The Serial Killer needs more than one night. Take the role out of the deck, or play Classic.';
+    IF room.settings->>'mode' = 'one_night' AND dealt && ARRAY['SerialKiller', 'Jailer'] THEN
+        RAISE EXCEPTION 'The Serial Killer and the Jailer need more than one night. Take them out of the deck, or play Classic.';
     END IF;
 
     UPDATE public.players p
     SET role = r.id, team = r.team, is_alive = true, is_revealed = false,
         death_reason = NULL, death_round = NULL,
-        witch_used_save = false, witch_used_kill = false, lover_id = NULL, turned_from = NULL
+        witch_used_save = false, witch_used_kill = false, lover_id = NULL, turned_from = NULL, in_jail = false
     FROM (
         SELECT id, row_number() OVER (ORDER BY id) AS seat
         FROM public.players WHERE room_id = p_room_id
@@ -1674,6 +1718,9 @@ BEGIN
     SELECT * INTO room FROM public.rooms WHERE id = p_player.room_id;
     IF room.status <> 'night' THEN
         RAISE EXCEPTION 'It is not night.';
+    END IF;
+    IF p_player.in_jail THEN
+        RAISE EXCEPTION 'You are in jail tonight.';
     END IF;
 
     IF NOT p_player.is_alive OR NOT COALESCE(CASE p_action_type
@@ -1809,6 +1856,8 @@ DECLARE
     attack record;
     prey uuid;
     healed uuid[];
+    -- Nobody can get to them
+    jailed constant uuid[] := ARRAY(SELECT id FROM public.players WHERE room_id = p_room.id AND in_jail);
     poison_target uuid;
     dead uuid[] := '{}';
     victim record;
@@ -1855,7 +1904,7 @@ BEGIN
         WHERE target_id IS NOT NULL AND NOT is_truce
         ORDER BY reason = 'serial_kill', created_at, target_id
     LOOP
-        CONTINUE WHEN attack.target_id = ANY(healed);
+        CONTINUE WHEN attack.target_id = ANY(healed) OR attack.target_id = ANY(jailed);
         -- A Bodyguard steps in front of a victim nobody healed. Of several, the first to
         -- choose, and each can do it once.
         prey := COALESCE((
@@ -1885,7 +1934,7 @@ BEGIN
         dead := dead || prey;
         PERFORM private.kill_player(prey, attack.reason);
     END LOOP;
-    IF poison_target IS NOT NULL AND poison_target <> ALL(dead) THEN
+    IF poison_target IS NOT NULL AND poison_target <> ALL(dead || jailed) THEN
         dead := dead || poison_target;
         PERFORM private.kill_player(poison_target, 'witch_poison');
     END IF;
@@ -1940,6 +1989,30 @@ BEGIN
     END IF;
 
     PERFORM private.apply_night(room);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- A Jailer chooses by day whom to lock up in the coming night; null lets everyone go free.
+CREATE OR REPLACE FUNCTION public.jail_player(p_room_id uuid, p_target_id uuid)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF caller.role IS DISTINCT FROM 'Jailer' OR NOT caller.is_alive OR room.status NOT IN ('day', 'voting') THEN
+        RAISE EXCEPTION 'Only a living Jailer can choose a prisoner, and only during the day.';
+    END IF;
+    IF p_target_id IS NOT NULL AND (
+        p_target_id = caller.id OR private.was_prisoner(caller.id, p_target_id, room.round)
+        OR NOT EXISTS (SELECT 1 FROM public.players WHERE id = p_target_id AND room_id = p_room_id AND is_alive)
+    ) THEN
+        RAISE EXCEPTION 'You cannot choose this player.';
+    END IF;
+
+    DELETE FROM public.night_actions WHERE actor_id = caller.id AND round = room.round AND action_type = 'jail';
+    INSERT INTO public.night_actions (room_id, round, actor_id, action_type, target_id)
+    VALUES (p_room_id, room.round, caller.id, 'jail', p_target_id);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -2211,7 +2284,7 @@ BEGIN
     UPDATE public.players
     SET role = NULL, team = NULL, is_alive = true, is_revealed = false, is_ready = is_bot,
         death_reason = NULL, death_round = NULL,
-        witch_used_save = false, witch_used_kill = false, lover_id = NULL, turned_from = NULL
+        witch_used_save = false, witch_used_kill = false, lover_id = NULL, turned_from = NULL, in_jail = false
     WHERE room_id = p_room_id;
 
     DELETE FROM public.night_actions WHERE room_id = p_room_id;
@@ -2241,7 +2314,7 @@ BEGIN
     IF NOT caller.is_alive THEN
         channel := 'Ghost';
     ELSIF p_target_role IS NOT NULL THEN
-        IF p_target_role <> 'Werewolf' OR room.status <> 'night'
+        IF p_target_role <> 'Werewolf' OR room.status <> 'night' OR caller.in_jail
            OR NOT COALESCE(private.can_hunt(caller), false) THEN
             RAISE EXCEPTION 'You cannot write to this channel.';
         END IF;
@@ -2306,7 +2379,7 @@ BEGIN
                 || CASE WHEN p.id = caller.id
                 THEN '{}'::jsonb ELSE '{"witch_used_save": null, "witch_used_kill": null}'::jsonb END
                 || CASE WHEN p.id = caller.id OR room.status = 'ended'
-                THEN '{}'::jsonb ELSE '{"lover_id": null, "turned_from": null}'::jsonb END
+                THEN '{}'::jsonb ELSE '{"lover_id": null, "turned_from": null, "in_jail": null}'::jsonb END
                 || jsonb_build_object('is_away', private.is_away(p))
                 || COALESCE((
                     SELECT jsonb_build_object('games', s.games, 'wins', s.wins) FROM private.room_scores s
@@ -2399,6 +2472,7 @@ BEGIN
         'link_lovers(uuid, uuid, uuid)',
         'resolve_night(uuid)',
         'reveal_mayor(uuid)',
+        'jail_player(uuid, uuid)',
         'submit_vote(uuid, uuid, boolean)',
         'resolve_voting(uuid)',
         'resolve_hunter_shot(uuid, uuid)',

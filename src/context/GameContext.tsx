@@ -78,6 +78,7 @@ interface GameContextValue {
   /** Cupid's choice; two nulls are a pass */
   linkLovers: (firstId: string | null, secondId: string | null) => Promise<void>;
   revealMayor: () => Promise<void>;
+  jailPlayer: (targetId: string | null) => Promise<void>;
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<boolean>;
@@ -241,6 +242,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     submitVote: handleVote,
     linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
+    jailPlayer: handleJailPlayer,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
@@ -299,6 +301,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     submitVote: handleVote,
     linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
+    jailPlayer: handleJailPlayer,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,

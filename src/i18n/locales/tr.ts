@@ -268,6 +268,7 @@ const tr: TranslationTree = {
     doctorSubtitle: 'Bu gece kurtadamların saldırısından kimi korumak istiyorsunuz? (Kendinizi de koruyabilirsiniz)',
     bodyguardSubtitle: 'Bu gece kimin önüne geçeceksin? Kurtlar o oyuncuya saldırırsa onun yerine sen ölürsün.',
     serialKillerSubtitle: 'Bu gece kimi öldüreceksin? Yalnız çalışıyorsun, kimse seni bilmiyor.',
+    inJail: 'Bu gece hapistesin. Hiçbir şey yapamazsın, ama kimse de seni öldüremez.',
     cupidSubtitle: 'Kimler birbirine âşık olsun? İkisi de bunu şafakta öğrenir. Biri ölürse öteki de ölür. Kendini de seçebilirsin.',
     cupidLinkBtn: 'İkisini birbirine bağla',
     cupidLinked: '{first} ve {second} şafakta birbirine âşık olacak.',
@@ -366,6 +367,14 @@ const tr: TranslationTree = {
     next: 'İleri',
     restart: 'Baştan',
   },
+  jail: {
+    open: 'Bu gecenin mahkûmunu seç',
+    chosen: 'Bu gecenin mahkûmu: {name}',
+    title: 'Hapishane',
+    ask: 'Bu geceyi kim hapiste geçirsin? Şafağa kadar hiçbir şey yapamaz, kimse de onu öldüremez. Oylama bitene kadar fikrini değiştirebilirsin.',
+    lastNight: 'Dün gece hapisteydi',
+    nobody: 'Hiç kimse'
+  },
   summary: {
     title: 'Neler Oldu',
     round: '{round}. tur',
@@ -375,6 +384,7 @@ const tr: TranslationTree = {
     bodyguard_guard: '{actor}: {target} adlı oyuncunun önünde nöbet tuttu',
     cupid_link: '{actor}: {target} adlı oyuncuya aşk oku attı',
     serial_kill: '{actor}: {target} adlı oyuncuyu bıçakladı',
+    jail: '{actor}: {target} adlı oyuncuyu hapsetti',
     alpha_turn: '{actor}: {target} adlı oyuncuyu kurda dönüştürmek istedi',
     witch_heal: '{actor}: {target} için iyileştirme iksirini kullandı',
     witch_kill: '{actor}: {target} adlı oyuncuyu zehirledi',
@@ -577,7 +587,9 @@ const tr: TranslationTree = {
     invalidDeck: 'Destede geçersiz bir rol veya sayı var.',
     tooFewPlayers: 'Başlamak için en az 3 oyuncu gerekli.',
     deckSize: 'Destede oyuncu başına tam bir rol olmalı.',
-    killerOneNight: 'Seri Katil’e tek gece yetmez. Rolü desteden çıkar veya Klasik oyna.',
+    moreNights: 'Seri Katil’e ve Gardiyan’a tek gece yetmez. Onları desteden çıkar veya Klasik oyna.',
+    inJail: 'Bu gece hapistesin.',
+    jailerOnly: 'Yalnızca yaşayan Gardiyan, yalnızca gündüz mahkûm seçebilir.',
     notNight: 'Şu an gece değil.',
     notTonight: 'Bunu bu gece yapamazsın.',
     abilityUsed: 'Yeteneğini bu gece zaten kullandın.',
@@ -676,6 +688,11 @@ const tr: TranslationTree = {
       name: 'Muhafız',
       teamName: 'İyi',
       desc: 'Her gece başka bir oyuncuyu korur. Kurtlar o oyuncuya saldırırsa onun yerine kendisi ölür.',
+    },
+    Jailer: {
+      name: 'Gardiyan',
+      teamName: 'İyi',
+      desc: 'Gündüz bir oyuncu seçer ve onu gece hapseder. Hapisteki oyuncu o gece hiçbir şey yapamaz, ama öldürülemez de.',
     },
     Mayor: {
       name: 'Muhtar',

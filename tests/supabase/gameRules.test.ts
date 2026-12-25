@@ -1316,7 +1316,99 @@ describe('Serial Killer', () => {
 
   it('does not fit into a One Night game', async () => {
     await openLobby(DECK, { mode: 'one_night' });
-    await expect(as(HOST, 'start_game')).rejects.toThrow('The Serial Killer needs more than one night.');
+    await expect(as(HOST, 'start_game')).rejects.toThrow('need more than one night.');
+  });
+});
+
+describe('the Jailer', () => {
+  const DECK: RoleId[] = ['Jailer', 'Werewolf', 'Seer', 'Witch', 'Villager', 'Villager', 'Villager', 'Villager'];
+  const jail = async (target: number | null, seat = 0) => as(seat, 'jail_player', target === null ? null : await idOf(target));
+  const expire = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+  /** From the night to the next day */
+  const nextDay = async () => { await expire(); await as(HOST, 'advance_phase', 'dawn'); };
+  /** From the day to the next night, without an execution */
+  const nextNight = async () => { await as(HOST, 'advance_phase', 'day'); await expire(); };
+  const start = async (roles = DECK) => { await startNight(roles, LIMITS); await nextDay(); };
+
+  it('keeps the prisoner from acting, and everyone from killing them', async () => {
+    await start();
+    await jail(4);
+    await jail(2); // The last choice counts
+    await jail(2); // A second tap changes nothing
+    await nextNight();
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+    await expect(act(2, 'seer_inspect', 1)).rejects.toThrow('You are in jail tonight.');
+    await act(1, 'werewolf_kill', 2);
+    await act(3, 'witch_kill', 2);
+    expect(await as(HOST, 'get_player_view')).toMatchObject({ night_progress: { required: 1, completed: 1 } });
+    await as(HOST, 'resolve_night');
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true, in_jail: true });
+    expect((await getEvents()).at(-1)).toEqual({ key: 'quietNight' });
+
+    // Free again in the next night, and not to be locked up twice in a row
+    await as(HOST, 'advance_phase', 'dawn');
+    await expect(jail(2)).rejects.toThrow('You cannot choose this player.');
+    await nextNight();
+    expect(await getPlayer(2)).toMatchObject({ in_jail: false });
+    await act(2, 'seer_inspect', 1);
+    await nextDay();
+    await jail(2);
+  });
+
+  it('can stop the whole pack, which cannot talk from the jail either', async () => {
+    await start();
+    await jail(1);
+    await nextNight();
+    await expect(act(1, 'werewolf_kill', 4)).rejects.toThrow('You are in jail tonight.');
+    await expect(as(1, 'send_chat_message', 'Help', 'Werewolf')).rejects.toThrow('You cannot write to this channel.');
+    expect(await as(HOST, 'get_player_view')).toMatchObject({ night_progress: { required: 1, completed: 0 } }); // The Seer
+  });
+
+  it('locks nobody up once dead', async () => {
+    await start();
+    await jail(1);
+    await as(HOST, 'advance_phase', 'day');
+    for (const seat of [1, 2, 3, 4]) await vote(seat, 0);
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+    expect(await getPlayer(1)).toMatchObject({ in_jail: false });
+  });
+
+  it('tells only the prisoner', async () => {
+    await start();
+    await jail(1);
+    await nextNight();
+    const prisoner = await idOf(1);
+    const seen = async (seat: number) =>
+      (await as(seat, 'get_player_view') as PlayerView).players.find(p => p.id === prisoner)!.in_jail;
+    expect([await seen(1), await seen(0), await seen(4)]).toEqual([true, null, null]);
+  });
+
+  it('refuses everyone else, the night, the dead and the Jailer', async () => {
+    const refused = 'Only a living Jailer can choose a prisoner';
+    await startNight(DECK, LIMITS);
+    await expect(jail(1)).rejects.toThrow(refused);
+    await act(1, 'werewolf_kill', 4);
+    await nextDay();
+    await expect(jail(1, 2)).rejects.toThrow(refused);
+    await expect(jail(0)).rejects.toThrow('You cannot choose this player.');
+    await expect(jail(4)).rejects.toThrow('You cannot choose this player.');
+    await jail(1);
+    await jail(null);
+    await nextNight();
+    expect(await getPlayer(1)).toMatchObject({ in_jail: false });
+  });
+
+  it('is played by a bot too', async () => {
+    await start();
+    await t.asAdmin(`UPDATE players SET is_bot = true WHERE room_id = '${roomId}' AND role = 'Jailer'`);
+    await nextNight();
+    expect(await t.select('SELECT 1 FROM players WHERE room_id = $1 AND in_jail', [roomId])).toHaveLength(1);
+  });
+
+  it('does not fit into a One Night game', async () => {
+    await openLobby(DECK, { mode: 'one_night' });
+    await expect(as(HOST, 'start_game')).rejects.toThrow('need more than one night.');
   });
 });
 

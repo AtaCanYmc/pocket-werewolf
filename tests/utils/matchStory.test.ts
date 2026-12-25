@@ -33,6 +33,13 @@ const game = {
 };
 
 describe('tellStory', () => {
+  it('tells of a prisoner in the night they were in jail, and not of one who never got there', () => {
+    const jail = (round: number, target_id: string, result?: object) => ({ round, actor_id: 'e', action_type: 'jail', target_id, result }) as NightAction;
+    const steps = tellStory({ ...game, nightActions: [jail(1, 'b', { jailed: true }), jail(2, 'a')] }, t);
+    expect(steps.filter(step => step.lines.some(line => line.sign === 'jail')).map(step => [step.round, step.part])).toEqual([[2, 'night']]);
+    expect(Math.max(...steps.map(step => step.round))).toBe(2);
+  });
+
   it('puts each death in the step it happened in, and leaves out empty steps', () => {
     expect(tellStory(game, t).map(({ round, part, dead }) => [round, part, dead])).toEqual([
       [1, 'night', []], [1, 'dawn', ['a', 'd']], [1, 'vote', []], [1, 'verdict', ['b', 'c']],

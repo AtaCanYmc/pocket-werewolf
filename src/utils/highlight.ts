@@ -50,6 +50,7 @@ export function findHighlight(players: Player[], nightActions: NightAction[], lo
       // Otherwise someone else may have saved them
       && !acts('witch_heal').some(other => other.round === a.round)
       && !acts('doctor_heal').some(other => other.round === a.round && other.target_id === target.id && other.actor_id !== a.actor_id)
-      && !acts('bodyguard_guard').some(other => other.round === a.round && other.target_id === target.id))
+      && !acts('bodyguard_guard').some(other => other.round === a.round && other.target_id === target.id)
+      && !acts('jail').some(other => other.round === a.round - 1 && other.target_id === target.id && other.result?.jailed))
     ?? first('seer_inspect', 'seer', action => action.result?.isEvil === true);
 }

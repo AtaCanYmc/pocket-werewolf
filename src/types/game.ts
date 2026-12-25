@@ -21,7 +21,8 @@ export type RoleId =
   | 'Bodyguard'
   | 'Mayor'
   | 'Cupid'
-  | 'SerialKiller';
+  | 'SerialKiller'
+  | 'Jailer';
 
 export type Team = 'good' | 'evil' | 'neutral';
 
@@ -144,6 +145,8 @@ export interface Player {
   lover_id?: string | null;
   /** The role before an Alpha Wolf turned them. Others see it only after the game. */
   turned_from?: RoleId | null;
+  /** Locked up in the current night, or in the last one by day. Others see it only after the game. */
+  in_jail?: boolean | null;
   joined_at?: string;
   /** Played by the database */
   is_bot?: boolean;
@@ -164,11 +167,14 @@ export type NightActionType =
   | 'bodyguard_guard'
   | 'cupid_link'
   | 'serial_kill'
-  | 'alpha_turn';
+  | 'alpha_turn'
+  | 'jail';
 
 export type NightActionResult = {
   /** The victim of an Alpha Wolf joined the pack */
   turned?: boolean;
+  /** The prisoner of a Jailer spent the following night in jail */
+  jailed?: boolean;
   isPass?: boolean;
   targetId?: string;
   targetName?: string;
