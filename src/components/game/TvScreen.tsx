@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { Check, Crown } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
@@ -10,6 +10,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { Player, Room } from '@/types/game';
+import { sound } from '@/utils/audio';
 import { DEATH_REASONS, deadAtDawn, describeLog, isWolfVictory, outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
 import { joinUrl, shortAppUrl } from '@/utils/joinUrl';
 import { voteWeight } from '@/utils/votes';
@@ -25,6 +26,10 @@ export default function TvScreen() {
   const { room, players, votes } = useGame();
   const { t } = useTranslation();
   useWakeLock(true);
+  useEffect(() => {
+    sound.setMixProfile('tv');
+    return () => sound.setMixProfile('mobile');
+  }, []);
   if (!room) return null;
 
   const isLobby = room.status === 'lobby';

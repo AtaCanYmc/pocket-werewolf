@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { sound } from '@/utils/audio';
+import { haptics } from '@/utils/haptics';
 import { nightFeedback } from '@/utils/nightFeedback';
 import Faction from '@/woodcut/Faction';
 import RoleCut from '@/woodcut/RoleCut';
@@ -13,7 +15,7 @@ const PACK = ['Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf'];
  * everyone and the role is nowhere in the document. It closes when the app loses attention.
  */
 export default function SecretPage() {
-  const { me, players } = useGame();
+  const { me, players, room } = useGame();
   const { t } = useTranslation();
   const [isTurned, setIsTurned] = useState<boolean>(false);
 
@@ -38,7 +40,12 @@ export default function SecretPage() {
       aria-expanded={isTurned}
       disabled={!role}
       onClick={() => {
-        nightFeedback();
+        if (room?.status === 'night') {
+          nightFeedback();
+        } else {
+          sound.playPageTurn();
+          haptics.selection();
+        }
         setIsTurned(!isTurned);
       }}
     >

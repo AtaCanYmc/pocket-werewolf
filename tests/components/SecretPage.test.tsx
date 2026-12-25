@@ -3,15 +3,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
-import { Player, RoleId } from '@/types/game';
+import { Player, RoleId, Room } from '@/types/game';
+import { sound } from '@/utils/audio';
 import SecretPage from '@/woodcut/SecretPage';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 
-function show(role: RoleId, team = ROLES[role].team) {
+function show(role: RoleId, team = ROLES[role].team, status: Room['status'] = 'role_reveal') {
   const me = { id: 'me', name: 'Me', role, team, is_alive: true } as Player;
   const wolf = { id: 'w', name: 'Wanda', role: 'Werewolf', is_alive: true } as Player;
-  vi.mocked(useGame).mockReturnValue({ me, players: [me, wolf] } as unknown as ReturnType<typeof useGame>);
+  vi.mocked(useGame).mockReturnValue({ room: { status }, me, players: [me, wolf] } as unknown as ReturnType<typeof useGame>);
   return render(<LanguageProvider><SecretPage /></LanguageProvider>);
 }
 
@@ -44,6 +45,19 @@ describe('the page with the own role', () => {
     fireEvent.click(screen.getByRole('button'));
     act(() => { document.dispatchEvent(new Event('visibilitychange')); });
     expect(container).not.toHaveTextContent('Seer');
+  });
+
+  // Someone at the same table must not hear who looks at their role instead of acting
+  it('sounds like any other tap at night, and like paper before it', () => {
+    const click = vi.spyOn(sound, 'playClick');
+    const page = vi.spyOn(sound, 'playPageTurn');
+    const { unmount } = show('Seer', undefined, 'night');
+    fireEvent.click(screen.getByRole('button'));
+    expect([click.mock.calls.length, page.mock.calls.length]).toEqual([1, 0]);
+    unmount();
+    show('Seer');
+    fireEvent.click(screen.getByRole('button'));
+    expect([click.mock.calls.length, page.mock.calls.length]).toEqual([1, 1]);
   });
 
   it('names the wolves to the Minion who knows them, only while it is turned', () => {

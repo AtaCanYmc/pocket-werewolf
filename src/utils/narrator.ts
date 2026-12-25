@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { LanguageCode } from '@/types/game';
+import { sound } from '@/utils/audio';
 
 /**
  * Reads the game aloud with the phone's own voice (Web Speech API). Off by
@@ -35,10 +36,14 @@ export const narrator = {
     // The phone picks its own voice for the language. The first match in getVoices()
     // can be a joke voice, such as Albert on Apple devices.
     utterance.lang = SPEECH_LOCALES[language];
+    utterance.onstart = () => sound.setDucked(true);
+    utterance.onend = () => sound.setDucked(false);
+    utterance.onerror = () => sound.setDucked(false);
     speech.speak(utterance);
   },
 
   stop(): void {
+    sound.setDucked(false);
     engine()?.cancel();
   }
 };
