@@ -39,6 +39,29 @@ Update while no game is running, because browsers that still have the old app op
 
 Supabase limits anonymous sign-ins per IP address and hour. A browser signs in once and is remembered, but a large group on one network can reach the limit. You can raise it in the project's Authentication settings.
 
+### Keep it running
+
+- **Cleanup**: Every night at 02:00 UTC the database deletes old rooms, logs and error reports, and anonymous users who have not been seen for 90 days. This uses the `pg_cron` extension, which the schema turns on. To see whether it ran:
+
+  ```sql
+  SELECT status, return_message, start_time FROM cron.job_run_details ORDER BY start_time DESC LIMIT 5;
+  ```
+
+- **A paused project**: Supabase [pauses a project on the free plan](https://supabase.com/docs/guides/platform/free-project-pausing) after about a week with little activity. It sends a warning by email first. While the project is paused, nobody can create or join a room. Choose **Resume project** in the dashboard, which works for up to a year. Projects on a paid plan are not paused.
+- **Backups**: The free plan has no backups to download, and the game hardly needs any. Rooms live for a day at most, and players keep their record and settings in their own browser. If a project is lost, create a new one with the steps above, set your admin password again, and deploy the app with the new URL and key. Players get a new anonymous user without noticing. Only the error reports are gone.
+
+### How many rooms fit
+
+Measured on 25 December 2026 with a night of 8 players. Every phone fetches the game every 3 seconds, and once more after each change.
+
+| Limit of the free plan | One room of 8 uses | Room for |
+| :--- | :--- | ---: |
+| 200 Realtime connections at the same time | 8 | 25 rooms at once |
+| 5 GB of traffic a month | 10 to 25 MB in a game of 30 minutes | 200 to 500 games a month |
+| Database time | 1.4 to 1.9 ms per fetch, or 0.5% of one processor core | More than the other two |
+
+One fetch is 5 KB, and 25 KB after 60 chat messages. Compressed it is 1 to 4 KB. The traffic is calculated from these sizes plus about 1 KB of headers, not read from a bill. When the game comes near a limit, fetch less often while Realtime is connected before you change anything else.
+
 ## 2. Choose a host
 
 ### GitHub Pages

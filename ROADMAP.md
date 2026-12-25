@@ -39,8 +39,8 @@ These need the project owner and other people. Each one ends with a list of prob
 - [x] **Error Reports**: Errors on players' phones reach the project's own database, with the version and the phase, without names, chat or room codes
 - [x] **Safari in CI**: The games on two phones and on a shared phone, a weak connection, the crash page and the checks for accessibility also run in WebKit, the engine of every iPhone browser
 - [x] **Protected Main Branch**: `main` deploys to players, and now takes a pull request only when "Build & Verify" and "Test on Supabase" have passed. Administrators can still override this
-- [ ] **Database Upkeep**: Clean up on a schedule instead of when someone opens a room, delete anonymous users who have not been seen for a long time, and write down how to restore a backup. Check what the hosting plan does with a project that nobody uses for a week
-- [ ] **How Many Rooms Fit**: Measure once how many rooms the hosting plan carries when every player fetches the game every 3 seconds. The answer decides whether syncing needs work at all
+- [x] **Database Upkeep**: The database cleans up every night, and forgets anonymous users who have not been seen for 90 days. [What to do about a paused project and a lost one](./docs/DEPLOYMENT.md#keep-it-running) is written down
+- [x] **How Many Rooms Fit**: About 25 rooms of 8 at the same time, and a few hundred games a month, on the free plan of Supabase. [The numbers](./docs/DEPLOYMENT.md#how-many-rooms-fit) say that syncing needs no work before the game has that many players
 
 ## Stage 2: Polished
 
