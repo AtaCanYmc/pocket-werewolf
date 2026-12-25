@@ -200,7 +200,7 @@ Decouple permanent match records from ephemeral rooms and add retention features
 - [ ] **Match Persistence**: Separate `matches` records from `rooms` so `resetToLobby()` preserves historical game data
 - [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, in v2.17.0)
 - [x] **Post-Game Awards**: Titles such as Sharp eye and Perfect mask for the players who stood out, next to the timeline of nights and votes (done early, in v2.17.0)
-- [ ] **Match Replay**: Step-by-step playback driven by the deterministic event log
+- [x] **Match Replay**: Goes through a finished game step by step, with all roles and secret actions (done early, after v2.18.0)
 - [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, in v2.17.0)
 - [ ] **Player Profiles and Progression**: Statistics that follow a player across devices, role mastery, profile levels, and seasonal stats
 - [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications

@@ -346,6 +346,18 @@ const tr: TranslationTree = {
   lover: {
     note: '{player} ile birbirinize âşıksınız. Biriniz ölürse öteki de ölür. Bunu Aşk Tanrısı dışında kimse bilmiyor.',
   },
+  replay: {
+    open: 'Maçı tekrar izle',
+    title: 'Maçın tekrarı',
+    night: '{round}. gece',
+    dawn: '{round}. günün şafağı',
+    vote: '{round}. gün: oylama',
+    verdict: '{round}. gün: karar',
+    step: 'Adım {step} / {total}',
+    back: 'Geri',
+    next: 'İleri',
+    restart: 'Baştan',
+  },
   summary: {
     title: 'Neler Oldu',
     round: '{round}. tur',

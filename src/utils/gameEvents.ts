@@ -1,7 +1,7 @@
 import { GameLog, Player, Room } from '@/types/game';
 import { isWinner } from '@/utils/playerStats';
 
-type Translate = (key: string, replacements?: Record<string, string | number>) => string;
+export type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 
 /** The text of a game event in the player's language. */
 export function describeLog(log: GameLog, t: Translate): string {

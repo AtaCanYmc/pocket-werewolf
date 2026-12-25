@@ -629,6 +629,12 @@
 .woodcut-tv-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 2em; margin-top: 1.5em; }
 /* The settings explain them. Here they would push the players off the screen. */
 .woodcut-tv-switches .woodcut-line span > span + span { display: none; }
+.woodcut-replay { grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)); gap: 0.75rem; margin-block: 1.25rem; font-size: 0.875rem; }
+.woodcut-replay > li { line-height: 1.25; overflow-wrap: anywhere; }
+.woodcut-replay .woodcut-head { width: 3.5rem; height: 3.25rem; }
+.woodcut-replay > [data-dying] { border-color: var(--red); }
+.woodcut-replay-signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; min-height: 1.25rem; margin-top: auto; }
+.woodcut-replay-signs .woodcut-sign { width: 1.125rem; height: 1.125rem; }
 @media (min-width: 48em) {
   .woodcut-tv { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }

@@ -14,6 +14,7 @@ const DIALOGS: Record<string, [Scene, string | RegExp]> = {
   'the invitation': ['lobby', /^Einladen/],
   'the menu of a game': ['day', 'Menü'],
   'the chat': ['day', /^Chat/],
+  'the replay': ['end', 'Spiel noch einmal ansehen'],
   'the settings': ['menu', 'Einstellungen'],
   'the role guide': ['menu', 'Rollen'],
   'the record': ['menu', /^Meine Bilanz/]

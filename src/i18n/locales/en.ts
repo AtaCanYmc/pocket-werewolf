@@ -347,6 +347,18 @@ const en: TranslationTree = {
   lover: {
     note: 'You and {player} are in love. If one of you dies, so does the other. Nobody else knows, except Cupid.',
   },
+  replay: {
+    open: 'Replay the game',
+    title: 'The game again',
+    night: 'Night {round}',
+    dawn: 'Dawn of day {round}',
+    vote: 'Day {round}: the vote',
+    verdict: 'Day {round}: the verdict',
+    step: 'Step {step} of {total}',
+    back: 'Back',
+    next: 'Next',
+    restart: 'From the start',
+  },
   summary: {
     title: 'What Happened',
     round: 'Round {round}',
