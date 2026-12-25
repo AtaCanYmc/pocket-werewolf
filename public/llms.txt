@@ -49,6 +49,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Blind Minion:** Aligned with werewolves but does not know their identities.
 - **Dream Wolf:** Werewolf that stays asleep until another pack member dies.
 - **Alpha Wolf:** Werewolf that can turn one victim of the pack into a Werewolf instead of killing them.
+- **White Wolf:** Hunts with the pack, can also kill another wolf every second night, and wins only alone as one of the last two alive. Classic games only.
 - **Shadow Wolf:** Werewolf that looks harmless to a Seer.
 
 ### Independent

@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.rooms (
         "allowSelfProtect": true,
         "anonymousVoting": false
     }'::jsonb,
-    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'jester', 'serial_killer', 'draw'
+    winner VARCHAR(32) DEFAULT NULL, -- 'good' (Villagers), 'evil' (Werewolves), 'jester', 'serial_killer', 'white_wolf', 'draw'
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS public.players (
     is_ready BOOLEAN DEFAULT FALSE,
     is_alive BOOLEAN DEFAULT TRUE,
     is_revealed BOOLEAN DEFAULT FALSE,
-    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid', 'SerialKiller', 'AlphaWolf', 'Jailer'
+    role VARCHAR(50) DEFAULT NULL, -- 'Werewolf', 'Villager', 'Seer', 'Doctor', 'Witch', 'Hunter', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'Jester', 'Bodyguard', 'Mayor', 'Survivor', 'ShadowWolf', 'Medium', 'Cupid', 'SerialKiller', 'AlphaWolf', 'Jailer', 'WhiteWolf'
     team VARCHAR(20) DEFAULT NULL, -- 'good', 'evil', 'neutral'
     death_reason TEXT DEFAULT NULL, -- 'night_kill', 'lynched', 'witch_poison', 'hunter_shot', 'heartbreak'
     death_round INT DEFAULT NULL,
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS public.night_actions (
     room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
     round INT NOT NULL,
     actor_id UUID NOT NULL REFERENCES public.players(id) ON DELETE CASCADE,
-    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'bodyguard_guard', 'cupid_link', 'serial_kill', 'alpha_turn', 'jail'
+    action_type VARCHAR(50) NOT NULL, -- 'werewolf_kill', 'seer_inspect', 'doctor_heal', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'bodyguard_guard', 'cupid_link', 'serial_kill', 'alpha_turn', 'jail', 'white_kill'
     target_id UUID REFERENCES public.players(id) ON DELETE SET NULL,
     result JSONB DEFAULT NULL,
     created_at TIMESTAMPTZ DEFAULT now()
@@ -515,7 +515,8 @@ INSERT INTO private.roles (id, team, name) VALUES
     ('AlphaWolf', 'evil', 'Alfa Kurt'),
     ('Medium', 'good', 'Medyum'),
     ('Cupid', 'good', 'Aşk Tanrısı'),
-    ('Jailer', 'good', 'Gardiyan')
+    ('Jailer', 'good', 'Gardiyan'),
+    ('WhiteWolf', 'evil', 'Beyaz Kurt')
 ON CONFLICT (id) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name;
 
 -- When each player's browser last reported in. Kept out of public.players so a
@@ -670,14 +671,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- The wolves that wake up together from the first night on. A Dream Wolf joins them later, unknown to them.
+CREATE OR REPLACE FUNCTION private.in_pack(p_role text)
+RETURNS boolean AS $$
+    SELECT COALESCE(p_role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf', 'WhiteWolf'), false);
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
+
 -- A Dream Wolf hunts with the pack once a regular Werewolf has died.
 CREATE OR REPLACE FUNCTION private.can_hunt(p_player public.players)
 RETURNS boolean AS $$
     SELECT p_player.is_alive AND (
-        p_player.role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf')
+        private.in_pack(p_player.role)
         OR (p_player.role = 'DreamWolf' AND EXISTS (
             SELECT 1 FROM public.players
-            WHERE room_id = p_player.room_id AND role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf') AND NOT is_alive
+            WHERE room_id = p_player.room_id AND private.in_pack(role) AND NOT is_alive
         ))
     );
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -774,8 +781,8 @@ RETURNS TABLE (player_id uuid, is_friend boolean) AS $$
     SELECT p.id, true
     FROM public.players p
     WHERE p.room_id = p_bot.room_id AND p.id <> p_bot.id AND (
-        (p.role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf') AND private.can_hunt(p_bot))
-        OR (p_bot.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf'))
+        (private.in_pack(p.role) AND private.can_hunt(p_bot))
+        OR (p_bot.role = 'KnowingMinion' AND (private.in_pack(p.role) OR p.role = 'DreamWolf'))
         -- Everyone knows a Mayor who has come forward, and the village can trust them
         OR (p_bot.team = 'good' AND p.role = 'Mayor' AND p.is_revealed)
     );
@@ -909,6 +916,14 @@ BEGIN
                 prey := COALESCE(prey, private.bot_target(bot));
                 -- A second Dream Wolf can be the prey; it passes
                 PERFORM private.take_night_action(bot, 'werewolf_kill', NULLIF(prey, bot.id));
+            END IF;
+            IF bot.role = 'WhiteWolf' AND p_room.round % 2 = 0 THEN
+                PERFORM private.take_night_action(bot, 'white_kill', (
+                    SELECT p.id FROM public.players p
+                    WHERE p.room_id = p_room.id AND p.is_alive AND p.id <> bot.id AND private.in_pack(p.role)
+                      AND p.id IS DISTINCT FROM bot.lover_id
+                    ORDER BY random() LIMIT 1
+                ));
             END IF;
         ELSIF bot.role IN ('Seer', 'Sorceress') THEN
             PERFORM private.take_night_action(bot,
@@ -1186,6 +1201,7 @@ DECLARE
     alive int;
     evil int;
     killers int;
+    white_wolves int;
     evil_caught boolean;
     one_night boolean;
     won_by text;
@@ -1193,8 +1209,9 @@ DECLARE
 BEGIN
     SELECT count(*) FILTER (WHERE is_alive), count(*) FILTER (WHERE is_alive AND team = 'evil'),
         count(*) FILTER (WHERE is_alive AND role = 'SerialKiller'),
+        count(*) FILTER (WHERE is_alive AND role = 'WhiteWolf'),
         COALESCE(bool_or(NOT is_alive AND team = 'evil' AND death_reason <> 'night_kill'), false)
-    INTO alive, evil, killers, evil_caught
+    INTO alive, evil, killers, white_wolves, evil_caught
     FROM public.players
     WHERE room_id = p_room_id;
 
@@ -1203,8 +1220,17 @@ BEGIN
 
     won_by := CASE
         WHEN alive = 0 THEN 'draw'
+        -- Whoever wants to be the last one alive keeps every other side from winning
+        WHEN killers > 0 AND white_wolves > 0 THEN CASE
+            -- As the last two and lovers, neither can outlive the other
+            WHEN alive = 2 AND EXISTS (
+                SELECT 1 FROM public.players p JOIN public.players lover ON lover.id = p.lover_id
+                WHERE p.room_id = p_room_id AND p.is_alive AND lover.is_alive
+            ) THEN 'draw'
+        END
         WHEN killers >= alive - killers THEN 'serial_killer'
-        WHEN killers > 0 THEN NULL
+        WHEN white_wolves >= alive - white_wolves THEN 'white_wolf'
+        WHEN killers > 0 OR white_wolves > 0 THEN NULL
         WHEN evil = 0 THEN 'good'
         WHEN one_night AND evil_caught THEN 'good'
         WHEN one_night AND p_next = 'dawn' AND evil < alive THEN NULL -- The vote decides
@@ -1349,6 +1375,7 @@ BEGIN
     SELECT NEW.id, session_id, 1, bool_or(COALESCE(CASE
         WHEN NEW.winner = 'jester' THEN role = 'Jester' AND death_reason = 'lynched'
         WHEN NEW.winner = 'serial_killer' THEN role = 'SerialKiller' AND is_alive
+        WHEN role = 'WhiteWolf' THEN is_alive AND NEW.winner = 'white_wolf'
         WHEN role = 'Survivor' THEN is_alive AND NEW.winner IN ('good', 'evil')
         ELSE team = NEW.winner
     END, false))::int
@@ -1587,8 +1614,8 @@ BEGIN
     IF COALESCE(cardinality(dealt), 0) <> player_count THEN
         RAISE EXCEPTION 'The deck must have exactly one role per player.';
     END IF;
-    IF room.settings->>'mode' = 'one_night' AND dealt && ARRAY['SerialKiller', 'Jailer'] THEN
-        RAISE EXCEPTION 'The Serial Killer and the Jailer need more than one night. Take them out of the deck, or play Classic.';
+    IF room.settings->>'mode' = 'one_night' AND dealt && ARRAY['SerialKiller', 'Jailer', 'WhiteWolf'] THEN
+        RAISE EXCEPTION 'The Serial Killer, the Jailer and the White Wolf need more than one night. Take them out of the deck, or play Classic.';
     END IF;
 
     UPDATE public.players p
@@ -1733,6 +1760,7 @@ BEGIN
         WHEN 'sorceress_inspect' THEN p_player.role = 'Sorceress'
         WHEN 'serial_kill' THEN p_player.role = 'SerialKiller'
         WHEN 'alpha_turn' THEN p_player.role = 'AlphaWolf'
+        WHEN 'white_kill' THEN p_player.role = 'WhiteWolf' AND room.round % 2 = 0
     END, false) THEN
         RAISE EXCEPTION 'You cannot do this tonight.';
     END IF;
@@ -1769,6 +1797,7 @@ BEGIN
                   AND action_type = 'werewolf_kill' AND target_id = target.id
             )
             WHEN 'alpha_turn' THEN private.can_turn(p_player, target)
+            WHEN 'white_kill' THEN target.id <> p_player.id AND private.in_pack(target.role)
             ELSE target.id <> p_player.id
         END) THEN
             RAISE EXCEPTION 'You cannot choose this player.';
@@ -1893,16 +1922,16 @@ BEGIN
     WHERE room_id = p_room.id AND round = p_room.round
       AND action_type IN ('doctor_heal', 'witch_heal') AND target_id IS NOT NULL AND NOT is_blood_moon;
 
-    -- First the pack attacks, then every Serial Killer
+    -- First the pack attacks, then every White Wolf, then every Serial Killer
     FOR attack IN
-        SELECT target_id, reason FROM (
-            SELECT private.pack_target(p_room.id, p_room.round) AS target_id, 'night_kill' AS reason, NULL::timestamptz AS created_at
+        SELECT target_id, action, CASE action WHEN 'serial_kill' THEN 'serial_kill' ELSE 'night_kill' END AS reason FROM (
+            SELECT private.pack_target(p_room.id, p_room.round) AS target_id, 'werewolf_kill' AS action, NULL::timestamptz AS created_at
             UNION ALL
-            SELECT target_id, 'serial_kill', created_at FROM public.night_actions
-            WHERE room_id = p_room.id AND round = p_room.round AND action_type = 'serial_kill'
+            SELECT target_id, action_type, created_at FROM public.night_actions
+            WHERE room_id = p_room.id AND round = p_room.round AND action_type IN ('white_kill', 'serial_kill')
         ) AS attacks
         WHERE target_id IS NOT NULL AND NOT is_truce
-        ORDER BY reason = 'serial_kill', created_at, target_id
+        ORDER BY action <> 'werewolf_kill', action = 'serial_kill', created_at, target_id
     LOOP
         CONTINUE WHEN attack.target_id = ANY(healed) OR attack.target_id = ANY(jailed);
         -- A Bodyguard steps in front of a victim nobody healed. Of several, the first to
@@ -1917,7 +1946,7 @@ BEGIN
         ), attack.target_id);
         CONTINUE WHEN prey = ANY(healed || dead);
         -- An Alpha Wolf can turn whom the pack would have killed, once per game
-        IF attack.reason = 'night_kill' AND prey = attack.target_id THEN
+        IF attack.action = 'werewolf_kill' AND prey = attack.target_id THEN
             UPDATE public.night_actions SET result = '{"turned": true}'
             WHERE id = (
                 SELECT id FROM public.night_actions
@@ -2381,9 +2410,13 @@ BEGIN
                 || CASE WHEN p.id = caller.id
                     OR room.status = 'ended'
                     OR p.is_revealed -- The dead, if the room shows their roles, and a known Mayor
-                    OR (hunts AND p.role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf'))
-                    OR (caller.role = 'KnowingMinion' AND p.role IN ('Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf'))
-                THEN '{}'::jsonb ELSE '{"role": null, "team": null}'::jsonb END
+                    OR (hunts AND private.in_pack(p.role))
+                    OR (caller.role = 'KnowingMinion' AND (private.in_pack(p.role) OR p.role = 'DreamWolf'))
+                THEN CASE
+                    -- The pack must not know who will turn on it
+                    WHEN p.role = 'WhiteWolf' AND p.id <> caller.id AND NOT p.is_revealed AND room.status <> 'ended'
+                    THEN '{"role": "Werewolf"}'::jsonb ELSE '{}'::jsonb END
+                ELSE '{"role": null, "team": null}'::jsonb END
                 || CASE WHEN p.id = caller.id
                 THEN '{}'::jsonb ELSE '{"witch_used_save": null, "witch_used_kill": null}'::jsonb END
                 || CASE WHEN p.id = caller.id OR room.status = 'ended'

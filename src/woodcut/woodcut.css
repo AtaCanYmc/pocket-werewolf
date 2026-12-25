@@ -345,6 +345,8 @@
   font-size: 1rem;
   font-weight: 400;
 }
+/* Below the name, a long tag has the whole line and may still need a second one */
+.woodcut-name .woodcut-tag { flex-shrink: 1; min-width: 0; }
 .woodcut-tag:last-child { margin-left: auto; }
 .woodcut-list .woodcut-tag:last-child { padding-right: 0.875rem; }
 /* Two tags belong together at the end, or the first would float in the middle */

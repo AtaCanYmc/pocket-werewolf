@@ -13,7 +13,7 @@ import { createTestDb, TestDb, userId } from './testDb';
  */
 const GAMES = Number(process.env.RANDOM_GAMES ?? 24);
 const PEOPLE = 5;
-const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'serial_kill', 'alpha_turn'];
+const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'serial_kill', 'alpha_turn', 'white_kill'];
 
 let t: TestDb;
 beforeAll(async () => { t = await createTestDb(); }, 60_000);
@@ -34,6 +34,7 @@ function checkRules({ room, players, votes }: State, before: State) {
   const alive = players.filter(p => p.is_alive);
   const evil = alive.filter(p => p.team === 'evil').length;
   const killers = alive.filter(p => p.role === 'SerialKiller').length;
+  const whiteWolves = alive.filter(p => p.role === 'WhiteWolf').length;
 
   expect(players.filter(p => p.is_host)).toHaveLength(1);
   expect(players).toHaveLength(before.players.length);
@@ -62,15 +63,22 @@ function checkRules({ room, players, votes }: State, before: State) {
     expect(room.round).toBe(1);
   } else if (['night', 'day', 'voting'].includes(room.status)) {
     expect(evil + killers, 'the village has not won yet').toBeGreaterThan(0);
-    if (killers) expect(alive.length - killers, 'the Serial Killer has not won yet').toBeGreaterThan(killers);
+    if (killers && whiteWolves) expect(alive.length).toBeGreaterThan(1);
+    else if (killers || whiteWolves) expect(alive.length - killers - whiteWolves, 'the last one standing has not won yet').toBeGreaterThan(killers + whiteWolves);
     else expect(alive.length - evil, 'the wolves have not won yet').toBeGreaterThan(evil);
   } else if (room.winner === 'good') {
     expect(evil + killers).toBe(0);
   } else if (room.winner === 'evil') {
     expect(evil).toBeGreaterThan(0);
-    expect(killers).toBe(0);
-  } else if (room.winner === 'serial_killer') {
-    expect(killers * 2).toBeGreaterThanOrEqual(alive.length);
+    expect(killers + whiteWolves).toBe(0);
+  } else if (room.winner === 'serial_killer' || room.winner === 'white_wolf') {
+    const [winners, others] = room.winner === 'white_wolf' ? [whiteWolves, killers] : [killers, whiteWolves];
+    expect(winners * 2).toBeGreaterThanOrEqual(alive.length);
+    expect(others).toBe(0);
+  }
+  if (room.winner === 'draw' && alive.length > 0) {
+    expect([alive.length, killers, whiteWolves], 'only two lovers who both want to be the last').toEqual([2, 1, 1]);
+    expect(alive[0].lover_id).toBe(alive[1].id);
   }
   if (room.winner === 'jester') {
     expect(players.some(p => p.role === 'Jester' && p.death_reason === 'lynched')).toBe(true);
@@ -89,7 +97,8 @@ async function checkSecrets({ room, players }: State) {
       if (seen.id === me.id || real.is_revealed) expect(seen.role).toBe(real.role);
       else if (seen.role) {
         expect(me.team, `${me.role} sees ${real.role}`).toBe('evil');
-        expect(['Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf']).toContain(real.role);
+        expect(['Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf', 'WhiteWolf']).toContain(real.role);
+        expect(seen.role, 'the pack does not know its White Wolf').toBe(real.role === 'WhiteWolf' ? 'Werewolf' : real.role);
       }
     }
     expect(view.night_actions.every(a => a.actor_id === me.id)).toBe(true);

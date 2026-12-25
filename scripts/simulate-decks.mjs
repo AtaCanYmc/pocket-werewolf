@@ -23,6 +23,7 @@ function randomDeck() {
   if (Math.random() < 0.25) roles.push('Jester');
   if (Math.random() < 0.25) roles.push('Survivor');
   if (workerData.mode === 'classic' && size >= 5 && Math.random() < 0.25) roles.push('SerialKiller');
+  if (workerData.mode === 'classic' && size >= 5 && Math.random() < 0.2) roles.push('WhiteWolf');
   const special = Math.random();
   while (roles.length < size) roles.push(Math.random() < special ? pick(GOOD.filter(role => role !== 'Jailer' || workerData.mode === 'classic')) : 'Villager');
   return roles.reduce((deck, role) => ({ ...deck, [role]: (deck[role] ?? 0) + 1 }), {});
@@ -70,13 +71,15 @@ async function play() {
   }
 }
 
-const ROLES = [...EXTRA_EVIL, ...GOOD, 'Jester', 'Survivor', 'SerialKiller'];
+const ROLES = [...EXTRA_EVIL, ...GOOD, 'Jester', 'Survivor', 'SerialKiller', 'WhiteWolf'];
 const NAMES = ['BASE', 'LOG_SIZE', ...ROLES];
 
 function toSample({ deck, wins }) {
   const size = Object.values(deck).reduce((a, b) => a + b, 0);
   const good = wins.good ?? 0;
-  return { x: [1, Math.log(size), ...ROLES.map(r => (deck[r] ?? 0) / Math.sqrt(size))], good, games: good + (wins.evil ?? 0) };
+  // The village loses to a White Wolf as well
+  const lost = (wins.evil ?? 0) + (wins.white_wolf ?? 0);
+  return { x: [1, Math.log(size), ...ROLES.map(r => (deck[r] ?? 0) / Math.sqrt(size))], good, games: good + lost };
 }
 const chance = (x, weights) => 1 / (1 + Math.exp(-x.reduce((sum, v, i) => sum + v * weights[i], 0)));
 
@@ -131,13 +134,16 @@ if (isMainThread) {
   })));
   const games = results.reduce((sum, { wins }) => sum + Object.values(wins).reduce((a, b) => a + b, 0), 0);
   console.log(`${games} ${mode} games with ${results.length} decks`);
-  const hunted = results.filter(({ deck }) => deck.SerialKiller);
-  const share = winner => {
-    const all = hunted.flatMap(({ wins }) => Object.entries(wins));
+  const share = (role, winner) => {
+    const all = results.filter(({ deck }) => deck[role]).flatMap(({ wins }) => Object.entries(wins));
     const sum = list => list.reduce((total, [, count]) => total + count, 0);
     return Math.round(sum(all.filter(([name]) => name === winner)) / sum(all) * 100);
   };
-  if (hunted.length) console.log('With a Serial Killer, in percent:', Object.fromEntries(['good', 'evil', 'serial_killer', 'jester', 'draw'].map(w => [w, share(w)])));
+  if (mode === 'classic') {
+    for (const role of ['SerialKiller', 'WhiteWolf']) {
+      console.log(`With ${role}, in percent:`, Object.fromEntries(['good', 'evil', 'serial_killer', 'white_wolf', 'jester', 'draw'].map(w => [w, share(role, w)])));
+    }
+  }
   const samples = results.map(toSample);
   check(samples);
   const weights = fit(samples);

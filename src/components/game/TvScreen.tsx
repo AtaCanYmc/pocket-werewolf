@@ -10,7 +10,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { Player, Room } from '@/types/game';
-import { DEATH_REASONS, deadAtDawn, describeLog, outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
+import { DEATH_REASONS, deadAtDawn, describeLog, isWolfVictory, outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
 import { joinUrl, shortAppUrl } from '@/utils/joinUrl';
 import { voteWeight } from '@/utils/votes';
 import Head from '@/woodcut/Head';
@@ -95,7 +95,7 @@ function News({ room, players }: TableProps) {
     const survivors = winningSurvivors(room, players);
     return (
       <>
-        <Sunrise hasWolf={room.winner === 'evil'} />
+        <Sunrise hasWolf={isWolfVictory(room)} />
         <h2 className="woodcut-title">{t(`gameOver.${winnerKey(room)}`)}</h2>
         <p>{t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) })}</p>
         {survivors && <p>{t('gameOver.survivorWon', { names: survivors })}</p>}

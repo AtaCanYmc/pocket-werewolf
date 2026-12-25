@@ -15,6 +15,7 @@ export type RoleId =
   | 'DreamWolf'
   | 'ShadowWolf'
   | 'AlphaWolf'
+  | 'WhiteWolf'
   | 'Medium'
   | 'Jester'
   | 'Survivor'
@@ -62,7 +63,7 @@ export type RoomStatus =
   | 'voting'
   | 'ended';
 
-export type WinnerTeam = 'good' | 'evil' | 'jester' | 'serial_killer' | 'draw' | null;
+export type WinnerTeam = 'good' | 'evil' | 'jester' | 'serial_killer' | 'white_wolf' | 'draw' | null;
 
 export interface PendingHunter {
   hunterId: string;
@@ -168,7 +169,8 @@ export type NightActionType =
   | 'cupid_link'
   | 'serial_kill'
   | 'alpha_turn'
-  | 'jail';
+  | 'jail'
+  | 'white_kill';
 
 export type NightActionResult = {
   /** The victim of an Alpha Wolf joined the pack */

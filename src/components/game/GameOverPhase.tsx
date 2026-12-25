@@ -7,7 +7,7 @@ import ShareResult from '@/components/game/ShareResult';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
+import { isWolfVictory, outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
 import { haptics } from '@/utils/haptics';
 import Faction from '@/woodcut/Faction';
 import Head from '@/woodcut/Head';
@@ -47,7 +47,7 @@ export default function GameOverPhase() {
         </div>
       ) : <p>{t('gameOver.waitingHost')}</p>}
     >
-      <div className="woodcut-sun"><WolfAndSun hasWolf={room?.winner === 'evil'} /></div>
+      <div className="woodcut-sun"><WolfAndSun hasWolf={isWolfVictory(room)} /></div>
       <h2 className="woodcut-title">{title}</h2>
       <p className="woodcut-ask">{subtitle}</p>
       {survivors && <p className="woodcut-ask">{t('gameOver.survivorWon', { names: survivors })}</p>}

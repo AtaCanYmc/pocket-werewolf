@@ -7,14 +7,14 @@ const NAMES = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece', 'Fikret', 'Gizem'];
 
 // One role for each phone. Together the three decks hold every role.
 const TWO_NIGHTS: RoleId[] = ['Werewolf', 'ShadowWolf', 'Jailer', 'Doctor', 'Witch', 'Survivor', 'SerialKiller'];
-const LOVERS: RoleId[] = ['Werewolf', 'DreamWolf', 'Bodyguard', 'Mayor', 'Hunter', 'Cupid', 'Medium'];
+const LOVERS: RoleId[] = ['WhiteWolf', 'DreamWolf', 'Bodyguard', 'Mayor', 'Hunter', 'Cupid', 'Medium'];
 const ONE_NIGHT: RoleId[] = ['AlphaWolf', 'Sorceress', 'KnowingMinion', 'BlindMinion', 'Seer', 'Jester', 'Villager'];
 
 const ROLE_NAMES: Record<RoleId, string> = {
   Werewolf: 'Werewolf', Villager: 'Villager', Seer: 'Seer', Doctor: 'Doctor', Witch: 'Witch', Hunter: 'Hunter',
   Sorceress: 'Sorceress', BlindMinion: 'Blind Minion', KnowingMinion: 'Knowing Minion', DreamWolf: 'Dream Wolf',
   ShadowWolf: 'Shadow Wolf', AlphaWolf: 'Alpha Wolf', Jester: 'Jester', Survivor: 'Survivor', Bodyguard: 'Bodyguard', Mayor: 'Mayor',
-  Medium: 'Medium', Cupid: 'Cupid', SerialKiller: 'Serial Killer', Jailer: 'Jailer'
+  Medium: 'Medium', Cupid: 'Cupid', SerialKiller: 'Serial Killer', Jailer: 'Jailer', WhiteWolf: 'White Wolf'
 };
 
 interface Phone { name: string; page: Page; errors: string[] }
@@ -197,13 +197,13 @@ test('seven phones play every role', async ({ browser }) => {
     await button(host, 'Lobby').click();
   });
 
-  await test.step('Bodyguard, Cupid, Mayor, Medium, Dream Wolf, Hunter', async () => {
+  await test.step('White Wolf, Bodyguard, Cupid, Mayor, Medium, Dream Wolf, Hunter', async () => {
     await chooseDeck(host, LOVERS);
     const cast = await deal(village, LOVERS);
-    const { Werewolf, DreamWolf, Bodyguard, Mayor, Hunter, Cupid, Medium } = cast;
+    const { WhiteWolf, DreamWolf, Bodyguard, Mayor, Hunter, Cupid, Medium } = cast;
     await beginNight(village);
     await seeSums(DreamWolf, Mayor, Hunter, Medium);
-    await choose(Werewolf, Mayor);
+    await choose(WhiteWolf, Mayor);
     await choose(Bodyguard, Mayor);
     await line(Cupid, Mayor).click();
     await line(Cupid, Medium).click();
@@ -237,9 +237,9 @@ test('seven phones play every role', async ({ browser }) => {
     for (const phone of village) await expect(line(phone, Mayor)).toContainText('Mayor · 2 votes');
     await button(host, 'Start the vote').click();
     await seeTitle(village, 'Who hangs?');
-    await choose(Mayor, Werewolf);
-    await expect(line(Hunter, Werewolf)).toContainText('Votes: 2');
-    await vote(village, others(Bodyguard, Mayor), Werewolf);
+    await choose(Mayor, WhiteWolf);
+    await expect(line(Hunter, WhiteWolf)).toContainText('Votes: 2');
+    await vote(village, others(Bodyguard, Mayor), WhiteWolf);
 
     await seeTitle(village, 'The village sleeps');
     // The first wolf is dead, so the Dream Wolf wakes up. Cupid's work is done.

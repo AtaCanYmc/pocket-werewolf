@@ -160,7 +160,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Cupid**: Links two players in the first night, who then live and die together (done early, in v2.18.0)
 - [x] **Jailer**: Locks up one player each night, who can neither act nor be killed (done early, after v2.19.0)
 - [x] **Alpha Wolf**: Hunts with the pack and can turn one victim into a Werewolf (done early, in v2.19.0)
-- [ ] **White Wolf**: Wolf faction with a solo win condition
+- [x] **White Wolf**: Hunts with the pack, kills other wolves every second night, and wins only alone (done early, after v2.19.0)
 - [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
 - [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, in v2.17.0)
