@@ -92,19 +92,21 @@ export default function CreateForm({ profile, sharedDeck, onOpenSettings, onJoin
       <button type="submit" disabled={loading} className="woodcut-button" data-main>
         {t(loading ? 'home.creatingBtn' : sharedDeck ? 'sharedDeck.createBtn' : 'home.createBtn')}
       </button>
-      <button
-        type="button"
-        className="woodcut-button"
-        onClick={() => {
-          haptics.tap();
-          onJoin();
-        }}
-      >
-        {t('home.joinTab')}
-      </button>
-      <button type="button" disabled={loading} onClick={() => openRoom(startPractice)} className="woodcut-button">
-        {t('tutorial.startBtn')}
-      </button>
+      <div className="woodcut-pair">
+        <button
+          type="button"
+          className="woodcut-button"
+          onClick={() => {
+            haptics.tap();
+            onJoin();
+          }}
+        >
+          {t('home.joinTab')}
+        </button>
+        <button type="button" disabled={loading} onClick={() => openRoom(startPractice)} className="woodcut-button">
+          {t('tutorial.startBtn')}
+        </button>
+      </div>
     </form>
   );
 }

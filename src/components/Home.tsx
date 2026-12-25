@@ -16,7 +16,7 @@ import { sizeOf } from '@/utils/savedDecks';
 import { hasChosenName } from '@/utils/session';
 import { forgetTvLink, isTvLink, tvCodeFromUrl } from '@/utils/tvLink';
 import Page from '@/woodcut/Page';
-import WolfAndSun from '@/woodcut/WolfAndSun';
+import TitleCut from '@/woodcut/TitleCut';
 
 interface HomeProps {
   onOpenSettings: () => void;
@@ -101,7 +101,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   return (
     <Page phase="menu" actions={actions}>
       <div className="woodcut-title-page">
-        <WolfAndSun />
+        <TitleCut />
         <h1 className="woodcut-title">{t('app.title')}</h1>
         <p className="woodcut-lead">{isInvited ? t('home.invited', { code: invitedTo }) : t('landing.heroLead')}</p>
 

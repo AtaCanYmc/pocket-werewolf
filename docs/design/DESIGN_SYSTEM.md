@@ -17,11 +17,12 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 | `Head` | A player as everyone sees them. Hidden from screen readers, so always show the name next to it. |
 | `Sign` | Small cuts for deeds, awards and notes, used instead of emojis. Hidden from screen readers, so the text beside one has to say the same. Only the quick reactions in the chat are emojis. |
 | `RoleCut` | The [picture of a role](./prototypes/px04-role-pictures.webp). Every one has red in it, so the color never gives away a side. Secret: render it only for its owner, or once the role is public. |
-| `WolfAndSun` | The title picture, and without the wolf the sunrise |
+| `TitleCut` | The cover of the start page: the wolf over the sleeping village. It is printed once, block after block, in hard steps, and stands still with reduced motion. |
+| `WolfAndSun` | The same wolf in plain lines for small pictures, and without the wolf the sunrise |
 | `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
 | `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |
 | `.woodcut-recut` | Gives parts with old Tailwind colors the ink and the paper. Parts that only the pages use can now be rewritten without it. |
-| `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. |
+| `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. On the start page the main one is a printed label with a line cut into it, and `.woodcut-pair` puts the two lesser ones side by side where their words fit. |
 
 ![The menu on phones from 390 to 320 px wide](./prototypes/px02-menu.webp)
 
