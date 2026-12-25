@@ -560,6 +560,7 @@ const de: TranslationTree = {
     executed: 'Das Dorf hat entschieden: {player}{role} wurde hingerichtet!',
     hunterHeldFire: 'Der Jäger hat nicht geschossen und alle verschont.',
     hunterShot: 'Der letzte Schuss des Jägers! {player}{role} wurde getroffen!',
+    hunterMissed: 'Der Jäger gab einen letzten Schuss ab, traf aber niemanden.',
     heartbreak: '{player}{role} ist an gebrochenem Herzen gestorben.',
     botTookOver: '{player} ist weg. Ein Bot spielt an dieser Stelle weiter.',
     mayorRevealed: '{player} ist der Bürgermeister! Ab jetzt zählt die Stimme doppelt.',

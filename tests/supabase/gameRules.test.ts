@@ -1355,6 +1355,27 @@ describe('the Jailer', () => {
     await jail(2);
   });
 
+  it('keeps a Hunter who dies that night from shooting the prisoner, but not by day', async () => {
+    const shoot = async (hunter: number, target: number) => as(hunter, 'resolve_hunter_shot', await idOf(target));
+    await start(['Jailer', 'Werewolf', 'Hunter', 'Hunter', 'Villager', 'Villager', 'Villager', 'Villager']);
+    await jail(4);
+    await nextNight();
+    await act(1, 'werewolf_kill', 2);
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'hunter_shot' });
+    await shoot(2, 4);
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+    expect(await getPlayer(4)).toMatchObject({ is_alive: true });
+    expect((await getEvents()).at(-1)).toEqual({ key: 'hunterMissed' });
+
+    await as(HOST, 'advance_phase', 'dawn');
+    await as(HOST, 'advance_phase', 'day');
+    for (const seat of [0, 1, 4]) await vote(seat, 3);
+    await expire();
+    await shoot(3, 4);
+    expect(await getPlayer(4)).toMatchObject({ is_alive: false, death_reason: 'hunter_shot' });
+  });
+
   it('can stop the whole pack, which cannot talk from the jail either', async () => {
     await start();
     await jail(1);
@@ -1400,7 +1421,8 @@ describe('the Jailer', () => {
   });
 
   it('is played by a bot too', async () => {
-    await start();
+    // The bot also votes, and the game would end with an only wolf
+    await start(['Jailer', 'Werewolf', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager']);
     await t.asAdmin(`UPDATE players SET is_bot = true WHERE room_id = '${roomId}' AND role = 'Jailer'`);
     await nextNight();
     expect(await t.select('SELECT 1 FROM players WHERE room_id = $1 AND in_jail', [roomId])).toHaveLength(1);
