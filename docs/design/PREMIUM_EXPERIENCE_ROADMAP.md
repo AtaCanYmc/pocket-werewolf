@@ -75,7 +75,7 @@ The brief's ten milestones become seven. Sound and motion are part of each. Time
 | PX-04 | All roles, day, Hunter, spectator, end | Review | 1.5 to 2.5 h |
 | PX-05 | The story of the match, sharing | PX-04 | 45 to 60 min |
 | PX-06 | Hardening | PX-05 | 1 to 2 h |
-| Later | More heads, seasons, TV screen | Player feedback | Not planned |
+| Later | More heads, seasons | Player feedback | Not planned |
 
 ### PX-01: Foundation and defect fixes
 

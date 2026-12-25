@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
+import { tvScreen } from '@/utils/tvScreen';
 import { formatErrorMessage, needsRoomPassword } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { PRACTICE_BOTS, PRACTICE_DECK, PRACTICE_SETTINGS } from '@/config/tutorial';
@@ -89,16 +90,19 @@ export function useRoomActions({
     }
   };
 
-  const handleJoinRoom = async (code: string, password?: string): Promise<Room> => {
+  const handleJoinRoom = async (code: string, password?: string, asTv = false): Promise<Room> => {
     setLoading(true);
     setError(null);
     try {
-      const { room: joinedRoom, session_id: joinedSessionId } = await joinRoom(
+      const { room: joinedRoom, player, session_id: joinedSessionId } = await joinRoom(
         code,
-        profile.name,
+        asTv ? 'TV' : profile.name,
         profile.avatar,
-        password
+        password,
+        asTv
       );
+      // Someone with a seat keeps it, and their own page
+      tvScreen.set({ roomId: asTv && !player ? joinedRoom.id : null });
       setSessionId(joinedSessionId);
       applyView(await getPlayerView(joinedRoom.id));
       return joinedRoom;
