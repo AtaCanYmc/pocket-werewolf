@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.19.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.18.0...pocket-werewolf-v2.19.0) (2026-12-25)
+
+
+### ✨ Features
+
+* add night events ([#178](https://github.com/AtaCanYmc/pocket-werewolf/issues/178)) ([aeccd91](https://github.com/AtaCanYmc/pocket-werewolf/commit/aeccd912d6d72c4b9675d5bfdd2128b6f48c8e22))
+* add the Alpha Wolf ([#181](https://github.com/AtaCanYmc/pocket-werewolf/issues/181)) ([e45ddf4](https://github.com/AtaCanYmc/pocket-werewolf/commit/e45ddf48c534c32f828e17322261575cebd088af))
+* keep the score of a room over several games ([#183](https://github.com/AtaCanYmc/pocket-werewolf/issues/183)) ([c584a4c](https://github.com/AtaCanYmc/pocket-werewolf/commit/c584a4c9f4b260811d67c964116364dd28c6935b))
+* replay a finished game step by step ([#180](https://github.com/AtaCanYmc/pocket-werewolf/issues/180)) ([e887be0](https://github.com/AtaCanYmc/pocket-werewolf/commit/e887be07a2d7abffd1746ba2313c02252a5bec92))
+* send lost votes and night actions again ([#182](https://github.com/AtaCanYmc/pocket-werewolf/issues/182)) ([6b6398f](https://github.com/AtaCanYmc/pocket-werewolf/commit/6b6398f78082e457edcbe82ca33e638e0df92f71))
+* show a room on a TV ([#176](https://github.com/AtaCanYmc/pocket-werewolf/issues/176)) ([0406d25](https://github.com/AtaCanYmc/pocket-werewolf/commit/0406d25239887c97a414452bb3c13812cab14c29))
+
+
+### 🐛 Bug Fixes
+
+* end games in which a bot Seer trusts everyone ([#179](https://github.com/AtaCanYmc/pocket-werewolf/issues/179)) ([20b9fd8](https://github.com/AtaCanYmc/pocket-werewolf/commit/20b9fd81ef36c7ae7615504553dafd344cc36a69))
+
+
+### 📚 Documentation
+
+* bring the roadmap up to date for v2.19.0 ([#184](https://github.com/AtaCanYmc/pocket-werewolf/issues/184)) ([0485841](https://github.com/AtaCanYmc/pocket-werewolf/commit/0485841bd39c979c667d5c82335dff74ebe46a3d))
+
 ## [2.18.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.17.0...pocket-werewolf-v2.18.0) (2026-12-25)
 
 
