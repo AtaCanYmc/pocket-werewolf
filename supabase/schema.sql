@@ -1149,7 +1149,7 @@ BEGIN
         PERFORM private.add_log(p_room_id, (SELECT round FROM public.rooms WHERE id = p_room_id),
             format('💔 %s%s died of a broken heart.', lover.name, role_suffix),
             CASE WHEN p_next = 'dawn' THEN 'night_result' ELSE 'lynch' END,
-            jsonb_build_object('key', 'heartbreak',
+            jsonb_build_object('key', 'heartbreak', 'playerId', lover.id,
                 'player', lover.name, 'role', (SELECT role FROM public.players WHERE id = lover.id AND is_revealed)));
         broken := broken || lover.id;
     END LOOP;
@@ -2007,7 +2007,7 @@ BEGIN
         role_suffix := private.kill_player(target.id, 'hunter_shot');
         PERFORM private.add_log(p_room.id, p_room.round,
             format('🏹 Hunter''s final shot! %s%s was taken down!', target.name, role_suffix), log_type,
-            jsonb_build_object('key', 'hunterShot',
+            jsonb_build_object('key', 'hunterShot', 'playerId', target.id,
                 'player', target.name, 'role', (SELECT role FROM public.players WHERE id = target.id AND is_revealed)));
     END IF;
 

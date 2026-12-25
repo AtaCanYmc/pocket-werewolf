@@ -35,7 +35,8 @@ describe('watching a game', () => {
   it.each(['role_reveal', 'night', 'hunter_shot', 'dawn', 'day', 'ended'])('has a title and no host controls in %s', (status) => {
     show(<SpectatorView />, game(status));
     expect(screen.getByRole('status').textContent).not.toMatch(/spectator\.|\{/);
-    expect(screen.queryByRole('button')).toBeNull();
+    // Everyone may replay a finished game
+    expect(screen.queryAllByRole('button').map(b => b.textContent)).toEqual(status === 'ended' ? ['Replay the game'] : []);
   });
 
   it('offers a seat in the lobby', () => {

@@ -33,7 +33,7 @@ function viewOf(scene: Exclude<Scene, 'menu'>): PlayerView {
       id: id(seat), room_id: ROOM, session_id: id(seat), name, avatar: '', is_host: seat === 0,
       is_ready: seat !== 3, is_alive: !isDead, is_revealed: isDead,
       role: isKnown ? role : null, team: isKnown ? ROLES[role].team : null,
-      death_reason: !isDead ? null : seat === 6 ? 'night_kill' : 'lynched', death_round: isDead ? 1 : null,
+      death_reason: !isDead ? null : seat === 6 ? 'night_kill' : 'lynched', death_round: !isDead ? null : seat === 5 ? 2 : 1,
       is_bot: seat === 7, is_away: false, joined_at: TIME
     };
   });

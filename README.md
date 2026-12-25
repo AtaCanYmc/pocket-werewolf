@@ -34,6 +34,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous.
 - **Rematch and match summary.** After a game, see what everyone did each night and who voted for whom, then deal the same deck again with one tap.
 - **Awards.** After a game, titles such as *Sharp eye* or *Perfect mask* go to the players who stood out.
+- **Replay.** Go through a finished game step by step, with every role and every secret move in view.
 - **A result card to share.** The winner, all roles and the best moment of the game as one picture, ready for your group chat.
 - **Your record.** Games, wins and ten badges to earn, kept on your device.
 - **Private notes.** Mark whom you suspect and whom you trust, and keep a notebook during the game. The marks are there when you vote, and nobody else sees them.

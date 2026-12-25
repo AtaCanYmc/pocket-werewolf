@@ -346,6 +346,18 @@ const fr: TranslationTree = {
   lover: {
     note: 'Vous et {player} êtes amoureux. Si l\'un de vous meurt, l\'autre meurt aussi. Personne d\'autre ne le sait, sauf Cupidon.',
   },
+  replay: {
+    open: 'Revoir la partie',
+    title: 'La partie, étape par étape',
+    night: 'Nuit {round}',
+    dawn: 'Aube du jour {round}',
+    vote: 'Jour {round} : le vote',
+    verdict: 'Jour {round} : le verdict',
+    step: 'Étape {step} sur {total}',
+    back: 'Retour',
+    next: 'Suivant',
+    restart: 'Depuis le début',
+  },
   summary: {
     title: 'Ce qui s\'est passé',
     round: 'Tour {round}',

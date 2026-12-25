@@ -346,6 +346,18 @@ const de: TranslationTree = {
   lover: {
     note: 'Du und {player} seid verliebt. Stirbt einer von euch, stirbt auch der andere. Außer Amor weiß es niemand.',
   },
+  replay: {
+    open: 'Spiel noch einmal ansehen',
+    title: 'Das Spiel noch einmal',
+    night: 'Nacht {round}',
+    dawn: 'Morgengrauen von Tag {round}',
+    vote: 'Tag {round}: Die Abstimmung',
+    verdict: 'Tag {round}: Das Urteil',
+    step: 'Schritt {step} von {total}',
+    back: 'Zurück',
+    next: 'Weiter',
+    restart: 'Von vorn',
+  },
   summary: {
     title: 'Was geschah',
     round: 'Runde {round}',

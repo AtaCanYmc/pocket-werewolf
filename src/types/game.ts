@@ -213,6 +213,8 @@ export interface GameLog {
 export interface GameEvent {
   key: string;
   player?: string;
+  /** Two players can share a name. Only for the shot of a Hunter and a broken heart. */
+  playerId?: string;
   /** Null when the room hides roles on death */
   role?: RoleId | null;
   votes?: number;

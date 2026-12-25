@@ -16,6 +16,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
 - **Player Record:** Games, wins, roles and badges, kept in the player's own browser.
 - **Private Notes:** Suspect and trust marks and a notebook for each player, kept in their own browser.
+- **Replay:** A finished game can be gone through step by step, with all roles and secret actions.
 - **Result Card:** A picture of the winner, the roles and the best moment, to share after a game. It is drawn on the phone.
 - **TV screen:** A TV or tablet can show a room to everyone without taking a seat: a QR code in the lobby, then the phase, clock, players and votes.
 - **Narrator:** A phone can read the public events aloud with its own voice, for people playing in one room.
