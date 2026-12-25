@@ -5,7 +5,8 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 ## Commands
 
 - `npm install` — Node `^20.19.0 || >=22.12.0`; CI uses Node 22.
-- `npm run dev` — Vite at http://localhost:5173.
+- `npm run dev:local` — the whole game at http://localhost:5174 with a database inside Node (`scripts/localSupabase.ts`). Needs no Docker, account or `.env`.
+- `npm run dev` — Vite at http://localhost:5173, for the Supabase project in `.env`.
 - `npm test` — Vitest single run (jsdom).
 - `npm run test:watch`
 - `npx vitest run tests/supabase/gameRules.test.ts` — one file; add `-t "test name"` for one test.

@@ -23,14 +23,15 @@ Use Node `^20.19.0 || >=22.12.0`; CI uses Node 22.
 
 ```bash
 npm install
+npm run dev:local   # the whole game, no Supabase project needed
 cp .env.example .env
-npm run dev
+npm run dev         # uses the Supabase project in .env
 npm test
 npm run test:watch
 npm run build
 ```
 
-- Development server: `http://localhost:5173`
+- Development server: `http://localhost:5173`, or `http://localhost:5174` for `dev:local`
 - `npm test` runs Vitest once with jsdom.
 - Run one test file: `npx vitest run tests/supabase/gameRules.test.ts`
 - Run one named test: `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`
