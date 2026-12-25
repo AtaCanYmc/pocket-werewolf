@@ -1,0 +1,113 @@
+@import '../src/woodcut/woodcut.css';
+
+/* The site is the same almanac as the game, printed on larger pages */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body, h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+body { overflow-x: clip; background: #0f1a1b; }
+a { color: inherit; text-underline-offset: 0.2em; }
+p, dd { text-wrap: pretty; }
+
+h1, h2, .phone-title { font-family: 'Grenze Gotisch', Georgia, serif; font-weight: 800; line-height: 0.9; text-wrap: balance; overflow-wrap: break-word; }
+h1 { font-size: min(19vw, 9.5rem); line-height: 0.8; }
+h2 { font-size: min(12.5vw, 5.5rem); }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 0.5rem min(2.5rem, 12vw);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover { background: var(--red); color: var(--on-red); }
+
+/* Cover */
+.hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: clip; }
+.hero nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 clamp(0.25rem, 3vw, 1.25rem); padding: 0.25rem 1rem; background: var(--paper); }
+.hero nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.25rem; font-size: 1rem; text-decoration: none; }
+.hero nav a:hover { text-decoration: underline; }
+.hero nav [aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
+.hero-art { display: flex; flex: 1 1 14rem; min-height: 14rem; }
+.hero-text { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; overflow-wrap: break-word; padding: 1.25rem 1.25rem 4.5rem; background: var(--paper); }
+.lede { max-width: 32rem; font-size: 1.375rem; line-height: 1.35; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+.actions a { max-width: 100%; }
+.actions a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Pages */
+.page { position: relative; }
+.ridge { position: absolute; bottom: calc(100% - 1px); left: 0; width: 100%; height: 42px; fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
+.page-body { max-width: 76rem; margin-inline: auto; padding: 4rem 1.25rem 7rem; }
+.words { display: grid; align-content: start; gap: 1.25rem; max-width: 36rem; }
+.words p { font-size: 1.25rem; }
+.dawn .page-body { padding-bottom: 3rem; }
+
+/* Two pages of the game side by side: that they look alike is the point */
+.phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.25rem, 40%)), 1fr)); gap: 1rem 0.75rem; margin-top: 2.5rem; }
+.phones > p { grid-column: 1 / -1; font-weight: 700; }
+.phone { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(5.5rem, auto) auto; min-width: 0; }
+.phone figcaption { margin-bottom: 0.5rem; font-size: 1rem; }
+.phone-title { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; padding: 0.75rem 0.5rem 0.5rem; border: solid var(--ink); border-width: 4px 4px 0; font-size: 1.625rem; hyphens: auto; }
+.phone ul { padding: 0 0.5rem 1.25rem; border: solid var(--ink); border-width: 0 4px 4px; }
+.phone li, .vote li { display: flex; align-items: center; gap: 0.375rem; min-height: 60px; border-top: 4px solid var(--ink); font-weight: 700; }
+.phone li[data-marked]::after, .vote li[data-marked]::after { content: '✕'; margin-left: auto; }
+.phone .woodcut-head { width: min(2.75rem, 10vw); height: 2.625rem; }
+
+.dead { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem; margin-top: 2.5rem; border-bottom: 4px solid var(--ink); }
+.dead .woodcut-head { width: min(9rem, 40vw); height: 8.5rem; }
+.dead figcaption { flex: 1 1 8rem; min-width: 0; padding-bottom: 1rem; font-size: 1.375rem; font-weight: 700; }
+
+.phone li { flex-wrap: wrap; }
+.vote { margin-top: 2.5rem; border-bottom: 4px solid var(--ink); }
+.vote li { flex-wrap: wrap; min-height: 72px; padding-right: 0.875rem; font-size: 1.375rem; }
+.vote small { font-size: 1rem; font-weight: 400; }
+.vote li[data-marked] { --paper: var(--red); background: var(--red); color: var(--on-red); }
+
+.roles section { margin-top: 3.5rem; }
+.roles h3 { display: flex; align-items: center; gap: 0.625rem; padding-bottom: 0.75rem; border-bottom: 4px solid var(--ink); font-size: 1.5rem; }
+.roles h3 svg { width: 1.5rem; height: 1.5rem; }
+.cards { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.cards li { display: grid; grid-template-columns: min(6.5rem, 30vw) 1fr; gap: 1rem; }
+.cards .woodcut-role { width: 100%; }
+.cards li > div { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.cards h4 { font-size: 1.25rem; }
+
+.table dl { margin-top: 2.5rem; border-bottom: 4px solid var(--ink); }
+.table dl > div { padding-block: 1rem; border-top: 4px solid var(--ink); }
+.table dt { font-size: 1.375rem; font-weight: 700; }
+
+.end .page-body { display: grid; justify-items: start; gap: 1.5rem; padding-bottom: 2rem; }
+.end p { font-size: 1.25rem; }
+.end footer { display: flex; flex-wrap: wrap; gap: 0 2rem; width: 100%; margin-top: 4rem; }
+.end footer > * { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 40rem) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  .phone-title { font-size: 2.25rem; padding-inline: 1rem; }
+  .phone ul { padding-inline: 1rem; }
+  .phone li, .vote li { gap: 0.875rem; }
+}
+
+@media (min-width: 60rem) {
+  h1 { font-size: min(9.5rem, 10vw); }
+  .hero nav { align-self: flex-end; }
+  .hero-art { position: absolute; inset: 0 0 0 50%; overflow: clip; }
+  .hero-text { flex: 1; align-content: center; width: 48%; padding: 1rem 1.5rem 6rem max(1.25rem, calc((100vw - 76rem) / 2 + 1.25rem)); }
+  .page-body { padding-block: 6rem 9rem; }
+  .night .page-body, .day .page-body { display: grid; grid-template-columns: 5fr 7fr; gap: 5rem; align-items: center; }
+  .day .page-body { grid-template-columns: 1fr 1fr; padding-top: 4rem; }
+  .phones, .vote { margin-top: 0; }
+  .phones { gap: 1.25rem; }
+  .dawn .page-body { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: end; }
+  .dead { margin-top: 0; }
+  .cards { grid-template-columns: repeat(3, 1fr); gap: 2.25rem 2rem; }
+  .cards li { grid-template-columns: 8rem 1fr; }
+  .table dl > div { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: baseline; }
+  .table dd { font-size: 1.25rem; }
+}
