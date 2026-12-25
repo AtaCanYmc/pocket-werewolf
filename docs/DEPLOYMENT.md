@@ -4,11 +4,24 @@ Pocket Werewolf builds to static files, so any static host works. You also need 
 
 ## 1. Set up Supabase
 
+```bash
+npm install
+npm run setup:server
+```
+
+The command asks for an [access token](https://supabase.com/dashboard/account/tokens) of your Supabase account and does the rest: it creates a project, installs the database, turns on anonymous sign-ins, tests the server as a player and writes `.env`. At the end it prints a link. Everyone who opens it once plays on your server, in the hosted game. If you deploy the app yourself, continue with step 2.
+
+- The token opens your whole account. The command sends it only to Supabase and does not store it, so you can delete it afterwards.
+- A new project is free on the free plan, which allows two active projects. On a paid plan it can cost money, so the command asks first.
+- Run it again and choose the same project to repair a setup or update the database. It does not touch a project that belongs to another app.
+
+### By hand
+
 1. Create a project at [supabase.com](https://supabase.com/dashboard).
 2. Open the SQL Editor and run [`supabase/schema.sql`](../supabase/schema.sql). It creates the tables, policies, cleanup functions and Realtime publication, and is written to be run again after an update.
 3. In the project's Authentication settings, turn on **anonymous sign-ins**. Players get an identity this way without creating an account.
 4. Optional: in the project's Realtime settings, turn off **Allow public access**. The app only uses private channels.
-5. Copy the project URL and the `anon` public key from the project's API settings.
+5. Copy the project URL and the publishable key from the project's API settings. The older `anon` key works too, but Supabase is retiring it.
 
 To require a password for creating rooms, set it in the SQL Editor:
 
@@ -20,8 +33,9 @@ The database checks this password whenever a room is created. Other [known limit
 
 ### Update the database
 
-Update the database before you deploy a new version of the app. The app reads and changes games through database functions, and an older schema does not have them. There are two ways:
+Update the database before you deploy a new version of the app. The app reads and changes games through database functions, and an older schema does not have them. There are three ways:
 
+- **`npm run setup:server`**: choose your project and confirm the update.
 - **SQL Editor**: run the new `supabase/schema.sql` again.
 - **Supabase CLI**: apply the new files in [`supabase/migrations/`](../supabase/migrations). Link the project once, then push. `--dry-run` lists the migrations without applying them.
 
