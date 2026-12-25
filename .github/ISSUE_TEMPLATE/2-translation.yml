@@ -1,0 +1,28 @@
+name: A text is wrong
+description: A mistake or an odd phrase in Turkish, English, German or French
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Turkish
+        - English
+        - German
+        - French
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What does it say now, and where?
+      placeholder: On the voting page, the button says "…"
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What would you say instead?
+    validations:
+      required: true

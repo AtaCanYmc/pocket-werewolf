@@ -1,0 +1,16 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [wiki](https://github.com/AtaCanYmc/pocket-werewolf/wiki/Questions-and-Answers) answers the most common questions.
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: For a server of your own, add what `npm run doctor` says. Never post an access token or a password.

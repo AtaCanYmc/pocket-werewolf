@@ -1,0 +1,32 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports of real evenings help this game more than anything else, above all the parts that did not work.
+  - type: input
+    id: people
+    attributes:
+      label: How many people, and how many of them were new to Werewolf?
+      placeholder: 8 people, 3 new
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Which phones, and was there a TV?
+      placeholder: 5 iPhones, 3 Android phones, no TV
+  - type: textarea
+    id: moment
+    attributes:
+      label: What was the best moment?
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did somebody get stuck, or ask what to do?
+  - type: textarea
+    id: picture
+    attributes:
+      label: A picture
+      description: The result card, for example. Ask your friends before you post their names or faces.
