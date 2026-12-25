@@ -95,6 +95,26 @@ const ShadowWolf = () => (
   </>
 );
 
+/** Leads two others, in front of the red moon */
+const AlphaWolf = () => (
+  <>
+    <path className="cut-line" d={lines(17, i => `M0 ${22 + i * 28}H330`)} />
+    <circle className="cut-red cut-gap" cx="165" cy="172" r="136" />
+    {[-52, 192].map(x => (
+      <g key={x} transform={`translate(${x} 262) scale(.58)`}>
+        <path className="cut-ink cut-gap" d={WOLF} />
+        <Mirrored><WolfFace /></Mirrored>
+      </g>
+    ))}
+    <g transform="translate(16 38) scale(.9)">
+      <path className="cut-ink cut-gap" d={WOLF} />
+      <Mirrored><WolfFace /></Mirrored>
+      {/* An old scar */}
+      <path className="cut-paper-line" d="M86 176L128 268M92 214L112 204M104 242L124 232" />
+    </g>
+  </>
+);
+
 const Doctor = () => (
   <>
     <path className="cut-line" d={lines(16, i => `M0 ${20 + i * 28}H330`)} />
@@ -338,7 +358,7 @@ const SerialKiller = () => (
 
 const ROLE_CUTS: Record<RoleId, () => ReactNode> = {
   Seer, Werewolf, Doctor, Villager, Witch, Hunter, Sorceress, BlindMinion, KnowingMinion,
-  DreamWolf, ShadowWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller
+  DreamWolf, ShadowWolf, AlphaWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller
 };
 
 /** The picture of a role. Secret: render it only for its owner, or once the role is public. */

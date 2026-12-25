@@ -931,6 +931,90 @@ describe('the Shadow Wolf', () => {
   });
 });
 
+describe('the Alpha Wolf', () => {
+  /** The pack of seats 0 and 1 attacks seat 2 */
+  const attack = async (roles: RoleId[], settings: object = {}) => {
+    await startNight(roles, settings);
+    await act(0, 'werewolf_kill', 2);
+  };
+  const endNight = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+  const DECK: RoleId[] = ['AlphaWolf', 'Werewolf', 'Seer', 'Doctor', 'Bodyguard', 'Villager', 'Villager', 'Villager'];
+
+  it('turns the victim once, who then hunts with the pack and wins with it', async () => {
+    await attack(DECK, LIMITS);
+    expect(await as(0, 'get_player_view')).toMatchObject({ pack_target_id: await idOf(2) });
+    expect(await as(1, 'get_player_view')).toMatchObject({ pack_target_id: null });
+    await act(0, 'alpha_turn', 2);
+    await endNight();
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true, role: 'Werewolf', team: 'evil', turned_from: 'Seer' });
+    expect((await getEvents()).map(e => e?.key)).toContain('quietNight');
+
+    // The victim and the pack know, the village does not
+    const seen = async (seat: number) => {
+      const { players } = await as(seat, 'get_player_view') as PlayerView;
+      const turned = await idOf(2);
+      return players.filter(p => p.id === turned).map(p => [p.role, p.turned_from])[0];
+    };
+    expect(await seen(2)).toEqual(['Werewolf', 'Seer']);
+    expect(await seen(1)).toEqual(['Werewolf', null]);
+    expect(await seen(5)).toEqual([null, null]);
+
+    await openVoting();
+    await endNight(); // Nobody votes
+    await expect(act(2, 'seer_inspect', 0)).rejects.toThrow('You cannot do this tonight.');
+    await act(2, 'werewolf_kill', 5);
+    await expect(act(0, 'alpha_turn', 5)).rejects.toThrow('You cannot choose this player.');
+  });
+
+  it.each([['Doctor', 3, 'doctor_heal', true], ['Bodyguard', 4, 'bodyguard_guard', false]] as const)(
+    'keeps the chance when the %s saves the victim', async (_, seat, action, isSaverAlive) => {
+      await attack(DECK, LIMITS);
+      await act(0, 'alpha_turn', 2);
+      await act(seat, action, 2);
+      await endNight();
+      expect(await getPlayer(2)).toMatchObject({ is_alive: true, role: 'Seer', turned_from: null });
+      expect((await getPlayer(seat)).is_alive).toBe(isSaverAlive);
+      await openVoting();
+      await endNight();
+      await act(0, 'werewolf_kill', 5);
+      await act(0, 'alpha_turn', 5);
+    });
+
+  it('turns nobody but the victim of the pack, and can change its mind', async () => {
+    await attack(DECK, LIMITS);
+    for (const [seat, target] of [[0, 5], [1, 2], [2, 2]]) await expect(act(seat, 'alpha_turn', target)).rejects.toThrow();
+    await act(0, 'alpha_turn', 2);
+    await act(0, 'alpha_turn', null);
+    await endNight();
+    expect(await getPlayer(2)).toMatchObject({ is_alive: false, role: 'Seer' });
+  });
+
+  it('kills whom the pack chose instead, and cannot turn a known Mayor', async () => {
+    await attack(['AlphaWolf', 'Werewolf', 'Mayor', 'Villager', 'Villager', 'Villager', 'Villager'], LIMITS);
+    await act(0, 'alpha_turn', 2);
+    await act(0, 'werewolf_kill', 3);
+    await endNight();
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true, turned_from: null });
+    expect((await getPlayer(3)).is_alive).toBe(false);
+
+    await as(HOST, 'advance_phase', 'dawn');
+    await as(2, 'reveal_mayor');
+    await as(HOST, 'advance_phase', 'day');
+    await endNight();
+    await act(0, 'werewolf_kill', 2);
+    await expect(act(0, 'alpha_turn', 2)).rejects.toThrow('You cannot choose this player.');
+  });
+
+  it('forgets who was turned when a new game starts', async () => {
+    await attack(['AlphaWolf', 'Villager', 'Villager', 'Villager'], LIMITS);
+    await act(0, 'alpha_turn', 2);
+    await endNight();
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
+    await as(HOST, 'start_game');
+    expect((await getPlayer(2)).turned_from).toBeNull();
+  });
+});
+
 describe('Cupid', () => {
   const link = async (seat: number, first: number | null, second: number | null) =>
     as(seat, 'link_lovers', first === null ? null : await idOf(first), second === null ? null : await idOf(second));

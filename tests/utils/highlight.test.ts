@@ -51,7 +51,7 @@ describe('findHighlight', () => {
   });
 
   it('falls back to the Seer who found an evil player', () => {
-    const actions = [act('seer_inspect', 'Seer', 'Ada'), act('seer_inspect', 'Seer', 'Wolf', 2)];
+    const actions = [act('seer_inspect', 'Seer', 'Ada'), { ...act('seer_inspect', 'Seer', 'Wolf', 2), result: { isEvil: true } }];
     expect(findHighlight([wolf, player('Ada'), player('Seer')], actions)).toEqual({ key: 'seer', actor: 'Seer', actorId: 'Seer', target: 'Wolf', round: 2 });
   });
 });

@@ -46,6 +46,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Knowing Minion:** Knows who the Werewolves are; wolves do not know the minion's identity.
 - **Blind Minion:** Aligned with werewolves but does not know their identities.
 - **Dream Wolf:** Werewolf that stays asleep until another pack member dies.
+- **Alpha Wolf:** Werewolf that can turn one victim of the pack into a Werewolf instead of killing them.
 - **Shadow Wolf:** Werewolf that looks harmless to a Seer.
 
 ### Independent

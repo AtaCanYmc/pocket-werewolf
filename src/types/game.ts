@@ -14,6 +14,7 @@ export type RoleId =
   | 'KnowingMinion'
   | 'DreamWolf'
   | 'ShadowWolf'
+  | 'AlphaWolf'
   | 'Medium'
   | 'Jester'
   | 'Survivor'
@@ -141,6 +142,8 @@ export interface Player {
   witch_used_kill?: boolean;
   /** Whom Cupid linked them to. Others see it only after the game. */
   lover_id?: string | null;
+  /** The role before an Alpha Wolf turned them. Others see it only after the game. */
+  turned_from?: RoleId | null;
   joined_at?: string;
   /** Played by the database */
   is_bot?: boolean;
@@ -157,9 +160,12 @@ export type NightActionType =
   | 'sorceress_inspect'
   | 'bodyguard_guard'
   | 'cupid_link'
-  | 'serial_kill';
+  | 'serial_kill'
+  | 'alpha_turn';
 
 export type NightActionResult = {
+  /** The victim of an Alpha Wolf joined the pack */
+  turned?: boolean;
   isPass?: boolean;
   targetId?: string;
   targetName?: string;

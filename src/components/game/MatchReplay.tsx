@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { Player } from '@/types/game';
 import { haptics } from '@/utils/haptics';
 import { StoryLine, StoryStep } from '@/utils/matchStory';
 import Head from '@/woodcut/Head';
@@ -31,6 +32,9 @@ export default function MatchReplay({ steps, onClose }: ReplayProps) {
   const isLast = index === steps.length - 1;
   const deadSoFar = new Set(steps.slice(0, index + 1).flatMap(s => s.dead));
 
+  const turnedSoFar = steps.slice(0, index + 1).flatMap(s => s.turned);
+  const roleOf = (p: Player) => p.turned_from && !turnedSoFar.includes(p.id) ? p.turned_from : p.role;
+
   const goTo = (next: number) => () => {
     haptics.tap();
     setIndex(next);
@@ -59,7 +63,7 @@ export default function MatchReplay({ steps, onClose }: ReplayProps) {
           <li key={p.id} data-dying={step.dead.includes(p.id) || undefined}>
             <Head id={p.id} avatar={p.avatar} isAlive={!deadSoFar.has(p.id)} />
             <span className="woodcut-tv-name">{p.name}{deadSoFar.has(p.id) && <span className="sr-only"> ({t('gameOver.deadBadge')})</span>}</span>
-            {p.role && <span>{t(`roles.${p.role}.name`)}</span>}
+            {roleOf(p) && <span>{t(`roles.${roleOf(p)}.name`)}</span>}
             {/* What the lines above say, at the head it happened to */}
             <span className="woodcut-replay-signs">
               {step.lines.map(line => line.sign && line.targetId === p.id && <Sign key={line.key} name={line.sign} />)}

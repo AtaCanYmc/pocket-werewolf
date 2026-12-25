@@ -60,7 +60,9 @@ export default function GameOverPhase() {
               <Head id={p.id} avatar={p.avatar} isAlive={p.is_alive} />
               <span className="woodcut-who">
                 <span className="block break-words">{p.name}{!p.is_alive && <span className="sr-only"> ({t('gameOver.deadBadge')})</span>}</span>
-                <span className="block text-base font-normal">{t(`roles.${role.id}.name`)}</span>
+                <span className="block text-base font-normal">
+                  {t(`roles.${role.id}.name`)}{p.turned_from && ` (${t('turned.was', { role: t(`roles.${p.turned_from}.name`) })})`}
+                </span>
               </span>
               <span className="woodcut-tag"><Faction team={p.team ?? role.team} /></span>
             </li>

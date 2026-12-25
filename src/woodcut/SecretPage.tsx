@@ -6,7 +6,7 @@ import { nightFeedback } from '@/utils/nightFeedback';
 import Faction from '@/woodcut/Faction';
 import RoleCut from '@/woodcut/RoleCut';
 
-const PACK = ['Werewolf', 'ShadowWolf', 'DreamWolf'];
+const PACK = ['Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf'];
 
 /**
  * A page that shows this player's role while it is turned. Closed, it is the same for

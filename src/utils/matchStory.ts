@@ -20,6 +20,8 @@ export interface StoryStep {
   lines: StoryLine[];
   /** Who died in this step */
   dead: string[];
+  /** Whom an Alpha Wolf made a Werewolf in this step */
+  turned: string[];
 }
 
 interface FinishedGame {
@@ -83,10 +85,10 @@ export function tellStory({ players, nightActions, votes, logs }: FinishedGame, 
     const has = (keys: string[]) => (log: GameLog) => log.round === round && keys.includes(log.event?.key ?? '');
     const resultOf = (type: GameLog['type']) => (log: GameLog) => log.round === round && log.type === type;
     const steps: StoryStep[] = [
-      { part: 'night', round, dead: [], lines: [...announce(has(NIGHT_EVENTS)), ...describeNight(round)] },
-      { part: 'dawn', round, dead: deaths.filter(diedAtDawn).map(p => p.id), lines: announce(resultOf('night_result')) },
-      { part: 'vote', round, dead: [], lines: [...announce(has(DAY_EVENTS)), ...describeVotes(round)] },
-      { part: 'verdict', round, dead: deaths.filter(p => !diedAtDawn(p)).map(p => p.id), lines: announce(resultOf('lynch')) }
+      { part: 'night', round, dead: [], turned: deeds.filter(a => a.round === round && a.result?.turned).map(a => a.target_id!), lines: [...announce(has(NIGHT_EVENTS)), ...describeNight(round)] },
+      { part: 'dawn', round, dead: deaths.filter(diedAtDawn).map(p => p.id), turned: [], lines: announce(resultOf('night_result')) },
+      { part: 'vote', round, dead: [], turned: [], lines: [...announce(has(DAY_EVENTS)), ...describeVotes(round)] },
+      { part: 'verdict', round, dead: deaths.filter(p => !diedAtDawn(p)).map(p => p.id), turned: [], lines: announce(resultOf('lynch')) }
     ];
     return steps.filter(step => step.lines.length > 0 || step.dead.length > 0);
   });

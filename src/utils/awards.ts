@@ -15,7 +15,8 @@ export interface Award {
  * nobody feels passed over. Pass no votes when the room votes in secret.
  */
 export function findAwards(players: Player[], nightActions: NightAction[], votes: Vote[], winner: Room['winner'], logs: GameLog[] = []): Award[] {
-  const teamOf = new Map(players.map(p => [p.id, p.team]));
+  // Whoever an Alpha Wolf turned may not have been evil yet when the votes were cast
+  const teamOf = new Map(players.map(p => [p.id, p.turned_from ? null : p.team]));
   const awards: Award[] = [];
   const give = (id: AwardId, candidates: Player[], score: (player: Player) => number, minimum: number) => {
     const ranked = candidates

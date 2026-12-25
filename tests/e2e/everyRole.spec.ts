@@ -8,12 +8,12 @@ const NAMES = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece', 'Fikret', 'Gizem'];
 // One role for each phone. Together the three decks hold every role.
 const TWO_NIGHTS: RoleId[] = ['Werewolf', 'ShadowWolf', 'Seer', 'Doctor', 'Witch', 'Survivor', 'SerialKiller'];
 const LOVERS: RoleId[] = ['Werewolf', 'DreamWolf', 'Bodyguard', 'Mayor', 'Hunter', 'Cupid', 'Medium'];
-const ONE_NIGHT: RoleId[] = ['Werewolf', 'Sorceress', 'KnowingMinion', 'BlindMinion', 'Seer', 'Jester', 'Villager'];
+const ONE_NIGHT: RoleId[] = ['AlphaWolf', 'Sorceress', 'KnowingMinion', 'BlindMinion', 'Seer', 'Jester', 'Villager'];
 
 const ROLE_NAMES: Record<RoleId, string> = {
   Werewolf: 'Werewolf', Villager: 'Villager', Seer: 'Seer', Doctor: 'Doctor', Witch: 'Witch', Hunter: 'Hunter',
   Sorceress: 'Sorceress', BlindMinion: 'Blind Minion', KnowingMinion: 'Knowing Minion', DreamWolf: 'Dream Wolf',
-  ShadowWolf: 'Shadow Wolf', Jester: 'Jester', Survivor: 'Survivor', Bodyguard: 'Bodyguard', Mayor: 'Mayor',
+  ShadowWolf: 'Shadow Wolf', AlphaWolf: 'Alpha Wolf', Jester: 'Jester', Survivor: 'Survivor', Bodyguard: 'Bodyguard', Mayor: 'Mayor',
   Medium: 'Medium', Cupid: 'Cupid', SerialKiller: 'Serial Killer'
 };
 
@@ -109,12 +109,12 @@ async function vote(village: Phone[], voters: Phone[], target: Phone) {
 }
 
 /** The last page names the winner, and now everyone may know who was who. */
-async function seeEnding(village: Phone[], cast: Cast, title: string) {
+async function seeEnding(village: Phone[], cast: Cast, title: string, changed: Partial<Record<RoleId, string>> = {}) {
   await seeTitle(village, title);
   for (const { page, errors } of village) {
     const entries = page.locator('.woodcut-register').first().getByRole('listitem');
     for (const [role, player] of Object.entries(cast)) {
-      const entry = new RegExp(`^${player.name}( \\(Deceased\\))?${ROLE_NAMES[role as RoleId]}(Werewolf Team|Village Team|Independent)$`);
+      const entry = new RegExp(`^${player.name}( \\(Deceased\\))?${(changed[role as RoleId] ?? ROLE_NAMES[role as RoleId]).replace(/[()]/g, '\\$&')}(Werewolf Team|Village Team|Independent)$`);
       await expect(entries.filter({ hasText: entry })).toHaveCount(1);
     }
     expect(errors).toEqual([]);
@@ -251,28 +251,34 @@ test('seven phones play every role', async ({ browser }) => {
     await button(host, 'Lobby').click();
   });
 
-  await test.step('Sorceress, both Minions, Jester', async () => {
+  await test.step('Alpha Wolf, Sorceress, both Minions, Jester', async () => {
     await chooseDeck(host, ONE_NIGHT);
     await chooseRules(host, /^One Night/);
     const cast = await deal(village, ONE_NIGHT);
-    const { Werewolf, Sorceress, KnowingMinion, BlindMinion, Seer, Jester, Villager } = cast;
-    await see(KnowingMinion, `Known Werewolves: ${Werewolf.name}`);
-    await expect(BlindMinion.page.locator('.woodcut-secret')).not.toContainText(Werewolf.name);
+    const { AlphaWolf, Sorceress, KnowingMinion, BlindMinion, Seer, Jester, Villager } = cast;
+    await see(KnowingMinion, `Known Werewolves: ${AlphaWolf.name}`);
+    await expect(BlindMinion.page.locator('.woodcut-secret')).not.toContainText(AlphaWolf.name);
     await beginNight(village);
     await seeSums(KnowingMinion, BlindMinion, Jester, Villager);
-    await choose(Werewolf, Villager);
+    await choose(AlphaWolf, Villager);
+    const turn = button(AlphaWolf.page, `Turn ${Villager.name} instead of killing them`);
+    await turn.click();
+    await expect(turn).toHaveAttribute('aria-pressed', 'true');
     await line(Sorceress, Seer).click();
     await see(Sorceress, `${Seer.name} is the Seer`);
-    await line(Seer, Werewolf).click();
-    await see(Seer, `${Werewolf.name} is on the side of the wolves`);
+    await line(Seer, AlphaWolf).click();
+    await see(Seer, `${AlphaWolf.name} is on the side of the wolves`);
     await button(host, 'Bring dawn').click();
 
-    await seeTitle(village, 'Dead at dawn');
+    // Nobody died, and only the one who was turned knows why
+    await seeTitle(village, 'Nobody died');
+    await see(Villager, 'An Alpha Wolf turned you');
+    for (const { page } of others(Villager)) await expect(page.getByText('An Alpha Wolf turned you')).toBeHidden();
     await button(host, 'Start day discussion').click();
     await seeTitle(village, 'Who is lying?');
     await button(host, 'Start the vote').click();
-    await vote(village, others(Villager), Jester);
-    await seeEnding(village, cast, 'The Jester wins');
+    await vote(village, village, Jester);
+    await seeEnding(village, cast, 'The Jester wins', { Villager: 'Werewolf (was: Villager)' });
     await see(Jester, `${Jester.name} wanted to be executed all along`);
   });
 });
