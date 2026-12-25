@@ -158,6 +158,8 @@
   position: relative;
   background: var(--paper);
 }
+/* The heads to choose from need its place */
+.woodcut-title-page:has(.woodcut-heads) .woodcut-cover { display: none; }
 .woodcut-me {
   display: flex;
   align-items: end;

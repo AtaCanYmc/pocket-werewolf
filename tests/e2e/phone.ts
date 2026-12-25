@@ -11,7 +11,7 @@ export async function openPhone(browser: Browser, name: string, path = '/') {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(path);
-  await page.getByLabel('Player Name').fill(name);
+  await page.locator('#player-name').fill(name);
   return { page, context, errors };
 }
 

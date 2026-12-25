@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { giveUpSeat, phoneSeats, roomToResume, sessionsOnPhone } from '@/utils/phoneSeats';
 import { getActiveRoom, saveActiveRoom } from '@/utils/session';
 
-const guest = (slot: number) => ({ slot, name: `Guest ${slot}`, sessionId: `user-${slot}`, addedAt: Date.now() });
+const addedAt = Date.now();
+const guest = (slot: number) => ({ slot, name: `Guest ${slot}`, sessionId: `user-${slot}`, addedAt });
 
 const room = { id: 'room', code: 'ABCD', sessionId: 'owner' };
 

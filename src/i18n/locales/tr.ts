@@ -125,6 +125,9 @@ const tr: TranslationTree = {
     step4Desc: 'Hayattaki oyuncular tartışıp oy kullanırken elenenler hayalet sohbetinden izler.',
   },
   home: {
+    invited: '{code} odasına davetlisin.',
+    nameQuestion: 'Adın ne?',
+    otherOptions: 'Bu oda değil mi? Diğer seçenekler',
     playerName: 'Oyuncu Adınız',
     changeAvatar: 'Avatar Değiştir',
     enterName: 'Adınızı girin',

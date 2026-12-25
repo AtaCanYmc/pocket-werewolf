@@ -16,6 +16,9 @@ export function generateRandomName(): string {
   return `${adj}${noun}${num}`;
 }
 
+/** Whether the player has ever entered a name, and not just got an invented one. */
+export const hasChosenName = (): boolean => Boolean(localStorage.getItem('PW_PLAYER_NAME'));
+
 export function getStoredProfile(): UserProfile {
   const name = localStorage.getItem('PW_PLAYER_NAME') || generateRandomName();
   const avatar = localStorage.getItem('PW_PLAYER_AVATAR') || AVATARS[Math.floor(Math.random() * AVATARS.length)];
