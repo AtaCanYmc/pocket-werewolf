@@ -7,6 +7,7 @@ import { AUDIO_SFX_DIR, CACHE_DIR, getAudioHash, MEDIA_DIR, REPO_ROOT } from './
 import { MAX_PEAK_DB, measureLevels } from './measure.mjs';
 
 const REQUIRED_STEMS = ['night', 'dawn', 'call', 'death', 'village', 'wolves', 'alone', 'tap', 'drum_pulse', 'sonic_logo'];
+const TARGET_LUFS = -14;
 const PROTO_CAND_DIR = join(CACHE_DIR, 'audio', 'prototype', 'candidates');
 const APPROVED_AUDIO_PATH = join(REPO_ROOT, 'docs', 'audio', 'approved-audio.json');
 
@@ -101,7 +102,7 @@ export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPat
     const organicFile = audioMode === 'organic' ? ORGANIC_MAP[cue.sound] : null;
     const stemPath = organicFile && existsSync(join(PROTO_CAND_DIR, organicFile))
       ? join(PROTO_CAND_DIR, organicFile)
-      : join(AUDIO_SFX_DIR, `${cue.sound}.wav`);
+      : join(AUDIO_SFX_DIR, `${cue.sound === 'page_turn' ? 'call' : cue.sound}.wav`); // The game draws no page turn
     if (!existsSync(stemPath)) throw new Error(`Missing audio stem: ${stemPath}`);
     inputs.push('-i', stemPath);
     const delayMs = Math.round((cue.frame / fps) * 1000);
@@ -129,19 +130,27 @@ export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPat
     { stdio: 'pipe' }
   );
 
-  // Loudness normalization (-14 LUFS, true peak -1.5 dBTP)
-  execFileSync(
-    'ffmpeg',
-    ['-y', '-i', rawPath, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-ac', '2', outWavPath],
-    { stdio: 'pipe' }
-  );
+  // One pass of loudnorm misses the target by 2 to 3 LU on short, sparse hits, and it lifts the silences.
+  // So the whole track gets one gain into a limiter, corrected until it measures right.
+  let gainDb = TARGET_LUFS - measureLevels(rawPath).lufs;
+  let levels;
+  for (let pass = 0; pass < 6; pass++) {
+    execFileSync(
+      'ffmpeg',
+      ['-y', '-i', rawPath, '-af', `volume=${gainDb.toFixed(2)}dB,aresample=192000,alimiter=limit=0.8:level=false,aresample=48000`, '-ac', '2', outWavPath],
+      { stdio: 'pipe' }
+    );
+    levels = measureLevels(outWavPath);
+    if (Math.abs(TARGET_LUFS - levels.lufs) <= 0.3) break;
+    gainDb += TARGET_LUFS - levels.lufs;
+  }
 
-  const { peakDb: maxVolumeDb, meanDb: meanVolumeDb } = measureLevels(outWavPath);
+  const { peakDb: maxVolumeDb, meanDb: meanVolumeDb, lufs } = levels;
   if (maxVolumeDb > MAX_PEAK_DB) {
     throw new Error(`Audio clipping detected (${maxVolumeDb} dB > ${MAX_PEAK_DB} dB) in ${outWavPath}`);
   }
 
-  return { maxVolumeDb, meanVolumeDb, targetLufs: -14 };
+  return { maxVolumeDb, meanVolumeDb, lufs, targetLufs: TARGET_LUFS };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

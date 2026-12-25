@@ -1,410 +1,286 @@
+import type { ReactNode } from 'react';
+import { ROLES } from '@/config/roles';
 import type { RoleId } from '@/types/game';
 import Head from '@/woodcut/Head';
 import RoleCut from '@/woodcut/RoleCut';
+import WolfAndSun from '@/woodcut/WolfAndSun';
 import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { KnifeWipe } from '../components/KnifeWipe';
 import { SonicLogoEndcard } from '../components/SonicLogoEndcard';
-import { SubtitleBar } from '../components/SubtitleBar';
 import { WoodcutStage } from '../components/WoodcutStage';
-import { getMarketingCopy } from '../copy';
+import { getMarketingCopy, getStoryCopy } from '../copy';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions, SubtitleCue } from '../types';
 
-const TOTAL_FRAMES = 1440; // 48s @ 30fps
+/** The same people as in `media/scripts/capture.mjs`. The game draws a head from the ID. */
+const CAST = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece', 'Fikret', 'Gizem', 'Hakan'].map((name, seat) => ({ name, id: `00000000-0000-4000-8000-00000000000${seat + 1}` }));
+const [ADA, , CEM, , ECE, FIKRET] = CAST;
+const SPEAKERS = [ECE, CEM, ADA, FIKRET];
+/** Everyone who votes for Fikret, in the order of the captured vote */
+const VOTERS = [0, 1, 3, 4, 7].map(seat => CAST[seat]);
+const ALL_ROLES = Object.keys(ROLES) as RoleId[];
 
-const MONTAGE_ROLES: RoleId[] = [
-  'Seer', 'Werewolf', 'Witch', 'Hunter', 'Jester', 'WhiteWolf', 'AlphaWolf', 'Cupid',
-];
+/** First frame of each scene. Everything falls on a beat of 15 frames. */
+const AT = {
+  cast: 0, wolfAmong: 75, phones: 120, noClue: 225, hunt: 300, dawn: 390, dead: 450, talk: 540, vote: 780,
+  tally: 885, hanged: 960, relief: 1005, jester: 1050, wanted: 1110, wins: 1155, wolf: 1230, wolfIs: 1275, roles: 1320, end: 1440,
+} as const;
+const TOTAL_FRAMES = 1560; // 52 s
+const LINE_FRAMES = 60;
 
-const CAST_HEADS = [
-  { id: 'Ada', avatar: '👨‍🌾' },
-  { id: 'Bora', avatar: '🕵️' },
-  { id: 'Cem', avatar: '🌙' },
-  { id: 'Deniz', avatar: '👑' },
-  { id: 'Ece', avatar: '🔮' },
-];
+/** Which phone is touched on which frame. The wolf's, the first, is one of them. */
+const TAPS = [[135, 3], [150, 6], [157, 1], [172, 0], [187, 5], [195, 2], [210, 7], [217, 4], [232, 1], [247, 6], [255, 3], [270, 0], [277, 5], [285, 2]];
 
 export function getLaunchTrailerMeta(options: RenderOptions): CompositionMeta {
-  const copy = getMarketingCopy(options.lang);
+  const story = getStoryCopy(options.lang);
   const spec = FORMAT_SPECS['16:9'];
-  const isMechanic = options.opening === 'mechanic';
+  const cue = (frame: number, sound: AudioCue['sound'], gain: number): AudioCue => ({ frame, sound, gain });
 
   const audioCues: AudioCue[] = [
-    { frame: 0, sound: 'night', gain: 0.9 },
-    ...(isMechanic
-      ? [
-          { frame: 36, sound: 'tap' as const, gain: 0.85 },
-          { frame: 58, sound: 'tap' as const, gain: 0.85 },
-          { frame: 90, sound: 'drum_pulse' as const, gain: 0.8 },
-        ]
-      : [
-          { frame: 54, sound: 'death' as const, gain: 0.95 },
-          { frame: 90, sound: 'drum_pulse' as const, gain: 0.85 },
-        ]),
-    { frame: 180, sound: 'call', gain: 0.85 },
-    { frame: 240, sound: 'tap', gain: 0.6 },
-    { frame: 270, sound: 'tap', gain: 0.6 },
-    { frame: 300, sound: 'tap', gain: 0.6 },
-    { frame: 360, sound: 'night', gain: 0.85 },
-    { frame: 410, sound: 'tap', gain: 0.7 },
-    { frame: 430, sound: 'tap', gain: 0.7 },
-    { frame: 450, sound: 'tap', gain: 0.7 },
-    { frame: 470, sound: 'tap', gain: 0.7 },
-    { frame: 490, sound: 'tap', gain: 0.7 },
-    { frame: 510, sound: 'tap', gain: 0.7 },
-    { frame: 540, sound: 'drum_pulse', gain: 0.75 },
-    { frame: 600, sound: 'tap', gain: 0.75 },
-    { frame: 645, sound: 'tap', gain: 0.75 },
-    { frame: 690, sound: 'drum_pulse', gain: 0.75 },
-    { frame: 750, sound: 'dawn', gain: 0.9 },
-    { frame: 790, sound: 'death', gain: 0.95 },
-    { frame: 900, sound: 'call', gain: 0.85 },
-    { frame: 960, sound: 'tap', gain: 0.7 },
-    { frame: 1005, sound: 'tap', gain: 0.7 },
-    { frame: 1080, sound: 'death', gain: 0.9 },
-    { frame: 1130, sound: 'alone', gain: 0.8 },
-    { frame: 1180, sound: 'drum_pulse', gain: 0.8 },
-    { frame: 1230, sound: 'dawn', gain: 0.85 },
-    { frame: 1290, sound: 'tap', gain: 0.65 },
-    { frame: 1365, sound: 'sonic_logo', gain: 1.0 },
+    ...CAST.map((_, i) => cue(i * 7, 'tap', 0.7)),
+    cue(AT.wolfAmong, 'night', 1),
+    cue(AT.phones, 'call', 0.6),
+    ...TAPS.map(([frame], i) => cue(frame, 'tap', i % 3 ? 0.45 : 0.65)),
+    cue(AT.noClue, 'drum_pulse', 0.6),
+    cue(AT.hunt, 'call', 0.6), cue(AT.hunt + 45, 'tap', 1), cue(AT.hunt + 52, 'drum_pulse', 0.7),
+    cue(AT.dawn, 'dawn', 1), cue(AT.dead, 'call', 0.5), cue(AT.dead + 15, 'death', 0.85),
+    ...SPEAKERS.map((_, i) => cue(AT.talk + i * LINE_FRAMES, 'call', 0.7)),
+    ...SPEAKERS.map((_, i) => cue(AT.talk + i * LINE_FRAMES + 30, 'tap', 0.4)),
+    cue(AT.vote, 'call', 0.6),
+    ...VOTERS.map((_, i) => cue(AT.vote + 15 + i * 15, 'drum_pulse', 0.4 + i * 0.1)),
+    cue(AT.tally, 'call', 0.6),
+    // After the strike the sound stops, until the page turns
+    cue(AT.hanged + 15, 'death', 1),
+    cue(AT.jester, 'page_turn', 1), cue(AT.jester + 6, 'alone', 0.9),
+    cue(AT.wanted, 'drum_pulse', 0.6), cue(AT.wins, 'call', 0.7),
+    cue(AT.wolf, 'night', 0.9), cue(AT.wolfIs, 'wolves', 1),
+    ...ALL_ROLES.map((_, i) => cue(AT.roles + i * 3, 'tap', 0.35 + i * 0.02)),
+    cue(AT.roles + 75, 'drum_pulse', 0.8),
+    cue(AT.end, 'sonic_logo', 1),
   ];
 
-  const subtitles: SubtitleCue[] = [
-    ...(isMechanic
-      ? [
-          { startFrame: 6, endFrame: 86, text: copy.mechHookTitle },
-          { startFrame: 94, endFrame: 174, text: copy.mechHookSub },
-        ]
-      : [
-          { startFrame: 6, endFrame: 86, text: copy.emoHookTitle },
-          { startFrame: 94, endFrame: 174, text: copy.emoHookPunch },
-        ]),
-    { startFrame: 188, endFrame: 350, text: copy.tvSub },
-    { startFrame: 368, endFrame: 530, text: `${copy.rolesTitle} ${copy.rolesSub}` },
-    { startFrame: 548, endFrame: 740, text: copy.nightSub },
-    { startFrame: 758, endFrame: 890, text: `${copy.dawnTitle} ${copy.dawnSub}` },
-    { startFrame: 908, endFrame: 1070, text: `${copy.voteTitle} ${copy.voteSub}` },
-    { startFrame: 1088, endFrame: 1220, text: copy.twistsTitle },
-    { startFrame: 1238, endFrame: 1358, text: copy.flexTitle },
+  const line = (startFrame: number, endFrame: number, text: string): SubtitleCue => ({ startFrame, endFrame, text });
+  const subtitles = [
+    line(AT.cast, AT.wolfAmong, story.friends),
+    line(AT.wolfAmong, AT.phones, story.oneIsWolf),
+    line(AT.phones, AT.noClue, story.whichOne),
+    line(AT.noClue, AT.hunt, `${story.noClue} ${story.noClueWhy}`),
+    line(AT.hunt, AT.dawn, story.hunts),
+    line(AT.dawn, AT.dead, story.dawn),
+    line(AT.dead, AT.talk, story.dead),
+    ...SPEAKERS.map((who, i) => line(AT.talk + i * LINE_FRAMES, AT.talk + (i + 1) * LINE_FRAMES, `${who.name}: ${story.lines[i]}`)),
+    line(AT.vote, AT.hanged, story.vote),
+    line(AT.relief, AT.jester, story.relief),
+    line(AT.jester, AT.wanted, story.jester),
+    line(AT.wanted, AT.wins, story.wanted),
+    line(AT.wins, AT.wolf, story.wins),
+    line(AT.wolf, AT.wolfIs, story.andWolf),
+    line(AT.wolfIs, AT.roles, story.wolfIs),
+    line(AT.roles, AT.end, `${story.roles} ${story.noModerator}`),
+    line(AT.end + 24, TOTAL_FRAMES, `pocketwerewolf.com.tr. ${getMarketingCopy(options.lang).ctaBadge}`),
   ];
 
   return {
     id: 'launch-trailer',
-    title: `Launch Trailer (${options.opening})`,
+    title: 'Launch Trailer',
     fps: FPS,
     totalFrames: TOTAL_FRAMES,
     width: spec.width,
     height: spec.height,
-    thumbnailFrame: 1410,
+    thumbnailFrame: AT.wolfAmong + 30,
     audioCues,
     subtitles,
-    requiredCaptures: [
-      'tv-lobby',
-      'phone-role-seer',
-      'phone-night-wolf',
-      'phone-night-villager',
-      'phone-dawn',
-      'tv-dawn',
-      'phone-voting',
-      'tv-voting',
-      'phone-hunter',
-    ],
+    requiredCaptures: ['phone-night-wolf', 'phone-night-villager', 'story-night', 'tv-dawn', 'story-tv-voting', 'story-tv-end'],
   };
 }
 
-export function LaunchTrailer({ frame, options }: { frame: number; options: RenderOptions }) {
-  const copy = getMarketingCopy(options.lang);
-  const meta = getLaunchTrailerMeta(options);
-  const isNight =
-    frame < 180 ||
-    (frame >= 360 && frame < 750) ||
-    (frame >= 1080 && frame < 1230) ||
-    frame >= 1365;
+function Title({ children, size = 150 }: { children: ReactNode; size?: number }) {
+  return (
+    <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: `${size}px`, fontWeight: 800, lineHeight: 0.95, textWrap: 'balance' }}>
+      {children}
+    </h1>
+  );
+}
 
-  const lang = options.lang;
+const Note = ({ children }: { children: ReactNode }) => (
+  <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '44px', fontWeight: 700, lineHeight: 1.25, textWrap: 'balance' }}>{children}</p>
+);
+
+/** A head as wide as its box, because the game gives it a fixed size. */
+function BigHead({ who, width, isAlive = true }: { who: (typeof CAST)[number]; width: number; isAlive?: boolean }) {
+  return (
+    <div className="media-head" style={{ width: `${width}px`, height: `${Math.round((width * 106) / 112)}px`, flex: 'none' }}>
+      <Head id={who.id} avatar="" isAlive={isAlive} />
+    </div>
+  );
+}
+
+/** One picture and its words, next to each other */
+function Spread({ picture, children }: { picture: ReactNode; children: ReactNode }) {
+  return (
+    <div style={{ position: 'absolute', inset: '70px 120px', display: 'flex', alignItems: 'center', gap: '100px' }}>
+      <div style={{ flex: 'none' }}>{picture}</div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '36px' }}>{children}</div>
+    </div>
+  );
+}
+
+/** A picture over a line of words, both in the middle */
+function Poster({ picture, children }: { picture: ReactNode; children: ReactNode }) {
+  return (
+    <div style={{ position: 'absolute', inset: '64px 90px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '48px', textAlign: 'center' }}>
+      {picture}
+      {children}
+    </div>
+  );
+}
+
+const RoleCard = ({ role, height }: { role: RoleId; height: number }) => (
+  <div className="media-role" style={{ width: `${Math.round((height * 330) / 460)}px`, height: `${height}px`, border: '8px solid var(--ink)', boxSizing: 'border-box', overflow: 'hidden' }}>
+    <RoleCut role={role} />
+  </div>
+);
+
+export function LaunchTrailer({ frame, options }: { frame: number; options: RenderOptions }) {
+  const { lang } = options;
+  const story = getStoryCopy(lang);
+  const { width, height } = FORMAT_SPECS['16:9'];
+  const isNight = (frame >= AT.wolfAmong && frame < AT.dawn) || (frame >= AT.wolf && frame < AT.roles) || frame >= AT.end;
+  const cuts = [AT.phones, AT.hunt, AT.dawn, AT.dead, AT.talk, AT.vote, AT.tally, AT.hanged, AT.jester, AT.wins, AT.wolf, AT.roles];
+  const cut = cuts.filter(start => frame >= start).at(-1);
+
+  let scene: ReactNode;
+  if (frame < AT.phones) {
+    scene = (
+      <Poster picture={
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 204px)', gap: '14px' }}>
+          {CAST.map((who, i) => (
+            <div key={who.id} style={{ borderBottom: '8px solid var(--ink)', visibility: frame >= i * 7 ? 'visible' : 'hidden' }}>
+              <BigHead who={who} width={204} />
+            </div>
+          ))}
+        </div>
+      }>
+        <Title size={240}>{frame < AT.wolfAmong ? story.friends : story.oneIsWolf}</Title>
+      </Poster>
+    );
+  } else if (frame < AT.hunt) {
+    scene = (
+      <Poster picture={
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 196px)', gap: '18px' }}>
+          {CAST.map((who, seat) => {
+            const isTouched = TAPS.some(([at, phone]) => phone === seat && frame >= at && frame < at + 8);
+            return (
+              <div key={who.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px', transform: isTouched ? 'translateY(10px)' : undefined }}>
+                <BigHead who={who} width={120} />
+                <div style={{ outline: isTouched ? '10px solid var(--ink)' : undefined }}>
+                  <PhoneFrame src={captureUrl(lang, seat === 0 ? 'phone-night-wolf' : 'phone-night-villager')} alt="" width={196} height={424} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      }>
+        <div style={{ height: '236px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
+          <Title>{frame < AT.noClue ? story.whichOne : story.noClue}</Title>
+          {frame >= AT.noClue && <Note>{story.noClueWhy}</Note>}
+        </div>
+      </Poster>
+    );
+  } else if (frame < AT.dawn) {
+    scene = (
+      <Spread picture={
+        <div style={{ width: '860px', height: '900px', border: '8px solid var(--ink)', overflow: 'hidden' }}>
+          <img src={captureUrl(lang, frame < AT.hunt + 45 ? 'phone-night-wolf' : 'story-night')} alt="" style={{ display: 'block', width: '100%', marginTop: '-900px' }} />
+        </div>
+      }>
+        <Title>{story.hunts}</Title>
+      </Spread>
+    );
+  } else if (frame < AT.dead) {
+    const sunStep = Math.min(3, Math.floor((frame - AT.dawn) / 8));
+    scene = (
+      <>
+        <div className="media-cover" style={{ position: 'absolute', inset: 0, transform: `translateY(${(3 - sunStep) * 90}px)` }}><WolfAndSun hasWolf={false} /></div>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '34px 0 66px', textAlign: 'center', background: 'var(--paper)' }}><Title>{story.dawn}</Title></div>
+      </>
+    );
+  } else if (frame < AT.talk) {
+    scene = <Poster picture={<TvFrame src={captureUrl(lang, 'tv-dawn')} alt="" width={1280} height={720} />}><Title>{story.dead}</Title></Poster>;
+  } else if (frame < AT.vote) {
+    const turn = Math.floor((frame - AT.talk) / LINE_FRAMES);
+    const isLeft = turn % 2 === 0;
+    scene = (
+      <div style={{ position: 'absolute', inset: '70px 120px', display: 'flex', flexDirection: isLeft ? 'row' : 'row-reverse', alignItems: 'center', gap: '90px' }}>
+        <div style={{ transform: isLeft ? undefined : 'scaleX(-1)' }}><BigHead who={SPEAKERS[turn]} width={820} /></div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '30px' }}>
+          <Note>{SPEAKERS[turn].name}</Note>
+          <Title size={132}>{story.lines[turn]}</Title>
+        </div>
+      </div>
+    );
+  } else if (frame < AT.tally) {
+    const votes = Math.min(VOTERS.length, Math.max(0, Math.floor((frame - AT.vote) / 15)));
+    scene = (
+      <Spread picture={<BigHead who={FIKRET} width={820} />}>
+        <Title size={132}>{story.vote}</Title>
+        <div style={{ display: 'flex', gap: '14px', height: '136px' }}>
+          {VOTERS.slice(0, votes).map(who => <BigHead key={who.id} who={who} width={136} />)}
+        </div>
+        <div style={{ alignSelf: 'flex-start', padding: '0 44px 18px', background: 'var(--red)', color: 'var(--on-red)', visibility: votes ? 'visible' : 'hidden' }}>
+          <Title size={240}>{votes}</Title>
+        </div>
+      </Spread>
+    );
+  } else if (frame < AT.hanged) {
+    scene = <Poster picture={<TvFrame src={captureUrl(lang, 'story-tv-voting')} alt="" width={1640} height={922} />}>{null}</Poster>;
+  } else if (frame < AT.jester) {
+    scene = (
+      <Spread picture={<BigHead who={FIKRET} width={900} isAlive={frame < AT.hanged + 15} />}>
+        {frame >= AT.relief && <Title>{story.relief}</Title>}
+      </Spread>
+    );
+  } else if (frame < AT.wins) {
+    scene = (
+      <Spread picture={<RoleCard role="Jester" height={920} />}>
+        <Title size={170}>{frame < AT.wanted ? story.jester : story.wanted}</Title>
+      </Spread>
+    );
+  } else if (frame < AT.wolf) {
+    scene = <Poster picture={<TvFrame src={captureUrl(lang, 'story-tv-end')} alt="" width={1280} height={720} />}><Title>{story.wins}</Title></Poster>;
+  } else if (frame < AT.roles) {
+    const isKnown = frame >= AT.wolfIs;
+    scene = (
+      <Spread picture={
+        <div style={{ width: '820px', display: 'flex', justifyContent: 'center' }}>
+          {isKnown ? <RoleCard role="Werewolf" height={920} /> : <BigHead who={ADA} width={820} />}
+        </div>
+      }>
+        <Title size={170}>{isKnown ? story.wolfIs : story.andWolf}</Title>
+      </Spread>
+    );
+  } else if (frame < AT.end) {
+    const shown = Math.floor((frame - AT.roles) / 3) + 1;
+    scene = (
+      <Poster picture={
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, auto)', gap: '14px', justifyContent: 'center' }}>
+          {ALL_ROLES.map((role, i) => (
+            <div key={role} style={{ visibility: i < shown ? 'visible' : 'hidden' }}><RoleCard role={role} height={218} /></div>
+          ))}
+        </div>
+      }>
+        <Title size={150}>{story.roles}</Title>
+        <div style={{ height: '60px' }}>{frame >= AT.roles + 75 && <Note>{story.noModerator}</Note>}</div>
+      </Poster>
+    );
+  } else {
+    scene = <SonicLogoEndcard localFrame={frame - AT.end} badgeText={getMarketingCopy(lang).ctaBadge} isVertical={false} />;
+  }
 
   return (
-    <WoodcutStage width={meta.width} height={meta.height} phase={isNight ? 'night' : 'day'} showSafeZones={options.showSafeZones}>
-      {/* Act 1 (0..180): Opening Variant A (Mechanic) or B (Emotion) */}
-      {frame < 180 && options.opening === 'mechanic' && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '48px 96px 140px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            alignItems: 'center',
-            gap: '72px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <PhoneFrame
-              src={captureUrl(lang, 'phone-night-wolf')}
-              alt="Werewolf night screen"
-              width={360}
-              height={700}
-              label={copy.wolfPhoneLabel}
-            />
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-            <PhoneFrame
-              src={captureUrl(lang, 'phone-night-villager')}
-              alt="Sleeping villager math screen"
-              width={360}
-              height={700}
-              label={copy.villagerPhoneLabel}
-            />
-          </div>
-          <KnifeWipe localFrame={frame} durationFrames={10} />
-          {frame >= 90 && <KnifeWipe localFrame={frame - 90} durationFrames={8} direction="left" />}
-        </div>
-      )}
-
-      {frame < 180 && options.opening === 'emotion' && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '64px 120px 140px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '48px',
-          }}
-        >
-          {frame < 90 ? (
-            <>
-              <div style={{ display: 'flex', gap: '42px', alignItems: 'center' }}>
-                {CAST_HEADS.map((person, i) => (
-                  <div key={person.id} style={{ width: '180px', height: '170px', borderBottom: '6px solid var(--ink)', paddingBottom: '12px' }}>
-                    <Head id={person.id} avatar={person.avatar} isAlive={!(i === 2 && frame >= 54)} />
-                  </div>
-                ))}
-              </div>
-              <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '92px', fontWeight: 800, textAlign: 'center', lineHeight: 0.96 }}>
-                {copy.emoHookTitle}
-              </h1>
-            </>
-          ) : (
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '124px', fontWeight: 800, textAlign: 'center', lineHeight: 0.95, color: 'var(--red)' }}>
-              {copy.emoHookPunch}
-            </h1>
-          )}
-          <KnifeWipe localFrame={frame} durationFrames={10} />
-          {frame >= 90 && <KnifeWipe localFrame={frame - 90} durationFrames={10} />}
-        </div>
-      )}
-
-      {/* Act 2 (180..360): TV Village Square + QR */}
-      {frame >= 180 && frame < 360 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '56px 96px 140px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1.45fr',
-            alignItems: 'center',
-            gap: '56px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '88px', fontWeight: 800, lineHeight: 0.95 }}>
-              {copy.tvTitle}
-            </h1>
-            <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '34px', fontWeight: 700, lineHeight: 1.3 }}>
-              {copy.tvSub}
-            </p>
-          </div>
-          <TvFrame src={captureUrl(lang, 'tv-lobby')} alt="TV lobby with QR code" width={980} height={552} />
-          <KnifeWipe localFrame={frame - 180} durationFrames={12} />
-        </div>
-      )}
-
-      {/* Act 3 (360..540): Secret Role Reveal & 21-Role Woodcut Montage */}
-      {frame >= 360 && frame < 540 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '56px 110px 140px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            alignItems: 'center',
-            gap: '64px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '96px', fontWeight: 800, lineHeight: 0.95 }}>
-              {copy.rolesTitle}
-            </h1>
-            <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '34px', fontWeight: 700, lineHeight: 1.3 }}>
-              {copy.rolesSub}
-            </p>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            {frame < 410 ? (
-              <PhoneFrame src={captureUrl(lang, 'phone-role-seer')} alt="Seer secret role" width={360} height={700} />
-            ) : (
-              <div style={{ width: '430px', height: '600px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <RoleCut role={MONTAGE_ROLES[Math.floor((frame - 410) / 16) % MONTAGE_ROLES.length]} />
-              </div>
-            )}
-          </div>
-          <KnifeWipe localFrame={frame - 360} durationFrames={12} />
-        </div>
-      )}
-
-      {/* Act 4 (540..750): Night Deception Proof */}
-      {frame >= 540 && frame < 750 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '56px 96px 140px',
-            display: 'grid',
-            gridTemplateColumns: '0.9fr 1fr 1fr',
-            alignItems: 'center',
-            gap: '40px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '92px', fontWeight: 800, lineHeight: 0.95 }}>
-              {copy.nightTitle}
-            </h1>
-            <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '32px', fontWeight: 700, lineHeight: 1.35 }}>
-              {copy.nightSub}
-            </p>
-          </div>
-          <PhoneFrame src={captureUrl(lang, 'phone-night-wolf')} alt="Wolf night action" width={350} height={680} label={copy.wolfPhoneLabel} />
-          <PhoneFrame src={captureUrl(lang, 'phone-night-villager')} alt="Villager night math" width={350} height={680} label={copy.villagerPhoneLabel} />
-          <KnifeWipe localFrame={frame - 540} durationFrames={10} />
-        </div>
-      )}
-
-      {/* Act 5 (750..900): Dawn & Death */}
-      {frame >= 750 && frame < 900 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '56px 96px 140px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1.5fr',
-            alignItems: 'center',
-            gap: '56px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '96px', fontWeight: 800, lineHeight: 0.95 }}>
-              {copy.dawnTitle}
-            </h1>
-            <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '36px', fontWeight: 700, color: 'var(--red)' }}>
-              {copy.dawnSub}
-            </p>
-          </div>
-          <TvFrame src={captureUrl(lang, 'tv-dawn')} alt="TV dawn death announcement" width={960} height={540} />
-          <KnifeWipe localFrame={frame - 750} durationFrames={12} />
-        </div>
-      )}
-
-      {/* Act 6 (900..1080): Day Voting */}
-      {frame >= 900 && frame < 1080 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '56px 96px 140px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 0.7fr 1.3fr',
-            alignItems: 'center',
-            gap: '40px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '92px', fontWeight: 800, lineHeight: 0.95 }}>
-              {copy.voteTitle}
-            </h1>
-            <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '32px', fontWeight: 700 }}>
-              {copy.voteSub}
-            </p>
-          </div>
-          <PhoneFrame src={captureUrl(lang, 'phone-voting')} alt="Phone voting screen" width={340} height={660} accentRed />
-          <TvFrame src={captureUrl(lang, 'tv-voting')} alt="TV voting screen" width={740} height={416} />
-          <KnifeWipe localFrame={frame - 900} durationFrames={10} />
-        </div>
-      )}
-
-      {/* Act 7 (1080..1230): Rapid Twists */}
-      {frame >= 1080 && frame < 1230 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '56px 110px 140px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            alignItems: 'center',
-            gap: '64px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '90px', fontWeight: 800, lineHeight: 0.95 }}>
-              {frame < 1130 ? copy.twistHunter : frame < 1180 ? copy.twistJester : copy.twistWhiteWolf}
-            </h1>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            {frame < 1130 ? (
-              <PhoneFrame src={captureUrl(lang, 'phone-hunter')} alt="Hunter shot screen" width={360} height={700} accentRed />
-            ) : frame < 1180 ? (
-              <div style={{ width: '430px', height: '600px' }}><RoleCut role="Jester" /></div>
-            ) : (
-              <div style={{ width: '430px', height: '600px' }}><RoleCut role="WhiteWolf" /></div>
-            )}
-          </div>
-          <KnifeWipe localFrame={frame - 1080} durationFrames={8} />
-          {frame >= 1130 && <KnifeWipe localFrame={frame - 1130} durationFrames={8} />}
-          {frame >= 1180 && <KnifeWipe localFrame={frame - 1180} durationFrames={8} />}
-        </div>
-      )}
-
-      {/* Act 8 (1230..1365): Party Flexibility */}
-      {frame >= 1230 && frame < 1365 && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: '72px 110px 150px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            gap: '48px',
-          }}
-        >
-          <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '96px', fontWeight: 800, lineHeight: 0.95, textAlign: 'center' }}>
-            {copy.flexTitle}
-          </h1>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '32px' }}>
-            {copy.flexItems.map(item => (
-              <div
-                key={item}
-                style={{
-                  borderTop: '8px solid var(--ink)',
-                  borderBottom: '8px solid var(--ink)',
-                  padding: '32px 24px',
-                  fontFamily: FONTS.body,
-                  fontSize: '34px',
-                  fontWeight: 700,
-                  textAlign: 'center',
-                }}
-              >
-                {item}
-              </div>
-            ))}
-          </div>
-          <KnifeWipe localFrame={frame - 1230} durationFrames={12} />
-        </div>
-      )}
-
-      {/* Act 9 (1365..1440): 2.5s Sonic Logo Endcard */}
-      {frame >= 1365 && (
-        <SonicLogoEndcard localFrame={frame - 1365} badgeText={copy.ctaBadge} isVertical={false} />
-      )}
-
-      {frame < 1365 && <SubtitleBar frame={frame} subtitles={meta.subtitles} isVertical={false} />}
+    <WoodcutStage width={width} height={height} phase={isNight ? 'night' : 'day'} showSafeZones={options.showSafeZones}>
+      {scene}
+      {cut !== undefined && frame < AT.end && <KnifeWipe localFrame={frame - cut} durationFrames={8} direction={cut === AT.jester ? 'left' : 'up'} />}
     </WoodcutStage>
   );
 }

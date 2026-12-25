@@ -19,7 +19,7 @@
 
 | # | Title | Template | Format | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Official Launch Trailer (Mechanic & Emotion openings) | `launch-trailer` | 16:9 (48 s) + 9:16 (15 s / 30 s) | Milestone 1 |
+| 1 | Launch Trailer: one game as a whodunit | `launch-trailer` | 16:9 (52 s) + 9:16 (15 s / 30 s) | Milestone 1 |
 | 2 | Everyone Looks Innocent — Night Math | `night-math` | 9:16 (22 s) | Milestone 1 |
 | 3 | Role Spotlight — Jester | `role-spotlight` | 9:16 (20 s) | Milestone 1 |
 | 4 | Role Spotlight — White Wolf | `role-spotlight` | 9:16 (20 s) | Milestone 1 |
@@ -40,7 +40,7 @@ The first wave is Turkish, on Instagram and YouTube. The texts and the checklist
 
 1. **First wave:** Night Math, Jester and the 15 s trailer, three or four days apart. The free server plan carries a limited number of games, so never all on one day.
 2. **After 14 days:** decide with the numbers below. Make more of the hook that was shared most. Don't batch all 21 roles, and don't promise a weekly number of videos before that.
-3. **Later:** clips of real tables, the 48 s trailer (with its link back in `README.md`, `site/Site.tsx` and the game), English for Reddit and Hacker News, then DE/FR.
+3. **Later:** clips of real tables, the 52 s trailer (with its link back in `README.md`, `site/Site.tsx` and the game), English for Reddit and Hacker News, then DE/FR.
 
 ## Organic Real-Table Playtest Playbook
 

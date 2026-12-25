@@ -19,17 +19,23 @@ const CAST = [
   ['Hakan', 'WhiteWolf', 'evil'],
 ];
 
-function buildView({ status, meSeat = 0, meRoleOverride, canHunt = false, onTv = false }) {
+/** The game that the launch trailer tells: Ada is the wolf, and the village hangs the Jester. */
+const STORY_CAST = CAST.map(([name, role, team], seat) =>
+  seat === 0 ? [name, 'Werewolf', 'evil'] : seat === 1 ? [name, 'Seer', 'good'] : seat === 7 ? [name, 'Bodyguard', 'good'] : [name, role, team]);
+const STORY_VOTES = [[0, 5], [1, 5], [2, 0], [3, 5], [4, 5], [5, 0], [7, 5]];
+
+function buildView({ status, meSeat = 0, meRoleOverride, canHunt = false, onTv = false, isStory = false }) {
   const isOver = status === 'ended';
   const hasDied = ['dawn', 'day', 'voting', 'ended', 'hunter_shot'].includes(status);
   const isTimed = ['night', 'day', 'voting'].includes(status);
 
-  const players = CAST.map(([name, baseRole, baseTeam], seat) => {
+  const hangedSeat = isStory ? 5 : 1;
+  const players = (isStory ? STORY_CAST : CAST).map(([name, baseRole, baseTeam], seat) => {
     const role = seat === meSeat && meRoleOverride ? meRoleOverride : baseRole;
     const team = seat === meSeat && meRoleOverride
       ? (meRoleOverride === 'Werewolf' || meRoleOverride === 'WhiteWolf' ? 'evil' : meRoleOverride === 'Jester' ? 'neutral' : 'good')
       : baseTeam;
-    const isDead = (hasDied && seat === 6) || (isOver && seat === 1);
+    const isDead = (hasDied && seat === 6) || (isOver && seat === hangedSeat);
     const isKnown = isOver || isDead || (!onTv && seat === meSeat && status !== 'lobby');
     return {
       id: id(seat),
@@ -45,7 +51,7 @@ function buildView({ status, meSeat = 0, meRoleOverride, canHunt = false, onTv =
       team: isKnown ? team : null,
       death_reason: !isDead ? null : seat === 6 ? 'night_kill' : 'lynched',
       death_round: !isDead ? null : 1,
-      is_bot: seat === 7,
+      is_bot: !isStory && seat === 7,
       is_away: false,
       joined_at: TIME,
     };
@@ -60,15 +66,15 @@ function buildView({ status, meSeat = 0, meRoleOverride, canHunt = false, onTv =
     created_at: TIME,
   });
 
-  const votes = [castVote(0, 1), castVote(2, 1), castVote(3, 1), castVote(1, 0), castVote(4, 5), castVote(7, null)];
+  const votes = isStory ? STORY_VOTES.map(([voter, target]) => castVote(voter, target)) : [castVote(0, 1), castVote(2, 1), castVote(3, 1), castVote(1, 0), castVote(4, 5), castVote(7, null)];
 
   const room = {
     id: ROOM,
     code: 'WOLF',
     host_session_id: id(0),
     status,
-    round: status === 'ended' ? 2 : 1,
-    deck: [
+    round: status === 'ended' && !isStory ? 2 : 1,
+    deck: isStory ? STORY_CAST.map(([, role]) => ({ role, count: 1 })) : [
       { role: 'Werewolf', count: 1 },
       { role: 'WhiteWolf', count: 1 },
       { role: 'Seer', count: 1 },
@@ -82,7 +88,7 @@ function buildView({ status, meSeat = 0, meRoleOverride, canHunt = false, onTv =
       revealRoleOnDeath: true,
       ...(status === 'hunter_shot' ? { pending_hunter: { hunterId: id(meSeat), returnTo: 'dawn', nextRound: 2 } } : {}),
     },
-    winner: isOver ? 'good' : null,
+    winner: !isOver ? null : isStory ? 'jester' : 'good',
     created_at: TIME,
     updated_at: TIME,
     ...(isTimed ? { is_timer_paused: true, timer_remaining_ms: 48_000, phase_timer_seconds: 60, phase_end_time: null } : {}),
@@ -120,12 +126,16 @@ const PHONE_SCENES = [
   { name: 'phone-voting', status: 'voting', meSeat: 0 },
   { name: 'phone-hunter', status: 'hunter_shot', meSeat: 3, meRoleOverride: 'Hunter' },
   { name: 'phone-end', status: 'ended', meSeat: 0 },
+  { name: 'story-night', status: 'night', isStory: true, canHunt: true, tap: 'Gizem' },
+  { name: 'story-voting', status: 'voting', isStory: true },
 ];
 
 const TV_SCENES = [
   { name: 'tv-lobby', status: 'lobby' },
   { name: 'tv-dawn', status: 'dawn' },
   { name: 'tv-voting', status: 'voting' },
+  { name: 'story-tv-voting', status: 'voting', isStory: true },
+  { name: 'story-tv-end', status: 'ended', isStory: true },
 ];
 
 async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
@@ -141,6 +151,7 @@ async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
     meSeat,
     meRoleOverride: scene.meRoleOverride,
     canHunt: scene.canHunt,
+    isStory: scene.isStory,
     onTv,
   });
 
@@ -175,6 +186,7 @@ async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
     await page.locator('.woodcut-secret').click();
     await page.locator('.woodcut-role').first().waitFor({ timeout: 10_000 });
   }
+  if (scene.tap) await page.getByRole('button', { name: scene.tap }).first().click();
   if (onTv && scene.status === 'lobby') {
     await page.locator('.woodcut-tv > section > p').last().evaluate((line, host) => {
       line.textContent = line.textContent.replace(host, 'pocketwerewolf.com.tr');
