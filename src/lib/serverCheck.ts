@@ -2,7 +2,7 @@ import { SCHEMA_VERSION } from '../config/schemaVersion';
 
 /** What can be wrong with a server of one's own. Each has a text in `serverProblems`. */
 export type ServerProblem =
-  | 'badAddress' | 'secretKey' | 'unreachable' | 'paused' | 'wrongKey'
+  | 'badAddress' | 'secretKey' | 'unreachable' | 'paused' | 'quotaUsed' | 'wrongKey'
   | 'noDatabase' | 'oldDatabase' | 'signInsOff' | 'unknown';
 
 export interface ServerCheck {
@@ -19,7 +19,7 @@ export interface ServerCheck {
 const FIX_PAGES: Partial<Record<ServerProblem, string>> = {
   secretKey: '/settings/api-keys', wrongKey: '/settings/api-keys',
   noDatabase: '/sql/new', oldDatabase: '/sql/new',
-  signInsOff: '/auth/providers', unreachable: '', paused: ''
+  signInsOff: '/auth/providers', unreachable: '', paused: '', quotaUsed: ''
 };
 
 /** The project of an address like https://<ref>.supabase.co. */
@@ -76,6 +76,7 @@ export async function checkServer(address: string, publicKey: string): Promise<S
   try {
     const version = await call('schema_version');
     latencyMs = Math.round(performance.now() - start);
+    if (version.status === 402) return found('quotaUsed');
     if (version.status === 540) return found('paused');
     if (version.status === 401) return found('wrongKey');
     if (version.error.code === 'PGRST202') {

@@ -3,7 +3,7 @@ import { getSupabase } from '@/lib/supabase';
 import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService';
 import { sound } from '@/utils/audio';
 import { playsRoomSound } from '@/utils/roomSound';
-import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
+import { formatErrorMessage, isNotInRoom, isServerFull } from '@/utils/errors';
 import { roomEdits } from '@/utils/roomEdits';
 import { sessionsOnPhone } from '@/utils/phoneSeats';
 import { logger } from '@/utils/logger';
@@ -18,8 +18,11 @@ interface UseRealtimeRoomProps {
   applyView: (view: PlayerView, keepEdits: boolean) => void;
   clearRoom: (wasRemoved: boolean) => void;
   setError: (err: string | null) => void;
-  setConnectionLost: (lost: boolean) => void;
+  setConnectionProblem: (problem: ConnectionProblem | null) => void;
 }
+
+/** Why the last requests failed: no answer, or a server that has used up its plan. */
+export type ConnectionProblem = 'lost' | 'full';
 
 /**
  * Whether this player is first in line to replace a host whose phone is gone. The
@@ -55,11 +58,12 @@ function playChanges(previous: PlayerView, next: PlayerView): void {
 
 /**
  * How long to wait before asking for the game again. Realtime reports changes at
- * once, so this only catches what it missed: seldom in a hidden tab, and ever more
- * slowly while the server does not answer, so that a struggling one can recover.
+ * once, so this only catches what it missed: seldom while Realtime works or in a
+ * hidden tab, and ever more slowly while the server does not answer, so that a
+ * struggling one can recover.
  */
-export function pollDelay(failures: number, isHidden: boolean): number {
-  const delay = Math.min(3000 * 2 ** failures, 30_000);
+export function pollDelay(failures: number, isHidden: boolean, realtimeWorks: boolean): number {
+  const delay = Math.min((realtimeWorks ? 10_000 : 3000) * 2 ** failures, 30_000);
   return isHidden ? Math.max(delay, 15_000) : delay;
 }
 
@@ -71,12 +75,15 @@ export function useRealtimeRoom({
   applyView,
   clearRoom,
   setError,
-  setConnectionLost
+  setConnectionProblem
 }: UseRealtimeRoomProps) {
   // The room on screen, so an answer that arrives after leaving is dropped
   const activeRoomId = useRef<string | null>(null);
   const lastView = useRef<PlayerView | null>(null);
   const refresh = useRef({ running: false, again: false, failures: 0 });
+  // Only a change that arrived proves that Realtime works: a channel can be joined
+  // before changes flow, or stay open without passing them on
+  const realtime = useRef({ works: false, changes: 0 });
 
   // Fetches what this player may know. One request runs at a time, so an older
   // answer cannot overwrite a newer one; calls made meanwhile cause one more.
@@ -98,7 +105,7 @@ export function useRealtimeRoom({
         if (lastView.current?.room.id === roomId && playsRoomSound(isHost)) playChanges(lastView.current, view);
         lastView.current = view;
         state.failures = 0;
-        setConnectionLost(false);
+        setConnectionProblem(null);
         applyView(view, mayLackEdits());
       } while (state.again);
     } catch (err: unknown) {
@@ -112,11 +119,11 @@ export function useRealtimeRoom({
       }
       // One failed request is common on a phone; the next one usually works
       state.failures += 1;
-      if (state.failures >= 2) setConnectionLost(true);
+      if (state.failures >= 2) setConnectionProblem(isServerFull(err) ? 'full' : 'lost');
     } finally {
       state.running = false;
     }
-  }, [sessionId, applyView, clearRoom, setError, setConnectionLost]);
+  }, [sessionId, applyView, clearRoom, setError, setConnectionProblem]);
 
   // Supabase Realtime Channel Subscription
   useEffect(() => {
@@ -125,6 +132,7 @@ export function useRealtimeRoom({
 
     const roomId = room.id;
     activeRoomId.current = roomId;
+    realtime.current.works = false;
 
     // The channel is for players only. A spectator follows the game by polling.
     if (isSpectator) {
@@ -142,7 +150,11 @@ export function useRealtimeRoom({
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` },
-        () => { refreshRoomData(roomId); }
+        () => {
+          realtime.current.works = true;
+          realtime.current.changes += 1;
+          refreshRoomData(roomId);
+        }
       );
 
     // The channel checks the player's token, so it has to be set before joining
@@ -150,7 +162,8 @@ export function useRealtimeRoom({
     supabase.realtime.setAuth()
       .then(() => {
         if (cancelled) return;
-        channel.subscribe((_status, err) => {
+        channel.subscribe((status, err) => {
+          if (status !== 'SUBSCRIBED') realtime.current.works = false;
           if (err) logger.error('Realtime channel error:', err);
         });
       })
@@ -176,13 +189,24 @@ export function useRealtimeRoom({
     const scheduleNext = () => {
       if (stopped) return;
       clearTimeout(timer);
-      timer = setTimeout(poll, pollDelay(refresh.current.failures, document.visibilityState === 'hidden'));
+      timer = setTimeout(poll, pollDelay(
+        refresh.current.failures, document.visibilityState === 'hidden', realtime.current.works
+      ));
     };
-    const poll = () => { void refreshRoomData(roomId).finally(scheduleNext); };
+    const poll = async () => {
+      const { changes } = realtime.current;
+      const before = lastView.current?.room.updated_at;
+      await refreshRoomData(roomId);
+      // Found a change that Realtime did not report
+      if (lastView.current?.room.updated_at !== before && realtime.current.changes === changes) {
+        realtime.current.works = false;
+      }
+      scheduleNext();
+    };
     scheduleNext();
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') poll();
+      if (document.visibilityState === 'visible') void poll();
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);

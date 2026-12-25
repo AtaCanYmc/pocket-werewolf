@@ -10,7 +10,7 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 `GameContext` composes four hooks:
 
-- `useRealtimeRoom`: Fetches the player's view of the room whenever Realtime reports a change to `rooms`, with a 3-second polling fallback, sends the heartbeats and takes over from a host who is away. A hidden tab polls every 15 seconds. While requests fail the wait doubles up to 30 seconds; returning to the tab or to the network asks at once.
+- `useRealtimeRoom`: Fetches the player's view of the room whenever Realtime reports a change to `rooms`, with a 3-second polling fallback, sends the heartbeats and takes over from a host who is away. Once Realtime has reported a change, it polls every 10 seconds, until the channel fails or a poll finds a change that was not reported. A hidden tab polls every 15 seconds. While requests fail the wait doubles up to 30 seconds; returning to the tab or to the network asks at once.
 - `useResumeRoom`: Returns to the room this browser was in before a reload, and keeps trying while the server cannot be reached.
 - `useRoomActions`: Handles room creation, joining, leaving, lobby ready toggles, bots, player kicking, deck updates, and room settings updates.
 - `usePhaseActions`: Calls the phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), the phase timer, night actions, voting, `submitHunterShot` and chat.

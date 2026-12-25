@@ -68,7 +68,7 @@ Every commercial model below is unvalidated. Do not build payment or entitlement
 
 Keep the existing Supabase + static frontend architecture. Do not add a separate game server or a second realtime transport.
 
-- **Adaptive polling (`src/hooks/useRealtimeRoom.ts`):** `pollDelay()` currently polls `getPlayerView` every 3 seconds even when the Realtime channel is `SUBSCRIBED`. Increasing the fallback interval while Realtime is healthy should reduce egress on the Supabase free tier (currently 200–500 games/month per [DEPLOYMENT.md](../DEPLOYMENT.md#how-many-rooms-fit)). **Verify with a before/after traffic benchmark** rather than assuming savings.
+- **Adaptive polling (`src/hooks/useRealtimeRoom.ts`):** Done. While Realtime reports changes, a phone polls every 10 seconds instead of 3. [DEPLOYMENT.md](../DEPLOYMENT.md#how-many-rooms-fit) has the measurement, and what to do when the free plan is not enough.
 - **Already implemented (`supabase/schema.sql`):**
   - Per-action rate limits via `private.limit_rate` (`create_room`, `room_action`, `chat`, `room_password`, `offer_tv`, `pair_tv`, `error_report`)
   - Optional room-creation password (`admin_password`)
@@ -113,7 +113,6 @@ Marketing runs in parallel with Stage 1 to recruit real players and test organic
 | Category | Item | Value | Cost | Risk | Validation / Trigger |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Validated priorities** | Stage 1 real-phone, first-timer, and TV tests | High | Low | Low | Run immediately; fixes take top priority |
-| **Validated priorities** | Adaptive polling benchmark (`useRealtimeRoom.ts`) | High | Low | Low | Before/after egress benchmark against [DEPLOYMENT.md](../DEPLOYMENT.md) |
 | **Hypotheses to validate** | Willingness to pay ($5–15 one-time) | High | Low | Low | Waitlist / itch.io pay-what-you-want before payment code |
 | **Hypotheses to validate** | Offline LAN Party Box feasibility | High | Low (study) | Medium | Complete LAN/HTTPS/firewall/packaging feasibility study |
 | **Commercial opportunities** | Recorded Narrator & Folklore Packs (non-GPL) | High | Low–Med | Medium | Pilot TR/EN voice pack + commercial license verification |

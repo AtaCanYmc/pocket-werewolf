@@ -11,6 +11,11 @@ export function isNotInRoom(err: unknown): boolean {
   return err instanceof Error && err.message === errors.notInRoom;
 }
 
+/** Whether the server refuses every request because it has used up its plan. */
+export function isServerFull(err: unknown): boolean {
+  return err instanceof Error && err.message === errors.serverFull;
+}
+
 /** Whether joining failed because the room's password is missing or wrong. */
 export function needsRoomPassword(err: unknown): boolean {
   return err instanceof Error && [errors.roomPasswordNeeded, errors.roomPasswordWrong].includes(err.message);

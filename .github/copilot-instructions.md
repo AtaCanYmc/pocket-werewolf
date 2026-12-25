@@ -8,7 +8,7 @@ The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> Gam
 
 `src/context/GameContext.tsx` is the application state facade. It composes:
 
-- `src/hooks/useRealtimeRoom.ts` for Supabase subscriptions, presence, initial refreshes, and 3-second polling/visibility recovery.
+- `src/hooks/useRealtimeRoom.ts` for Supabase subscriptions, presence, initial refreshes, and polling every 3 seconds (10 while Realtime works), and visibility recovery.
 - `src/hooks/useResumeRoom.ts` for returning to the room after a reload.
 - `src/hooks/useRoomActions.ts` for room and lobby lifecycle operations.
 - `src/hooks/usePhaseActions.ts` for phase progression and game actions.

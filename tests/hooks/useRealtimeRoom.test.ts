@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pollDelay, useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import { errorTexts } from '@/i18n/errorTexts';
 import { getPlayerView } from '@/services/roomService';
 import { Player, PlayerView, Room, RoomStatus } from '@/types/game';
 import { roomEdits } from '@/utils/roomEdits';
@@ -40,7 +41,7 @@ const callbacks = {
   applyView: vi.fn(),
   clearRoom: vi.fn(),
   setError: vi.fn(),
-  setConnectionLost: vi.fn()
+  setConnectionProblem: vi.fn()
 };
 const players: never[] = [];
 
@@ -134,12 +135,12 @@ describe('useRealtimeRoom', () => {
       vi.mocked(getPlayerView).mockClear().mockRejectedValue(new Error('Failed to fetch'));
       await act(() => vi.advanceTimersByTimeAsync(3000 + 6000 + 12_000));
       expect(getPlayerView).toHaveBeenCalledTimes(3);
-      expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(true);
+      expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith('lost');
 
       vi.mocked(getPlayerView).mockClear().mockResolvedValue(viewOf('day'));
       await act(async () => { window.dispatchEvent(new Event('online')); });
       expect(getPlayerView).toHaveBeenCalledOnce();
-      expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(false);
+      expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith(null);
       await act(() => vi.advanceTimersByTimeAsync(6000));
       expect(getPlayerView).toHaveBeenCalledTimes(3);
     } finally {
@@ -160,10 +161,76 @@ describe('useRealtimeRoom', () => {
     }
   });
 
-  it.each([[0, false, 3000], [0, true, 15_000], [2, false, 12_000], [10, false, 30_000], [10, true, 30_000]])(
-    'waits after %i failures (hidden: %s) for %i ms', (failures, isHidden, delay) => {
-      expect(pollDelay(failures, isHidden)).toBe(delay);
+  it.each([
+    [0, false, false, 3000], [0, true, false, 15_000], [2, false, false, 12_000], [10, false, false, 30_000],
+    [0, false, true, 10_000], [0, true, true, 15_000], [1, false, true, 20_000], [10, true, true, 30_000]
+  ])('waits after %i failures (hidden: %s, Realtime works: %s) for %i ms', (failures, isHidden, realtimeWorks, delay) => {
+    expect(pollDelay(failures, isHidden, realtimeWorks)).toBe(delay);
+  });
+
+  describe('while Realtime works', () => {
+    const at = (updated_at: string) => ({ ...viewOf('day'), room: { ...room, updated_at } }) as PlayerView;
+    /** Realtime reports a change, as it does for the room's channel. */
+    const report = () => act(async () => { channel.on.mock.lastCall![2](); });
+    const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+    beforeEach(async () => {
+      vi.useFakeTimers();
+      vi.mocked(getPlayerView).mockResolvedValue(at('1'));
+      await enterRoom();
+      vi.mocked(getPlayerView).mockResolvedValue(at('2'));
+      await report();
+      // The wait that began before the first report
+      await pass(3000);
+      vi.mocked(getPlayerView).mockClear();
     });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('asks every 10 seconds, and at once when a change is reported', async () => {
+      await pass(9000);
+      expect(getPlayerView).not.toHaveBeenCalled();
+      await report();
+      expect(getPlayerView).toHaveBeenCalledTimes(1);
+      await pass(1000);
+      expect(getPlayerView).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks every 3 seconds again after a change that was not reported', async () => {
+      vi.mocked(getPlayerView).mockResolvedValue(at('3'));
+      await pass(10_000);
+      expect(getPlayerView).toHaveBeenCalledTimes(1);
+      await pass(6000);
+      expect(getPlayerView).toHaveBeenCalledTimes(3);
+    });
+
+    it('asks every 3 seconds again when the channel fails', async () => {
+      channel.subscribe.mock.lastCall![0]('CHANNEL_ERROR');
+      await pass(10_000 + 6000);
+      expect(getPlayerView).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  it('does not take a joined channel for one that works', async () => {
+    vi.useFakeTimers();
+    try {
+      await enterRoom();
+      channel.subscribe.mock.lastCall![0]('SUBSCRIBED');
+      vi.mocked(getPlayerView).mockClear();
+      await act(() => vi.advanceTimersByTimeAsync(9000));
+      expect(getPlayerView).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says that the server is full when it refuses requests for that reason', async () => {
+    const { result } = await enterRoom();
+    vi.mocked(getPlayerView).mockRejectedValue(new Error(errorTexts.serverFull));
+    await act(() => result.current.refreshRoomData('room-1'));
+    await act(() => result.current.refreshRoomData('room-1'));
+    expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith('full');
+    expect(callbacks.clearRoom).not.toHaveBeenCalled();
+  });
 
   it('leaves the room when the player was removed, but not on a network error', async () => {
     const { result } = await enterRoom();
@@ -180,13 +247,13 @@ describe('useRealtimeRoom', () => {
     const { result } = await enterRoom();
     vi.mocked(getPlayerView).mockRejectedValue(new Error('Failed to fetch'));
     await act(() => result.current.refreshRoomData('room-1'));
-    expect(callbacks.setConnectionLost).not.toHaveBeenCalledWith(true);
+    expect(callbacks.setConnectionProblem).not.toHaveBeenCalledWith('lost');
     await act(() => result.current.refreshRoomData('room-1'));
-    expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(true);
+    expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith('lost');
 
     vi.mocked(getPlayerView).mockResolvedValue(viewOf('day'));
     await act(() => result.current.refreshRoomData('room-1'));
-    expect(callbacks.setConnectionLost).toHaveBeenLastCalledWith(false);
+    expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith(null);
   });
 
   it('drops an answer that arrives after leaving', async () => {

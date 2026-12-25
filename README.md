@@ -107,7 +107,7 @@ Each button copies the repository to your account and asks for the two values ab
 
 ![Browsers send moves to Postgres; Realtime tells every browser when something changed](./docs/diagrams/system-architecture.svg)
 
-Every browser sends its moves to Postgres, which checks them, deals the roles, and resolves nights and votes. Each browser gets back only what its player may know. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh every three seconds, so a missed update corrects itself. A player who reloads the page or loses the connection returns to the same game.
+Every browser sends its moves to Postgres, which checks them, deals the roles, and resolves nights and votes. Each browser gets back only what its player may know. The host decides when to move on. If the host drops out, another connected player takes over after about half a minute. Clients also refresh by themselves, every ten seconds while live updates arrive and every three seconds otherwise, so a missed update corrects itself. A player who reloads the page or loses the connection returns to the same game.
 
 A move reaches the other players in about half a second: median 0.55 s and 90% within 0.75 s, measured in December 2026 from a home connection against the hosted game. [`scripts/measure-latency.mjs`](./scripts/measure-latency.mjs) measures your own project.
 

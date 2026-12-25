@@ -82,7 +82,7 @@ Supabase limits anonymous sign-ins per IP address and hour. A browser signs in o
 
 ### How many rooms fit
 
-Measured on 25 December 2026 with a night of 8 players. Every phone fetches the game every 3 seconds, and once more after each change.
+Measured on 25 December 2026 with a night of 8 players. Every phone fetched the game every 3 seconds, and once more after each change.
 
 | Limit of the free plan | One room of 8 uses | Room for |
 | :--- | :--- | ---: |
@@ -90,7 +90,19 @@ Measured on 25 December 2026 with a night of 8 players. Every phone fetches the 
 | 5 GB of traffic a month | 10 to 25 MB in a game of 30 minutes | 200 to 500 games a month |
 | Database time | 1.4 to 1.9 ms per fetch, or 0.5% of one processor core | More than the other two |
 
-One fetch is 5 KB, and 25 KB after 60 chat messages. Compressed it is 1 to 4 KB. The traffic is calculated from these sizes plus about 1 KB of headers, not read from a bill. When the game comes near a limit, fetch less often while Realtime is connected before you change anything else.
+One fetch is 5 KB, and 25 KB after 60 chat messages. Compressed it is 1 to 4 KB. The traffic is calculated from these sizes plus about 1 KB of headers, not read from a bill.
+
+Since then, a phone that hears of changes over Realtime fetches only every 10 seconds. With 8 browsers in a lobby for 45 seconds, that made 58% fewer fetches with a change every 15 seconds, and 43% fewer with one every 5 seconds. The table still has the numbers from before, so it is on the safe side.
+
+### When the server is full
+
+Above 200 connections, new phones get no live updates, but the game goes on: they ask every 3 seconds instead. Nobody has tried this under load yet.
+
+Too much traffic stops the game for everyone. Supabase first sends an email and gives [a grace period](https://supabase.com/docs/guides/platform/billing-faq#fair-use-policy), and later answers every request with status 402. The app then says that the server is full. This applies to all projects of the organization, so a second free project there is no backup.
+
+1. Watch the traffic on the [usage page](https://supabase.com/dashboard/org/_/usage) of your organization, above all after you publish something about the game.
+2. From half of the quota on, publish nothing new until you know how fast it grows.
+3. From 80% on, change to the Pro plan. The address, the database and the app stay the same, and an upgrade lifts a restriction at once. The plan includes 250 GB of traffic instead of 5 GB. Leave the Spend Cap on if extra traffic must not cost anything. The game then stops again at the new limit.
 
 ## 2. Choose a host
 

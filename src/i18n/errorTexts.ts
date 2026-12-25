@@ -42,6 +42,7 @@ export const errorTexts = {
   notConfigured: 'Supabase is not configured!',
   anonymousOff: 'Anonymous sign-ins are off in your Supabase project. Turn them on in the Authentication settings.',
   schemaOutdated: 'Your Supabase schema is out of date. Run supabase/schema.sql again in the SQL Editor.',
+  serverFull: 'The server is full right now, so nobody can play. Please try again later.',
   unreachable: 'Cannot reach the server. Check your internet connection. If it works, the Supabase project may be paused.',
   unknown: 'Something went wrong. Please try again.',
 };

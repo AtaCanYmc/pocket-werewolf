@@ -27,6 +27,7 @@ describe('checkServer', () => {
 
   it.each([
     ['paused', { version: [540] }, ''],
+    ['quotaUsed', { version: [402] }, ''],
     ['wrongKey', { version: [401, { message: 'Invalid API key' }] }, '/settings/api-keys'],
     ['noDatabase', { version: MISSING }, '/sql/new'],
     ['oldDatabase', { version: MISSING, older: [200, false] }, '/sql/new'],
