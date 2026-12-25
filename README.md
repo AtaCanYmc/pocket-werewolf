@@ -18,9 +18,35 @@ One person opens a room, everyone else joins with a four-letter code or a QR cod
 
 It runs in the browser and can be installed to a phone's home screen. There is no game server to operate: the app is a static site, and [Supabase](https://supabase.com) stores the rooms and syncs the players.
 
-| Gather in the lobby | Learn your role | Act at night | Vote by day |
+![The same game on a TV, a laptop, two phones and a tablet](./docs/images/devices.webp)
+
+## A game in eight pages
+
+| Open the game | Gather in the lobby | Learn your role | Act at night |
 | :---: | :---: | :---: | :---: |
-| ![Lobby with one person and five bots ready](./docs/images/lobby.webp) | ![The page of the Seer, with a red eye](./docs/images/role.webp) | ![Werewolf choosing a target while the time runs](./docs/images/night.webp) | ![Players voting on a suspect](./docs/images/vote.webp) |
+| ![Start page with a wolf in front of a red sun](./docs/images/menu.webp) | ![Lobby with eight players, one of them a bot](./docs/images/lobby.webp) | ![The page of the Seer, with a red eye](./docs/images/role.webp) | ![The Seer has chosen whose side to learn](./docs/images/night.webp) |
+
+| Hear who died | Discuss | Vote | See who was who |
+| :---: | :---: | :---: | :---: |
+| ![Friederike, a Villager, was killed in the night](./docs/images/dawn.webp) | ![The living and the dead by day, with marks for suspects](./docs/images/day.webp) | ![Three votes against one suspect](./docs/images/vote.webp) | ![The village wins, and every role is open](./docs/images/end.webp) |
+
+## On every screen
+
+| Device | How to use it |
+| :--- | :--- |
+| **iPhone and iPad** | Open the game in Safari. To install it: **Share**, then **Add to Home Screen** |
+| **Android** | Open the game in Chrome. To install it: **Install** on the start page |
+| **Computer** | Any current browser. The start page has a layout of its own for wide screens |
+| **TV** | Open the address with `/?tv` in the TV's browser and scan the code with the host's phone ([step by step](https://about.pocketwerewolf.com.tr/en/tv/)) |
+| **One phone for several people** | Add them in the lobby and pass the phone around. A page in between hides each role |
+
+**On a TV**, everyone sees the phase, the clock and the votes, and never a secret:
+
+![The village votes, on a TV: eight players with their votes](./docs/images/tv.webp)
+
+| On a computer | On a tablet |
+| :---: | :---: |
+| ![Start page on a wide screen, with the picture on the left](./docs/images/desktop.webp) | ![The end of a game on a tablet](./docs/images/tablet.webp) |
 
 ## What is in the game
 

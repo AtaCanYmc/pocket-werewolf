@@ -31,6 +31,7 @@
     "media:audio": "node media/scripts/audio.mjs",
     "media:render": "node media/scripts/render.mjs",
     "media:validate": "node media/scripts/validate.mjs",
+    "docs:images": "node scripts/capture-readme.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

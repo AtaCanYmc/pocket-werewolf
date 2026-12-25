@@ -131,6 +131,8 @@ When you change a page on purpose:
 
 Role pictures are SVG, drawn in `src/woodcut/RoleCut.tsx` on a block of 330 x 460 with the `cut-*` classes of `woodcut.css`. Each one needs a shape with `cut-red`: a picture without red would tell a neighbor something about the role. `tests/components/RoleCut.test.tsx` checks it.
 
+The pictures in the README show the real app with the fixed game of `tests/e2e/scenes.ts`, on a phone, a tablet, a computer and a TV. After a change to the screens, run `npm run docs:images` to take them all again. It needs no server, only `npx playwright install chromium webkit` once. `scripts/readme-devices.html` arranges the picture with all devices.
+
 ## Sounds
 
 The game plays the recordings in `public/sounds/` through `src/utils/audio.ts`. Until one has loaded, `src/utils/sounds.ts` draws a simpler version. What they should sound like, and the rules that keep roles secret, are in [Audio direction](./audio/AUDIO_DIRECTION.md).
