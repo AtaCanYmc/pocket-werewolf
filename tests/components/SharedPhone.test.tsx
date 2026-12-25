@@ -29,7 +29,7 @@ beforeEach(() => {
 
 describe('a shared phone', () => {
   it('offers itself only to those who play on it', async () => {
-    phoneSeats.add('r', { slot: 1, name: 'Bora', sessionId: 'b', addedAt: 0 });
+    phoneSeats.add({ id: 'r', code: 'WOLF', sessionId: 'a' }, { slot: 1, name: 'Bora', sessionId: 'b', addedAt: 0 });
     show(<PassPhone />, { status: 'night' });
     await userEvent.click(screen.getByRole('button', { name: 'Pass the phone' }));
     expect(screen.queryByRole('button', { name: 'Can' })).toBeNull();
@@ -38,7 +38,7 @@ describe('a shared phone', () => {
   });
 
   it('names the next person on the page in between', () => {
-    phoneSeats.add('r', { slot: 1, name: 'Bora', sessionId: 'b', addedAt: 0 });
+    phoneSeats.add({ id: 'r', code: 'WOLF', sessionId: 'a' }, { slot: 1, name: 'Bora', sessionId: 'b', addedAt: 0 });
     phoneSeats.passTo(1);
     show(<Handover onTaken={vi.fn()} />, { status: 'night' });
     expect(screen.getByRole('button', { name: 'I am Bora' })).toBeInTheDocument();

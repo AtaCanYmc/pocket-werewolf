@@ -29,7 +29,7 @@ export function saveStoredProfile(name: string, avatar: string): void {
 
 const ACTIVE_ROOM_KEY = 'PW_ACTIVE_ROOM';
 /** Older rooms are not reopened by themselves; the database deletes stale lobbies at the same age. */
-const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+export const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
 export interface ActiveRoom {
   id: string;

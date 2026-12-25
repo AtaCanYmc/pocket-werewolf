@@ -7,7 +7,7 @@ import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
 import { useTabTitle } from '@/hooks/useTabTitle';
 import { Handover } from '@/components/game/PassPhone';
-import { phoneSeats } from '@/utils/phoneSeats';
+import { phoneSeats, roomToResume } from '@/utils/phoneSeats';
 import { followGame } from '@/utils/appUpdate';
 import { tvScreen } from '@/utils/tvScreen';
 import { pagePhase } from '@/woodcut/pagePhase';
@@ -44,7 +44,10 @@ export default function App() {
   const { showError } = useToast();
   const tvRoomId = tvScreen.use().roomId;
   // Starts anew with everyone who gets the phone, and with a reload
-  const [isHandedOver, setIsHandedOver] = useState<boolean>(() => phoneSeats.get().roomId === null);
+  const [isHandedOver, setIsHandedOver] = useState<boolean>(() => {
+    const { room: sharedRoom } = phoneSeats.get();
+    return sharedRoom === null || sharedRoom.id !== roomToResume()?.id;
+  });
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isPwaGuideOpen, setIsPwaGuideOpen] = useState<boolean>(false);

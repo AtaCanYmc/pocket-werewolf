@@ -24,6 +24,9 @@ interface UseRoomActionsProps {
   setError: (err: string | null) => void;
 }
 
+/** One guest joins at a time, or two could get the same slot and share a user. */
+let lastGuest: Promise<unknown> = Promise.resolve();
+
 export function useRoomActions({
   profile,
   room,
@@ -121,8 +124,8 @@ export function useRoomActions({
     }
   };
 
-  const handleAddGuest = async (name: string, password?: string): Promise<void> => {
-    if (!room) return;
+  const joinAsGuest = async (name: string, password?: string): Promise<void> => {
+    if (!room || !me) return;
     let slot = phoneSeats.freeSlot();
     const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
     const join = () => joinRoom(room.code, name, avatar, password, false, slot);
@@ -137,7 +140,7 @@ export function useRoomActions({
       await leaveRoom(room.id, slot);
       throw new Error(errorTexts.lobbyOnly);
     }
-    phoneSeats.add(room.id, { slot, name, sessionId: guestId, addedAt: Date.now() });
+    phoneSeats.add({ id: room.id, code: room.code, sessionId: me.session_id }, { slot, name, sessionId: guestId, addedAt: Date.now() });
     try {
       await setReady(room.id, true, slot);
       applyView(await getPlayerView(room.id));
@@ -145,6 +148,12 @@ export function useRoomActions({
       // They have their seat, and the next poll shows it
       logger.error('Failed to show the new guest:', err);
     }
+  };
+
+  const handleAddGuest = (name: string, password?: string): Promise<void> => {
+    const guest = lastGuest.then(() => joinAsGuest(name, password));
+    lastGuest = guest.catch(() => {});
+    return guest;
   };
 
   const handleRemoveGuest = async (slot: number): Promise<void> => {
@@ -162,8 +171,8 @@ export function useRoomActions({
   const handleLeaveRoom = async (): Promise<void> => {
     if (room) {
       // Guests first, or one of them could become the host
-      const { active, guests } = phoneSeats.get();
-      if (active === 0) await Promise.allSettled(guests.map(g => leaveRoom(room.id, g.slot)));
+      const { room: sharedRoom, active, guests } = phoneSeats.get();
+      if (active === 0 && sharedRoom?.id === room.id) await Promise.allSettled(guests.map(g => leaveRoom(room.id, g.slot)));
       try {
         await leaveRoom(room.id);
       } catch (err: unknown) {

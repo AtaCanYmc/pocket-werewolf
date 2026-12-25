@@ -11,12 +11,12 @@ vi.mock('@/services/roomService', () => ({
 
 const room = { id: 'r', code: 'WOLF' } as Room;
 const joined = { room, player: { id: 'p' } as Player, session_id: 'guest' };
-const addGuest = async () => {
+const addGuest = async (times = 1) => {
   const { result } = renderHook(() => useRoomActions({
-    profile: { name: 'Ada', avatar: '' }, room, me: null, isHost: true, setSessionId: vi.fn(), setRoom: vi.fn(),
+    profile: { name: 'Ada', avatar: '' }, room, me: { id: 'a', session_id: 'owner' } as Player, isHost: true, setSessionId: vi.fn(), setRoom: vi.fn(),
     setPlayers: vi.fn(), applyView: vi.fn(), clearRoom: vi.fn(), setError: vi.fn()
   }));
-  await act(() => result.current.addGuest('Bora'));
+  await act(async () => { await Promise.all(Array.from({ length: times }, () => result.current.addGuest('Bora'))); });
 };
 const slots = () => vi.mocked(joinRoom).mock.calls.map(call => call[5]);
 
@@ -37,4 +37,11 @@ it('does not leave someone watching when the game has started meanwhile', async 
   await expect(addGuest()).rejects.toThrow('This can only be changed in the lobby.');
   expect(leaveRoom).toHaveBeenCalledWith('r', 1);
   expect(phoneSeats.get().guests).toEqual([]);
+});
+
+it('lets one guest join after the other, so that no two get the same user', async () => {
+  vi.mocked(joinRoom).mockResolvedValueOnce(joined).mockResolvedValueOnce({ ...joined, session_id: 'second' });
+  await addGuest(2);
+  expect(slots()).toEqual([1, 2]);
+  expect(phoneSeats.get().guests).toHaveLength(2);
 });
