@@ -113,7 +113,7 @@ The picture to share, all dialogs, the app icon, `og.jpg` and the pictures in th
 
 ### PX-06: Hardening
 
-Done: the pictures of eight pages, `axe-core` with real colors, and text at 200%. LCP was 1.9 to 2.1 s, CLS 0.007 and the first page 228 KB, measured on the live site on 25 December 2026 with 1.6 Mbit/s, 150 ms latency and 4x CPU slowdown. Still open: INP, real phones, a screen reader and a weak connection.
+Done: the pictures of eight pages, `axe-core` with real colors, and text at 200%. LCP was 1.9 to 2.1 s, CLS 0.007 and the first page 228 KB, measured on the live site on 25 December 2026 with 1.6 Mbit/s, 150 ms latency and 4x CPU slowdown. The slowest of 23 taps on seven pages took 128 ms with 4x CPU slowdown, in desktop Chromium with fixed data. Choosing a player at night was not measured. On a weak connection a lost vote, night action or phase change is sent again by itself, and a chat message that could not be sent stays in the field (`tests/e2e/weakConnection.spec.ts`). Still open: real phones and a screen reader.
 
 - Visual tests for eight screens at 320, 390 and 1280 px with fixed data. Real iPhone and Android, installed PWA, screen reader, 200% text, weak connection.
 - App icon, screenshots, README, `ASSETS.md`.

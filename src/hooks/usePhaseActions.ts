@@ -203,21 +203,23 @@ export function usePhaseActions({
     }
   };
 
-  const handleSendChatMessage = async (message: string, targetRole?: string | null): Promise<void> => {
-    if (!room || !me) return;
+  /** Resolves to whether the message was sent. */
+  const handleSendChatMessage = async (message: string, targetRole?: string | null): Promise<boolean> => {
+    if (!room || !me) return false;
     sound.playClick();
     setError(null); // So the same refusal is shown again
 
     const clean = message.trim();
-    if (!clean) return;
+    if (!clean) return false;
 
     const effectiveTargetRole = targetRole !== undefined ? targetRole : (!me.is_alive ? 'Ghost' : null);
 
     // Instant optimistic update
+    const id = 'opt_msg_' + Date.now();
     setLogs(prev => [
       ...prev,
       {
-        id: 'opt_msg_' + Date.now(),
+        id,
         room_id: room.id,
         round: room.round,
         message: clean,
@@ -231,9 +233,12 @@ export function usePhaseActions({
 
     try {
       await engineSendChatMessage(room.id, clean, targetRole ?? null);
+      return true;
     } catch (err: unknown) {
+      setLogs(prev => prev.filter(log => log.id !== id));
       logger.error('Failed to send chat message:', err);
       setError(formatErrorMessage(err));
+      return false;
     }
   };
 

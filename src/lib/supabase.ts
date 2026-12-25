@@ -153,16 +153,51 @@ export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
   throw error;
 }
 
+/** The waits before a repeated call, long enough for a phone to change networks. */
+const REPEAT_DELAYS_MS = [700, 2000];
+/**
+ * Only a call that failed quickly is repeated, so the last repeat leaves within 5 seconds
+ * of the first try. After a request that hung, the game may be a night further, where the
+ * same choice would mean something else. The player is told instead.
+ */
+const REPEAT_UNTIL_MS = 3000;
+/** No answer at all, or none from the database: nobody knows whether the call arrived. */
+const isLost = (status: number) => [0, 502, 503, 504].includes(status);
+
 /**
  * Calls a database function as the signed-in player.
  * Database errors are rethrown as Error instances with the message intact.
+ *
+ * Pass `isRepeatable` if running the function twice in a row does the same as running
+ * it once. A call that got lost on a weak connection is then sent again. The next
+ * call of that function waits for it, or an old choice could replace a newer one.
  */
-export async function callRpc<T = void>(name: string, params: Record<string, unknown>): Promise<T> {
+export function callRpc<T = void>(
+  name: string,
+  params: Record<string, unknown>,
+  { isRepeatable = false }: { isRepeatable?: boolean } = {}
+): Promise<T> {
+  if (!isRepeatable) return send<T>(name, params, false);
+  const call = (lastCalls.get(name) ?? Promise.resolve()).then(() => send<T>(name, params, true));
+  lastCalls.set(name, call.catch(() => {}));
+  return call;
+}
+
+/** The last repeatable call of each function, settled or not. Never rejects. */
+const lastCalls = new Map<string, Promise<unknown>>();
+
+async function send<T>(name: string, params: Record<string, unknown>, isRepeatable: boolean): Promise<T> {
   const supabase = getSupabase();
   if (!supabase) throw new Error('Supabase is not configured!');
   await ensureSignedIn(supabase);
 
-  const { data, error } = await supabase.rpc(name, params);
+  const start = Date.now();
+  let { data, error, status } = await supabase.rpc(name, params);
+  for (const delay of isRepeatable ? REPEAT_DELAYS_MS : []) {
+    if (!error || !isLost(status) || Date.now() - start > REPEAT_UNTIL_MS) break;
+    await new Promise(resolve => setTimeout(resolve, delay));
+    ({ data, error, status } = await supabase.rpc(name, params));
+  }
   if (error) {
     // PGRST202: the function does not exist, so the project runs an older schema
     if (error.code === 'PGRST202') {

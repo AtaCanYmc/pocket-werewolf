@@ -1656,6 +1656,15 @@ BEGIN
         RAISE EXCEPTION 'You cannot do this tonight.';
     END IF;
 
+    -- The same choice again, because the answer got lost on its way to the phone.
+    -- Nothing may change, not even the time: the earlier choice decides ties.
+    SELECT result INTO outcome FROM public.night_actions
+    WHERE room_id = p_player.room_id AND round = room.round AND actor_id = p_player.id
+      AND action_type = p_action_type AND target_id IS NOT DISTINCT FROM p_target_id;
+    IF FOUND THEN
+        RETURN outcome;
+    END IF;
+
     IF is_inspection AND EXISTS (
         SELECT 1 FROM public.night_actions
         WHERE room_id = p_player.room_id AND round = room.round AND actor_id = p_player.id
@@ -1734,6 +1743,15 @@ BEGIN
         WHERE room_id = p_cupid.room_id AND is_alive AND id = ANY(chosen)
     ) <> 2 THEN
         RAISE EXCEPTION 'You cannot choose this player.';
+    END IF;
+
+    -- The same choice again changes nothing, not even the time: with two Cupids the earlier choice counts
+    IF COALESCE((
+        SELECT array_agg(target_id ORDER BY target_id) = (SELECT array_agg(id ORDER BY id)
+            FROM unnest(CASE WHEN cardinality(chosen) = 0 THEN ARRAY[NULL::uuid] ELSE chosen END) AS id)
+        FROM public.night_actions WHERE actor_id = p_cupid.id AND round = room.round
+    ), false) THEN
+        RETURN;
     END IF;
 
     DELETE FROM public.night_actions WHERE actor_id = p_cupid.id AND round = room.round;

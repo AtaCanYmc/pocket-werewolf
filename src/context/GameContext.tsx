@@ -80,7 +80,7 @@ interface GameContextValue {
   revealMayor: () => Promise<void>;
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
-  sendChatMessage: (message: string, targetRole?: string | null) => Promise<void>;
+  sendChatMessage: (message: string, targetRole?: string | null) => Promise<boolean>;
   resetToLobby: () => Promise<void>;
   expirePhase: () => Promise<void>;
   setTimerPaused: (paused: boolean) => Promise<void>;

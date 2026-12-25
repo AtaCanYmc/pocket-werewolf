@@ -588,6 +588,20 @@ describe('the Bodyguard', () => {
     expect([(await getPlayer(2)).is_alive, (await getPlayer(4)).is_alive]).toEqual([false, true]);
   });
 
+  it('keeps the order of two Bodyguards when the first one sends the same choice again', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Bodyguard', 'Bodyguard', 'Villager']);
+    const times = () => t.select(`SELECT actor_id, target_id, created_at FROM night_actions
+      WHERE room_id = '${roomId}' AND action_type = 'bodyguard_guard' ORDER BY created_at, actor_id`);
+    await act(3, 'bodyguard_guard', 0);
+    await act(4, 'bodyguard_guard', 0);
+    const before = await times();
+    expect(before).toHaveLength(2);
+    await act(3, 'bodyguard_guard', 0);
+    expect(await times()).toEqual(before);
+    await act(3, 'bodyguard_guard', 2);
+    expect(await times()).not.toEqual(before);
+  });
+
   it('loses only one of two Bodyguards who guard the same player', async () => {
     await startNight(['Villager', 'Werewolf', 'Villager', 'Bodyguard', 'Bodyguard', 'Villager']);
     await act(1, 'werewolf_kill', 2);
@@ -912,6 +926,17 @@ describe('direct access', () => {
   });
 });
 
+describe('an inspection', () => {
+  it('gives the same answer again, but no second one', async () => {
+    await startNight(['Seer', 'Werewolf', 'Villager', 'Villager']);
+    const answer = await act(0, 'seer_inspect', 1);
+    expect(answer).toMatchObject({ isEvil: true });
+    expect(await act(0, 'seer_inspect', 1)).toEqual(answer);
+    await expect(act(0, 'seer_inspect', 2)).rejects.toThrow('You have already used your ability tonight.');
+    await expect(act(0, 'seer_inspect', null)).rejects.toThrow('You have already used your ability tonight.');
+  });
+});
+
 describe('the Shadow Wolf', () => {
   it('hunts with the pack, looks harmless to a Seer and wakes a Dream Wolf when it dies', async () => {
     await startNight(['Seer', 'ShadowWolf', 'Werewolf', 'DreamWolf', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager']);
@@ -1115,6 +1140,23 @@ describe('Cupid', () => {
     await act(1, 'werewolf_kill', null);
     await as(HOST, 'resolve_night'); // No longer waits for Cupid
     expect(await getRoom()).toMatchObject({ status: 'dawn' });
+  });
+
+  it('changes nothing when a Cupid sends the same choice again', async () => {
+    await startNight(['Cupid', 'Werewolf', 'Cupid', 'Villager', 'Villager', 'Villager'], LIMITS);
+    const rows = () => t.select(`SELECT id, target_id, created_at FROM night_actions
+      WHERE room_id = '${roomId}' AND action_type = 'cupid_link' ORDER BY id`);
+    for (const [first, second, count] of [[3, 4, 2], [null, null, 1]] as const) {
+      await link(0, first, second);
+      const before = await rows();
+      expect(before).toHaveLength(count);
+      await link(0, second, first);
+      expect(await rows()).toEqual(before);
+    }
+    await link(0, 3, 4);
+    const before = await rows();
+    await link(0, 3, 5);
+    expect(await rows()).not.toEqual(before);
   });
 
   it('links nobody twice when there are two Cupids', async () => {

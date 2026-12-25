@@ -47,8 +47,9 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
 
     setSending(true);
     try {
-      await sendChatMessage(trimmed, isWolfChannel ? 'Werewolf' : undefined);
-      setInputText('');
+      // What could not be sent stays, to be sent again
+      const isSent = await sendChatMessage(trimmed, isWolfChannel ? 'Werewolf' : undefined);
+      if (isSent) setInputText('');
     } finally {
       setSending(false);
     }
