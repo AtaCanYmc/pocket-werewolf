@@ -21,3 +21,17 @@ it('saves in order, also after a failure, and knows which answers may be too old
   expect(askedMeanwhile()).toBe(true);
   expect(roomEdits.watch()()).toBe(false);
 });
+
+it('hides a removed player from older answers, unless the database refuses', async () => {
+  const players = [{ id: 'ada' }, { id: 'bora' }];
+  let answer = () => {};
+  const removing = roomEdits.remove('bora', () => new Promise(resolve => { answer = resolve; }));
+  expect(roomEdits.watch()()).toBe(true);
+  expect(roomEdits.withoutRemoved(players)).toEqual([{ id: 'ada' }]);
+  await vi.waitFor(() => { answer(); expect(roomEdits.watch()()).toBe(false); });
+  await removing;
+  expect(roomEdits.withoutRemoved(players)).toEqual([{ id: 'ada' }]);
+
+  await expect(roomEdits.remove('ada', async () => { throw new Error('offline'); })).rejects.toThrow('offline');
+  expect(roomEdits.withoutRemoved(players)).toEqual([{ id: 'ada' }]);
+});

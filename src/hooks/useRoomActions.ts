@@ -241,7 +241,8 @@ export function useRoomActions({
       ? prev.filter(p => p.id !== playerId)
       : prev.map(p => p.id === playerId ? { ...p, is_bot: true, is_away: false } : p));
     try {
-      await kickPlayer(room.id, playerId);
+      const kick = () => kickPlayer(room.id, playerId);
+      await (room.status === 'lobby' ? roomEdits.remove(playerId, kick) : kick());
     } catch (err: unknown) {
       logger.error('Failed to kick player:', err);
       setError(formatErrorMessage(err));
