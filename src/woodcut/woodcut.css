@@ -443,7 +443,8 @@
   width: 100%;
   text-align: center;
 }
-.woodcut-secret > .woodcut-role { height: clamp(8rem, calc(var(--page-height) - 33.5rem), 27rem); }
+/* Leaves room for the longest text of a role and the line that says how to close the card */
+.woodcut-secret > .woodcut-role { height: clamp(8rem, calc(var(--page-height) - 37.5rem), 27rem); }
 .woodcut-sun {
   height: 32dvh;
   overflow: hidden;
@@ -514,6 +515,16 @@
 .woodcut-chat:has(+ section) > div { height: calc(var(--page-height) - 21rem) !important; }
 .woodcut-chat .woodcut-head { width: 2.5rem; height: 2.375rem; }
 .woodcut-chat button { min-width: 44px; min-height: 44px; }
+.woodcut-emojis {
+  display: grid;
+  grid-template-columns: repeat(8, max-content);
+  gap: 0.25rem;
+}
+@media (max-width: 28em) {
+  .woodcut-emojis { grid-template-columns: repeat(4, 1fr); justify-items: center; }
+  /* The second row does not take its room from the messages */
+  .woodcut-chat > div { min-height: 23rem; }
+}
 .woodcut-chat { overflow-wrap: anywhere; }
 
 .woodcut-dead { margin-top: 0.75rem; border-bottom: 4px solid var(--ink); }
@@ -535,6 +546,7 @@
 .woodcut-register + .woodcut-register, .woodcut-bots, .woodcut-choices, .woodcut-sheet .woodcut-register, .woodcut-recut:not(:empty) + .woodcut-register { margin-block: 1.25rem; }
 /* What does not fit beside a name goes below it, so that no name is cut off */
 .woodcut-register .woodcut-line { flex-wrap: wrap; }
+.woodcut-register .woodcut-line[role='switch'] { flex-wrap: nowrap; }
 .woodcut-register :is(.woodcut-who, .woodcut-name) { max-width: calc(100% - 4.625rem); overflow-wrap: break-word; }
 .woodcut-register .woodcut-name { min-width: auto; }
 /* The players a phrase can be about, below the phrase */
