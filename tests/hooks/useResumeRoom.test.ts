@@ -67,6 +67,14 @@ describe('useResumeRoom', () => {
     expect(getActiveRoom()?.id).toBe('room-2');
   });
 
+  it('shows a deck from a link instead of the last room, until the player is in a room again', () => {
+    window.history.replaceState(null, '', '/?deck=Werewolf.1&name=Friday');
+    expect(getActiveRoom()).toBeNull();
+    saveActiveRoom({ id: 'room-2', code: 'WXYZ', sessionId: 'me' });
+    expect(window.location.search).toBe('');
+    expect(getActiveRoom()?.id).toBe('room-2');
+  });
+
   it('follows an invite to another room, and ignores an old one', () => {
     window.history.replaceState(null, '', '/?code=wxyz');
     expect(getActiveRoom()).toBeNull();

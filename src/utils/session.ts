@@ -39,12 +39,12 @@ export interface ActiveRoom {
 
 /**
  * Remembers the room this browser is in, so a reload can return to it. Takes a used
- * invite out of the address, or it would override rooms joined later.
+ * invite or deck out of the address, or it would keep the reload from doing so.
  */
 export function saveActiveRoom(room: ActiveRoom): void {
   const url = new URL(window.location.href);
-  if (url.searchParams.has('code')) {
-    url.searchParams.delete('code');
+  if (url.searchParams.has('code') || url.searchParams.has('deck')) {
+    for (const used of ['code', 'deck', 'name']) url.searchParams.delete(used);
     window.history.replaceState(window.history.state, '', url);
   }
   localStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({ ...room, savedAt: Date.now() }));
@@ -54,12 +54,14 @@ export function forgetActiveRoom(): void {
   localStorage.removeItem(ACTIVE_ROOM_KEY);
 }
 
-/** The room to return to, unless the page was opened with an invite to another one. */
+/** The room to return to, unless the page was opened with an invite to another one or with a deck for a new one. */
 export function getActiveRoom(): ActiveRoom | null {
   try {
     const saved = JSON.parse(localStorage.getItem(ACTIVE_ROOM_KEY) ?? 'null') as (ActiveRoom & { savedAt: number }) | null;
     if (!saved?.id || !saved.sessionId || Date.now() - saved.savedAt > ACTIVE_ROOM_MAX_AGE_MS) return null;
-    const invitedTo = new URLSearchParams(window.location.search).get('code')?.toUpperCase();
+    const address = new URLSearchParams(window.location.search);
+    if (address.has('deck')) return null;
+    const invitedTo = address.get('code')?.toUpperCase();
     return invitedTo && invitedTo !== saved.code ? null : saved;
   } catch {
     return null;
