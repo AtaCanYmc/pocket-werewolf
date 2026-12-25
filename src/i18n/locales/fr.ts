@@ -613,6 +613,7 @@ const fr: TranslationTree = {
     adminPassword: 'Mot de passe administrateur incorrect. La création de salons est restreinte.',
     roomCode: 'Impossible de générer un code de salon unique. Réessayez.',
     signInToJoin: 'Vous devez être connecté pour rejoindre un salon.',
+    phoneSharedElsewhere: 'Ce téléphone est déjà partagé dans un autre salon. Quitte d\'abord ce salon.',
     roomNotFound: 'Salon introuvable. Vérifiez le code du salon.',
     roomPasswordNeeded: 'Cette salle demande un mot de passe.',
     roomPasswordWrong: 'Le mot de passe de la salle est incorrect.',

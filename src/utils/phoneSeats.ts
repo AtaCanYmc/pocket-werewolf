@@ -1,5 +1,5 @@
 import { createLocalStore } from '@/utils/localStore';
-import { forgetActiveRoom, getSavedRoom } from '@/utils/session';
+import { ACTIVE_ROOM_MAX_AGE_MS, ActiveRoom, forgetActiveRoom, getActiveRoom, getSavedRoom } from '@/utils/session';
 
 /** Someone without a phone, who plays on this one. */
 export interface Guest {
@@ -12,18 +12,24 @@ export interface Guest {
 }
 
 interface PhoneSeats {
-  /** Set while the phone is shared, and until it is back with its owner */
-  roomId: string | null;
+  /**
+   * The room the phone is shared in, and its owner's user ID there. Set until the phone is
+   * back with its owner. A second tab can be in another room, so this is not the last room.
+   */
+  room: ActiveRoom | null;
   /** Who holds the phone now */
   active: number;
   guests: Guest[];
 }
 
-const NONE: PhoneSeats = { roomId: null, active: 0, guests: [] };
+const NONE: PhoneSeats = { room: null, active: 0, guests: [] };
 const store = createLocalStore<PhoneSeats>('PW_PHONE_SEATS', NONE);
 
-// Left over from an earlier room. An invite in a second tab does not end the game in the first.
-if (store.get().roomId !== null && store.get().roomId !== getSavedRoom()?.id) store.set(NONE);
+// Left over from an earlier evening
+if (store.get().guests.some(g => Date.now() - g.addedAt > 4 * ACTIVE_ROOM_MAX_AGE_MS)) store.set(NONE);
+
+/** Whether the phone changed hands in this tab, which then stays in the shared room. */
+let changedHands = false;
 
 export const phoneSeats = {
   get: store.get,
@@ -36,27 +42,41 @@ export const phoneSeats = {
     while (taken.includes(slot)) slot++;
     return slot;
   },
-  add: (roomId: string, guest: Guest): void => {
-    const { roomId: current, guests } = store.get();
-    store.set({ roomId, active: 0, guests: [...(current === roomId ? guests : []), guest] });
+  add: (room: ActiveRoom, guest: Guest): void => {
+    const { room: current, guests } = store.get();
+    store.set({ room, active: 0, guests: [...(current?.id === room.id ? guests : []), guest] });
   },
   drop: (slots: number[]): void => {
-    const { roomId, active, guests } = store.get();
+    const { room, active, guests } = store.get();
     const left = guests.filter(g => !slots.includes(g.slot));
     const goesBack = slots.includes(active);
+    if (goesBack) changedHands = true;
     // Whoever lost the seat still holds the phone, so the owner has to take it first
-    store.set(left.length > 0 || goesBack ? { roomId, active: goesBack ? 0 : active, guests: left } : NONE);
+    store.set(left.length > 0 || goesBack ? { room, active: goesBack ? 0 : active, guests: left } : NONE);
   },
-  passTo: (slot: number): void => store.set({ ...store.get(), active: slot }),
+  passTo: (slot: number): void => {
+    changedHands = true;
+    store.set({ ...store.get(), active: slot });
+  },
   clear: (): void => {
+    changedHands = false;
     if (store.get() !== NONE) store.set(NONE);
   }
 };
 
+/** Where the one who holds the phone plays, with their user ID. */
+export function roomToResume(): ActiveRoom | null {
+  const { room, active, guests } = store.get();
+  if (room && (active !== 0 || changedHands)) {
+    return { ...room, sessionId: guests.find(g => g.slot === active)?.sessionId ?? room.sessionId };
+  }
+  return getActiveRoom();
+}
+
 /** Everyone who plays on this phone, with their user IDs. */
 export function sessionsOnPhone(currentSessionId: string): { slot: number; sessionId: string }[] {
-  const { active, guests } = store.get();
-  const owner = active === 0 ? currentSessionId : getSavedRoom()?.sessionId ?? '';
+  const { room, active, guests } = store.get();
+  const owner = active === 0 ? currentSessionId : room?.sessionId ?? '';
   return [{ slot: 0, sessionId: owner }, ...guests];
 }
 
@@ -65,15 +85,16 @@ export function sessionsOnPhone(currentSessionId: string): { slot: number; sessi
  * or on to a guest if the host removed the owner. An owner who leaves takes the phone along.
  */
 export function giveUpSeat(wasRemoved = false): void {
-  const { active, guests } = store.get();
+  const { room, active, guests } = store.get();
   if (active !== 0) {
     phoneSeats.drop([active]);
     return;
   }
-  if (wasRemoved && guests.length > 0) {
+  const isSharedRoom = changedHands || room?.id === getSavedRoom()?.id;
+  if (isSharedRoom && wasRemoved && guests.length > 0) {
     phoneSeats.passTo(guests[0].slot);
     return;
   }
   forgetActiveRoom();
-  phoneSeats.clear();
+  if (isSharedRoom) phoneSeats.clear();
 }

@@ -201,9 +201,9 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
   // A guest whom the host removed, or whose seat a bot took. Someone who just came may be
   // missing in an answer that was on its way.
   useEffect(() => {
-    const { roomId: sharedIn, active, guests } = phoneSeats.get();
+    const { room: sharedRoom, active, guests } = phoneSeats.get();
     // A second tab can show another room
-    if (sharedIn !== roomId) return;
+    if (sharedRoom?.id !== roomId) return;
     const gone = guests.filter(g => g.slot !== active && Date.now() - g.addedAt > 15_000
       && !players.some(p => p.session_id === g.sessionId));
     if (players.length > 0 && gone.length > 0) phoneSeats.drop(gone.map(g => g.slot));

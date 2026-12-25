@@ -12,10 +12,10 @@ import Sheet from '@/woodcut/Sheet';
 export default function PassPhone() {
   const { room, players, me, sessionId } = useGame();
   const { t } = useTranslation();
-  const { roomId, active, guests } = phoneSeats.use();
+  const { room: sharedRoom, active, guests } = phoneSeats.use();
   const [isOpen, setIsOpen] = useState<boolean>(false);
   // In the lobby there is nothing to do for a guest
-  if (!me || roomId !== room?.id || guests.length === 0 || (room.status === 'lobby' && active === 0)) return null;
+  if (!me || !room || sharedRoom?.id !== room.id || guests.length === 0 || (room.status === 'lobby' && active === 0)) return null;
 
   const people = sessionsOnPhone(sessionId)
     .flatMap(({ slot, sessionId: id }) => players.filter(p => p.session_id === id).map(player => ({ slot, player })));

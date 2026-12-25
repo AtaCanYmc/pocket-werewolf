@@ -23,9 +23,9 @@ const DIALOGS: Record<string, [Scene, string | RegExp]> = {
 
 /** Maximilian has no phone and plays on Ada's. The IDs are those of the scenes. */
 const SHARED_PHONE = {
-  roomId: '00000000-0000-4000-8000-000000000000',
+  room: { id: '00000000-0000-4000-8000-000000000000', code: 'WOLF', sessionId: '00000000-0000-4000-8000-000000000001' },
   active: 0,
-  guests: [{ slot: 1, name: 'Maximilian', sessionId: '00000000-0000-4000-8000-000000000002', addedAt: 0 }]
+  guests: [{ slot: 1, name: 'Maximilian', sessionId: '00000000-0000-4000-8000-000000000002', addedAt: Date.now() }]
 };
 
 const SIZES = [[320, 568], [390, 844], [844, 390]];

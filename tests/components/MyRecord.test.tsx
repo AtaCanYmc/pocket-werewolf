@@ -7,7 +7,6 @@ import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { Player } from '@/types/game';
 import { phoneSeats } from '@/utils/phoneSeats';
-import { saveActiveRoom } from '@/utils/session';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 
@@ -36,8 +35,7 @@ describe('my record', () => {
   });
 
   it('counts for the owner while a guest holds the phone, and shows the guest nothing', () => {
-    saveActiveRoom({ id: 'r', code: 'WOLF', sessionId: 'owner' });
-    phoneSeats.add('r', { slot: 1, name: 'Guest', sessionId: 'guest', addedAt: 0 });
+    phoneSeats.add({ id: 'r', code: 'WOLF', sessionId: 'owner' }, { slot: 1, name: 'Guest', sessionId: 'guest', addedAt: 0 });
     phoneSeats.passTo(1);
     const owner = { id: 'a', session_id: 'owner', role: 'Werewolf', team: 'evil', is_alive: false } as Player;
     const guest = { id: 'b', session_id: 'guest', role: 'Seer', team: 'good', is_alive: true } as Player;
