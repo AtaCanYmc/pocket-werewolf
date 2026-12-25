@@ -124,7 +124,6 @@ const tr: TranslationTree = {
     privacyLink: 'Gizlilik',
     sourceLink: 'Kaynak kod',
     issueLink: 'Hata bildir',
-    videoLink: 'Fragmanı izle',
     flowTitle: 'Bir Oyun Nasıl İlerler',
     step1Title: 'Lobi ve Oda Ayarları',
     step1Desc: 'Hazır veya özel deste seçin; ölümde rol gösterimi, kendini koruma ve gizli oylamayı ayarlayın.',

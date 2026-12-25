@@ -124,7 +124,6 @@ const fr: TranslationTree = {
     privacyLink: 'Confidentialité',
     sourceLink: 'Code source',
     issueLink: 'Signaler un bug',
-    videoLink: 'Voir la bande-annonce',
     flowTitle: 'Déroulement d\'une Partie',
     step1Title: 'Salon & Paramètres',
     step1Desc: 'Choisissez un paquet et réglez la révélation des rôles, l\'auto-protection et le vote anonyme.',
