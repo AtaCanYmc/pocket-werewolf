@@ -1,4 +1,12 @@
-# Short links for profiles and videos. Only Cloudflare and Netlify read this file.
+# Short links for profiles and videos, the same as in src/config/sources.ts. Only Cloudflare and Netlify read this file.
 # The app also has to leave them to the network: navigateFallbackDenylist in vite.config.js.
 /ig /?utm_source=instagram 302
 /ig/ /?utm_source=instagram 302
+/tt /?utm_source=tiktok 302
+/tt/ /?utm_source=tiktok 302
+/yt /?utm_source=youtube 302
+/yt/ /?utm_source=youtube 302
+/x /?utm_source=x 302
+/x/ /?utm_source=x 302
+/ln /?utm_source=linkedin 302
+/ln/ /?utm_source=linkedin 302

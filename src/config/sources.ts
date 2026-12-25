@@ -7,5 +7,19 @@ export const SOURCES: [name: string, source: string][] = [
   ['ig', 'instagram'],
   ['youtube', 'youtube'],
   ['tiktok', 'tiktok'],
+  ['x', 'x'],
+  ['linkedin', 'linkedin'],
   ['site', 'site']
+];
+
+/**
+ * Short links such as /ig, on the game and on the website, and the source each one stands for.
+ * The game's are also in public/_redirects and in navigateFallbackDenylist of vite.config.js.
+ */
+export const SHORT_LINKS: [path: string, source: string][] = [
+  ['ig', 'instagram'],
+  ['tt', 'tiktok'],
+  ['yt', 'youtube'],
+  ['x', 'x'],
+  ['ln', 'linkedin']
 ];
