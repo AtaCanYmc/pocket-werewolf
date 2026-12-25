@@ -233,6 +233,32 @@
   .woodcut-title-page { gap: 0.5rem; }
   .woodcut-cover { flex-basis: 4.5rem; min-height: 4.5rem; }
 }
+/* On a computer the picture fills the left side, like the cover of a book beside its title page */
+@media (min-width: 60em) and (min-height: 40em) {
+  .woodcut-root:has(.woodcut-title-page) { height: 100dvh; }
+  .woodcut-root:has(.woodcut-title-page) > main { flex: 1; min-height: 0; }
+  .woodcut:has(.woodcut-title-page) {
+    justify-content: center;
+    padding-left: 55%;
+    border-bottom: 4px solid var(--ink);
+  }
+  .woodcut-body:has(> .woodcut-title-page) {
+    position: static; /* Lets the picture out of the column */
+    flex: 0 1 auto;
+    padding-block: 1rem;
+  }
+  .woodcut-title-page { gap: 1rem; min-height: 0; }
+  .woodcut-title-page > .woodcut-cover, .woodcut-title-page:has(.woodcut-heads) > .woodcut-cover {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 55%;
+    height: 100%;
+    border-right: 4px solid var(--ink);
+    overflow: hidden;
+  }
+  .woodcut-title-page > .woodcut-title { font-size: min(7.5rem, 9.5vw, 12dvh); }
+}
 /* Beside each other on a phone held sideways */
 @media (orientation: landscape) and (max-height: 500px) {
   .woodcut { flex-direction: row; }

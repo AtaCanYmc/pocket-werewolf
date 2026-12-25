@@ -8,7 +8,7 @@ export default function WolfAndSun({ hasWolf = true }: { hasWolf?: boolean }) {
       <circle fill={hasWolf ? 'var(--red)' : 'var(--ink)'} cx="195" cy="190" r="104" />
       <g fill="var(--paper)" stroke="var(--ink)">
         {hasWolf && <path strokeWidth="4" transform="translate(70 176) scale(1.15)" d={WOLF} />}
-        <path stroke="none" d={`${HILLS}V412H-1700Z`} />
+        <path stroke="none" d={`${HILLS}V2000H-1700Z`} />
         <path fill="none" strokeWidth="5" d={HILLS} />
       </g>
     </svg>

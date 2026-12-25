@@ -151,7 +151,7 @@ export default function App() {
 
       {/* Footer */}
       {isMenu && <footer className="w-full px-5 pt-3 pb-[max(0.75rem,var(--sab))] text-base">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-x-6">
           <p className="text-center">{t('app.footer')}</p>
           <nav className="flex flex-wrap justify-center gap-x-5">
             {[...FOOTER_LINKS, { href: websiteUrl(language, 'privacy'), label: 'landing.privacyLink' }].map(({ href, label }) => (
