@@ -58,7 +58,7 @@ New features for the table itself, in this order. The first three remove somethi
 
 - [x] **Something to Do for the Dead**: The dead guess each night whom the wolves will take, and name their suspects by day. Nobody alive learns the guesses, not even a Medium. The last page shows the best ghost
 - [x] **A Deck That Follows the Table**: The deck adjusts itself when someone joins or leaves the lobby, and stays balanced, until the host changes it by hand
-- [ ] **Votes So Far**: By day, a page shows who voted for whom in earlier rounds, so that people can argue about it. Not with anonymous voting
+- [x] **Votes So Far**: By day, a page shows who voted for whom in earlier rounds, so that people can argue about it. Not with anonymous voting
 - [ ] **The Trial**: A house rule for groups that like speeches. Someone is accused, a second player supports it, the accused has 30 seconds to speak, and the village votes yes or no
 - [ ] **A Turn for Everyone**: A house rule for large or quiet tables. By day, the phones show whose turn it is to speak and for how long, and nobody is left out
 - [ ] **Story of the Evening**: After several games in one room, one page tells the whole evening: the score, the best moments, who fooled whom. It can be shared as a picture, like the result of a single game

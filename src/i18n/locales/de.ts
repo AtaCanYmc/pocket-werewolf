@@ -380,6 +380,7 @@ const de: TranslationTree = {
     resume: 'Timer fortsetzen',
   },
   day: {
+    votesSoFar: 'Bisherige Stimmen',
     title: 'Wer lügt?',
     aliveTitle: 'Die Lebenden ({count})',
     aliveSubtitle: 'Tippe auf einen Namen, um ihn für dich zu markieren: verdächtig, vertraue ich, keine Markierung.',

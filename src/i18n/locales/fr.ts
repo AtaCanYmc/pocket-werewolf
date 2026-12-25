@@ -380,6 +380,7 @@ const fr: TranslationTree = {
     resume: 'Reprendre le minuteur',
   },
   day: {
+    votesSoFar: 'Votes précédents',
     title: 'Qui ment ?',
     aliveTitle: 'Les vivants ({count})',
     aliveSubtitle: 'Touchez un nom pour le marquer pour vous : suspect, confiance, aucune marque.',

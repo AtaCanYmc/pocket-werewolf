@@ -4,6 +4,7 @@ import Jail from '@/components/game/Jail';
 import { MayorBadge, MayorReveal } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
 import VillageEvent from '@/components/game/VillageEvent';
+import VotesSoFar from '@/components/game/VotesSoFar';
 import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -52,6 +53,7 @@ export default function DayPhase() {
       <VillageEvent />
       <Jail />
       <GhostSuspect />
+      <VotesSoFar />
       <div className="woodcut-recut"><MayorReveal /></div>
       <Lines count={living.length} label={t('day.aliveTitle', { count: living.length })}>
         {living.map(p => (
