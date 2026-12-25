@@ -14,10 +14,10 @@ const visitor = `${Math.random().toString(36).slice(2)}${Date.now().toString(36)
 /** The last state of a game that this phone hosts */
 let last: { roomId: string; status: RoomStatus; people: number } | null = null;
 
-/** Only where the build has a key, on the server it was built for, and for people who have not said no. */
+/** Only in a build for production that has a key, on the server it was built for, and for people who have not said no. */
 function mayMeasure(): boolean {
   const { doNotTrack, globalPrivacyControl } = navigator as Navigator & { globalPrivacyControl?: boolean };
-  return Boolean(import.meta.env.VITE_POSTHOG_KEY)
+  return import.meta.env.PROD && Boolean(import.meta.env.VITE_POSTHOG_KEY)
     && doNotTrack !== '1' && !globalPrivacyControl
     && getSupabaseCredentials().url === import.meta.env.VITE_SUPABASE_URL?.trim();
 }

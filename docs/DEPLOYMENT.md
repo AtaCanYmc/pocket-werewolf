@@ -152,7 +152,7 @@ Optional. The app can tell [PostHog](https://posthog.com) how many visits turn i
 
 1. Create a PostHog organization in the **EU** region and copy the project token, which starts with `phc_`. It ends up in the public JavaScript bundle, as PostHog intends. Never use a personal API key (`phx_`) here.
 2. In the project's settings, check that **Discard client IP data** is on. EU organizations start with it on.
-3. Set `VITE_POSTHOG_KEY` for the build. On GitHub it is a variable under **Settings > Secrets and variables > Actions**.
+3. Set `VITE_POSTHOG_KEY` for the build. On GitHub it is a variable under **Settings > Secrets and variables > Actions**. The development servers and the end-to-end tests send nothing, even with a key in `.env`.
 4. Put `?utm_source=instagram`, `youtube` or `tiktok` behind the game's address in the profile of that account. The website uses `site`, and invitations count as `invite`.
 
 | Event | Sent by | With |
