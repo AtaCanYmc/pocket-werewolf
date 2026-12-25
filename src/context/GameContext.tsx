@@ -258,6 +258,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     profile,
     room,
     me,
+    playerCount: players.length,
     isHost,
     setSessionId,
     setRoom,

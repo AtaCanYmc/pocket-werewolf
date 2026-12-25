@@ -9,12 +9,14 @@ import { RoleDeckItem } from '@/types/game';
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 
 const updateDeck = vi.fn();
+const updateSettings = vi.fn();
+const addBots = vi.fn(async () => undefined);
 
 function show({ deck = DEFAULT_PRESETS[1].deck, settings = {}, isHost = true, people = 5 } = {}) {
   const players = Array.from({ length: people }, (_, i) => ({ id: `p${i}`, name: `P${i}`, is_alive: true }));
   vi.mocked(useGame).mockReturnValue({
     room: { id: 'r', code: 'ABCD', status: 'lobby', settings, deck },
-    players, me: players[0], isHost, updateDeck, onlineUsers: [], spectators: [], blockedPlayers: [], logs: []
+    players, me: players[0], isHost, updateDeck, updateSettings, addBots, onlineUsers: [], spectators: [], blockedPlayers: [], logs: []
   } as unknown as ReturnType<typeof useGame>);
   render(<LanguageProvider><LobbyView onOpenShare={vi.fn()} /></LanguageProvider>);
   fireEvent.click(screen.getByRole('button', { name: /^Roles/ }));
@@ -58,6 +60,28 @@ describe('the deck in the lobby', () => {
     fireEvent.click(screen.getByRole('button', { name: /Surprise me/ }));
     const deck: RoleDeckItem[] = updateDeck.mock.calls[0][0];
     expect(deck.reduce((sum, item) => sum + item.count, 0)).toBe(5);
+  });
+
+  it('says when the deck follows the table, and lets the host turn it on and off', () => {
+    show({ settings: { autoDeck: true }, people: 6 });
+    const follow = screen.getByRole('button', { name: /^Follow the table/ });
+    expect(follow).toHaveAttribute('aria-pressed', 'true');
+    // The deck is that of a ready-made one, but nobody chose it
+    expect(screen.getByRole('button', { name: /\(6 Players\)/ })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(follow);
+    expect(updateSettings).toHaveBeenLastCalledWith({ autoDeck: false });
+    cleanup();
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /^Follow the table/ }));
+    expect(updateSettings).toHaveBeenLastCalledWith({ autoDeck: true });
+  });
+
+  it('fills a small table that the deck follows up to six, and does not start with three', () => {
+    show({ settings: { autoDeck: true }, people: 3, deck: DEFAULT_PRESETS[0].deck });
+    fireEvent.click(screen.getByRole('button', { name: 'Fill 3 seats with bots' }));
+    expect(addBots).toHaveBeenLastCalledWith(3);
+    expect(screen.getByText(/Three are too few/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start game' })).toBeDisabled();
   });
 
   it.each([

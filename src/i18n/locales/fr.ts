@@ -234,6 +234,7 @@ const fr: TranslationTree = {
     deckError: 'Il y a {roles} rôles pour {players} joueurs. Les nombres doivent être égaux.',
     deckErrorMiddle: 'Il y a {roles} rôles pour {players} joueurs et trois cartes au centre. Le paquet doit avoir trois rôles de plus que de joueurs.',
     minPlayersError: 'Il faut au moins 3 joueurs.',
+    tooFewError: 'À trois, la partie n’est pas équitable. Ajoutez un bot ou choisissez les rôles vous-même.',
     waitingHost: 'En attente de l’hôte pour lancer la partie...',
     evilTeam: 'Équipe Loups-Garous',
     goodTeam: 'Équipe Villageois',
@@ -284,6 +285,8 @@ const fr: TranslationTree = {
     hint: 'Enregistré uniquement dans ce navigateur.',
   },
   deckBalance: {
+    follow: 'Suivre la table',
+    followHint: 'Les rôles changent d’eux-mêmes quand quelqu’un arrive ou part, jusqu’à ce que vous les choisissiez vous-même.',
     wolves: 'Ce deck avantage les loups',
     balanced: 'Ce deck est équilibré',
     village: 'Ce deck avantage le village',

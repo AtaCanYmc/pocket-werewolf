@@ -102,6 +102,8 @@ The win rates below and the lobby's verdict on a deck were measured without hous
 
 The last two columns come from 300 simulated games per deck and mode with normal bots in every seat. With hard bots the village won 4 to 6 points more often in decks of 6, 8 and 10. People talk and bluff, so expect other results at a real table.
 
+A new room starts with a deck that follows the table: it changes when someone joins or leaves, until the host chooses a deck or changes a role. `tableDeck()` in `src/utils/deckBalance.ts` builds it from the Werewolf, the two Minions, the Seer, Doctor, Hunter, Witch, Bodyguard, Mayor and Villagers. A room opened from a shared deck keeps that deck.
+
 The lobby judges any deck of 4 to 14 cards the same way: `scripts/simulate-decks.mjs` plays tens of thousands of games with random decks and fits a weight for each role and mode, which `src/utils/deckBalance.ts` holds. A deck counts as balanced when the village would win 35% to 65% of these games. For decks that the fit did not see, the predicted win rate is usually within two points of the actual one. After a rule change, run `node scripts/simulate-decks.mjs 60 classic` and the same with `one_night` (Node 22.18 or newer) and copy the weights over.
 
 The role guide in the app shows how often each role wins, lives to the end and dies in the first night. `scripts/simulate-roles.mjs` measures that and writes `src/config/roleFigures.ts`; run it again after a change to a role or to the bots.

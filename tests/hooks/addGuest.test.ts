@@ -12,7 +12,7 @@ vi.mock('@/services/roomService', () => ({
 const room = { id: 'r', code: 'WOLF' } as Room;
 const joined = { room, player: { id: 'p' } as Player, session_id: 'guest' };
 const actions = () => renderHook(() => useRoomActions({
-  profile: { name: 'Ada', avatar: '' }, room, me: { id: 'a', session_id: 'owner' } as Player, isHost: true, setSessionId: vi.fn(), setRoom: vi.fn(),
+  profile: { name: 'Ada', avatar: '' }, room, me: { id: 'a', session_id: 'owner' } as Player, playerCount: 1, isHost: true, setSessionId: vi.fn(), setRoom: vi.fn(),
   setPlayers: vi.fn(), applyView: vi.fn(), clearRoom: vi.fn(), setError: vi.fn()
 })).result.current;
 const addGuest = async (times = 1) => {

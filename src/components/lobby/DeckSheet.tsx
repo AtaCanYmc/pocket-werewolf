@@ -18,7 +18,7 @@ import Sheet from '@/woodcut/Sheet';
 
 /** Which roles are in the game. The host chooses them, everyone may read them. */
 export default function DeckSheet({ onClose }: { onClose: () => void }) {
-  const { room, players, isHost, updateDeck } = useGame();
+  const { room, players, isHost, updateDeck, updateSettings } = useGame();
   const { t } = useTranslation();
   const { decks } = savedDecks.use();
   const deck = room?.deck ?? [];
@@ -33,7 +33,7 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
   const middle = middleCount(room.settings);
   const countOf = (role: RoleId) => deck.find(item => item.role === role)?.count ?? 0;
   const isPreset = (preset: typeof DEFAULT_PRESETS[number]) =>
-    roleCount === preset.minPlayers && preset.deck.every(item => countOf(item.role) === item.count);
+    !room.settings?.autoDeck && roleCount === preset.minPlayers && preset.deck.every(item => countOf(item.role) === item.count);
 
   const change = (role: RoleId, delta: number) => {
     haptics.tap();
@@ -66,6 +66,18 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
               <Scenarios chosen={scenario} />
               <fieldset className="woodcut-choices">
                 <legend>{t('lobby.presetLabel')}</legend>
+                <button
+                  type="button"
+                  className="col-span-full"
+                  aria-pressed={Boolean(room.settings?.autoDeck)}
+                  onClick={() => {
+                    haptics.selection();
+                    updateSettings({ autoDeck: !room.settings?.autoDeck });
+                  }}
+                >
+                  <strong>{t('deckBalance.follow')}</strong>
+                  <span>{t('deckBalance.followHint')}</span>
+                </button>
                 {DEFAULT_PRESETS.map(preset => (
                   <button
                     key={preset.id}
