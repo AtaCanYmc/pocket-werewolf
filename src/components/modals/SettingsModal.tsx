@@ -24,39 +24,41 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title={t('modals.settingsTitle')} onClose={onClose}>
-      <fieldset className="woodcut-choices">
-        <legend>{t('modals.languageSelect')}</legend>
-        {languages.map(l => (
-          <button key={l.code} type="button" lang={l.code} aria-pressed={language === l.code} onClick={() => setLanguage(l.code)}>
-            {l.name}
-          </button>
-        ))}
-      </fieldset>
-
-      <div className="woodcut-register">
-        <Switch title={t('modals.soundSectionTitle')} isOn={soundEnabled} onToggle={toggleSound} />
-        <RoomSoundSwitch />
-        <NarratorSwitch />
-      </div>
-      {soundEnabled && (
+      <div className="woodcut-settings">
         <fieldset className="woodcut-choices">
-          <legend>{t('modals.testSoundsLabel')}</legend>
-          {SOUNDS.map(({ label, play }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                haptics.tap();
-                play();
-              }}
-            >
-              {t(label)}
+          <legend>{t('modals.languageSelect')}</legend>
+          {languages.map(l => (
+            <button key={l.code} type="button" lang={l.code} aria-pressed={language === l.code} onClick={() => setLanguage(l.code)}>
+              {l.name}
             </button>
           ))}
         </fieldset>
-      )}
-
-      <Server />
+        <div>
+          <div className="woodcut-register">
+            <Switch title={t('modals.soundSectionTitle')} isOn={soundEnabled} onToggle={toggleSound} />
+            <RoomSoundSwitch />
+            <NarratorSwitch />
+          </div>
+          {soundEnabled && (
+            <fieldset className="woodcut-choices">
+              <legend>{t('modals.testSoundsLabel')}</legend>
+              {SOUNDS.map(({ label, play }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    play();
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </fieldset>
+          )}
+        </div>
+        <Server />
+      </div>
     </Sheet>
   );
 }
