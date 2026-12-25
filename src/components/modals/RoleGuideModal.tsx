@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ROLE_FIGURES } from '@/config/roleFigures';
 import { ROLES } from '@/config/roles';
 import { useTranslation } from '@/context/LanguageContext';
 import { Team } from '@/types/game';
@@ -52,6 +53,7 @@ export default function RoleGuideModal({ onClose }: { onClose: () => void }) {
         placeholder={t('modals.searchRolesPlaceholder')}
         className="woodcut-input"
       />
+      <p className="woodcut-hint">{t('modals.roleFiguresHint')}</p>
       <ul className="woodcut-entries">
         {roles.map(role => (
           <li key={role.id}>
@@ -61,6 +63,7 @@ export default function RoleGuideModal({ onClose }: { onClose: () => void }) {
               <Faction team={role.team} />
               <p>{t(`roles.${role.id}.desc`)}</p>
               {role.hasNightAction && <p><strong>{t('modals.hasNightAction')}</strong></p>}
+              <p className="mt-2 text-base">{t('modals.roleFigures', ROLE_FIGURES[role.id])}</p>
             </div>
           </li>
         ))}

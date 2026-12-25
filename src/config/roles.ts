@@ -1,4 +1,4 @@
-import { RoleDefinition, RoleId, RolePreset } from '@/types/game';
+import type { RoleDefinition, RoleId, RolePreset } from '@/types/game';
 
 /**
  * Helper to resolve public assets correctly across base URLs (e.g. GitHub Pages or subpaths).

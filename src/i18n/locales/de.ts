@@ -580,6 +580,8 @@ const de: TranslationTree = {
     evilTeamFilter: 'Werwölfe (Böse)',
     neutralTeamFilter: 'Unabhängig',
     hasNightAction: 'Hat Nachtaktion',
+    roleFigures: 'Gewinnt zu {wins} %. Lebt am Ende noch: {survives} %, stirbt in der ersten Nacht: {firstNight} %.',
+    roleFiguresHint: 'Die Zahlen stammen aus Tausenden klassischen Spielen zwischen Bots mit ausgewogenen Decks. Menschen spielen anders.',
     guideObjective: 'Ziel: Dorfbewohner müssen Werwölfe hängen; Werwölfe müssen das Dorf erobern.',
     shareTitle: 'Spieler einladen',
     scanQr: 'Mit der Smartphone-Kamera scannen, um beizutreten',
