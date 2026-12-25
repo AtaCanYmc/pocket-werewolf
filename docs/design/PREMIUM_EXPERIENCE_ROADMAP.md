@@ -1,8 +1,8 @@
 # Premium experience roadmap (PX track)
 
-Status: **approved on 24 December 2026, PX-01 in progress.** Based on the [screen audit](./SCREEN_AUDIT.md) and the [creative direction](./CREATIVE_DIRECTION.md). It runs beside the milestones in [ROADMAP.md](../../ROADMAP.md) and covers presentation only. The parts built so far are in [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
+Status: **PX-01 to PX-06 are built.** Open are the tests on real phones and with a screen reader, which are now in Stage 1 of the main roadmap. Based on the [screen audit](./SCREEN_AUDIT.md) and the [creative direction](./CREATIVE_DIRECTION.md). It runs beside the milestones in [ROADMAP.md](../../ROADMAP.md) and covers presentation only. The parts built so far are in [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md).
 
-It overlaps with one item in ROADMAP.md: "Component Decomposition" (splitting `NightPhase.tsx`, `LobbyView.tsx` and `SettingsModal.tsx`). PX does that work for the first two.
+It also split `NightPhase.tsx` and `LobbyView.tsx`, which used to be an item of ROADMAP.md.
 
 ## Technical plan
 
