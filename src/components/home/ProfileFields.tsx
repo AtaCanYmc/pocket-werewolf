@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PrivacyLink from '@/components/PrivacyLink';
 import { useTranslation } from '@/context/LanguageContext';
 import { UserProfile } from '@/types/game';
 import { haptics } from '@/utils/haptics';
@@ -48,6 +49,7 @@ export default function ProfileFields({ profile, onChange, onSave, question }: P
           className="woodcut-input"
         />
       </div>
+      <PrivacyLink />
       {showHeads && (
         <div className="woodcut-heads" role="group" aria-label={t('home.changeAvatar')}>
           {AVATARS.map((avatar, i) => (

@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import PrivacyLink from '@/components/PrivacyLink';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { formatErrorMessage, translateError } from '@/utils/errors';
@@ -35,6 +36,7 @@ export default function AddGuest({ onClose }: { onClose: () => void }) {
       <form className="woodcut-form" onSubmit={add}>
         <label htmlFor="guest-name">{t('sharedPhone.name')}</label>
         <input id="guest-name" type="text" value={name} maxLength={20} autoComplete="off" className="woodcut-input" onChange={e => setName(e.target.value)} />
+        <PrivacyLink />
         {needsPassword && (
           <>
             <label htmlFor="guest-password">{t('roomPassword.title')}</label>
