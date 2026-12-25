@@ -36,6 +36,7 @@ export const errorTexts = {
   hunterOnly: 'Only the Hunter can take this shot.',
   mayorOnly: 'Only a living Mayor can come forward, and only during the day.',
   noBotRoom: 'There is no room for another bot.',
+  recordInvalid: 'This record cannot be copied.',
   channelClosed: 'You cannot write to this channel.',
   notConfigured: 'Supabase is not configured!',
   anonymousOff: 'Anonymous sign-ins are off in your Supabase project. Turn them on in the Authentication settings.',

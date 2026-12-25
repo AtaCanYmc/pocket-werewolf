@@ -69,6 +69,30 @@ export function addGame(stats: PlayerStats, { id, me, winner, hadBestMoment }: F
   return { ...next, newBadges: BADGES.filter(b => hasBadge(next, b) && !hasBadge(stats, b)).map(b => b.id) };
 }
 
+const count = (value: unknown) => (typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 0);
+
+/** A record that came from outside this device. Leaves out whatever this version cannot count. */
+export function readStats(value: unknown): PlayerStats | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const raw = value as Record<string, unknown>;
+  const roles: PlayerStats['roles'] = {};
+  for (const [role, entry] of Object.entries(raw.roles ?? {})) {
+    if (!Object.hasOwn(ROLES, role)) continue;
+    roles[role as RoleId] = { played: count(entry?.played), won: count(entry?.won) };
+  }
+  return {
+    gameIds: Array.isArray(raw.gameIds) ? raw.gameIds.filter(id => typeof id === 'string').slice(-20) : [],
+    played: count(raw.played),
+    won: count(raw.won),
+    survived: count(raw.survived),
+    streak: count(raw.streak),
+    bestStreak: count(raw.bestStreak),
+    moments: count(raw.moments),
+    roles,
+    newBadges: []
+  };
+}
+
 const store = createLocalStore<PlayerStats>('PW_STATS', EMPTY);
 
 export const playerStats = {
@@ -77,6 +101,8 @@ export const playerStats = {
     const next = addGame(store.get(), game);
     if (next !== store.get()) store.set(next);
   },
+  // The games counted here stay too, for the same reason as below
+  replace: (next: PlayerStats) => store.set({ ...next, gameIds: [...next.gameIds, ...store.get().gameIds] }),
   // The counted games stay, or an open end screen would count its game again
   clear: () => store.set({ ...EMPTY, gameIds: store.get().gameIds })
 };

@@ -1,4 +1,5 @@
 import { ROLES } from '@/config/roles';
+import MoveRecord from '@/components/modals/MoveRecord';
 import { useTranslation } from '@/context/LanguageContext';
 import { BADGES, hasBadge, playerStats } from '@/utils/playerStats';
 import RoleCut from '@/woodcut/RoleCut';
@@ -68,6 +69,8 @@ export default function StatsModal({ onClose }: { onClose: () => void }) {
           </ul>
         </section>
       </div>
+
+      <MoveRecord />
 
       <p className="woodcut-hint">
         {t('stats.hint')}{' '}

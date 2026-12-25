@@ -646,6 +646,8 @@
   gap: 0.75rem;
   text-align: center;
 }
+.woodcut-form + .woodcut-form { margin-top: 1.5rem; }
+.woodcut-record-code { font-size: clamp(1.75rem, 10vw, 3rem); line-height: 1.1; letter-spacing: 0.06em; text-align: center; user-select: all; }
 .woodcut-code { font-size: 3rem; line-height: 1; letter-spacing: 0.08em; user-select: all; }
 .woodcut-qr { width: min(100%, 16rem, 48dvh); height: auto; }
 .woodcut-details { border-block: 4px solid var(--ink); }
