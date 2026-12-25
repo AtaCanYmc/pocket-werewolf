@@ -64,6 +64,16 @@ for (const [width, height] of SIZES) {
       });
     }
 
+    test('an invitation', async ({ page }) => {
+      await openScene(page, 'menu', 'de');
+      await page.goto('/?code=WOLF');
+      await expect(page.getByText('Du bist in den Raum WOLF eingeladen.')).toBeAttached();
+      await expectNothingLost(page);
+      const join = page.getByRole('button', { name: 'Raum beitreten' });
+      await join.scrollIntoViewIfNeeded();
+      await expect(join).toBeInViewport({ ratio: 0.99 });
+    });
+
     test('a phone that two people share', async ({ page }) => {
       await page.addInitScript(guest => localStorage.setItem('PW_PHONE_SEATS', JSON.stringify(guest)), SHARED_PHONE);
       await openScene(page, 'day', 'de');

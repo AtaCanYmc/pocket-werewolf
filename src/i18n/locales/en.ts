@@ -126,6 +126,9 @@ const en: TranslationTree = {
     step4Desc: 'Living players debate and vote on execution while eliminated players watch in ghost chat.',
   },
   home: {
+    invited: 'You are invited to room {code}.',
+    nameQuestion: 'What is your name?',
+    otherOptions: 'Not this room? See everything else',
     playerName: 'Player Name',
     changeAvatar: 'Change Avatar',
     enterName: 'Enter your name',

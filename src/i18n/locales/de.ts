@@ -125,6 +125,9 @@ const de: TranslationTree = {
     step4Desc: 'Lebende Spieler debattieren und stimmen ab, während Ausgeschiedene im Geister-Chat schreiben.',
   },
   home: {
+    invited: 'Du bist in den Raum {code} eingeladen.',
+    nameQuestion: 'Wie heißt du?',
+    otherOptions: 'Nicht dieser Raum? Alles andere',
     playerName: 'Spielername',
     changeAvatar: 'Avatar ändern',
     enterName: 'Name eingeben',

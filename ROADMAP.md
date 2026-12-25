@@ -44,7 +44,7 @@ These need the project owner and other people. Each one ends with a list of prob
 
 ## Stage 2: Polished
 
-- [ ] **The First Minute**: `Home.tsx` is the largest page and carries the menu, the profile, passwords, decks from links and the practice game. Someone who comes by invitation should see one question, their name
+- [x] **The First Minute**: Someone who comes by invitation sees one question, their name. The start page is split into parts
 - [ ] **Sound Design**: One set of sounds that belongs to the woodcuts, for nightfall, dawn, the vote and the end, with quiet in between. All sounds are generated in code today
 - [ ] **Recorded Narrator**: A real storyteller's voice in four languages for the fixed sentences, with several versions of each. Recorded once and shipped as files, so a game costs nothing. The phone's own voice still reads names
 - [ ] **Quick Phrases**: Buttons in the chat such as "I suspect Bora" or "I am the Seer, Bora is evil". Everyone reads them in their own language, and the bots understand them, which free text does not allow
@@ -73,7 +73,7 @@ Each of these waits for a reason, not for a date.
 Done along the way, with the change that needs it, never as a project of its own:
 
 - A new role touches many functions in `supabase/schema.sql`. Move what a role is into columns of `private.roles` (hunts, needs more than one night, counts for the pack) whenever a function with such a list changes anyway.
-- `Home.tsx` and `GameContext.tsx` are the largest files in the client. Split the first with "The First Minute".
+- `GameContext.tsx` is the largest file in the client.
 - Every bug that a real evening finds gets a test.
 
 ## Taken off this roadmap

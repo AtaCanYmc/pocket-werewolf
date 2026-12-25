@@ -125,6 +125,9 @@ const fr: TranslationTree = {
     step4Desc: 'Les survivants débattent et votent pendant que les éliminés échangent en mode fantôme.',
   },
   home: {
+    invited: 'Vous êtes invité dans la salle {code}.',
+    nameQuestion: 'Comment vous appelez-vous ?',
+    otherOptions: 'Pas cette salle ? Autres options',
     playerName: 'Nom du joueur',
     changeAvatar: 'Changer d’avatar',
     enterName: 'Entrez votre nom',
