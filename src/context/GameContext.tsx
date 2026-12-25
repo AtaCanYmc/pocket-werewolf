@@ -6,6 +6,7 @@ import { sound } from '@/utils/audio';
 import { translateError } from '@/utils/errors';
 import { notePhase } from '@/utils/errorReports';
 import { followGame } from '@/utils/measure';
+import { roomEdits } from '@/utils/roomEdits';
 import { useTranslation } from '@/context/LanguageContext';
 import type { Phrase } from '@/services/chatService';
 import { ROLES } from '@/config/roles';
@@ -173,7 +174,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     notePhase(view.room.status);
     setRoom(prev => keepEdits && prev?.id === view.room.id && view.room.status === 'lobby'
       ? { ...view.room, deck: prev.deck, settings: prev.settings } : view.room);
-    setPlayers(view.players);
+    setPlayers(keepEdits && view.room.status === 'lobby' ? roomEdits.withoutRemoved(view.players) : view.players);
     setNightActions(view.night_actions);
     setVotes(view.votes);
     setLogs(view.logs);

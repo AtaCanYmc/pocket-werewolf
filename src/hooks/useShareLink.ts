@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /** The old way, for browsers inside other apps such as Instagram, which refuse the clipboard. */
 function copyByHand(text: string): boolean {
@@ -21,6 +21,12 @@ function copyByHand(text: string): boolean {
 export function useShareLink(link: { title: string; text: string; url: string }) {
   const [copied, setCopied] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link.url);
@@ -28,7 +34,6 @@ export function useShareLink(link: { title: string; text: string; url: string })
       if (!copyByHand(link.url)) return;
     }
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   const share = async () => {

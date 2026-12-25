@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomSoundSwitch from '@/components/common/RoomSoundSwitch';
 import { useGame } from '@/context/GameContext';
@@ -74,6 +74,12 @@ function Server() {
   const [result, setResult] = useState<ServerCheck | null>(null);
   const [copied, setCopied] = useState<'schema' | 'link' | null>(null);
 
+  useEffect(() => {
+    if (copied === null) return;
+    const timer = setTimeout(() => setCopied(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const projectRef = parseProjectRef(url);
   const fields = [
     { id: 'project-url', label: 'modals.projectUrl', value: url, set: setUrl, placeholder: 'https://xyzcompany.supabase.co' },
@@ -85,7 +91,6 @@ function Server() {
     try {
       await (what === 'schema' ? copySchema() : navigator.clipboard.writeText(buildSetupShareUrl(url, key)));
       setCopied(what);
-      setTimeout(() => setCopied(null), 2000);
     } catch {
       // The browser did not allow it
     }

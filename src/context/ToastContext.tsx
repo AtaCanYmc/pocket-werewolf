@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -23,6 +23,9 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [timers] = useState(() => new Set<ReturnType<typeof setTimeout>>());
+
+  useEffect(() => () => timers.forEach(clearTimeout), [timers]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id));
@@ -35,11 +38,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts(prev => [...prev.slice(-4), newToast]); // Keep maximum 5 toasts
 
     if (duration > 0) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        timers.delete(timer);
         dismissToast(id);
       }, duration);
+      timers.add(timer);
     }
-  }, [dismissToast]);
+  }, [dismissToast, timers]);
 
   const showSuccess = useCallback((message: string, duration?: number) => {
     showToast(message, 'success', duration);
