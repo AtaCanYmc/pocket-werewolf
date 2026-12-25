@@ -8,12 +8,15 @@ import { buildSetupShareUrl, getSupabaseCredentials, saveSupabaseCredentials } f
 import { sound } from '@/utils/audio';
 import { copySchema } from '@/utils/copySchema';
 import { haptics } from '@/utils/haptics';
+import type { LanguageCode } from '@/types/game';
 import type { SoundName } from '@/utils/sounds';
 import Sheet from '@/woodcut/Sheet';
 import Switch from '@/woodcut/Switch';
 
 const SCHEMA_URL = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql';
-const GUIDE_URL = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/docs/DEPLOYMENT.md#1-set-up-supabase';
+/** The website is in Turkish at its root, and in the other languages one level below */
+const guideUrl = (language: LanguageCode) =>
+  `https://atacanymc.com.tr/pocket-werewolf/${language === 'tr' ? '' : `${language}/`}setup/`;
 const SOUND_LABELS = {
   night: 'modals.soundNight', dawn: 'modals.soundDawn', call: 'modals.soundCall',
   death: 'modals.soundDeath', village: 'modals.soundVictory', wolves: 'modals.soundWolf'
@@ -66,7 +69,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
 
 /** For whoever hosts the game on a Supabase project of their own. Closed while the game has a server. */
 function Server() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const saved = getSupabaseCredentials();
   const [url, setUrl] = useState<string>(saved.url);
   const [key, setKey] = useState<string>(saved.key);
@@ -117,7 +120,7 @@ function Server() {
         {t(saved.isConfigured ? 'modals.serverWhy' : 'modals.settingsMissingSub')}
       </p>
       <p className="woodcut-links">
-        <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer">{t('modals.serverGuide')}</a>
+        <a href={guideUrl(language)} target="_blank" rel="noopener noreferrer">{t('modals.serverGuide')}</a>
       </p>
       <ul>
         {[1, 2, 3].map(step => <li key={step}>{t(`modals.setupStep${step}`)}</li>)}

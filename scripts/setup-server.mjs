@@ -48,7 +48,8 @@ try {
   if (!token) {
     console.log(`1. Sign in to Supabase, or create a free account.
 2. Create an access token here: https://supabase.com/dashboard/account/tokens
-   This command does not store it. You can delete it afterwards.
+   Choose "Generate new token", then "Create legacy token", because a token with limited
+   access cannot create a project. Let it expire in 1 hour. This command does not store it.
 `);
     token = await askSecret('3. Paste the token. It stays invisible: ');
   }

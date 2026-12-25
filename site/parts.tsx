@@ -5,13 +5,13 @@ import { TEXTS } from './texts';
 
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
-/** The page of a role, or the cards to print. Without one, the start page of a language. */
-type PageName = RoleId | 'cards';
+/** The page of a role, the cards to print or the setup of a server. Without one, the start page of a language. */
+type PageName = RoleId | 'cards' | 'setup';
 
 /** Where a page is, seen from the first page of the website, which is in Turkish */
 export const pathOf = (language: LanguageCode, page?: PageName) =>
   (language === 'tr' ? '' : `${language}/`)
-  + (page === 'cards' ? 'cards/' : page ? `roles/${page.replace(/(?<=.)[A-Z]/g, '-$&').toLowerCase()}/` : '');
+  + (page === 'cards' || page === 'setup' ? `${page}/` : page ? `roles/${page.replace(/(?<=.)[A-Z]/g, '-$&').toLowerCase()}/` : '');
 
 /** The same page in the other languages. root leads from this page to the first one. */
 export const LanguageNav = ({ language, root, page }: { language: LanguageCode; root: string; page?: PageName }) => (

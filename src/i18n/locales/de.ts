@@ -613,7 +613,7 @@ const de: TranslationTree = {
     noRolesFound: 'Keine passenden Rollen gefunden.',
     settingsTitle: 'Einstellungen',
     serverTitle: 'Dein eigener Server',
-    serverGuide: 'Anleitung: ein eigener Server (Englisch)',
+    serverGuide: 'Anleitung: ein eigener Server',
     serverNotNeeded: 'Zum Spielen brauchst du das nicht',
     settingsMissing: 'Diese Kopie des Spiels hat noch keinen Server',
     serverWhy: 'Das Spiel hat schon einen Server. Ein eigener lohnt sich, wenn die Räume in deiner eigenen Datenbank liegen sollen, wenn nur mit Passwort Räume erstellt werden dürfen oder wenn du Limits mit niemandem teilen willst.',

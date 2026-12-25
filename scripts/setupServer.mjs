@@ -61,7 +61,8 @@ export async function setUpServer({ token, ask, say, fetch = globalThis.fetch, p
     try { message = JSON.parse(text).message ?? text; } catch { /* Not JSON */ }
     const error = new SetupError(res.status === 401
       ? `Supabase does not accept this access token. Create a new one: ${DASHBOARD}/account/tokens`
-      : `Supabase answered ${res.status} to "${method} ${path}": ${message}`);
+      : `Supabase answered ${res.status} to "${method} ${path}": ${message}${res.status === 403
+        ? `\nThe token may have limited access. Create one with "Create legacy token": ${DASHBOARD}/account/tokens` : ''}`);
     error.isFinal = [401, 403].includes(res.status);
     throw error;
   }

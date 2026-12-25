@@ -5,6 +5,7 @@ import Head from '@/woodcut/Head';
 import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 import { LanguageNav, Page, pathOf, PlayButton } from './parts';
+import { SETUP } from './setup';
 import { SiteText, TEXTS } from './texts';
 
 const REPOSITORY = 'https://github.com/AtaCanYmc/pocket-werewolf';
@@ -139,6 +140,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
           <p>{t.end.text}</p>
           <PlayButton language={language} playUrl={playUrl} />
           <footer>
+            <a href={root + pathOf(language, 'setup')}>{SETUP[language].link}</a>
             <a href={REPOSITORY}>{t.footer.source}</a>
             <a href={`${REPOSITORY}/blob/main/docs/ROLES.md`}>{t.footer.roles}</a>
             <span>{t.footer.author}</span>

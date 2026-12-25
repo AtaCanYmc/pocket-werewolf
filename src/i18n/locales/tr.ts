@@ -613,7 +613,7 @@ const tr: TranslationTree = {
     noRolesFound: 'Aramanızla eşleşen bir rol bulunamadı.',
     settingsTitle: 'Ayarlar',
     serverTitle: 'Kendi sunucun',
-    serverGuide: 'Rehber: kendi sunucun (İngilizce)',
+    serverGuide: 'Rehber: kendi sunucun',
     serverNotNeeded: 'Oynamak için buna gerek yok',
     settingsMissing: 'Oyunun bu kopyasının henüz bir sunucusu yok',
     serverWhy: 'Oyunun zaten bir sunucusu var. Kendi sunucun, odaların kendi veritabanında durmasını, oda kurmanın şifreyle olmasını veya sınırları kimseyle paylaşmamayı istersen işine yarar.',

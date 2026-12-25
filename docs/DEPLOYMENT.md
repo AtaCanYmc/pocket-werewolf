@@ -6,6 +6,8 @@ Pocket Werewolf builds to static files, so any static host works. You also need 
 
 ## 1. Set up Supabase
 
+The website has [this guide with pictures](https://atacanymc.com.tr/pocket-werewolf/en/setup/), in four languages.
+
 Without installing anything, with a free GitHub account:
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf?devcontainer_path=.devcontainer%2Fsetup%2Fdevcontainer.json)
@@ -23,7 +25,8 @@ npm run setup:server
 
 The command asks for an [access token](https://supabase.com/dashboard/account/tokens) of your Supabase account and does the rest: it creates a project, installs the database, turns on anonymous sign-ins, tests the server as a player and writes `.env`. At the end it prints a link. Everyone who opens it once plays on your server, in the hosted game. If you deploy the app yourself, continue with step 2.
 
-- The token opens your whole account. The command sends it only to Supabase and does not store it, so you can delete it afterwards.
+- Create the token with **Generate new token**, then **Create legacy token**. The tokens that Supabase suggests first have limited access and cannot create a project.
+- The token opens your whole account, so let it expire in 1 hour. The command sends it only to Supabase and does not store it.
 - A new project is free on the free plan, which allows two active projects. On a paid plan it can cost money, so the command asks first.
 - Run it again and choose the same project to repair a setup or update the database. It does not touch a project that belongs to another app.
 
