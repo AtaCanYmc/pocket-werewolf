@@ -22,6 +22,7 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 | `.woodcut-title` | The one title of a screen, in Grenze Gotisch |
 | `.woodcut-line` | A player to choose. `aria-pressed` sets the mark. |
 | `.woodcut-recut` | Gives parts with old Tailwind colors the ink and the paper. Parts that only the pages use can now be rewritten without it. |
+| `.woodcut-aside` | A remark between two printed lines, for something that is no problem. `.woodcut-notice`, with its red frame, is for what needs attention. |
 | `.woodcut-button` | An action, 56 px high. `data-main` marks the most important one; a disabled one gets a dashed border. On the start page the main one is a printed label with a line cut into it, and `.woodcut-pair` puts the two lesser ones side by side where their words fit. |
 
 ![The menu on phones from 390 to 320 px wide](./prototypes/px02-menu.webp)

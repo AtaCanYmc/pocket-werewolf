@@ -217,6 +217,24 @@ The [go/no-go list](../launch/PRE_LAUNCH_AUDIT.md#gono-go) has the technical sid
 - [ ] Somebody has watched each video to its end on a phone, with and without sound
 - [ ] The nightly cleanup has run once, and Supabase's usage page is below 50%
 
+## Out of the browsers inside the apps
+
+Instagram, Facebook and TikTok open links in a browser of their own. The start page then offers the one of the phone, with steps for doing it by hand (`src/utils/inAppBrowser.ts`). The tests only imitate these apps, so try it on phones, each time from a link **inside the app**, such as one you sent to yourself:
+
+| | Instagram | Facebook | TikTok |
+| :--- | :--- | :--- | :--- |
+| iPhone | [ ] | [ ] | [ ] |
+| Android | [ ] | [ ] | [ ] |
+
+1. The start page names the right app. On TikTok for iPhone it may say nothing.
+2. **Open in browser** opens the browser. If nothing happens, the steps on the page lead there.
+3. With an invitation link, the browser still asks to join the same room.
+4. **Copy link** and pasting it in the browser opens the same page.
+5. **Stay here** hides the line, and a game with bots can be played to its end.
+6. Create a room, switch to another app for a minute and come back: the room is still there.
+
+If the button leads to an error page in an app, take that app out of `browserLink()` and leave only the steps.
+
 ## On the day and after
 
 1. Post, open the profile link on a phone, and create a room.

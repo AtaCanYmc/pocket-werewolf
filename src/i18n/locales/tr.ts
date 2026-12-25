@@ -677,6 +677,16 @@ const tr: TranslationTree = {
     copyJoinLink: 'Katılma Linkini Kopyala',
     shareMobile: 'Bağlantıyı paylaş',
   },
+  inApp: {
+    notice: '{app} içindesin. Uzun bir oyun için, odaya girmeden tarayıcında aç.',
+    open: 'Tarayıcıda aç',
+    stay: 'Burada devam et',
+    copy: 'Bağlantıyı kopyala',
+    byHand: 'Tarayıcın açılmadıysa {app} buna izin vermiyor. Elle şöyle açılır:',
+    step1: 'Bu sayfanın köşesindeki üç noktaya (⋯) dokun.',
+    step2: '“Tarayıcıda aç” ya da “Harici tarayıcıda aç” seçeneğini seç.',
+    step3: 'Öyle bir seçenek yoksa bağlantıyı kopyala, Safari ya da Chrome’a yapıştır.',
+  },
   pwa: {
     title: 'Oyunu yükle',
     installNowBtn: 'Uygulamayı Şimdi Yükle',

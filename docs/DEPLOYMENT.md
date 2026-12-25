@@ -165,7 +165,7 @@ Optional. The app can tell [PostHog](https://posthog.com) how many visits turn i
 
 PostHog lists the errors under **Error tracking**. The text of an error stays in `private.error_reports` of the database, because it can quote a name or a room.
 
-A funnel of the first four events, broken down by `source`, shows where people drop out. Each opened page has a random ID that is not stored, so a host who reloads the page starts a new row in the funnel; compare the plain totals too. Players on a server of their own, and browsers with Do Not Track or Global Privacy Control, send nothing. `src/utils/measure.ts` sends the events without PostHog's library, so nothing else is collected. The privacy page in `site/privacy.ts` describes all this; change both together, and take the paragraph out of your copy if you do not measure.
+A funnel of the first four events, broken down by `source`, shows where people drop out. Each opened page has a random ID that is not stored, so a host who reloads the page, or moves from the browser inside Instagram to the one of the phone, counts as two visits and starts a new row in the funnel; compare the plain totals too. Players on a server of their own, and browsers with Do Not Track or Global Privacy Control, send nothing. `src/utils/measure.ts` sends the events without PostHog's library, so nothing else is collected. The privacy page in `site/privacy.ts` describes all this; change both together, and take the paragraph out of your copy if you do not measure.
 
 ## 4. Point link previews at your copy
 

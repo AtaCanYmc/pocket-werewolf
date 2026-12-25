@@ -20,6 +20,7 @@ import SettingsModal from '@/components/modals/SettingsModal';
 import StatsModal from '@/components/modals/StatsModal';
 import ShareModal from '@/components/modals/ShareModal';
 import Home from '@/components/Home';
+import { OpenInBrowser } from '@/components/home/InAppNotice';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
@@ -71,6 +72,7 @@ describe('accessibility', () => {
     ['settings', <SettingsModal onClose={close} />],
     ['role guide', <RoleGuideModal onClose={close} />],
     ['install guide', <PwaGuideModal onClose={close} />],
+    ['way out of an app', <OpenInBrowser app="Instagram" onClose={close} />],
     ['my record', <StatsModal onClose={close} />],
     ['invitation', <ShareModal onClose={close} />]
   ])('has no known violation: %s', async (_name, ui, role) => {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CreateForm from '@/components/home/CreateForm';
+import InAppNotice, { OpenInBrowser } from '@/components/home/InAppNotice';
 import JoinForm from '@/components/home/JoinForm';
 import ProfileFields from '@/components/home/ProfileFields';
 import ServerNotice from '@/components/home/ServerNotice';
@@ -11,6 +12,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { UserProfile } from '@/types/game';
 import { deckFromUrl, forgetDeckLink } from '@/utils/deckLink';
 import { haptics } from '@/utils/haptics';
+import { surroundingApp } from '@/utils/inAppBrowser';
 import { playerStats } from '@/utils/playerStats';
 import { sizeOf } from '@/utils/savedDecks';
 import { hasChosenName } from '@/utils/session';
@@ -42,11 +44,14 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [showStats, setShowStats] = useState<boolean>(false);
   const [isTv, setIsTv] = useState<boolean>(isTvLink);
   const [waitingTv] = useState(tvCodeFromUrl);
+  const app = surroundingApp();
+  const [isLeavingApp, setIsLeavingApp] = useState<boolean>(false);
 
   const links = [
     { label: t('home.guideLink'), open: onOpenGuide },
     { label: stats.played > 0 ? `${t('stats.title')} (${stats.played})` : t('stats.title'), open: () => setShowStats(true) },
-    { label: t('home.installLink'), open: onOpenPwaGuide },
+    // Only the phone's own browser can install the game
+    { label: t('home.installLink'), open: app ? () => setIsLeavingApp(true) : onOpenPwaGuide },
     { label: t('home.settingsLink'), open: onOpenSettings }
   ];
 
@@ -111,6 +116,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           </button>
         ) : error && <p role="alert" className="woodcut-notice">{error}</p>}
         <ServerNotice isInvited={isInvited} onOpenSettings={onOpenSettings} />
+        {app && <InAppNotice app={app} onOpen={() => setIsLeavingApp(true)} />}
 
         {waitingTv && (
           <p role="status" className="woodcut-notice">
@@ -152,6 +158,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
         />
       </div>
       {showStats && <StatsModal onClose={() => setShowStats(false)} />}
+      {app && isLeavingApp && <OpenInBrowser app={app} onClose={() => setIsLeavingApp(false)} />}
     </Page>
   );
 }
