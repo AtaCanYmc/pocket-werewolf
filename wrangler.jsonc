@@ -4,7 +4,11 @@
   "name": "pocket-werewolf",
   "compatibility_date": "2026-12-25",
   "assets": { "directory": "./dist" },
-  "routes": [{ "pattern": "pocketwerewolf.atacanymc.com.tr", "custom_domain": true }],
+  "routes": [
+    { "pattern": "pocketwerewolf.com.tr", "custom_domain": true },
+    // The first address. A room is played to its end where it began.
+    { "pattern": "pocketwerewolf.atacanymc.com.tr", "custom_domain": true }
+  ],
   "workers_dev": false,
   "preview_urls": false
 }
