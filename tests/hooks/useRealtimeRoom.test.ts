@@ -84,41 +84,47 @@ describe('useRealtimeRoom', () => {
   });
 
   it('plays a sound only when something changed', async () => {
-    const nightFall = vi.spyOn(sound, 'playNightFall');
-    const gong = vi.spyOn(sound, 'playDeathGong');
+    const play = vi.spyOn(sound, 'play');
     const { result } = await enterRoom();
 
     vi.mocked(getPlayerView).mockResolvedValue(viewOf('night', { dead: true }));
     await act(() => result.current.refreshRoomData('room-1'));
     await act(() => result.current.refreshRoomData('room-1'));
-    expect(nightFall).toHaveBeenCalledOnce();
-    expect(gong).toHaveBeenCalledOnce();
+    // Whoever was hanged dies before the night falls
+    expect(play.mock.calls).toEqual([['death', 0], ['night', 1.3]]);
   });
 
-  it('sounds no gong when the night was quiet', async () => {
-    const bell = vi.spyOn(sound, 'playMorningBell');
-    const gong = vi.spyOn(sound, 'playDeathGong');
+  it('sounds no drum when the night was quiet', async () => {
+    const play = vi.spyOn(sound, 'play');
     const { result } = await enterRoom();
     vi.mocked(getPlayerView).mockResolvedValue(viewOf('dawn'));
     await act(() => result.current.refreshRoomData('room-1'));
-    expect(bell).toHaveBeenCalledOnce();
-    expect(gong).not.toHaveBeenCalled();
+    expect(play.mock.calls).toEqual([['dawn']]);
+  });
+
+  it.each([['good', 'village'], ['evil', 'wolves'], ['jester', 'alone'], [null, 'alone']])('ends with a sound for the winner: %s', async (winner, name) => {
+    const play = vi.spyOn(sound, 'play');
+    const { result } = await enterRoom();
+    const view = viewOf('ended', { dead: true });
+    vi.mocked(getPlayerView).mockResolvedValue({ ...view, room: { ...view.room, winner } as Room });
+    await act(() => result.current.refreshRoomData('room-1'));
+    expect(play.mock.calls).toEqual([['death', 0], [name, 1.3]]);
   });
 
   it('leaves the sounds of the room to the host’s phone, unless this one was chosen', async () => {
-    const nightFall = vi.spyOn(sound, 'playNightFall');
+    const play = vi.spyOn(sound, 'play');
     const { result } = await enterRoom();
     const change = async (status: RoomStatus) => {
       vi.mocked(getPlayerView).mockResolvedValue(viewOf(status, { host: 'other' }));
       await act(() => result.current.refreshRoomData('room-1'));
     };
     await change('night');
-    expect(nightFall).not.toHaveBeenCalled();
+    expect(play).not.toHaveBeenCalled();
 
     setPlaysRoomSound(true);
     await change('day');
-    await change('night');
-    expect(nightFall).toHaveBeenCalledOnce();
+    await change('voting');
+    expect(play.mock.calls).toEqual([['call', 0]]);
   });
 
   it('asks less often while requests fail, and at once when the network is back', async () => {

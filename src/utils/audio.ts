@@ -1,7 +1,6 @@
-/**
- * Web Audio API Procedural Sound Effects Synthesizer
- * Zero-dependency, offline-ready dynamic procedural audio with automatic mobile unlock.
- */
+import { SoundName, SOUNDS, tap } from '@/utils/sounds';
+
+/** Plays the sounds of `sounds.ts`, and unlocks audio on phones with the first tap. */
 
 interface WindowWithWebkitAudioContext extends Window {
   webkitAudioContext?: typeof AudioContext;
@@ -86,161 +85,25 @@ class SoundFX {
     return this.enabled;
   }
 
-  // 🐺 Wolf Howl Sound Effect
-  public playWolfHowl(): void {
-    if (!this.enabled) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-
-      osc.type = 'sawtooth';
-      // Pitch bend: rising and descending eerie howl
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(320, now + 0.8);
-      osc.frequency.exponentialRampToValueAtTime(380, now + 1.4);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 2.8);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(450, now);
-      filter.frequency.exponentialRampToValueAtTime(700, now + 1.2);
-      filter.frequency.exponentialRampToValueAtTime(300, now + 2.8);
-
-      gain.gain.setValueAtTime(0.01, now);
-      gain.gain.linearRampToValueAtTime(0.35, now + 0.5);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 3.0);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 3.1);
-    } catch (e) {
-      console.warn('Audio error:', e);
-    }
+  /** Plays one of the room's sounds, `delay` seconds from now. */
+  public play(name: SoundName, delay = 0): void {
+    this.draw(SOUNDS[name], delay);
   }
 
-  // The knuckles of the night watch on a wooden door
-  private knock(frequency: number, delay: number): void {
-    if (!this.enabled) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    try {
-      const start = ctx.currentTime + delay;
-      // A short falling tone is the body of the wood, a higher one the knuckle
-      for (const [ratio, volume, length] of [[1, 0.6, 0.16], [2.7, 0.25, 0.05]]) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(frequency * ratio, start);
-        osc.frequency.exponentialRampToValueAtTime(frequency * ratio * 0.7, start + length);
-        gain.gain.setValueAtTime(volume, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + length);
-        osc.connect(gain);
-        gain.connect(this.masterGain || ctx.destination);
-        osc.start(start);
-        osc.stop(start + length);
-      }
-    } catch (e) {
-      console.warn('Audio error:', e);
-    }
-  }
-
-  // Night: one low knock
-  public playNightFall(): void {
-    this.knock(150, 0);
-  }
-
-  // Morning: two high knocks
-  public playMorningBell(): void {
-    this.knock(420, 0);
-    this.knock(420, 0.22);
-  }
-
-  // ⚡ Click / Vote Ping
+  /** The answer to a tap on this phone. */
   public playClick(): void {
-    if (!this.enabled) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(600, now);
-      osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
-
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-
-      osc.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.09);
-    } catch {}
+    this.draw(tap);
   }
 
-  // 💀 Execution / Death Gong
-  public playDeathGong(): void {
+  private draw(sound: typeof tap, delay = 0): void {
     if (!this.enabled) return;
     const ctx = this.getContext();
     if (!ctx) return;
-
     try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(80, now);
-      osc.frequency.exponentialRampToValueAtTime(40, now + 2.0);
-
-      gain.gain.setValueAtTime(0.4, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
-
-      osc.connect(gain);
-      gain.connect(this.masterGain || ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 2.2);
-    } catch {}
-  }
-
-  // 🏆 Victory Fanfare
-  public playVictory(): void {
-    if (!this.enabled) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    try {
-      const now = ctx.currentTime;
-      const notes = [440, 554.37, 659.25, 880];
-      notes.forEach((freq, i) => {
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + i * 0.15);
-
-        gain.gain.setValueAtTime(0.25, now + i * 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.8);
-
-        osc.connect(gain);
-        gain.connect(this.masterGain || ctx.destination);
-
-        osc.start(now + i * 0.15);
-        osc.stop(now + i * 0.15 + 0.9);
-      });
-    } catch {}
+      sound(ctx, this.masterGain || ctx.destination, ctx.currentTime + delay);
+    } catch (e) {
+      console.warn('Audio error:', e);
+    }
   }
 }
 

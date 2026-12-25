@@ -35,17 +35,22 @@ export function isNextHost(players: Player[], sessionId: string): boolean {
  * Plays the sounds for what changed between two views of the same room.
  */
 function playChanges(previous: PlayerView, next: PlayerView): void {
-  if (next.room.status !== previous.room.status) {
-    if (next.room.status === 'night') sound.playNightFall();
-    else if (next.room.status === 'day' || next.room.status === 'dawn') sound.playMorningBell();
-    else if (next.room.status === 'ended') sound.playVictory();
-  }
-
+  const { status, winner } = next.room;
   // The log also has entries for a quiet night and a vote that spares everyone
   const wasAlive = new Set(previous.players.filter(p => p.is_alive).map(p => p.id));
-  if (next.players.some(p => !p.is_alive && wasAlive.has(p.id))) {
-    sound.playDeathGong();
-  }
+  const hasDied = next.players.some(p => !p.is_alive && wasAlive.has(p.id));
+
+  // One after the other, in the order of the story: the morning finds the dead, but
+  // whoever is hanged dies before the night falls or the game ends
+  const isMorning = status === 'dawn';
+  if (hasDied) sound.play('death', isMorning ? 0.9 : 0);
+  if (status === previous.room.status) return;
+
+  const delay = hasDied && !isMorning ? 1.3 : 0;
+  if (status === 'night') sound.play('night', delay);
+  else if (isMorning) sound.play('dawn');
+  else if (status === 'role_reveal' || status === 'voting') sound.play('call', delay);
+  else if (status === 'ended') sound.play(winner === 'good' ? 'village' : winner === 'evil' ? 'wolves' : 'alone', delay);
 }
 
 /**

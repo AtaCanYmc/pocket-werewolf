@@ -56,7 +56,20 @@ A page is a column of at most 40 rem, because most pages are one list of names. 
 
 ## Sound
 
-Night is one low knock on wood, morning two high ones. The knocks, the gong and the ending belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
+Everything is struck from wood or skin, and only the wolf has a voice. `src/utils/sounds.ts` generates all of it:
+
+| Moment | Sound |
+| :--- | :--- |
+| Night falls | One low knock |
+| Morning | Two high knocks |
+| The game starts, the vote opens | The watchman's clapper |
+| Someone dies | One beat of a drum |
+| The village wins | A wooden chime that climbs |
+| The wolves win | A howl |
+| Someone wins alone, or nobody | A chime that falls |
+| A tap | A small, quiet tick of the same wood |
+
+Between these moments it is quiet. Two sounds at the same moment follow each other: the morning first and then the drum, but the drum before the night or the end. These sounds, except for the tap, belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
 
 ## Icon
 

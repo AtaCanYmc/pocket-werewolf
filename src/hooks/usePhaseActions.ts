@@ -48,7 +48,6 @@ export function usePhaseActions({
     if (!isHost || !room) return;
     setPhaseLoading(true);
     try {
-      sound.playWolfHowl();
       await engineStartGame(room.id);
     } catch (err: unknown) {
       logger.error('Failed to start game:', err);

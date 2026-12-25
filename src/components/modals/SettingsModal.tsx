@@ -7,16 +7,15 @@ import { buildSetupShareUrl, getSupabaseCredentials, parseProjectRef, saveSupaba
 import { sound } from '@/utils/audio';
 import { copySchema } from '@/utils/copySchema';
 import { haptics } from '@/utils/haptics';
+import type { SoundName } from '@/utils/sounds';
 import Sheet from '@/woodcut/Sheet';
 import Switch from '@/woodcut/Switch';
 
 const SCHEMA_URL = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql';
-const SOUNDS = [
-  { label: 'modals.soundNight', play: () => sound.playNightFall() },
-  { label: 'modals.soundDawn', play: () => sound.playMorningBell() },
-  { label: 'modals.soundWolf', play: () => sound.playWolfHowl() },
-  { label: 'modals.soundVictory', play: () => sound.playVictory() }
-];
+const SOUND_LABELS = {
+  night: 'modals.soundNight', dawn: 'modals.soundDawn', call: 'modals.soundCall',
+  death: 'modals.soundDeath', village: 'modals.soundVictory', wolves: 'modals.soundWolf'
+} satisfies Partial<Record<SoundName, string>>;
 
 export default function SettingsModal({ onClose }: { onClose: () => void }) {
   const { soundEnabled, toggleSound } = useGame();
@@ -42,13 +41,13 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
           {soundEnabled && (
             <fieldset className="woodcut-choices">
               <legend>{t('modals.testSoundsLabel')}</legend>
-              {SOUNDS.map(({ label, play }) => (
+              {Object.entries(SOUND_LABELS).map(([name, label]) => (
                 <button
-                  key={label}
+                  key={name}
                   type="button"
                   onClick={() => {
                     haptics.tap();
-                    play();
+                    sound.play(name as SoundName);
                   }}
                 >
                   {t(label)}
