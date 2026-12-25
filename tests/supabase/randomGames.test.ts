@@ -63,7 +63,12 @@ function checkRules({ room, players, votes }: State, before: State) {
     expect(room.status, 'a second vote ends with the vote').toBe('voting');
     expect(votes.every(v => v.round !== room.round || v.target_id === null || runoff.includes(v.target_id))).toBe(true);
   }
-  const { court } = room.settings;
+  const { court, speakers } = room.settings;
+  if (speakers) {
+    expect(room.status, 'the turns end with the day').toBe('day');
+    expect(speakers.length).toBeGreaterThan(0);
+    expect(players.find(p => p.id === speakers[0]), 'the speaker is a living person').toMatchObject({ is_alive: true, is_bot: false });
+  }
   if (court) {
     expect(room.status, 'the court closes with the vote').toBe('voting');
     expect(room.settings.condemned).toBeUndefined();
@@ -144,6 +149,7 @@ async function playGame() {
     runoffVote: chance(0.5),
     lastWord: chance(0.5),
     trial: chance(0.5),
+    speakingTurns: chance(0.5),
     botLevel: pick(['easy', 'normal', 'hard'] as const)
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);
@@ -155,13 +161,14 @@ async function playGame() {
   let state = await readState(room.id);
   const history = [JSON.stringify(settings), ...state.players.map(p => `${p.id} ${p.role}${p.is_bot ? ' (bot)' : ''}`)];
   try {
-    for (let step = 0; step < 600 && state.room.status !== 'ended'; step++) {
+    // Random players often do not vote, and each turn to speak is a move of its own
+    for (let step = 0; step < 2000 && state.room.status !== 'ended'; step++) {
       const { status } = state.room;
       const someone = userId(1 + Math.floor(Math.random() * PEOPLE));
       const target = chance(0.1) ? null : pick(state.players).id;
       // Mostly what fits the phase, sometimes anything at all
-      const move = chance(0.1) ? pick(['act', 'love', 'vote', 'mayor', 'jail', 'shoot', 'word', 'guess', 'advance', 'resolve', 'expire'])
-        : { night: pick(['act', 'act', 'act', 'love', 'guess', 'resolve', 'expire']), day: pick(['mayor', 'jail', 'jail', 'guess', 'advance']), voting: pick(state.room.settings.condemned ? ['word', 'vote', 'resolve', 'expire'] : ['vote', 'vote', 'vote', 'resolve', 'expire']),
+      const move = chance(0.1) ? pick(['act', 'love', 'vote', 'mayor', 'jail', 'shoot', 'word', 'guess', 'turn', 'advance', 'resolve', 'expire'])
+        : { night: pick(['act', 'act', 'act', 'love', 'guess', 'resolve', 'expire']), day: pick(['mayor', 'jail', 'jail', 'guess', 'turn', 'expire', 'advance']), voting: pick(state.room.settings.condemned ? ['word', 'vote', 'resolve', 'expire'] : ['vote', 'vote', 'vote', 'resolve', 'expire']),
           hunter_shot: pick(['shoot', 'expire']) }[status as string] ?? 'advance';
       const [user, name, ...args] = {
         act: [someone, 'submit_night_action', room.id, pick(ACTIONS), target],
@@ -171,6 +178,7 @@ async function playGame() {
         jail: [someone, 'jail_player', room.id, target],
         guess: [someone, 'guess_as_ghost', room.id, pick(['ghost_victim', 'ghost_suspect']), target],
         shoot: [someone, 'resolve_hunter_shot', room.id, target],
+        turn: [someone, 'end_turn', room.id, state.room.settings.speakers?.[0] ?? target],
         word: [someone, 'say_last_word', room.id, 'You will regret this.'],
         advance: [chance(0.9) ? userId(1) : someone, 'advance_phase', room.id, status],
         resolve: [chance(0.9) ? userId(1) : someone, status === 'voting' ? 'resolve_voting' : 'resolve_night', room.id],

@@ -1,6 +1,7 @@
 import DawnPhase from '@/components/game/DawnPhase';
 import GameOverPhase from '@/components/game/GameOverPhase';
 import { MayorBadge } from '@/components/game/Mayor';
+import SpeakingTurn from '@/components/game/SpeakingTurn';
 import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -57,6 +58,7 @@ export default function SpectatorView() {
       {isVoting && room.settings?.court?.stage !== 'defence' && (
         <p className="woodcut-ask">{t('voting.voted', { count: votesCast, total: votersOf(room, players).length })}</p>
       )}
+      <SpeakingTurn />
       <VillageEvent />
       <ul className="woodcut-register" aria-label={t('spectator.players')}>
         {players.map(p => (

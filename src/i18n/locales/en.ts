@@ -188,6 +188,8 @@ const en: TranslationTree = {
     settingLastWordDesc: 'Whom the village condemns may say one sentence before the execution.',
     settingTrial: 'Trial',
     settingTrialDesc: 'Two players accuse someone, who has 30 seconds to speak. Then the others judge: guilty or innocent. Not in One Night.',
+    settingTurns: 'A Turn for Everyone',
+    settingTurnsDesc: 'By day the living speak one by one, each for 45 seconds, before everybody may talk.',
     settingMiddle: 'Cards in the Middle',
     settingMiddleDesc: 'Only in One Night: the deck has three more roles than there are players. Nobody knows which ones are left over, so there may be no wolf at all.',
     settingEvents: 'Village Events',
@@ -366,6 +368,13 @@ const en: TranslationTree = {
     toVerdict: 'To the verdict',
     guilty: 'Guilty',
     innocent: 'Innocent',
+  },
+  turn: {
+    yours: 'It is your turn to speak.',
+    others: '{player} is speaking.',
+    next: 'Next: {player}',
+    done: 'I am done',
+    skip: 'Next speaker',
   },
   lastWord: {
     others: '{player} is condemned and may say one last word.',

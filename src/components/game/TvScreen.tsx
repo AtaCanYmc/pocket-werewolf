@@ -5,6 +5,7 @@ import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomSoundSwitch from '@/components/common/RoomSoundSwitch';
 import { MayorBadge } from '@/components/game/Mayor';
 import RoomScore from '@/components/game/RoomScore';
+import SpeakingTurn from '@/components/game/SpeakingTurn';
 import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -132,6 +133,7 @@ function News({ room, players }: TableProps) {
     <>
       <h2 className="woodcut-title">{t(`spectator.phase.${room.status}`, { round: room.round })}</h2>
       <p>{line}</p>
+      <SpeakingTurn />
       <VillageEvent />
       {lastEvent && <p className="woodcut-tv-event">{describeLog(lastEvent, t)}</p>}
     </>

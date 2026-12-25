@@ -1,6 +1,6 @@
 import { RoomSettings } from '@/types/game';
 
-type RuleKey = 'revealRoleOnDeath' | 'allowSelfProtect' | 'anonymousVoting' | 'calmFirstNight' | 'runoffVote' | 'lastWord' | 'trial' | 'middleCards' | 'villageEvents' | 'nightEvents';
+type RuleKey = 'revealRoleOnDeath' | 'allowSelfProtect' | 'anonymousVoting' | 'calmFirstNight' | 'runoffVote' | 'lastWord' | 'trial' | 'speakingTurns' | 'middleCards' | 'villageEvents' | 'nightEvents';
 
 /** What a host can turn on or off. `text` is a key under `lobby`. */
 export const HOUSE_RULES: { key: RuleKey; text: string; byDefault: boolean }[] = [
@@ -11,6 +11,7 @@ export const HOUSE_RULES: { key: RuleKey; text: string; byDefault: boolean }[] =
   { key: 'runoffVote', text: 'settingRunoff', byDefault: false },
   { key: 'lastWord', text: 'settingLastWord', byDefault: false },
   { key: 'trial', text: 'settingTrial', byDefault: false },
+  { key: 'speakingTurns', text: 'settingTurns', byDefault: false },
   { key: 'middleCards', text: 'settingMiddle', byDefault: false },
   { key: 'villageEvents', text: 'settingEvents', byDefault: false },
   { key: 'nightEvents', text: 'settingNightEvents', byDefault: false }

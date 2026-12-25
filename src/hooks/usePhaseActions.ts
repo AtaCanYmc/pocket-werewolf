@@ -17,6 +17,7 @@ import {
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
   sayPhrase as engineSayPhrase,
+  endTurn as engineEndTurn,
   sayLastWord as engineSayLastWord,
   resetToLobby as engineResetToLobby,
   expirePhase as engineExpirePhase,
@@ -285,6 +286,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleEndTurn = async (speakerId: string): Promise<void> => {
+    if (!room) return;
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineEndTurn(room.id, speakerId);
+    } catch (err: unknown) {
+      logger.error('Failed to end the turn:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleSayLastWord = async (words: string): Promise<void> => {
     if (!room) return;
     setError(null); // So the same refusal is shown again
@@ -344,6 +356,7 @@ export function usePhaseActions({
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    endTurn: handleEndTurn,
     sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,

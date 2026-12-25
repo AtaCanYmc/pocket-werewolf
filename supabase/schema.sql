@@ -1182,6 +1182,10 @@ BEGIN
     IF room.status = 'night' THEN
         PERFORM private.play_bot_night(room);
     ELSIF room.status = 'day' THEN
+        -- The speaker left. A bot does not speak.
+        IF EXISTS (SELECT 1 FROM public.players WHERE id::text = room.settings->'speakers'->>0 AND is_bot) THEN
+            PERFORM private.next_speaker(room);
+        END IF;
         -- A bot Mayor comes forward on the second day, or on the only one
         PERFORM private.announce_mayor(p) FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_bot AND p.is_alive AND p.role = 'Mayor' AND NOT p.is_revealed
@@ -1455,6 +1459,9 @@ BEGIN
         seconds := LEAST(seconds, 45);
     ELSIF NEW.status = 'voting' AND NEW.settings->'court'->>'stage' = 'defence' THEN
         seconds := LEAST(seconds, 30);
+    ELSIF NEW.status = 'day' AND NEW.settings ? 'speakers' THEN
+        -- Each turn has its own time, also in a game without time limits
+        seconds := 45;
     END IF;
     NEW.phase_timer_seconds := seconds;
     NEW.phase_end_time := CASE WHEN seconds > 0 THEN clock_timestamp() + make_interval(secs => seconds) END;
@@ -1476,6 +1483,8 @@ CREATE TRIGGER start_phase_timer BEFORE UPDATE ON public.rooms
         OR (NEW.status = 'voting' AND NEW.settings ? 'condemned' AND NOT OLD.settings ? 'condemned')
         -- Each stage of a trial has its own time
         OR (NEW.status = 'voting' AND NEW.settings ? 'court' AND OLD.settings->'court' IS DISTINCT FROM NEW.settings->'court')
+        -- Someone else speaks, or the turns are over
+        OR (NEW.status = 'day' AND OLD.settings->'speakers' IS DISTINCT FROM NEW.settings->'speakers')
     )
     EXECUTE FUNCTION private.start_phase_timer();
 
@@ -1531,7 +1540,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court'), updated_at = now()
+    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court' - 'speakers'), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1760,7 +1769,7 @@ BEGIN
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
-        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court', updated_at = now()
+        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court' - 'speakers', updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1787,7 +1796,7 @@ BEGIN
             jsonb_build_object('key', 'votingOpens'));
     END IF;
     UPDATE public.rooms SET status = 'voting', updated_at = now(),
-        settings = CASE WHEN has_trial THEN settings || '{"court": {"stage": "accusing"}}' ELSE settings END
+        settings = (settings - 'speakers') || CASE WHEN has_trial THEN '{"court": {"stage": "accusing"}}'::jsonb ELSE '{}' END
     WHERE id = p_room.id;
     PERFORM private.play_bots(p_room.id);
 END;
@@ -1833,6 +1842,39 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- The house rule of speaking turns: gives the word to the next one, or to everybody
+-- after the last one. The clock of the day starts again each time.
+CREATE OR REPLACE FUNCTION private.next_speaker(p_room public.rooms)
+RETURNS void AS $$
+    UPDATE public.rooms
+    SET settings = (settings - 'speakers') || COALESCE((
+        SELECT jsonb_build_object('speakers', jsonb_agg(p.id ORDER BY turn.place))
+        FROM jsonb_array_elements_text(p_room.settings->'speakers') WITH ORDINALITY AS turn(id, place)
+        JOIN public.players p ON p.id::text = turn.id
+        WHERE turn.place > 1 AND p.is_alive AND NOT p.is_bot
+        HAVING count(*) > 0
+    ), '{}'), updated_at = now()
+    WHERE id = p_room.id;
+$$ LANGUAGE sql SET search_path = public, pg_temp;
+
+-- Ends the turn of a speaker. Does nothing if someone else is speaking by now, so that
+-- a call that is sent twice does not take the word from the next one.
+CREATE OR REPLACE FUNCTION public.end_turn(p_room_id uuid, p_speaker_id uuid)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+BEGIN
+    IF caller.id IS DISTINCT FROM p_speaker_id AND NOT caller.is_host THEN
+        RAISE EXCEPTION 'Only the speaker or the host can end this turn.';
+    END IF;
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF room.status = 'day' AND room.settings->'speakers'->>0 = p_speaker_id::text THEN
+        PERFORM private.next_speaker(room);
+    END IF;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
 -- Moves on from a phase that has nothing to resolve. p_from is the phase the
 -- host saw, so a repeated or late click does nothing.
 CREATE OR REPLACE FUNCTION public.advance_phase(p_room_id uuid, p_from text)
@@ -1863,7 +1905,20 @@ BEGIN
                     WHERE room_id = p_room_id AND is_alive AND team = 'evil'
                 ) AS tracks;
             END IF;
-            UPDATE public.rooms SET status = 'day', updated_at = now() WHERE id = p_room_id;
+            -- With the house rule of speaking turns, the living people speak one by one before
+            -- everybody may talk. Another one begins each day. Bots do not speak.
+            UPDATE public.rooms
+            SET status = 'day', updated_at = now(), settings = (settings - 'speakers') || COALESCE((
+                SELECT jsonb_build_object('speakers', jsonb_agg(id ORDER BY (seat + people - room.round % people) % people))
+                FROM (
+                    SELECT id, row_number() OVER (ORDER BY joined_at, id) AS seat, count(*) OVER () AS people
+                    FROM public.players
+                    WHERE room_id = p_room_id AND is_alive AND NOT is_bot
+                ) AS seats
+                WHERE (room.settings->>'speakingTurns')::boolean
+                HAVING count(*) > 1
+            ), '{}')
+            WHERE id = p_room_id;
             PERFORM private.play_bots(p_room_id);
         WHEN 'day' THEN
             PERFORM private.open_voting(room);
@@ -2666,7 +2721,12 @@ BEGIN
 
     CASE room.status
         WHEN 'night' THEN PERFORM private.apply_night(room);
-        WHEN 'day' THEN PERFORM private.open_voting(room);
+        WHEN 'day' THEN
+            IF room.settings ? 'speakers' THEN
+                PERFORM private.next_speaker(room);
+            ELSE
+                PERFORM private.open_voting(room);
+            END IF;
         WHEN 'voting' THEN PERFORM private.apply_votes(room);
         WHEN 'hunter_shot' THEN PERFORM private.apply_hunter_shot(room, NULL);
         ELSE NULL;
@@ -3070,6 +3130,7 @@ BEGIN
         'submit_vote(uuid, uuid, boolean)',
         'resolve_voting(uuid)',
         'say_last_word(uuid, text)',
+        'end_turn(uuid, uuid)',
         'offer_record(jsonb)',
         'take_record(text)',
         'offer_tv()',
@@ -3133,7 +3194,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261226040000 $$;
+$$ SELECT 20261226050000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 
