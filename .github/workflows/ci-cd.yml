@@ -89,6 +89,14 @@ jobs:
       - name: Run Tests Against Supabase
         run: make test-stack SUPABASE="$SUPABASE"
 
+      # Only a real Supabase has pg_cron and the tables of its sign-in service
+      - name: Run the Nightly Upkeep
+        run: |
+          docker exec "$(docker ps --quiet --filter name=supabase_db)" psql -U postgres -v ON_ERROR_STOP=1 \
+            -c "SELECT 1 / count(*) AS is_scheduled FROM cron.job WHERE jobname = 'daily-game-logs-cleanup'" \
+            -c "SELECT public.cleanup_daily_game_logs()" \
+            -c "SELECT private.forget_old_users()"
+
       - name: Install Browsers
         run: npx playwright install --with-deps --only-shell chromium webkit
 

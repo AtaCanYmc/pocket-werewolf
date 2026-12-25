@@ -139,6 +139,31 @@ describe('report_error', () => {
   });
 });
 
+describe('forget_old_users', () => {
+  const user = (n: number) => `00000000-0000-4000-9000-00000000000${n}`;
+
+  it('deletes only anonymous users whom nobody has seen for 90 days', async () => {
+    const { room } = await createRoom();
+    await t.asAdmin(`
+      INSERT INTO auth.users VALUES
+        ('${user(1)}', true, now() - interval '91 days'),
+        ('${user(2)}', true, now() - interval '89 days'),
+        ('${user(3)}', true, now() - interval '1 year'),
+        ('${user(4)}', false, now() - interval '1 year'),
+        ('${HOST}', true, now() - interval '1 year');
+      INSERT INTO auth.sessions VALUES
+        ('${user(1)}', now() - interval '91 days', now() - interval '91 days', NULL),
+        ('${user(3)}', now() - interval '1 year', now() - interval '1 year', now() - interval '2 days');
+    `);
+    await t.asAdmin('SELECT private.forget_old_users()');
+    const left = await t.select<{ id: string }>('SELECT id FROM auth.users ORDER BY id');
+    expect(left.map(row => row.id).sort()).toEqual([user(2), user(3), user(4), HOST].sort());
+    await expect(t.queryAs(HOST, 'SELECT private.forget_old_users()')).rejects.toThrow(/permission denied/);
+    await t.asAdmin('DELETE FROM auth.users');
+    expect(room.id).toBeTruthy();
+  });
+});
+
 describe('join_room', () => {
   it('adds a guest and accepts an untidy code', async () => {
     const { room } = await createRoom();

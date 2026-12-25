@@ -10,6 +10,9 @@ export async function createEmptyProject() {
     GRANT USAGE ON SCHEMA auth TO PUBLIC;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
       $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    CREATE TABLE auth.users (id uuid PRIMARY KEY, is_anonymous boolean NOT NULL DEFAULT false, created_at timestamptz);
+    CREATE TABLE auth.sessions (user_id uuid REFERENCES auth.users ON DELETE CASCADE,
+      created_at timestamptz, updated_at timestamptz, refreshed_at timestamp);
     CREATE PUBLICATION supabase_realtime;
     CREATE SCHEMA realtime;
     GRANT USAGE ON SCHEMA realtime TO PUBLIC;

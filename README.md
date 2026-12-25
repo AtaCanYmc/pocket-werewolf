@@ -102,7 +102,7 @@ The app itself opens offline after the first visit, including the role guide. Pl
 <summary><b>What happens to old rooms?</b></summary>
 <br>
 
-Whenever someone creates or joins a room, the app deletes lobbies older than 6 hours, and any room or log older than 24 hours. If your Supabase project has the `pg_cron` extension on when you run the schema, the same cleanup also runs every night at 02:00.
+Whenever someone creates or joins a room, the app deletes lobbies older than 6 hours, and any room or log older than 24 hours. The same cleanup also runs every night at 02:00 UTC, and deletes anonymous users who have not been seen for 90 days.
 </details>
 
 <details>
