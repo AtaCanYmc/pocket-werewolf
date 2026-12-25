@@ -949,7 +949,7 @@ describe('Cupid', () => {
     expect(await getRoom()).toMatchObject({ status: 'dawn' });
     expect(await getPlayer(2)).toMatchObject({ death_reason: 'night_kill', lover_id: await idOf(3) });
     expect(await getPlayer(3)).toMatchObject({ is_alive: false, death_reason: 'heartbreak', death_round: 1, lover_id: await idOf(2) });
-    expect(await getEvents()).toContainEqual({ key: 'heartbreak', player: 'P3', role: 'Villager' });
+    expect(await getEvents()).toContainEqual(expect.objectContaining({ key: 'heartbreak', player: 'P3', role: 'Villager' }));
   });
 
   it('leaves the pair alone when someone else dies', async () => {

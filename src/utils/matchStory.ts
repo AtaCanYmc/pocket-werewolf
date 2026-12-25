@@ -75,7 +75,7 @@ export function tellStory({ players, nightActions, votes, logs }: FinishedGame, 
     if (player.death_reason !== 'hunter_shot' && player.death_reason !== 'heartbreak') return true;
     const key = player.death_reason === 'hunter_shot' ? 'hunterShot' : 'heartbreak';
     return logs.some(log => log.type === 'night_result' && log.round === player.death_round
-      && log.event?.key === key && log.event.player === player.name);
+      && log.event?.key === key && log.event.playerId === player.id);
   };
 
   return rounds.flatMap((round): StoryStep[] => {

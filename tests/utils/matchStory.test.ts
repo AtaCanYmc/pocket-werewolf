@@ -5,7 +5,7 @@ import { tellStory } from '@/utils/matchStory';
 const player = (id: string, death: Partial<Player> = {}) =>
   ({ id, name: `P-${id}`, is_alive: !death.death_reason, ...death }) as Player;
 const log = (id: string, round: number, type: GameLog['type'], key: string, name?: string) =>
-  ({ id, round, type, message: '', event: { key, player: name } }) as GameLog;
+  ({ id, round, type, message: '', event: { key, player: name, playerId: name?.slice(2) } }) as GameLog;
 const t = (key: string) => key;
 
 const game = {
@@ -38,6 +38,13 @@ describe('tellStory', () => {
       [1, 'night', []], [1, 'dawn', ['a', 'd']], [1, 'vote', []], [1, 'verdict', ['b', 'c']],
       [2, 'night', []], [2, 'dawn', []]
     ]);
+  });
+
+  it('tells namesakes apart who died at dawn and after the vote', () => {
+    const players = ['a', 'b'].map(id => ({ ...player(id, { death_reason: 'heartbreak', death_round: 1 }), name: 'Ada' }));
+    const died = (id: string, type: GameLog['type']) => ({ ...log(id, 1, type, 'heartbreak', `P-${id}`) });
+    const steps = tellStory({ players, nightActions: [], votes: [], logs: [died('a', 'night_result'), died('b', 'lynch')] }, t);
+    expect(steps.map(step => step.dead)).toEqual([['a'], ['b']]);
   });
 
   it('marks deeds with a sign and a target, but not what was announced', () => {
