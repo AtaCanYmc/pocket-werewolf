@@ -6,7 +6,7 @@ Pocket Werewolf builds to static files, so any static host works. You also need 
 
 ## 1. Set up Supabase
 
-The website has [this guide with pictures](https://atacanymc.com.tr/pocket-werewolf/en/setup/), in four languages.
+The website has [this guide with pictures](https://about.pocketwerewolf.com.tr/en/setup/), in four languages.
 
 Without installing anything, with a free GitHub account:
 

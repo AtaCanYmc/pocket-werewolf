@@ -44,13 +44,13 @@ It runs in the browser and can be installed to a phone's home screen. There is n
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.
 - **Something to do for the dead.** Eliminated players guess each night whom the wolves will take, and name their suspects by day. Nobody alive learns the guesses, and the last page shows the best ghost.
 - **Four languages.** English, Turkish, French and German.
-- **A TV as the village square.** Open the game on a TV, laptop or tablet with `/?tv` at the end of the address, and scan the code there with the host's phone ([step by step](https://atacanymc.com.tr/pocket-werewolf/en/tv/)). It takes no seat. The lobby shows a QR code to join, and the game shows the phase, the clock, the living and the dead, and the votes. It never shows a secret.
+- **A TV as the village square.** Open the game on a TV, laptop or tablet with `/?tv` at the end of the address, and scan the code there with the host's phone ([step by step](https://about.pocketwerewolf.com.tr/en/tv/)). It takes no seat. The lobby shows a QR code to join, and the game shows the phase, the clock, the living and the dead, and the votes. It never shows a secret.
 - **A score for the evening.** From the second game in a room on, the lobby and the end page show how often each person has won. Bots are not counted.
 - **One phone for several people.** Someone without a phone? Add them in the lobby and pass your phone around. A page between two people keeps everyone's role to themselves.
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
 - **Sounds of a real workshop.** Recordings of wood, paper, iron, bells and one wolf, all in the public domain and under 150 KB together. When one has not loaded, the browser draws a simpler version itself.
 
-The [website](https://atacanymc.com.tr/pocket-werewolf/en/) has a page for each role, and [cards to print](https://atacanymc.com.tr/pocket-werewolf/en/cards/) for an evening without phones.
+The [website](https://about.pocketwerewolf.com.tr/en/) has a page for each role, and [cards to print](https://about.pocketwerewolf.com.tr/en/cards/) for an evening without phones.
 
 ## How a match flows
 
@@ -77,7 +77,7 @@ Without installing anything, this button opens the project in your browser and s
 
 To use a [Supabase](https://supabase.com/dashboard) project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone.
 
-This button does the same in your browser, without installing anything. It opens a terminal that asks the questions. The [guide with pictures](https://atacanymc.com.tr/pocket-werewolf/en/setup/) shows each step:
+This button does the same in your browser, without installing anything. It opens a terminal that asks the questions. The [guide with pictures](https://about.pocketwerewolf.com.tr/en/setup/) shows each step:
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf?devcontainer_path=.devcontainer%2Fsetup%2Fdevcontainer.json)
 

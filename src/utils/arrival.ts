@@ -13,8 +13,8 @@ const isDeck = (value: unknown): value is NamedDeck => {
 };
 
 /**
- * The game has moved twice, and a browser keeps what it stores for each address. site/move.js and
- * src/utils/departure.ts hand it over behind the #, which no server sees. Anyone can write such a
+ * A browser keeps what it stores for each address. src/utils/departure.ts hands it over from the
+ * old one behind the #, which no server sees. Anyone can write such a
  * link, so it only fills what is still empty here, and never the address of a server.
  */
 export function unpackArrival(): void {
@@ -36,6 +36,6 @@ export function unpackArrival(): void {
     const decks = Array.isArray(luggage.decks) ? luggage.decks.filter(isDeck).slice(0, MAX_DECKS) : [];
     if (decks.length > 0 && savedDecks.get().decks.length === 0) savedDecks.set({ decks });
   } catch {
-    // Not a link that the website made
+    // Not a link that the old address made
   }
 }
