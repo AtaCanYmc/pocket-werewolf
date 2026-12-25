@@ -1,6 +1,6 @@
 # Pocket Werewolf — Voiceover Scripts (EN / TR)
 
-Default renders run with `--vo none` (pure typography + procedural SFX, zero API cost). Use `--vo local` for free timing previews and `--vo elevenlabs` only on approved final scripts (cached by SHA-256 hash in `media/vo/`).
+Default renders run with `--vo none` (pure typography + recorded CC0 SFX, zero API cost). Use `--vo local` for free timing previews and `--vo elevenlabs` only on approved final scripts (cached by SHA-256 hash in `media/vo/`).
 
 ## 1. Official Launch Trailer (48 s)
 

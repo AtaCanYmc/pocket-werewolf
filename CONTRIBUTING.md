@@ -67,7 +67,7 @@ Pocket Werewolf is a serverless Progressive Web Application (PWA).
 - **Language:** TypeScript 6 with strict type checking
 - **Styling:** Tailwind CSS 3 and the woodcut styles in `src/woodcut/` (see [Design system](./docs/design/DESIGN_SYSTEM.md))
 - **Backend and Realtime:** Supabase (PostgreSQL and Realtime)
-- **Audio:** Web Audio API procedural synthesis with zero external MP3 assets
+- **Audio:** Web Audio API with CC0 recordings in `public/sounds/`, and sounds generated in code as the fallback (see [Sounds](./docs/DEVELOPMENT.md#sounds))
 
 Refer to [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the phase diagram and database tables.
 

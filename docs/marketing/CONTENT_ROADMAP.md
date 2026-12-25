@@ -31,7 +31,7 @@
 1. **`role-dossier` (all 21 roles):** Shadow Wolf, Jester, White Wolf, Alpha Wolf, Hunter, Cupid, Jailer, Medium, plus remaining 13 roles auto-generated from `ROLES`.
 2. **`split-proof` (6 mechanics):** Night Math deception, TV Square (`/?tv`), Shared Phone handoff, Room Narrator, Ghost Guesses, One Night (5–10 min mode).
 3. **`micro-drama` (5 betrayals):** Doctor self-heal trap, Mayor reveal target, Witch double-potion swing, Blood Moon night event, Last Word bluff.
-4. **`craft-cut` (4 craft stories):** Design Evolution (baseline vs woodcut), Zero-MP3 Web Audio (`sounds.ts`), Serverless Postgres architecture, 27 Printable Paper Cards.
+4. **`craft-cut` (4 craft stories):** Design Evolution (baseline vs woodcut), The Sound of a Woodcut (from generated sounds to layered CC0 recordings), Serverless Postgres architecture, 27 Printable Paper Cards.
 5. **`mini-trailer` (2 vertical cuts):** 15 s rapid hook, 30 s full loop.
 
 ## 6-Week Publishing Cadence

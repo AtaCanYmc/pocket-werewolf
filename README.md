@@ -48,7 +48,7 @@ It runs in the browser and can be installed to a phone's home screen. There is n
 - **A score for the evening.** From the second game in a room on, the lobby and the end page show how often each person has won. Bots are not counted.
 - **One phone for several people.** Someone without a phone? Add them in the lobby and pass your phone around. A page between two people keeps everyone's role to themselves.
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
-- **Sound without downloads.** Knocks, drums, a wooden bell and one howl, all made in the browser with the Web Audio API.
+- **Sounds of a real workshop.** Recordings of wood, paper, iron, bells and one wolf, all in the public domain and under 150 KB together. When one has not loaded, the browser draws a simpler version itself.
 
 The [website](https://atacanymc.com.tr/pocket-werewolf/en/) has a page for each role, and [cards to print](https://atacanymc.com.tr/pocket-werewolf/en/cards/) for an evening without phones.
 
