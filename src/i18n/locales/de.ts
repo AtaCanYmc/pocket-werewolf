@@ -207,9 +207,9 @@ const de: TranslationTree = {
     botLevel_easy: 'Leicht',
     botLevelDesc_easy: 'Raten meistens',
     botLevel_normal: 'Normal',
-    botLevelDesc_normal: 'Lernen aus früheren Abstimmungen',
+    botLevelDesc_normal: 'Lernen aus früheren Abstimmungen und schnellen Sätzen',
     botLevel_hard: 'Schwer',
-    botLevelDesc_hard: 'Beachten auch, wer sich als Seherin ausgibt',
+    botLevelDesc_hard: 'Hören auch darauf, was andere Bots sagen',
     readyBtn: 'Ich bin bereit',
     cancelReadyBtn: 'Doch nicht bereit',
     addRole: '{role} hinzufügen',
@@ -355,6 +355,9 @@ const de: TranslationTree = {
     waitingHost: 'Der Host startet die Abstimmung, wenn ihr genug geredet habt.',
   },
   chat: {
+    phrases: 'Schnelle Sätze',
+    phraseAbout: 'Über wen?',
+    phraseHint: 'Alle lesen sie in ihrer eigenen Sprache. Auch Bots verstehen sie, außer auf der Stufe Leicht.',
     send: 'Senden',
     wolfTitle: 'Werwolf-Chat',
     wolfSubtitle: 'Private Nachtkoordination für Werwölfe.',
@@ -609,6 +612,10 @@ const de: TranslationTree = {
     botHunch: 'Mein Bauchgefühl sagt: {player}.',
     botMourns: 'Um {player} tut es mir leid. Das war jemand von uns!',
     botWatches: 'Ich habe noch keine Ahnung. Was meint ihr?',
+    suspects: 'Ich verdächtige {player}.',
+    trusts: 'Ich vertraue {player}.',
+    seerClears: 'Ich bin die Seherin. {player} ist nicht auf der Seite der Wölfe.',
+    asks: '{player}, was weißt du?',
   },
   // translateError() finds the key by the English text, so it must match what the database throws
   errors: {

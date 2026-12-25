@@ -6,6 +6,7 @@ import { sound } from '@/utils/audio';
 import { translateError } from '@/utils/errors';
 import { notePhase } from '@/utils/errorReports';
 import { useTranslation } from '@/context/LanguageContext';
+import type { Phrase } from '@/services/chatService';
 import { ROLES } from '@/config/roles';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { useResumeRoom } from '@/hooks/useResumeRoom';
@@ -87,6 +88,8 @@ interface GameContextValue {
   resolveVoting: () => Promise<void>;
   submitHunterShot: (targetId: string | null) => Promise<void>;
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<boolean>;
+  /** Resolves to whether it was said. */
+  sayPhrase: (phrase: Phrase, playerId: string) => Promise<boolean>;
   resetToLobby: () => Promise<void>;
   expirePhase: () => Promise<void>;
   setTimerPaused: (paused: boolean) => Promise<void>;
@@ -273,6 +276,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
+    sayPhrase: handleSayPhrase,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused
@@ -334,6 +338,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
+    sayPhrase: handleSayPhrase,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused,

@@ -451,6 +451,8 @@
 
 /* The conversation takes what the page has left */
 .woodcut-chat > div { height: calc(var(--page-height) - 12.5rem) !important; min-height: 17rem; }
+/* Leaves a glimpse of the quick phrases below */
+.woodcut-chat:has(+ section) > div { height: calc(var(--page-height) - 21rem) !important; }
 .woodcut-chat .woodcut-head { width: 2.5rem; height: 2.375rem; }
 .woodcut-chat button { min-width: 44px; min-height: 44px; }
 .woodcut-chat { overflow-wrap: anywhere; }
@@ -476,6 +478,8 @@
 .woodcut-register .woodcut-line { flex-wrap: wrap; }
 .woodcut-register :is(.woodcut-who, .woodcut-name) { max-width: calc(100% - 4.625rem); overflow-wrap: break-word; }
 .woodcut-register .woodcut-name { min-width: auto; }
+/* The players a phrase can be about, below the phrase */
+.woodcut-about { padding-left: 1.5rem; }
 .woodcut-ready { margin-left: auto; }
 .woodcut-ready + .woodcut-icon { margin-left: -0.5rem; }
 .woodcut-small {

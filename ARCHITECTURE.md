@@ -120,6 +120,7 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `create_room`, `join_room` | Any signed-in user |
 | `leave_room`, `heartbeat` | Room members and spectators |
 | `set_ready`, `send_chat_message` | Room members |
+| `say_phrase` | Living players, by day |
 | `update_deck`, `update_settings`, `set_room_password`, `add_bots` | The host, in the lobby |
 | `kick_player` | The host. In the lobby it removes and [blocks](#removed-players) the player; later a bot takes the seat |
 | `unblock_player` | The host |
@@ -171,7 +172,7 @@ A bot is a row in `players` with `is_bot` set and a `session_id` that nobody can
 - Bots vote once every living person has voted, or when the time is up. Those that know an enemy vote first, and the others lean towards whoever already has votes, unless voting is anonymous.
 - When the day begins, `private.bots_talk()` lets up to three bots speak in the town chat. A line is a `game_logs` row of type `chat` with an `event`, so every player reads it in their own language. A bot leans towards voting for the player it accused. A Seer who found an enemy says so, and evil bots above the easy level sometimes claim the same.
 - `private.suspicion()` scores a player from the votes of earlier rounds and the roles that everyone knows, so votes are kept until the next game. Bots use it unless `settings.botLevel` is `easy` or voting is anonymous.
-- `private.claims_about()` adds what a bot makes of Seer claims in the town chat, if `settings.botLevel` is `hard`. It reads the lines of other bots, not what people write.
+- `private.claims_about()` adds what a bot makes of the town chat: of quick phrases that people say, and with `settings.botLevel` `hard` also of what other bots claim. Free text is not read. Only the last word of a speaker about a player counts.
 - `private.bot_knows()` is the only place where a bot looks at other players' roles. `tests/supabase/bots.test.ts` checks that it returns nothing the bot's own `get_player_view()` would hide. Keep to that when you make bots smarter.
 - When a person leaves a running game or the host replaces them, `private.hand_to_bot()` turns their row into a bot. The seat keeps its name, role, votes and night actions, so the deck stays complete. Until the room returns to the lobby, the person can only watch.
 - A bot never becomes host, and the room is deleted when the last person leaves.

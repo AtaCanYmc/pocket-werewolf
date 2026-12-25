@@ -221,7 +221,7 @@ export interface GameLog {
   sender_name?: string | null;
   sender_avatar?: string | null;
   target_role?: string | null;
-  /** What happened, or what a bot said, to show in the player's language. Null for the chat of people. */
+  /** What happened, or what a bot said or someone chose to say, to show in the player's language. Null for what people write themselves. */
   event?: GameEvent | null;
   created_at?: string;
 }

@@ -279,6 +279,39 @@ describe('hard bots and Seer claims', () => {
   });
 });
 
+describe('quick phrases', () => {
+  const opinion = async (bot: Player, of: Player) => Number((await t.select<{ c: string }>(
+    'SELECT private.claims_about(b, p) AS c FROM players b, players p WHERE b.id = $1 AND p.id = $2', [bot.id, of.id]))[0].c);
+  const set = (phase: string, level?: string) => t.asAdmin(
+    `UPDATE rooms SET status = '${phase}', settings = settings - 'botLevel' || '${level ? `{"botLevel": "${level}"}` : '{}'}'`);
+
+  /** The clock of PGlite counts whole milliseconds, too few to tell which came last. */
+  const say = async (phrase: string, about: string) => {
+    await as(HOST, 'say_phrase', phrase, about);
+    await new Promise(resolve => setTimeout(resolve, 5));
+  };
+
+  it('sway the bots, except easy ones, by the last word of each speaker', async () => {
+    await startNight(['Villager', 'Villager', 'Villager', 'Werewolf', 'Doctor', 'Villager']);
+    const [host, bot, about] = await players();
+    await set('day');
+    await say('suspects', about.id);
+    await say('suspects', about.id);
+    expect(await opinion(bot, about)).toBe(0.3);
+    await say('trusts', about.id);
+    expect(await opinion(bot, about)).toBe(-0.3);
+    await say('seerClears', about.id);
+    expect(await opinion(bot, about)).toBe(-0.8);
+    await say('botClaimsSeer', about.id);
+    expect(await opinion(bot, about)).toBe(0.8);
+    expect(await opinion(bot, host)).toBe(0);
+    await set('night');
+    expect(await opinion(bot, host)).toBe(1.5);
+    await set('day', 'easy');
+    expect(await opinion(bot, about)).toBe(0);
+  });
+});
+
 describe('what bots know', () => {
   it.each([['asleep', false], ['awake', true]])('is no more than their own screen shows, with the Dream Wolves %s', async (_, awake) => {
     await startNight(['Villager', 'Seer', 'Werewolf', 'Werewolf', 'DreamWolf', 'DreamWolf', 'KnowingMinion', 'BlindMinion', 'Sorceress', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor']);

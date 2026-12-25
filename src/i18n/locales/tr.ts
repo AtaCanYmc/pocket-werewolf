@@ -207,9 +207,9 @@ const tr: TranslationTree = {
     botLevel_easy: 'Kolay',
     botLevelDesc_easy: 'Çoğunlukla tahmin eder',
     botLevel_normal: 'Normal',
-    botLevelDesc_normal: 'Önceki oylardan ders çıkarır',
+    botLevelDesc_normal: 'Önceki oylardan ve hazır cümlelerden ders çıkarır',
     botLevel_hard: 'Zor',
-    botLevelDesc_hard: 'Gözcü olduğunu söyleyenleri da değerlendirir',
+    botLevelDesc_hard: 'Diğer botların söylediklerini de dinler',
     readyBtn: 'Hazırım',
     cancelReadyBtn: 'Henüz hazır değilim',
     addRole: '{role} ekle',
@@ -355,6 +355,9 @@ const tr: TranslationTree = {
     waitingHost: 'Yeterince konuştuğunuzda oda kurucusu oylamayı başlatır.',
   },
   chat: {
+    phrases: 'Hazır cümleler',
+    phraseAbout: 'Kimin hakkında?',
+    phraseHint: 'Herkes kendi dilinde okur. Kolay seviyede olmayan botlar da anlar.',
     send: 'Gönder',
     wolfTitle: 'Kurt Sürüsü Sohbeti',
     wolfSubtitle: 'Kurtadamlar için gizli gece koordinasyonu.',
@@ -609,6 +612,10 @@ const tr: TranslationTree = {
     botHunch: 'İçimden bir ses {player} diyor.',
     botMourns: 'Zavallı {player}. Bunu aramızdan biri yaptı!',
     botWatches: 'Henüz bir fikrim yok. Siz ne düşünüyorsunuz?',
+    suspects: '{player} bana şüpheli geliyor.',
+    trusts: '{player} bence güvenilir.',
+    seerClears: 'Ben Gözcü\'yüm. {player} kurtların tarafında değil.',
+    asks: '{player}, sen ne biliyorsun?',
   },
   // translateError() finds the key by the English text, so it must match what the database throws
   errors: {
