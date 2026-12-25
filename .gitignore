@@ -11,3 +11,33 @@ node_modules
 dist
 dist-ssr
 dist-e2e
+dist-site
+.wrangler
+test-results
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Antislop reports
+anti-slop/
+
+# Superpowers planning documents
+docs/superpowers/
+
+# Brag launch video outputs
+brag-output/
+brag-output-*/
