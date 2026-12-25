@@ -81,7 +81,7 @@ npx vitest run tests/supabase/gameRules.test.ts -t "test name"
 
 ### Pictures of the pages
 
-`tests/e2e/pages.spec.ts` compares eight pages in three sizes with the pictures in `tests/e2e/pages/`. The data is fixed in `tests/e2e/scenes.ts`. The pictures come from the Linux of CI, because other systems draw letters slightly differently, so a few can differ on your computer.
+`tests/e2e/pages.spec.ts` compares eight pages in three sizes with the pictures in `tests/e2e/pages/`. The data is fixed in `tests/e2e/scenes.ts`. The pictures come from the Linux of CI, because other systems draw letters slightly differently. On a Mac about half of them differ: add `--ignore-snapshots` to run the other browser tests there.
 
 When you change a page on purpose:
 

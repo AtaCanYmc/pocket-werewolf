@@ -439,6 +439,11 @@
   .woodcut-sheet > .woodcut-body { max-width: none; }
   .woodcut-sheet > .woodcut-actions { flex: none; width: min(17rem, 45vw); }
 }
+/* Sideways with large text: long German words need the whole button */
+@media (orientation: landscape) and (max-width: 30em) {
+  .woodcut-actions { grid-template-columns: minmax(0, 1fr); padding-inline: 0.75rem; }
+  .woodcut-actions .woodcut-button { padding-inline: 0.25rem; overflow-wrap: anywhere; }
+}
 
 /* The conversation takes what the page has left */
 .woodcut-chat > div { height: calc(var(--page-height) - 12.5rem) !important; min-height: 17rem; }
