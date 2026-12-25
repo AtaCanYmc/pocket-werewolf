@@ -252,21 +252,6 @@ SET search_path = public, pg_temp;
 GRANT EXECUTE ON FUNCTION public.cleanup_stale_rooms() TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.cleanup_daily_game_logs() TO anon, authenticated, service_role;
 
--- Optional pg_cron scheduling at 02:00 AM every night (if pg_cron extension is active)
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
-        PERFORM cron.unschedule('daily-game-logs-cleanup');
-        PERFORM cron.schedule(
-            'daily-game-logs-cleanup',
-            '0 2 * * *',
-            'SELECT public.cleanup_daily_game_logs();'
-        );
-    END IF;
-EXCEPTION
-    WHEN OTHERS THEN NULL;
-END $$;
-
 -- ==============================================================================
 -- 6. System Settings & Admin Security (Configurable via Supabase Dashboard)
 -- ==============================================================================
@@ -2567,4 +2552,44 @@ BEGIN
 END $$;
 
 -- Make the API pick up the new functions without a restart
+
+-- ==============================================================================
+-- 9. Nightly Upkeep
+-- ==============================================================================
+-- Players sign in without an account, so everyone who ever opened the app stays in auth.users.
+-- Someone who comes back after this gets a new user; their record is kept in their browser.
+CREATE OR REPLACE FUNCTION private.forget_old_users()
+RETURNS integer AS $$
+DECLARE
+    v_deleted integer;
+BEGIN
+    DELETE FROM auth.users u
+    WHERE u.is_anonymous
+      AND u.created_at < now() - INTERVAL '90 days'
+      AND NOT EXISTS (
+          SELECT 1 FROM auth.sessions s
+          WHERE s.user_id = u.id
+            AND greatest(s.created_at, s.updated_at, s.refreshed_at) > now() - INTERVAL '90 days')
+      AND NOT EXISTS (SELECT 1 FROM public.players p WHERE p.session_id = u.id::text);
+    GET DIAGNOSTICS v_deleted = ROW_COUNT;
+    RETURN v_deleted;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+REVOKE EXECUTE ON FUNCTION private.forget_old_users() FROM PUBLIC, anon, authenticated;
+
+-- Every night at 02:00 UTC. A Postgres without pg_cron still cleans up when someone opens a room.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg_cron') THEN
+        CREATE EXTENSION IF NOT EXISTS pg_cron;
+        -- Replaces the job of this name if there is one
+        PERFORM cron.schedule(
+            'daily-game-logs-cleanup',
+            '0 2 * * *',
+            'SELECT public.cleanup_daily_game_logs(); SELECT private.forget_old_users();'
+        );
+    END IF;
+END $$;
+
 NOTIFY pgrst, 'reload schema';
