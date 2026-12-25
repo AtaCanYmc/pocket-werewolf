@@ -129,10 +129,48 @@ jobs:
           path: test-results
           if-no-files-found: ignore
 
+  # The app must not go live before its database. Supabase applies new migrations by itself after
+  # a push to main, so this waits for them. Without them the old version stays online.
+  database:
+    name: Wait for the Database
+    needs: [ci, stack]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # A build without a server has no database to wait for
+      - name: Check the Server for up to 5 Minutes
+        if: env.VITE_SUPABASE_URL != ''
+        run: |
+          for attempt in {1..20}; do
+            npm run --silent doctor && exit 0
+            [ "$attempt" = 20 ] || sleep 15
+          done
+          echo "::error::The server is not ready for this version, so it was not deployed. Fix it, then run the failed jobs again."
+          exit 1
+
   # Continuous Deployment (CD): Deploy to GitHub Pages
   deploy:
     name: Deploy to GitHub Pages
-    needs: ci
+    needs: database
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment:
       name: github-pages
@@ -147,7 +185,7 @@ jobs:
   # The game on Cloudflare. Runs once the repository has the variable CLOUDFLARE_ACCOUNT_ID.
   deploy-cloudflare:
     name: Deploy to Cloudflare
-    needs: ci
+    needs: database
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CLOUDFLARE_ACCOUNT_ID != ''
     environment:
       name: cloudflare
