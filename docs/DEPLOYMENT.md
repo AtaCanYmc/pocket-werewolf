@@ -1,5 +1,7 @@
 # Deployment guide
 
+You do not need any of this to play: the game is at <https://pocketwerewolf.atacanymc.com.tr>. This guide is for running it yourself, for example to keep the rooms in your own database, to protect the creation of rooms with a password, or to have limits that you share with nobody.
+
 Pocket Werewolf builds to static files, so any static host works. You also need a Supabase project for the rooms.
 
 ## 1. Set up Supabase

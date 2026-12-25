@@ -12,9 +12,11 @@
 
 </div>
 
+**You do not need to set anything up.** Open [the game](https://pocketwerewolf.atacanymc.com.tr/) and play: it is free, and nobody needs an account, an installation or a server. Everything below about servers is for people who want to run or change the game themselves.
+
 One person opens a room, everyone else joins with a four-letter code or a QR code. The game deals secret roles, collects the night actions, works out who died, and counts the votes. Nobody has to sit out as moderator.
 
-It runs in the browser, needs no account, and can be installed to a phone's home screen. There is no game server to operate: the app is a static site, and [Supabase](https://supabase.com) stores the rooms and syncs the players.
+It runs in the browser and can be installed to a phone's home screen. There is no game server to operate: the app is a static site, and [Supabase](https://supabase.com) stores the rooms and syncs the players.
 
 | Gather in the lobby | Learn your role | Act at night | Vote by day |
 | :---: | :---: | :---: | :---: |
@@ -55,7 +57,7 @@ The village wins when no evil player is left alive. The pack wins when living ev
 
 ## Run it locally
 
-You need Node.js `^20.19.0` or `>=22.12.0`, and a free [Supabase](https://supabase.com/dashboard) project.
+This is for changing the game, not for playing it. You need Node.js `^20.19.0` or `>=22.12.0`.
 
 ```bash
 git clone https://github.com/AtaCanYmc/pocket-werewolf.git
@@ -66,7 +68,7 @@ npm run dev:local
 
 The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
 
-To use a Supabase project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone. By hand, run `cp .env.example .env`, then:
+To use a [Supabase](https://supabase.com/dashboard) project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone. By hand, run `cp .env.example .env`, then:
 
 1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
 2. Put your project's URL and publishable key in `.env`:
