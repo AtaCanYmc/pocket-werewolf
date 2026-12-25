@@ -4,6 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomSoundSwitch from '@/components/common/RoomSoundSwitch';
 import { MayorBadge } from '@/components/game/Mayor';
+import RoomScore from '@/components/game/RoomScore';
 import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -98,6 +99,7 @@ function News({ room, players }: TableProps) {
         <h2 className="woodcut-title">{t(`gameOver.${winnerKey(room)}`)}</h2>
         <p>{t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) })}</p>
         {survivors && <p>{t('gameOver.survivorWon', { names: survivors })}</p>}
+        <RoomScore isShort />
       </>
     );
   }

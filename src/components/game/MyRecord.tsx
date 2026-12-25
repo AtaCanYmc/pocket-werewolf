@@ -3,7 +3,8 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { currentGameId } from '@/utils/gameEvents';
 import { findHighlight } from '@/utils/highlight';
-import { BADGES, isWinner, playerStats } from '@/utils/playerStats';
+import { isWinner } from '@/utils/isWinner';
+import { BADGES, playerStats } from '@/utils/playerStats';
 
 /** Counts a finished game for this player and shows what it brought. */
 export default function MyRecord() {

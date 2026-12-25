@@ -439,6 +439,11 @@ const fr: TranslationTree = {
     doctor: 'Nuit {round} : {actor} a sauvé {target} des loups.',
     seer: 'Nuit {round} : {actor} a percé {target} à jour.',
   },
+  score: {
+    title: 'Score de cette salle',
+    games: 'Parties jouées : {count}',
+    wins: 'Victoires : {count}'
+  },
   gameOver: {
     werewolvesWon: 'Les loups gagnent',
     villagersWon: 'Le village gagne',

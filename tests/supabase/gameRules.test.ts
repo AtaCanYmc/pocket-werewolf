@@ -893,6 +893,39 @@ describe('lobby and membership', () => {
   });
 });
 
+describe('the score of a room', () => {
+  const play = async (first: boolean) => {
+    if (!first) await as(HOST, 'start_game');
+    await t.asAdmin(`UPDATE players SET role = 'Villager', team = 'good' WHERE room_id = '${roomId}';
+      UPDATE players SET role = 'Werewolf', team = 'evil' WHERE room_id = '${roomId}' AND name = 'P1';
+      UPDATE rooms SET status = 'night' WHERE id = '${roomId}'`);
+    await act(1, 'werewolf_kill', 0);
+    await as(HOST, 'resolve_night');
+    expect((await getRoom()).status).toBe('ended');
+  };
+  const score = async () => {
+    const { players } = await as(HOST, 'get_player_view') as PlayerView;
+    return players.sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.games, p.wins]);
+  };
+
+  it('adds up over rematches and stays in the lobby', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager']);
+    expect(await score()).toEqual([[undefined, undefined], [undefined, undefined], [undefined, undefined]]);
+    await play(true);
+    expect(await score()).toEqual([[1, 0], [1, 1], [1, 0]]);
+    await play(false);
+    await as(HOST, 'reset_to_lobby');
+    expect(await score()).toEqual([[2, 0], [2, 2], [2, 0]]);
+  });
+
+  it('does not count someone who left for a bot', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager']);
+    await as(2, 'leave_room');
+    await play(true);
+    expect(await score()).toEqual([[1, 0], [1, 1], [undefined, undefined]]);
+  });
+});
+
 describe('send_chat_message', () => {
   it('fills in the sender and keeps the ghost and wolf channels apart', async () => {
     await startNight(['Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Awards from '@/components/game/Awards';
 import MatchSummary from '@/components/game/MatchSummary';
 import MyRecord from '@/components/game/MyRecord';
+import RoomScore from '@/components/game/RoomScore';
 import ShareResult from '@/components/game/ShareResult';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
@@ -69,6 +70,7 @@ export default function GameOverPhase() {
           );
         })}
       </ul>
+      <RoomScore />
       <MyRecord />
       <Awards />
       <MatchSummary />

@@ -551,6 +551,15 @@ CREATE TABLE IF NOT EXISTS private.spectators (
     UNIQUE (room_id, session_id)
 );
 
+-- How many games each person played and won in a room, until the room is deleted.
+CREATE TABLE IF NOT EXISTS private.room_scores (
+    room_id UUID NOT NULL REFERENCES public.rooms(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    games INT NOT NULL,
+    wins INT NOT NULL,
+    PRIMARY KEY (room_id, session_id)
+);
+
 -- How often each user did something lately. See private.limit_rate().
 CREATE TABLE IF NOT EXISTS private.rate_limits (
     user_id UUID NOT NULL,
@@ -1286,6 +1295,31 @@ CREATE TRIGGER start_phase_timer BEFORE UPDATE ON public.rooms
         OR (NEW.status = 'hunter_shot' AND OLD.settings->'pendingHunter' IS DISTINCT FROM NEW.settings->'pendingHunter')
     )
     EXECUTE FUNCTION private.start_phase_timer();
+
+-- Counts a finished game for every person who played it to the end. Who won is the
+-- same as in isWinner() in src/utils/isWinner.ts.
+CREATE OR REPLACE FUNCTION private.count_game()
+RETURNS trigger AS $$
+BEGIN
+    INSERT INTO private.room_scores AS s (room_id, session_id, games, wins)
+    SELECT NEW.id, session_id, 1, bool_or(COALESCE(CASE
+        WHEN NEW.winner = 'jester' THEN role = 'Jester' AND death_reason = 'lynched'
+        WHEN NEW.winner = 'serial_killer' THEN role = 'SerialKiller' AND is_alive
+        WHEN role = 'Survivor' THEN is_alive AND NEW.winner IN ('good', 'evil')
+        ELSE team = NEW.winner
+    END, false))::int
+    FROM public.players
+    WHERE room_id = NEW.id AND NOT is_bot
+    GROUP BY session_id
+    ON CONFLICT (room_id, session_id) DO UPDATE SET games = s.games + 1, wins = s.wins + EXCLUDED.wins;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+DROP TRIGGER IF EXISTS count_game ON public.rooms;
+CREATE TRIGGER count_game AFTER UPDATE ON public.rooms
+    FOR EACH ROW WHEN (OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'ended')
+    EXECUTE FUNCTION private.count_game();
 
 -- ------------------------------------------------------------------------------
 -- Lobby and membership
@@ -2274,6 +2308,10 @@ BEGIN
                 || CASE WHEN p.id = caller.id OR room.status = 'ended'
                 THEN '{}'::jsonb ELSE '{"lover_id": null, "turned_from": null}'::jsonb END
                 || jsonb_build_object('is_away', private.is_away(p))
+                || COALESCE((
+                    SELECT jsonb_build_object('games', s.games, 'wins', s.wins) FROM private.room_scores s
+                    WHERE s.room_id = p_room_id AND s.session_id = p.session_id
+                ), '{}')
                 ORDER BY p.joined_at, p.id
             )
             FROM public.players p WHERE p.room_id = p_room_id

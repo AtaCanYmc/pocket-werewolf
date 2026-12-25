@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GameMode, NightAction, Player, PlayerView, Room, Vote } from '@/types/game';
 import { surpriseDeck } from '@/utils/deckBalance';
+import { isWinner } from '@/utils/isWinner';
 import { createTestDb, TestDb, userId } from './testDb';
 
 /**
@@ -146,6 +147,11 @@ async function playGame() {
       if (state.room.status !== before.room.status) await checkSecrets(state);
     }
     expect(state.room.status, 'the game ends').toBe('ended');
+    const people = state.players.filter(p => !p.is_bot);
+    const scores = await t.select<{ session_id: string; games: number; wins: number }>(
+      'SELECT session_id, games, wins FROM private.room_scores WHERE room_id = $1', [room.id]);
+    expect(Object.fromEntries(scores.map(s => [s.session_id, [s.games, s.wins]])), 'the score agrees with the end page')
+      .toEqual(Object.fromEntries(people.map(p => [p.session_id, [1, Number(isWinner(p, state.room.winner))]])));
   } catch (err) {
     throw new Error(`${(err as Error).message}\n\nThe game:\n${history.join('\n')}`, { cause: err });
   }

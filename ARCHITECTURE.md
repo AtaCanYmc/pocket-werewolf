@@ -37,6 +37,8 @@ After a game `ShareResult` draws a 1080×1350 JPEG on a canvas (`src/utils/resul
 
 `MyRecord` on the end screen counts a finished game once, by the ID of its `gameStarted` log, and `playerStats` keeps the totals in `localStorage` (`PW_STATS`). Badges are computed from these totals. Practice games and spectators are not counted.
 
+The score of a room is kept in the database. When a room's status becomes `ended`, the trigger `count_game` adds the game to `private.room_scores` for every person who still has their seat, and `get_player_view()` puts `games` and `wins` on their row in `players`. `isWinner()` and the trigger must agree on who won; `randomGames.test.ts` compares them. The score is deleted with the room.
+
 ### Private notes
 
 `usePlayerNotes` keeps a player's suspect and trust marks and their notebook in `localStorage` (`PW_NOTES`). They never reach the database. They belong to the ID of the game's `gameStarted` log, so a rematch in the same room starts with empty notes.

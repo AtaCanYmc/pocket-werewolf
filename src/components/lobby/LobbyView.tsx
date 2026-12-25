@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Crown, UserMinus } from 'lucide-react';
+import RoomScore from '@/components/game/RoomScore';
 import BlockedPlayers from '@/components/lobby/BlockedPlayers';
 import DeckSheet from '@/components/lobby/DeckSheet';
 import RulesSheet from '@/components/lobby/RulesSheet';
@@ -152,6 +153,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
         </button>
       </div>
 
+      <RoomScore />
       <div className="woodcut-recut"><BlockedPlayers /></div>
       {isHost && players.some(p => p.is_bot) && (
         <fieldset className="woodcut-choices">

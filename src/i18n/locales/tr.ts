@@ -439,6 +439,11 @@ const tr: TranslationTree = {
     doctor: '{round}. gece {actor}, {target} adlı oyuncuyu kurtlardan kurtardı.',
     seer: '{round}. gece {actor}, {target} adlı oyuncunun gerçek yüzünü gördü.',
   },
+  score: {
+    title: 'Bu odanın skoru',
+    games: 'Oynadığı oyun: {count}',
+    wins: 'Galibiyet: {count}'
+  },
   gameOver: {
     werewolvesWon: 'Kurtlar kazandı',
     villagersWon: 'Köy kazandı',

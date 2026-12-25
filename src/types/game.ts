@@ -149,6 +149,9 @@ export interface Player {
   is_bot?: boolean;
   /** Their browser has not reported in for a while */
   is_away?: boolean;
+  /** Finished games in this room, and how many of them they won. Missing before the first, and for bots. */
+  games?: number;
+  wins?: number;
 }
 
 export type NightActionType =
