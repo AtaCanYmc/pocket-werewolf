@@ -1,4 +1,4 @@
-import { GameLog, NightAction, Player, Vote } from '@/types/game';
+import { GameLog, NightAction, NightActionType, Player, Vote } from '@/types/game';
 import { describeLog, Translate } from '@/utils/gameEvents';
 import type { SignName } from '@/woodcut/Sign';
 
@@ -24,6 +24,11 @@ export interface StoryStep {
   turned: string[];
 }
 
+type Deed = NightAction & { action_type: NightActionType };
+/** The guesses of the dead changed nothing */
+const isDeed = (action: NightAction): action is Deed =>
+  action.action_type !== 'ghost_victim' && action.action_type !== 'ghost_suspect';
+
 interface FinishedGame {
   players: Player[];
   nightActions: NightAction[];
@@ -36,6 +41,7 @@ interface FinishedGame {
 export function tellStory({ players, nightActions, votes, logs }: FinishedGame, t: Translate): StoryStep[] {
   const nameOf = (id: string) => players.find(p => p.id === id)?.name ?? '?';
   const deeds = nightActions
+    .filter(isDeed)
     .filter(action => action.target_id && (action.action_type !== 'jail' || action.result?.jailed)) // Without passes
     // Chosen by day for the night after it
     .map(action => action.action_type === 'jail' ? { ...action, round: action.round + 1 } : action);
@@ -47,7 +53,7 @@ export function tellStory({ players, nightActions, votes, logs }: FinishedGame, 
 
   /** One line per action and target, so a pack that agreed shares a line. */
   const describeNight = (round: number): StoryLine[] => {
-    const groups = new Map<string, NightAction[]>();
+    const groups = new Map<string, Deed[]>();
     for (const action of deeds) {
       if (action.round !== round) continue;
       const key = `${action.action_type}:${action.target_id}`;

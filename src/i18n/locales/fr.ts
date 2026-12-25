@@ -310,7 +310,7 @@ const fr: TranslationTree = {
     witchUsedSave: 'La potion de soin a déjà été utilisée.',
     nightTag: 'Nuit {round}',
     title: 'Le village dort',
-    deadSubtitle: 'Vous avez péri. Observez en silence la lutte des vivants.',
+    deadSubtitle: 'Vous avez péri. Qui les loups prendront-ils cette nuit ? Les vivants ne voient pas votre réponse.',
     wolfSubtitle: 'Quel villageois souhaitez-vous chasser cette nuit ? Touchez votre cible :',
     wolfTeammate: 'Allié Loup',
     seerSubtitle: 'De quel joueur souhaitez-vous découvrir la véritable identité ?',
@@ -435,6 +435,13 @@ const fr: TranslationTree = {
     next: 'Suivant',
     restart: 'Depuis le début',
   },
+  ghost: {
+    open: 'Désigner votre suspect',
+    chosen: 'Votre suspect : {name}',
+    title: 'Le soupçon d’un fantôme',
+    ask: 'Qui est dans le camp des loups ? Les vivants ne l’apprendront qu’à la fin de la partie. Vous pouvez changer d’avis jusqu’à la fin du vote.',
+    foresaw: 'Bien vu : c’est cette personne que les loups ont prise la nuit dernière.'
+  },
   jail: {
     open: 'Choisir le prisonnier de cette nuit',
     chosen: 'Prisonnier de cette nuit : {name}',
@@ -520,6 +527,7 @@ const fr: TranslationTree = {
     moment: { name: 'Moment de la partie' },
     eye: { name: 'Œil de lynx', text: 'A voté {count} fois contre le camp des loups.' },
     mask: { name: 'Masque parfait', text: 'A gagné sans recevoir une seule voix en {count} votes.' },
+    ghost: { name: 'Meilleur fantôme', text: 'A deviné juste {count} fois après sa mort.' },
     suspect: { name: 'Accusé à tort', text: 'Dans le camp du village, et pourtant {count} voix reçues.' },
     first: { name: 'Première victime', text: 'Les loups sont venus dès la première nuit.' },
   },
@@ -713,6 +721,7 @@ const fr: TranslationTree = {
     votesMissing: 'Certains joueurs n\'ont pas encore voté.',
     lastWordOnly: 'Seule la personne condamnée a droit à un dernier mot, et à un seul.',
     hunterOnly: 'Seul le Chasseur peut tirer.',
+    ghostOnly: 'Seuls les morts peuvent deviner, et seulement avant de connaître la réponse.',
     mayorOnly: 'Seul un Maire vivant peut se révéler, et seulement pendant le jour.',
     noBotRoom: 'Il n’y a plus de place pour un autre bot.',
     recordInvalid: 'Ce palmarès ne peut pas être copié.',

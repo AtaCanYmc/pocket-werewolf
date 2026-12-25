@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react';
 import CupidPanel from '@/components/game/CupidPanel';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
+import { GhostVictim } from '@/components/game/GhostGuess';
 import TownChat from '@/components/game/TownChat';
 import VillageEvent from '@/components/game/VillageEvent';
 import WhiteWolfHunt from '@/components/game/WhiteWolfHunt';
@@ -164,7 +165,7 @@ export default function NightPhase() {
       {/* The same for everyone, like the title */}
       <VillageEvent />
       {me.is_alive && me.in_jail && <p className="woodcut-ask">{t('night.inJail')}</p>}
-      {!me.is_alive ? <p className="woodcut-ask">{t('night.deadSubtitle')}</p>
+      {!me.is_alive ? <GhostVictim />
         : task ? renderTask(task)
         : me.role === 'Cupid' && round === 1 ? <CupidPanel />
         : <DreamMathMinigame sleepers={others} />}

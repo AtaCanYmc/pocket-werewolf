@@ -194,6 +194,19 @@ describe('get_player_view: votes and chat', () => {
   });
 });
 
+it('shows the guess of a ghost to nobody else, not even a Medium, until the game is over', async () => {
+  await startNight(['Medium', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+  await kill(2, true);
+  await kill(3, true);
+  await as(2, 'guess_as_ghost', 'ghost_victim', ids[4]);
+  const seen = async (seat: number) => (await view(seat)).night_actions.map(a => a.action_type);
+  expect(await seen(2)).toEqual(['ghost_victim']);
+  for (const seat of [0, 1, 3, 4]) expect(await seen(seat)).toEqual([]);
+  expect((await view(0)).logs.some(l => l.message.includes('P4'))).toBe(false);
+  await t.asAdmin(`UPDATE rooms SET status = 'ended'`);
+  expect(await seen(0)).toEqual(['ghost_victim']);
+});
+
 describe('outside the view', () => {
   beforeEach(() => startNight(['Villager', 'Werewolf', 'Villager', 'Villager']));
 

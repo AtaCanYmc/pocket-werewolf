@@ -310,7 +310,7 @@ const de: TranslationTree = {
     witchUsedSave: 'Heiltrank wurde bereits verwendet.',
     nightTag: 'Nacht {round}',
     title: 'Das Dorf schläft',
-    deadSubtitle: 'Du bist gestorben. Beobachte schweigend das Geschehen der Lebenden.',
+    deadSubtitle: 'Du bist gestorben. Wen holen die Wölfe heute Nacht? Die Lebenden sehen deinen Tipp nicht.',
     wolfSubtitle: 'Welchen Dorfbewohner möchtet ihr heute Nacht jagen? Ziel antippen:',
     wolfTeammate: 'Werwolf-Verbündeter',
     seerSubtitle: 'Wessen wahre Identität möchtest du heute Nacht erfahren?',
@@ -435,6 +435,13 @@ const de: TranslationTree = {
     next: 'Weiter',
     restart: 'Von vorn',
   },
+  ghost: {
+    open: 'Nenne deinen Verdacht',
+    chosen: 'Dein Verdacht: {name}',
+    title: 'Verdacht eines Geistes',
+    ask: 'Wer steht auf der Seite der Wölfe? Die Lebenden erfahren das erst, wenn das Spiel vorbei ist. Bis zum Ende der Abstimmung kannst du dich umentscheiden.',
+    foresaw: 'Richtig getippt: Genau diese Person haben die Wölfe letzte Nacht geholt.'
+  },
   jail: {
     open: 'Gefangenen für heute Nacht wählen',
     chosen: 'Heute Nacht gefangen: {name}',
@@ -520,6 +527,7 @@ const de: TranslationTree = {
     moment: { name: 'Moment des Spiels' },
     eye: { name: 'Scharfes Auge', text: 'Stimmte {count}-mal gegen die Seite der Wölfe.' },
     mask: { name: 'Perfekte Maske', text: 'Gewann ohne eine einzige Gegenstimme in {count} Abstimmungen.' },
+    ghost: { name: 'Bester Geist', text: 'Lag nach dem Tod {count}-mal richtig.' },
     suspect: { name: 'Zu Unrecht beschuldigt', text: 'Auf der Seite des Dorfes und trotzdem {count} Stimmen.' },
     first: { name: 'Erstes Opfer', text: 'Die Wölfe kamen schon in der ersten Nacht.' },
   },
@@ -713,6 +721,7 @@ const de: TranslationTree = {
     votesMissing: 'Einige Spieler haben noch nicht abgestimmt.',
     lastWordOnly: 'Nur wer verurteilt ist, hat ein letztes Wort, und nur eines.',
     hunterOnly: 'Nur der Jäger darf schießen.',
+    ghostOnly: 'Nur die Toten können tippen, und nur bevor die Antwort feststeht.',
     mayorOnly: 'Nur ein lebender Bürgermeister kann sich zu erkennen geben, und nur am Tag.',
     noBotRoom: 'Es ist kein Platz mehr für einen weiteren Bot.',
     recordInvalid: 'Diese Bilanz kann nicht kopiert werden.',

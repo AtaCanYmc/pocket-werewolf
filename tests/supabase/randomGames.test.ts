@@ -149,8 +149,8 @@ async function playGame() {
       const someone = userId(1 + Math.floor(Math.random() * PEOPLE));
       const target = chance(0.1) ? null : pick(state.players).id;
       // Mostly what fits the phase, sometimes anything at all
-      const move = chance(0.1) ? pick(['act', 'love', 'vote', 'mayor', 'jail', 'shoot', 'word', 'advance', 'resolve', 'expire'])
-        : { night: pick(['act', 'act', 'act', 'love', 'resolve', 'expire']), day: pick(['mayor', 'jail', 'jail', 'advance']), voting: pick(state.room.settings.condemned ? ['word', 'vote', 'resolve', 'expire'] : ['vote', 'vote', 'vote', 'resolve', 'expire']),
+      const move = chance(0.1) ? pick(['act', 'love', 'vote', 'mayor', 'jail', 'shoot', 'word', 'guess', 'advance', 'resolve', 'expire'])
+        : { night: pick(['act', 'act', 'act', 'love', 'guess', 'resolve', 'expire']), day: pick(['mayor', 'jail', 'jail', 'guess', 'advance']), voting: pick(state.room.settings.condemned ? ['word', 'vote', 'resolve', 'expire'] : ['vote', 'vote', 'vote', 'resolve', 'expire']),
           hunter_shot: pick(['shoot', 'expire']) }[status as string] ?? 'advance';
       const [user, name, ...args] = {
         act: [someone, 'submit_night_action', room.id, pick(ACTIONS), target],
@@ -158,6 +158,7 @@ async function playGame() {
         love: [someone, 'link_lovers', room.id, target, pick(state.players).id],
         mayor: [someone, 'reveal_mayor', room.id],
         jail: [someone, 'jail_player', room.id, target],
+        guess: [someone, 'guess_as_ghost', room.id, pick(['ghost_victim', 'ghost_suspect']), target],
         shoot: [someone, 'resolve_hunter_shot', room.id, target],
         word: [someone, 'say_last_word', room.id, 'You will regret this.'],
         advance: [chance(0.9) ? userId(1) : someone, 'advance_phase', room.id, status],

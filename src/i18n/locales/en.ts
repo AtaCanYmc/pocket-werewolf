@@ -311,7 +311,7 @@ const en: TranslationTree = {
     witchUsedSave: 'Save potion has already been used.',
     nightTag: 'Night {round}',
     title: 'The village sleeps',
-    deadSubtitle: 'You have perished. Silently watch the struggle among the living.',
+    deadSubtitle: 'You have perished. Whom will the wolves take tonight? The living do not see your guess.',
     wolfSubtitle: 'Which villager do you wish to hunt tonight? Tap your target:',
     wolfTeammate: 'Werewolf Ally',
     seerSubtitle: 'Whose true alignment do you wish to discover tonight?',
@@ -436,6 +436,13 @@ const en: TranslationTree = {
     next: 'Next',
     restart: 'From the start',
   },
+  ghost: {
+    open: 'Name your suspect',
+    chosen: 'Your suspect: {name}',
+    title: 'A ghost’s suspicion',
+    ask: 'Who is on the wolves’ side? The living do not learn this before the game is over. You can change your mind until the vote is over.',
+    foresaw: 'You were right: that is whom the wolves took last night.'
+  },
   jail: {
     open: 'Choose tonight’s prisoner',
     chosen: 'Tonight’s prisoner: {name}',
@@ -521,6 +528,7 @@ const en: TranslationTree = {
     moment: { name: 'Moment of the game' },
     eye: { name: 'Sharp eye', text: 'Voted for the wolves’ side {count} times.' },
     mask: { name: 'Perfect mask', text: 'Won without a single vote against them in {count} votes.' },
+    ghost: { name: 'Best ghost', text: 'Guessed right {count} times after dying.' },
     suspect: { name: 'Wrongly accused', text: 'On the village’s side, yet got {count} votes.' },
     first: { name: 'First to fall', text: 'The wolves came for them on the very first night.' },
   },

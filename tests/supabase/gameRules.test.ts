@@ -1500,6 +1500,64 @@ describe('Serial Killer', () => {
   });
 });
 
+describe('the guesses of the dead', () => {
+  const guess = async (seat: number, kind: string, target: number | null) =>
+    as(seat, 'guess_as_ghost', kind, target === null ? null : await idOf(target));
+  const guesses = () => t.select<{ action_type: string; round: number; target_id: string }>(
+    "SELECT action_type, round, target_id FROM night_actions WHERE room_id = $1 AND action_type LIKE 'ghost%' ORDER BY created_at", [roomId]);
+  const expire = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+  /** P2 dies in the first night, and it is day */
+  const start = async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager', 'Seer'], LIMITS);
+    await act(1, 'werewolf_kill', 2);
+    await expire();
+    await as(HOST, 'advance_phase', 'dawn');
+  };
+  const REFUSED = 'Only the dead can guess';
+
+  it('keeps the last suspect of a day and the last guess of a night', async () => {
+    await start();
+    await guess(2, 'ghost_suspect', 3);
+    await as(HOST, 'advance_phase', 'day');
+    await guess(2, 'ghost_suspect', 1); // Also during the vote
+    await expire();
+    expect((await getRoom()).status).toBe('night');
+    await guess(2, 'ghost_victim', 3);
+    await guess(2, 'ghost_victim', null); // Taken back
+    await guess(2, 'ghost_victim', 4);
+    await guess(2, 'ghost_victim', 4); // A repeated call changes nothing
+    expect(await guesses()).toEqual([
+      { action_type: 'ghost_suspect', round: 1, target_id: await idOf(1) },
+      { action_type: 'ghost_victim', round: 2, target_id: await idOf(4) }
+    ]);
+  });
+
+  it('refuses the living, the wrong time, the dead as a target and unknown guesses', async () => {
+    await start();
+    await expect(guess(3, 'ghost_suspect', 1)).rejects.toThrow(REFUSED);
+    await expect(guess(2, 'ghost_victim', 1)).rejects.toThrow(REFUSED);
+    await expect(guess(2, 'werewolf_kill', 1)).rejects.toThrow(REFUSED);
+    await expect(guess(2, 'ghost_suspect', 2)).rejects.toThrow('You cannot choose this player.');
+    await as(HOST, 'advance_phase', 'day');
+    await expire();
+    await expect(guess(2, 'ghost_suspect', 1)).rejects.toThrow(REFUSED);
+    await expect(guess(3, 'ghost_victim', 1)).rejects.toThrow(REFUSED);
+    expect(await guesses()).toEqual([]);
+  });
+
+  it('neither counts as a night action nor changes who dies', async () => {
+    await start();
+    await as(HOST, 'advance_phase', 'day');
+    await expire();
+    await guess(2, 'ghost_victim', 4);
+    expect((await as(HOST, 'get_player_view') as PlayerView).night_progress).toEqual({ required: 2, completed: 0 });
+    await act(1, 'werewolf_kill', 3);
+    await expire();
+    expect((await getPlayer(3)).is_alive).toBe(false);
+    expect((await getPlayer(4)).is_alive).toBe(true);
+  });
+});
+
 describe('the Jailer', () => {
   const DECK: RoleId[] = ['Jailer', 'Werewolf', 'Seer', 'Witch', 'Villager', 'Villager', 'Villager', 'Villager'];
   const jail = async (target: number | null, seat = 0) => as(seat, 'jail_player', target === null ? null : await idOf(target));

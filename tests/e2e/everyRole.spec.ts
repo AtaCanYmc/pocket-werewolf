@@ -174,6 +174,7 @@ test('seven phones play every role', async ({ browser }) => {
     // A phone that still shows the vote would send the next choice as a vote
     await seeTitle(village, 'The village sleeps');
     await see(Werewolf, 'You have perished.');
+    await choose(Werewolf, Jailer); // A guess that only this ghost sees
     await see(Witch, 'Whom do you poison tonight?');
     await expect(button(Witch.page, /^Save/)).toBeHidden();
     // The prisoner sleeps, and the pack cannot get to them

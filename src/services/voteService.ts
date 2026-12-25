@@ -1,4 +1,5 @@
 import { callRpc } from '@/lib/supabase';
+import { GhostGuessType } from '@/types/game';
 
 /**
  * Submits a vote (targetId: string for player, null for Blank/Skip vote, or isRetract to remove vote).
@@ -15,6 +16,9 @@ export const revealMayor = (roomId: string): Promise<void> =>
   callRpc('reveal_mayor', { p_room_id: roomId }, { isRepeatable: true });
 
 /** The Jailer chooses by day whom to lock up in the coming night; null lets everyone go free. */
+export const guessAsGhost = (roomId: string, guess: GhostGuessType, targetId: string | null): Promise<void> =>
+  callRpc('guess_as_ghost', { p_room_id: roomId, p_guess: guess, p_target_id: targetId }, { isRepeatable: true });
+
 export const jailPlayer = (roomId: string, targetId: string | null): Promise<void> =>
   callRpc('jail_player', { p_room_id: roomId, p_target_id: targetId }, { isRepeatable: true });
 
