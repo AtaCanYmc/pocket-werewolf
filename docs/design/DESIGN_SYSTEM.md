@@ -41,6 +41,10 @@ Colors are CSS variables on `.woodcut-root`, which holds the whole app, and on `
 
 Sizes are in `rem`, so they follow the text size of the browser. From about 150% on a phone, the last block of `woodcut.css` takes over: titles stop growing, heads get smaller and the whole menu scrolls. Names always wrap and are never cut off. Use `.woodcut-who` for a name in a `.woodcut-register`.
 
+## Wide screens
+
+A page is a column of at most 40 rem, because most pages are one list of names. The TV page and the role guide are wider. From 60 rem, the guide shows its roles in one to three columns, with the filters and the search beside them.
+
 ## Rules that protect the secret
 
 - A head gets public facts one by one, never a player object. `tests/components/Head.test.tsx` checks this.
