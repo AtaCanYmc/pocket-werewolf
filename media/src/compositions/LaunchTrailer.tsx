@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { ROLES } from '@/config/roles';
 import type { RoleId } from '@/types/game';
-import Head from '@/woodcut/Head';
-import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
+import { CAST } from '../cast';
+import { BigHead, RoleCard, Title } from '../components/Cuts';
 import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { KnifeWipe } from '../components/KnifeWipe';
 import { SonicLogoEndcard } from '../components/SonicLogoEndcard';
@@ -12,8 +12,6 @@ import { getMarketingCopy, getStoryCopy } from '../copy';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions, SubtitleCue } from '../types';
 
-/** The same people as in `media/scripts/capture.mjs`. The game draws a head from the ID. */
-const CAST = ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece', 'Fikret', 'Gizem', 'Hakan'].map((name, seat) => ({ name, id: `00000000-0000-4000-8000-00000000000${seat + 1}` }));
 const [ADA, , CEM, , ECE, FIKRET] = CAST;
 const SPEAKERS = [ECE, CEM, ADA, FIKRET];
 /** Everyone who votes for Fikret, in the order of the captured vote */
@@ -94,26 +92,9 @@ export function getLaunchTrailerMeta(options: RenderOptions): CompositionMeta {
   };
 }
 
-function Title({ children, size = 150 }: { children: ReactNode; size?: number }) {
-  return (
-    <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: `${size}px`, fontWeight: 800, lineHeight: 0.95, textWrap: 'balance' }}>
-      {children}
-    </h1>
-  );
-}
-
 const Note = ({ children }: { children: ReactNode }) => (
   <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '44px', fontWeight: 700, lineHeight: 1.25, textWrap: 'balance' }}>{children}</p>
 );
-
-/** A head as wide as its box, because the game gives it a fixed size. */
-function BigHead({ who, width, isAlive = true }: { who: (typeof CAST)[number]; width: number; isAlive?: boolean }) {
-  return (
-    <div className="media-head" style={{ width: `${width}px`, height: `${Math.round((width * 106) / 112)}px`, flex: 'none' }}>
-      <Head id={who.id} avatar="" isAlive={isAlive} />
-    </div>
-  );
-}
 
 /** One picture and its words, next to each other */
 function Spread({ picture, children }: { picture: ReactNode; children: ReactNode }) {
@@ -134,12 +115,6 @@ function Poster({ picture, children }: { picture: ReactNode; children: ReactNode
     </div>
   );
 }
-
-const RoleCard = ({ role, height }: { role: RoleId; height: number }) => (
-  <div className="media-role" style={{ width: `${Math.round((height * 330) / 460)}px`, height: `${height}px`, border: '8px solid var(--ink)', boxSizing: 'border-box', overflow: 'hidden' }}>
-    <RoleCut role={role} />
-  </div>
-);
 
 export function LaunchTrailer({ frame, options }: { frame: number; options: RenderOptions }) {
   const { lang } = options;

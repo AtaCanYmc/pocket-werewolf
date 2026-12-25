@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createServer } from 'vite';
 import { ensureAudioStems, mixTrack } from './audio.mjs';
@@ -125,7 +125,11 @@ export async function renderComposition(opts) {
     const mp4Path = join(OUT_DIR, `${outName}.mp4`);
 
     if (!opts.stillOnly && meta.totalFrames > 1) {
-      const voFile = await resolveVoiceover({
+      const recording = meta.voiceover && join(MEDIA_DIR, 'vo', meta.voiceover);
+      if (recording && !existsSync(recording)) {
+        throw new Error(`Missing voice recording: ${recording}. See docs/marketing/VOICEOVER_SCRIPTS.md.`);
+      }
+      const voFile = recording || await resolveVoiceover({
         provider: opts.vo,
         lang: opts.lang,
         clipId: outName,
@@ -195,7 +199,7 @@ export async function renderComposition(opts) {
       width: meta.width,
       height: meta.height,
       audioStats,
-      voProvider: opts.vo,
+      voProvider: meta.voiceover ? 'recorded' : opts.vo,
       outputs: {
         mp4: opts.stillOnly ? null : `${outName}.mp4`,
         srt: meta.subtitles.length > 0 ? `${outName}.srt` : null,

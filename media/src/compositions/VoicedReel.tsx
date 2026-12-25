@@ -1,0 +1,215 @@
+import type { ReactNode } from 'react';
+import { ROLES } from '@/config/roles';
+import type { RoleId } from '@/types/game';
+import WolfAndSun from '@/woodcut/WolfAndSun';
+import { CAST } from '../cast';
+import { BigHead, RoleCard, Title } from '../components/Cuts';
+import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
+import { KnifeWipe } from '../components/KnifeWipe';
+import { SonicLogoEndcard } from '../components/SonicLogoEndcard';
+import { WoodcutStage } from '../components/WoodcutStage';
+import { getMarketingCopy } from '../copy';
+import { captureUrl, FORMAT_SPECS, FPS } from '../tokens';
+import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
+
+export type ReelId = 'reel-types' | 'reel-narrator' | 'reel-story';
+
+interface Scene {
+  /** Second in the recording at which its first word is spoken */
+  at: number;
+  /** The spoken words. They are the captions too, so a reel works without sound. */
+  text: string;
+  /** `frame` counts from the start of the scene. */
+  picture: (frame: number) => ReactNode;
+  isNight?: boolean;
+  /** The same page goes on: no cut before it */
+  isSamePage?: boolean;
+  sound?: AudioCue['sound'];
+  gain?: number;
+}
+
+interface Reel {
+  title: string;
+  scenes: Scene[];
+  /** Second at which the voice is done and the logo comes */
+  end: number;
+  /** Second of the cover picture */
+  cover: number;
+}
+
+const [ADA, , CEM, DENIZ, , FIKRET, GIZEM] = CAST;
+const TYPES = [DENIZ, CEM, ADA, FIKRET];
+const ALL_ROLES = Object.keys(ROLES) as RoleId[];
+const END_FRAMES = 90;
+
+const heads = (people: typeof CAST, columns: number, width: number) => (
+  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, ${width}px)`, gap: '18px' }}>
+    {people.map(who => (
+      <div key={who.id} style={{ borderBottom: '8px solid var(--ink)' }}><BigHead who={who} width={width} /></div>
+    ))}
+  </div>
+);
+const head = (who: (typeof CAST)[number], isAlive = true) => () => <BigHead who={who} width={760} isAlive={isAlive} />;
+const role = (id: RoleId) => () => <RoleCard role={id} height={960} />;
+const phone = (name: string, width = 440) => <PhoneFrame src={captureUrl('tr', name)} alt="" width={width} height={Math.round((width * 1688) / 780)} />;
+const tv = (name: string) => () => <TvFrame src={captureUrl('tr', name)} alt="" width={856} height={482} />;
+
+/** Phones side by side. When they are touched, each moves in its turn. */
+const phones = (names: string[], width: number, isTouched: boolean) => (frame: number) => (
+  <div style={{ display: 'flex', gap: '24px' }}>
+    {names.map((name, i) => (
+      <div key={i} style={{ transform: isTouched && Math.floor(frame / 5) % names.length === (i * 3) % names.length ? 'translateY(22px)' : undefined }}>
+        {phone(name, width)}
+      </div>
+    ))}
+  </div>
+);
+
+const REELS: Record<ReelId, Reel> = {
+  'reel-types': {
+    title: 'Reel — Four people in every group',
+    end: 25.6,
+    cover: 2,
+    scenes: [
+      { at: 0, text: 'Vampir Köylü oynayan her grupta bu 4 kişi vardır.', picture: () => heads(TYPES, 2, 400), sound: 'drum_pulse' },
+      { at: 4.4, text: '1. Hiç konuşmayan.', picture: head(DENIZ), sound: 'call' },
+      { at: 6.4, text: 'Kurt değil, sadece yoruldu.', picture: head(DENIZ), isSamePage: true, sound: 'tap' },
+      { at: 8.64, text: '2. Herkesi suçlayan.', picture: head(CEM), sound: 'call' },
+      { at: 10.8, text: 'İlk gece o ölür.', picture: head(CEM, false), isNight: true, isSamePage: true, sound: 'death' },
+      { at: 12.48, text: '3. “Ben köylüyüm” diye yemin eden.', picture: head(ADA), sound: 'call' },
+      { at: 15.52, text: 'Kesin kurt.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 16.88, text: '4. “Asın beni” diyen.', picture: head(FIKRET), sound: 'call' },
+      { at: 19.2, text: 'Sakın asma.', picture: head(FIKRET), isSamePage: true, sound: 'drum_pulse' },
+      { at: 20.24, text: 'O, Soytarı.', picture: role('Jester'), sound: 'page_turn' },
+      { at: 21.68, text: 'Senin grubunda kim hangisi?', picture: () => heads(TYPES, 2, 400), sound: 'call' },
+      { at: 23.76, text: 'Gönder, kendileri bilsin.', picture: () => heads(TYPES, 2, 400), isSamePage: true, sound: 'tap' },
+    ],
+  },
+  'reel-narrator': {
+    title: 'Reel — The worst role',
+    end: 22.2,
+    cover: 1.5,
+    scenes: [
+      {
+        at: 0, text: 'Vampir Köylü’nün en kötü rolü hangisi?', sound: 'drum_pulse', isNight: true,
+        picture: () => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, auto)', gap: '14px' }}>
+            {ALL_ROLES.slice(0, 20).map(id => <RoleCard key={id} role={id} height={216} border={5} />)}
+          </div>
+        ),
+      },
+      { at: 2.96, text: 'Anlatıcı.', picture: head(DENIZ), sound: 'death', gain: 0.7 },
+      {
+        at: 4.08, text: 'Herkes oynar, o izler.', sound: 'call',
+        picture: () => (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '90px' }}>
+            {heads(CAST.filter(who => who !== DENIZ).slice(0, 6), 3, 260)}
+            <BigHead who={DENIZ} width={200} />
+          </div>
+        ),
+      },
+      { at: 6.16, text: 'Biz o işi telefona verdik.', picture: () => phone('phone-menu'), isNight: true, sound: 'night', gain: 0.8 },
+      { at: 8.24, text: 'Televizyonda odayı aç.', picture: tv('tv-lobby'), sound: 'call' },
+      {
+        at: 9.84, text: 'Herkes karekodu okutsun.', sound: 'tap',
+        picture: () => (
+          <div style={{ width: '700px', height: '700px', border: '8px solid var(--ink)', overflow: 'hidden', boxSizing: 'border-box' }}>
+            <img src={captureUrl('tr', 'tv-lobby')} alt="" style={{ display: 'block', width: '2784px', maxWidth: 'none', marginLeft: '-119px', marginTop: '-507px' }} />
+          </div>
+        ),
+      },
+      { at: 11.6, text: 'Geceyi telefonlar yönetsin.', picture: () => phone('phone-night-wolf'), isNight: true, sound: 'night', gain: 0.8 },
+      { at: 13.44, text: 'Uyuyanlar da ekrana dokunur,', picture: phones(['phone-night-villager'], 440, false), isNight: true, sound: 'tap' },
+      { at: 15.24, text: 'kimse kimseyi ele vermez.', picture: phones(['phone-night-villager', 'phone-night-wolf'], 410, true), isNight: true, sound: 'tap' },
+      { at: 17.16, text: 'Artık kimse dışarıda kalmıyor.', picture: () => heads(CAST, 4, 200), sound: 'dawn', gain: 0.8 },
+      { at: 19.16, text: 'İndirme yok.', picture: () => heads(CAST.slice(0, 3), 3, 270), sound: 'drum_pulse', gain: 0.5 },
+      { at: 20.12, text: 'Ücretsiz.', picture: () => heads(CAST.slice(0, 3), 3, 270), isSamePage: true, sound: 'drum_pulse', gain: 0.6 },
+      { at: 21.08, text: '3 kişi yeter.', picture: () => heads(CAST.slice(0, 3), 3, 270), isSamePage: true, sound: 'drum_pulse', gain: 0.7 },
+    ],
+  },
+  'reel-story': {
+    title: 'Reel — One of eight is the wolf',
+    end: 22.95,
+    cover: 3,
+    scenes: [
+      { at: 0, text: '8 arkadaş.', picture: () => heads(CAST, 4, 200), sound: 'drum_pulse' },
+      { at: 1.44, text: 'Biri kurt.', picture: () => heads(CAST, 4, 200), isNight: true, isSamePage: true, sound: 'night' },
+      { at: 2.48, text: 'Hangisi?', picture: () => heads(CAST, 4, 200), isNight: true, isSamePage: true },
+      { at: 3.84, text: 'Gece herkesin ekranı karanlık.', picture: phones(['phone-night-wolf', 'phone-night-villager', 'phone-night-villager'], 270, false), isNight: true, sound: 'call' },
+      { at: 6.16, text: 'Herkesin parmağı oynuyor.', picture: phones(['phone-night-wolf', 'phone-night-villager', 'phone-night-villager'], 270, true), isNight: true, isSamePage: true, sound: 'tap' },
+      { at: 8.32, text: 'Sabah,', picture: () => <div style={{ width: '856px' }}><WolfAndSun hasWolf={false} /></div>, sound: 'dawn' },
+      { at: 9.04, text: 'Sabah, biri uyanmadı.', picture: head(GIZEM, false), sound: 'death', gain: 0.8 },
+      {
+        at: 10.56, text: 'Ada, Fikret’i suçladı.', sound: 'call',
+        picture: () => (
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <BigHead who={ADA} width={420} />
+            <div style={{ transform: 'scaleX(-1)' }}><BigHead who={FIKRET} width={420} /></div>
+          </div>
+        ),
+      },
+      { at: 12.48, text: 'Fikret: “İyi, asın beni.”', picture: head(FIKRET), sound: 'call' },
+      { at: 15.28, text: 'Astılar.', picture: head(FIKRET, false), isSamePage: true, sound: 'death' },
+      { at: 16.24, text: 'Ama Fikret Soytarıydı.', picture: role('Jester'), sound: 'page_turn' },
+      { at: 18, text: 'Planı zaten buydu.', picture: tv('story-tv-end'), sound: 'alone', gain: 0.7 },
+      { at: 19.68, text: 'Peki ya kurt?', picture: () => <div style={{ width: '856px' }}><WolfAndSun /></div>, isNight: true, sound: 'night' },
+      { at: 21.04, text: 'Ada.', picture: head(ADA), isNight: true, sound: 'drum_pulse' },
+      { at: 21.76, text: 'Hâlâ masada.', picture: role('Werewolf'), isNight: true, isSamePage: true, sound: 'wolves', gain: 0.7 },
+    ],
+  },
+};
+
+const toFrame = (second: number) => Math.round(second * FPS);
+
+/** The reels have a recorded Turkish voice, so they are Turkish whatever the language of the options. */
+export function getVoicedReelMeta(id: ReelId): CompositionMeta {
+  const { title, scenes, end, cover } = REELS[id];
+  const { width, height } = FORMAT_SPECS['9:16'];
+  const totalFrames = toFrame(end) + END_FRAMES;
+
+  return {
+    id,
+    title,
+    fps: FPS,
+    totalFrames,
+    width,
+    height,
+    thumbnailFrame: toFrame(cover),
+    voiceover: `tr/${id}.mp3`,
+    audioCues: [
+      ...scenes.flatMap(({ at, sound, gain = 0.6 }) => (sound ? [{ frame: toFrame(at), sound, gain }] : [])),
+      { frame: toFrame(end), sound: 'sonic_logo', gain: 1 },
+    ],
+    subtitles: [
+      ...scenes.map(({ at, text }, i) => ({ startFrame: toFrame(at), endFrame: toFrame(scenes[i + 1]?.at ?? end), text })),
+      { startFrame: toFrame(end) + 24, endFrame: totalFrames, text: `pocketwerewolf.com.tr. ${getMarketingCopy('tr').ctaBadge}` },
+    ],
+    requiredCaptures: ['phone-menu', 'phone-night-wolf', 'phone-night-villager', 'tv-lobby', 'story-tv-end'],
+  };
+}
+
+export function VoicedReel({ id, frame, options }: { id: ReelId; frame: number; options: RenderOptions }) {
+  const { scenes, end } = REELS[id];
+  const { width, height } = FORMAT_SPECS['9:16'];
+  const endFrame = toFrame(end);
+  const scene = scenes.filter(({ at }) => frame >= toFrame(at)).at(-1) ?? scenes[0];
+  const local = frame - toFrame(scene.at);
+  // Each line lands in two steps, like a press
+  const press = frame === 0 || local >= 4 ? 1 : local >= 2 ? 1.03 : 1.07;
+
+  return (
+    <WoodcutStage width={width} height={height} phase={frame >= endFrame || scene.isNight ? 'night' : 'day'} showSafeZones={options.showSafeZones}>
+      {frame >= endFrame ? (
+        <SonicLogoEndcard localFrame={frame - endFrame} badgeText={getMarketingCopy('tr').ctaBadge} isVertical />
+      ) : (
+        <>
+          <div style={{ position: 'absolute', inset: '150px 160px 360px 64px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '40px', textAlign: 'center' }}>
+            <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${press})` }}>{scene.picture(local)}</div>
+            <div data-safe-content="" style={{ height: '330px', display: 'flex', alignItems: 'center' }}><Title size={scene.text.length > 34 ? 96 : 118}>{scene.text}</Title></div>
+          </div>
+          {!scene.isSamePage && toFrame(scene.at) > 0 && <KnifeWipe localFrame={local} durationFrames={6} />}
+        </>
+      )}
+    </WoodcutStage>
+  );
+}

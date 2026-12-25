@@ -17,3 +17,15 @@ Written to be read, without a voice: the words are on the pages and the silence 
 ## 4. Role Spotlight — White Wolf (20 s)
 - **EN:** "You hunt with the Werewolves. They think you are one of them. Every second night, you can kill a wolf too. You only win alone."
 - **TR:** "Kurtlarla birlikte avlanırsın. Seni kendilerinden sanırlar. İki gecede bir başka bir kurdu da öldürebilirsin. Yalnızca tek başına kazanırsın."
+
+## 5. Reels with a voice (TR)
+
+The scenes in `media/src/compositions/VoicedReel.tsx` are timed to these recordings. A new recording needs new times there. The files are not in Git: they belong in `media/vo/tr/<composition>.mp3`, and a render stops when one is missing. Render with `npm run media:render -- --composition reel-types --lang tr --out reel-types-tr`.
+
+Voice: Mustafa (`fg8pljYEn5ahwjyOQaro`), model `eleven_v4`, made on 26 December 2026 on the free plan.
+
+**Licence:** ElevenLabs' free plan has [no commercial licence and asks for credit](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform) with "elevenlabs.io" in the title. For ads, sponsored posts or any other commercial use, record the voices again on a paid plan.
+
+- **`reel-types`:** "Vampir Köylü oynayan her grupta bu dört kişi vardır. Bir. Hiç konuşmayan. Kurt değil, sadece yoruldu. İki. Herkesi suçlayan. İlk gece o ölür. Üç. 'Ben köylüyüm' diye yemin eden. Kesin kurt. Dört. 'Asın beni' diyen. Sakın asma. O, Soytarı. Senin grubunda kim hangisi? Gönder, kendileri bilsin."
+- **`reel-narrator`:** "Vampir Köylü'nün en kötü rolü hangisi? Anlatıcı. Herkes oynar, o izler. Biz o işi telefona verdik. Televizyonda odayı aç. Herkes karekodu okutsun. Geceyi telefonlar yönetsin. Uyuyanlar da ekrana dokunur, kimse kimseyi ele vermez. Artık kimse dışarıda kalmıyor. İndirme yok. Ücretsiz. Üç kişi yeter."
+- **`reel-story`:** "Sekiz arkadaş. Biri kurt. Hangisi? Gece herkesin ekranı karanlık. Herkesin parmağı oynuyor. Sabah, biri uyanmadı. Ada, Fikret'i suçladı. Fikret, 'İyi, asın beni' dedi. Astılar. Ama Fikret Soytarıydı. Planı zaten buydu. Peki ya kurt? Ada. Hâlâ masada."

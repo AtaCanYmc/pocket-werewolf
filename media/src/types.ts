@@ -7,6 +7,9 @@ export type CompositionId =
   | 'vertical-trailer-15'
   | 'night-math'
   | 'role-spotlight'
+  | 'reel-types'
+  | 'reel-narrator'
+  | 'reel-story'
   | 'thumbnail';
 
 export type FormatId = '16:9' | '9:16' | '1:1' | 'thumb-yt' | 'thumb-short';
@@ -45,6 +48,8 @@ export interface CompositionMeta {
   audioCues: AudioCue[];
   subtitles: SubtitleCue[];
   requiredCaptures: string[];
+  /** A recording in `media/vo/` that the scenes are timed to */
+  voiceover?: string;
 }
 
 export interface MediaRenderHandle {

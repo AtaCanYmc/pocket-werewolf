@@ -112,16 +112,18 @@ export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPat
     mixLabels.push(`[c${idx}]`);
   });
 
+  let bedOutput;
   if (voFile && existsSync(voFile)) {
     inputs.push('-i', voFile);
     const voIdx = audioCues.length + 1;
-    filters.push(`[${voIdx}:a]aresample=48000,volume=1.0[vo]`);
-    mixLabels.push('[vo]');
+    // The effects step back while the voice speaks. The key runs 60 ms ahead, so that a hit does not cover the first word.
+    filters.push(`[${voIdx}:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit[vo][late];[late]atrim=start=0.06,asetpts=PTS-STARTPTS[key]`);
+    bedOutput = '[bed];[bed][key]sidechaincompress=threshold=0.01:ratio=12:attack=2:release=200[ducked];[ducked][vo]amix=inputs=2:duration=first:normalize=0';
   }
 
   const filterComplex = [
     ...filters,
-    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.92[mixed]`,
+    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0${bedOutput ?? ''},alimiter=limit=0.92[mixed]`,
   ].join(';');
 
   execFileSync(

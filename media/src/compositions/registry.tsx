@@ -5,6 +5,7 @@ import { getNightMathMeta, NightMathShort } from './NightMathShort';
 import { getRoleSpotlightMeta, RoleSpotlight } from './RoleSpotlight';
 import { getThumbnailMeta, Thumbnail } from './Thumbnail';
 import { getVerticalTrailerMeta, VerticalTrailer } from './VerticalTrailer';
+import { getVoicedReelMeta, VoicedReel } from './VoicedReel';
 
 export interface RegisteredComposition {
   id: CompositionId;
@@ -49,6 +50,27 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     defaultFormat: '9:16',
     getMeta: getRoleSpotlightMeta,
     render: (frame, options) => <RoleSpotlight frame={frame} options={options} />,
+  },
+  'reel-types': {
+    id: 'reel-types',
+    label: 'Reel — Four Types (29s · TR voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-types'),
+    render: (frame, options) => <VoicedReel id="reel-types" frame={frame} options={options} />,
+  },
+  'reel-narrator': {
+    id: 'reel-narrator',
+    label: 'Reel — The Narrator (25s · TR voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-narrator'),
+    render: (frame, options) => <VoicedReel id="reel-narrator" frame={frame} options={options} />,
+  },
+  'reel-story': {
+    id: 'reel-story',
+    label: 'Reel — One Is the Wolf (26s · TR voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-story'),
+    render: (frame, options) => <VoicedReel id="reel-story" frame={frame} options={options} />,
   },
   thumbnail: {
     id: 'thumbnail',
