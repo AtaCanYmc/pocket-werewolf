@@ -20,6 +20,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v2.9.0` | Security and Integrity | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
 | `v2.10.0` to `v2.16.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode, bots that take over from missing players, room passwords, practice game | Completed |
 | `v2.17.0` | More Roles and Smarter Bots | Shipped | Bodyguard, Mayor, Survivor, Shadow Wolf, Medium, village events, hard bots that talk, deck balance, spectators, narrator, result card, player record, accessibility, browser tests | Completed |
+| `v2.18.0` | Woodcut Design | Shipped | Every page, role picture and dialog redesigned as a woodcut, Cupid, Serial Killer, an end to games that tied forever, large text | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
 | `v3.2.0` | Gameplay Expansion | P1 | More roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
@@ -141,7 +142,8 @@ Harden live session stability, automate phase progression, and expand testing be
 - [x] **Two-Browser Test**: CI plays a whole One Night game in two mobile browsers on a real Supabase, with an invitation link, a reload at night and the chat (done early, in v2.17.0)
 - [x] **Lost Connections**: Two-browser tests for a phone that goes offline and for a host whose phone is gone. Host takeover no longer needs Realtime (done early, in v2.17.0)
 - [x] **App Update Test**: A browser test that a new version waits for the end of a running game (done early, in v2.17.0)
-- [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests; color contrast is checked by hand in a browser (done early, in v2.17.0)
+- [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests (done early, in v2.17.0), and eight pages with their colors in a real browser (in v2.18.0)
+- [x] **Page Pictures and Large Text**: CI compares eight pages in three sizes with stored pictures, and opens every page and eight dialogs with text at 200% (done early, in v2.18.0)
 - [ ] **Load Checks**: Run `k6` concurrency benchmarks
 - [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
 
@@ -154,13 +156,13 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions (done early, in v2.12.0)
 - [x] **Bodyguard and Mayor**: The Bodyguard dies in place of the player they guard, and the Mayor can come forward for a double vote (done early, in v2.17.0)
 - [x] **Medium**: Reads the chat of the dead without being able to answer (done early, in v2.17.0)
-- [x] **Cupid**: Links two players in the first night, who then live and die together (done early, after v2.17.0)
+- [x] **Cupid**: Links two players in the first night, who then live and die together (done early, in v2.18.0)
 - [ ] **More Villager Roles**: `Jailer` (isolates and role-blocks a target at night)
 - [ ] **Werewolf Roles**: `Alpha Wolf` (one-time conversion), `White Wolf` (wolf faction with solo win condition)
 - [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
 - [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, in v2.17.0)
-- [x] **Serial Killer**: Independent role that kills every night and wins alone as one of the last two (done early, after v2.17.0)
+- [x] **Serial Killer**: Independent role that kills every night and wins alone as one of the last two (done early, in v2.18.0)
 
 ### New Game Modes and Balance Tooling
 
