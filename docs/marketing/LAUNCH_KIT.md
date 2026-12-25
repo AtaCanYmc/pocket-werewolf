@@ -1,0 +1,86 @@
+# Launch Kit
+
+What to paste on the day of the first Turkish wave. The audience is the person who gathers a group of friends, so every text asks to **send the game to the group**, not to play alone. The plan behind it is in [CONTENT_ROADMAP.md](CONTENT_ROADMAP.md).
+
+`ADRES` stands for the address of the game. It is `pocketwerewolf.atacanymc.com.tr` until the new domain is open.
+
+## Accounts
+
+Take the same handle on Instagram, YouTube and TikTok (first choice: `pocketwerewolf`). Post on Instagram and YouTube. Only reserve TikTok.
+
+| Field | Text |
+| :--- | :--- |
+| Name | Pocket Werewolf \| Vampir Köylü |
+| Bio | Vampir Köylü, telefonunda. Anlatıcı yok, indirme yok, ücretsiz. Grubuna gönder. |
+| Picture | The wolf and the red sun (`public/icons/`) |
+| Link on Instagram | `https://ADRES/?utm_source=instagram` |
+| Link on YouTube | `https://ADRES/?utm_source=youtube` |
+
+## Three videos
+
+Leave three or four days between them, so that the days after each one can be compared.
+
+### 1. Gece toplaması (`night-math`, tr)
+
+> Bu telefonlardan biri kurtadamın. Hangisi olduğunu masadan anlayamazsın.
+>
+> Vampir Köylü'yü telefondan oynuyorsunuz. Gece köylüler de ekrana dokunuyor, o yüzden kimin uyanık olduğu belli olmuyor. En az 3 kişi, ücretsiz, indirme yok.
+>
+> Bunu grubuna gönder. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
+
+YouTube title: `Kurtadamı bul. Bulamazsın. | Vampir Köylü`
+
+### 2. Soytarı (`role-spotlight`, Jester, tr)
+
+> Soytarıysan hayatta kalmak istemezsin.
+>
+> Köy seni asarsa tek başına kazanırsın. Yeterince şüpheli davran, ama belli etme. Grubunda bunu en iyi kim oynar?
+>
+> Ona gönder. Bağlantı profilde.
+>
+> #vampirköylü #soytarı #partioyunu
+
+YouTube title: `Asılırsan kazanırsın: Soytarı | Vampir Köylü`
+
+### 3. Kısa fragman (`vertical-trailer-15`, tr)
+
+> Bu akşam kim yalan söylüyor?
+>
+> 21 rol, anlatıcı yok, herkes oyunda. Telefonla ya da yazdırdığın kartlarla oynayın. Tarayıcıda açılır, üyelik istemez.
+>
+> Akşam toplanacağın gruba gönder. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+YouTube title: `Köy senin masan | Pocket Werewolf`
+
+## Answers to expected comments
+
+| Question | Answer |
+| :--- | :--- |
+| Kaç kişi lazım? | En az 3 kişi. Kalabalık oldukça güzelleşiyor, eksik yerlere bot ekleyebilirsin. |
+| Uygulamayı nereden indireceğim? | İndirme yok, tarayıcıda açılıyor. Bağlantı profilde. |
+| Ücretli mi? | Hayır, ücretsiz ve açık kaynak. |
+| Anlatıcı kim oluyor? | Kimse. Geceyi telefonlar yönetiyor, herkes oynuyor. |
+| Tek başıma deneyebilir miyim? | Evet, botlarla alıştırma oyunu var. |
+| Verilerim ne oluyor? | Hesap açmıyorsun. Neyin saklandığı oyunun gizlilik sayfasında yazıyor. |
+| Çalışmadı | Hangi telefon, hangi tarayıcı? Ekran görüntüsünü mesajla gönderir misin? |
+
+## Before the first video
+
+- [ ] A whole evening on real phones, and once from a link opened inside Instagram
+- [ ] The new domain is open, and the old address leads to it
+- [ ] A lawyer has read the privacy page
+- [ ] `VITE_POSTHOG_KEY` is set, and a test visit shows up in PostHog
+- [ ] The three videos are rendered again with the new address and the approved sounds
+- [ ] Somebody has watched each video to its end on a phone, with and without sound
+- [ ] The nightly cleanup has run once, and Supabase's usage page is below 50%
+
+## On the day and after
+
+1. Post, open the profile link on a phone, and create a room.
+2. Answer comments in the first hours.
+3. Look at Supabase's usage once a day. At 50% stop posting, at 80% move to Pro; see [DEPLOYMENT.md](../DEPLOYMENT.md).
+4. After 14 days, compare shares and saves for each video, and rooms and finished games for each platform. Make more of what was shared, not all 21 roles.
