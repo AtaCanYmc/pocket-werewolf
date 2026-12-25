@@ -1745,6 +1745,15 @@ BEGIN
         RAISE EXCEPTION 'You cannot choose this player.';
     END IF;
 
+    -- The same choice again changes nothing, not even the time: with two Cupids the earlier choice counts
+    IF COALESCE((
+        SELECT array_agg(target_id ORDER BY target_id) = (SELECT array_agg(id ORDER BY id)
+            FROM unnest(CASE WHEN cardinality(chosen) = 0 THEN ARRAY[NULL::uuid] ELSE chosen END) AS id)
+        FROM public.night_actions WHERE actor_id = p_cupid.id AND round = room.round
+    ), false) THEN
+        RETURN;
+    END IF;
+
     DELETE FROM public.night_actions WHERE actor_id = p_cupid.id AND round = room.round;
     INSERT INTO public.night_actions (room_id, round, actor_id, action_type, target_id, result)
     SELECT room.id, room.round, p_cupid.id, 'cupid_link', target, CASE WHEN target IS NULL THEN '{"isPass": true}'::jsonb END

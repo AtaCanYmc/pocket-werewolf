@@ -1142,6 +1142,23 @@ describe('Cupid', () => {
     expect(await getRoom()).toMatchObject({ status: 'dawn' });
   });
 
+  it('changes nothing when a Cupid sends the same choice again', async () => {
+    await startNight(['Cupid', 'Werewolf', 'Cupid', 'Villager', 'Villager', 'Villager'], LIMITS);
+    const rows = () => t.select(`SELECT id, target_id, created_at FROM night_actions
+      WHERE room_id = '${roomId}' AND action_type = 'cupid_link' ORDER BY id`);
+    for (const [first, second, count] of [[3, 4, 2], [null, null, 1]] as const) {
+      await link(0, first, second);
+      const before = await rows();
+      expect(before).toHaveLength(count);
+      await link(0, second, first);
+      expect(await rows()).toEqual(before);
+    }
+    await link(0, 3, 4);
+    const before = await rows();
+    await link(0, 3, 5);
+    expect(await rows()).not.toEqual(before);
+  });
+
   it('links nobody twice when there are two Cupids', async () => {
     await startNight(['Cupid', 'Werewolf', 'Cupid', 'Villager', 'Villager', 'Villager'], LIMITS);
     await link(0, 3, 4);

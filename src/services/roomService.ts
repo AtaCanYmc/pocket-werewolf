@@ -73,7 +73,10 @@ export async function joinRoom(
     p_room_password: roomPassword || null,
     // Left out otherwise, so that players can join while the database is being updated
     ...(watch && { p_watch: true })
-  }, { isRepeatable: true });
+  }, {
+    // A wrong password would count as two of the few attempts
+    isRepeatable: !roomPassword
+  });
   // The database returns a wrong password instead of failing, so that it can count it
   if ('error' in result) throw new Error(result.error);
   return result;
