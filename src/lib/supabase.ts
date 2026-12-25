@@ -153,16 +153,36 @@ export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
   throw error;
 }
 
+/** The waits before a repeated call, long enough for a phone to change networks. */
+const REPEAT_DELAYS_MS = [700, 2000];
+/** After requests that hung this long the player is told, instead of waiting for more. */
+const REPEAT_UNTIL_MS = 12_000;
+/** No answer at all, or none from the database: nobody knows whether the call arrived. */
+const isLost = (status: number) => [0, 502, 503, 504].includes(status);
+
 /**
  * Calls a database function as the signed-in player.
  * Database errors are rethrown as Error instances with the message intact.
+ *
+ * Pass `isRepeatable` if running the function twice in a row does the same as running
+ * it once. A call that got lost on a weak connection is then sent again.
  */
-export async function callRpc<T = void>(name: string, params: Record<string, unknown>): Promise<T> {
+export async function callRpc<T = void>(
+  name: string,
+  params: Record<string, unknown>,
+  { isRepeatable = false }: { isRepeatable?: boolean } = {}
+): Promise<T> {
   const supabase = getSupabase();
   if (!supabase) throw new Error('Supabase is not configured!');
   await ensureSignedIn(supabase);
 
-  const { data, error } = await supabase.rpc(name, params);
+  const start = Date.now();
+  let { data, error, status } = await supabase.rpc(name, params);
+  for (const delay of isRepeatable ? REPEAT_DELAYS_MS : []) {
+    if (!error || !isLost(status) || Date.now() - start > REPEAT_UNTIL_MS) break;
+    await new Promise(resolve => setTimeout(resolve, delay));
+    ({ data, error, status } = await supabase.rpc(name, params));
+  }
   if (error) {
     // PGRST202: the function does not exist, so the project runs an older schema
     if (error.code === 'PGRST202') {

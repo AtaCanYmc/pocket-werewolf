@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { usePhaseActions } from '@/hooks/usePhaseActions';
-import { submitVote } from '@/services/gameEngine';
-import { Player, Room, Vote } from '@/types/game';
+import { sendChatMessage, submitVote } from '@/services/gameEngine';
+import { GameLog, Player, Room, Vote } from '@/types/game';
 
-vi.mock('@/services/gameEngine', () => ({ submitVote: vi.fn() }));
+vi.mock('@/services/gameEngine', () => ({ submitVote: vi.fn(), sendChatMessage: vi.fn() }));
 
 const room = { id: 'r', round: 2, status: 'voting' } as Room;
 const me = { id: 'me' } as Player;
@@ -40,5 +40,27 @@ describe('a vote', () => {
     await vote('a');
     expect(setVotes).not.toHaveBeenCalled();
     expect(setError).toHaveBeenLastCalledWith(expect.stringContaining('Voting is not open.'));
+  });
+});
+
+describe('a chat message', () => {
+  const send = async () => {
+    let logs: GameLog[] = [];
+    const seen: number[] = [];
+    const setLogs = (update: React.SetStateAction<GameLog[]>) => {
+      logs = typeof update === 'function' ? update(logs) : update;
+      seen.push(logs.length);
+    };
+    const { result } = renderHook(() => usePhaseActions({
+      room, me, isHost: false, setLogs, setError: vi.fn(), setNightActions: vi.fn(), setVotes: vi.fn()
+    }));
+    return { isSent: await act(() => result.current.sendChatMessage('Hello')), seen };
+  };
+
+  it('is shown at once, and disappears if it could not be sent', async () => {
+    vi.mocked(sendChatMessage).mockResolvedValueOnce(undefined);
+    expect(await send()).toEqual({ isSent: true, seen: [1] });
+    vi.mocked(sendChatMessage).mockRejectedValueOnce(new Error('Failed to fetch'));
+    expect(await send()).toEqual({ isSent: false, seen: [1, 0] });
   });
 });

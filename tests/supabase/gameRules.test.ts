@@ -912,6 +912,17 @@ describe('direct access', () => {
   });
 });
 
+describe('an inspection', () => {
+  it('gives the same answer again, but no second one', async () => {
+    await startNight(['Seer', 'Werewolf', 'Villager', 'Villager']);
+    const answer = await act(0, 'seer_inspect', 1);
+    expect(answer).toMatchObject({ isEvil: true });
+    expect(await act(0, 'seer_inspect', 1)).toEqual(answer);
+    await expect(act(0, 'seer_inspect', 2)).rejects.toThrow('You have already used your ability tonight.');
+    await expect(act(0, 'seer_inspect', null)).rejects.toThrow('You have already used your ability tonight.');
+  });
+});
+
 describe('the Shadow Wolf', () => {
   it('hunts with the pack, looks harmless to a Seer and wakes a Dream Wolf when it dies', async () => {
     await startNight(['Seer', 'ShadowWolf', 'Werewolf', 'DreamWolf', 'Villager', 'Villager', 'Villager', 'Villager', 'Villager']);

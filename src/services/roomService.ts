@@ -73,7 +73,7 @@ export async function joinRoom(
     p_room_password: roomPassword || null,
     // Left out otherwise, so that players can join while the database is being updated
     ...(watch && { p_watch: true })
-  });
+  }, { isRepeatable: true });
   // The database returns a wrong password instead of failing, so that it can count it
   if ('error' in result) throw new Error(result.error);
   return result;
@@ -139,7 +139,7 @@ export const startGame = (roomId: string): Promise<void> =>
 export const advancePhase = (
   roomId: string,
   from: Extract<RoomStatus, 'role_reveal' | 'dawn' | 'day'>
-): Promise<void> => callRpc('advance_phase', { p_room_id: roomId, p_from: from });
+): Promise<void> => callRpc('advance_phase', { p_room_id: roomId, p_from: from }, { isRepeatable: true });
 
 /**
  * Returns a finished game to the lobby.

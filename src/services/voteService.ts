@@ -8,14 +8,14 @@ export const submitVote = (
   targetId: string | null,
   isRetract: boolean = false
 ): Promise<void> =>
-  callRpc('submit_vote', { p_room_id: roomId, p_target_id: targetId, p_retract: isRetract });
+  callRpc('submit_vote', { p_room_id: roomId, p_target_id: targetId, p_retract: isRetract }, { isRepeatable: true });
 
 /** Lets the Mayor come forward, so that their vote counts twice. */
 export const revealMayor = (roomId: string): Promise<void> =>
-  callRpc('reveal_mayor', { p_room_id: roomId });
+  callRpc('reveal_mayor', { p_room_id: roomId }, { isRepeatable: true });
 
 /**
  * Counts the votes, applies the execution and moves on.
  */
 export const resolveVotingPhase = (roomId: string): Promise<void> =>
-  callRpc('resolve_voting', { p_room_id: roomId });
+  callRpc('resolve_voting', { p_room_id: roomId }, { isRepeatable: true });

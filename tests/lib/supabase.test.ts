@@ -77,6 +77,44 @@ describe('callRpc', () => {
     expect((err as Error).message).toBe('Incorrect admin password.');
   });
 
+  describe('on a weak connection', () => {
+    const lost = { data: null, error: { message: 'TypeError: Failed to fetch' }, status: 0 };
+    beforeEach(() => { vi.useFakeTimers(); rpc.mockReset(); });
+    afterEach(() => { vi.useRealTimers(); });
+    const call = async (isRepeatable: boolean) => {
+      const result = callRpc('submit_vote', {}, { isRepeatable }).catch((e: Error) => e.message);
+      await vi.runAllTimersAsync();
+      return result;
+    };
+
+    it('repeats a lost call that is safe to repeat', async () => {
+      rpc.mockResolvedValueOnce(lost).mockResolvedValueOnce({ data: 'ok', error: null, status: 200 });
+      expect(await call(true)).toBe('ok');
+      expect(rpc).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives up after three times', async () => {
+      rpc.mockResolvedValue(lost);
+      expect(await call(true)).toMatch(/Failed to fetch/);
+      expect(rpc).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not repeat what must happen once, or what the database refused', async () => {
+      rpc.mockResolvedValue(lost);
+      await call(false);
+      expect(rpc).toHaveBeenCalledTimes(1);
+      rpc.mockResolvedValue({ data: null, error: { message: 'Voting is not open.' }, status: 400 });
+      expect(await call(true)).toBe('Voting is not open.');
+      expect(rpc).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not keep the player waiting when requests hang', async () => {
+      rpc.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve(lost), 10_000)));
+      await call(true);
+      expect(rpc).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('asks for a schema update when the function is missing', async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } });
     await expect(callRpc('join_room', {})).rejects.toThrow(/schema is out of date/);
