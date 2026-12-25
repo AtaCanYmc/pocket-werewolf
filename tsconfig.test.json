@@ -5,5 +5,5 @@
     "allowJs": true,
     "types": ["vitest/globals", "node", "vite/client"]
   },
-  "include": ["tests", "vite.local.config.ts"]
+  "include": ["tests", "site", "vite.local.config.ts"]
 }

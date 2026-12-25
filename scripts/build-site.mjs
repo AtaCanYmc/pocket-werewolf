@@ -1,4 +1,5 @@
-// Writes the website of the game to dist-site/: one plain page for each language. Its only script
+// Writes the website of the game to dist-site/: plain pages, one for the game and one for each role,
+// in each language. Their only script
 // takes along what players of the old address had there (site/move.js).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,6 @@ const GAME = 'https://pocketwerewolf.atacanymc.com.tr/';
 const OUT = fileURLToPath(new URL('../dist-site/', import.meta.url));
 const alias = { '@': fileURLToPath(new URL('../src', import.meta.url)) };
 const escape = text => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const pathOf = language => language === 'tr' ? '' : `${language}/`;
 
 const move = (await readFile('site/move.js', 'utf8')).replace('GAME_URL', JSON.stringify(GAME));
 
@@ -22,18 +22,22 @@ await build({
   build: { outDir: OUT, assetsInlineLimit: 0, rollupOptions: { input: 'site/site.css', output: { assetFileNames: 'assets/[name][extname]' } } }
 });
 
-let languages;
+/** Every address of the website, for the sitemap */
+const paths = [];
 const server = await createServer({ configFile: false, logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, resolve: { alias } });
 try {
-  const [{ default: Site }, { TEXTS }] = await Promise.all([server.ssrLoadModule('/site/Site.tsx'), server.ssrLoadModule('/site/texts.ts')]);
-  languages = Object.keys(TEXTS);
-  for (const language of languages) {
-    const { default: { roles } } = await server.ssrLoadModule(`/src/i18n/locales/${language}.ts`);
-    const { title, description } = TEXTS[language];
-    const root = language === 'tr' ? './' : '../';
-    const body = renderToStaticMarkup(createElement(Site, { language, playUrl: GAME, root, roles }));
-    await mkdir(OUT + pathOf(language), { recursive: true });
-    await writeFile(`${OUT}${pathOf(language)}index.html`, `<!DOCTYPE html>
+  const [{ default: Site }, { default: RolePage }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
+    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
+  );
+  const languages = Object.keys(TEXTS);
+
+  const writePage = async (language, role, title, description, component, props) => {
+    const path = pathOf(language, role);
+    const root = '../'.repeat(path.split('/').length - 1) || './';
+    const body = renderToStaticMarkup(createElement(component, { language, playUrl: GAME, root, ...props }));
+    paths.push(path);
+    await mkdir(OUT + path, { recursive: true });
+    await writeFile(`${OUT}${path}index.html`, `<!DOCTYPE html>
 <html lang="${language}">
 <head>
 <meta charset="UTF-8">
@@ -43,15 +47,15 @@ ${move}</script>
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
 <meta name="theme-color" content="#0f1a1b">
-<link rel="canonical" href="${SITE}${pathOf(language)}">
-${languages.map(code => `<link rel="alternate" hreflang="${code}" href="${SITE}${pathOf(code)}">`).join('\n')}
+<link rel="canonical" href="${SITE}${path}">
+${languages.map(code => `<link rel="alternate" hreflang="${code}" href="${SITE}${pathOf(code, role)}">`).join('\n')}
 <link rel="icon" type="image/svg+xml" href="${root}icons/favicon.svg">
 <link rel="apple-touch-icon" href="${root}icons/apple-touch-icon.png">
 <link rel="stylesheet" href="${root}assets/site.css">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
-<meta property="og:url" content="${SITE}${pathOf(language)}">
+<meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${SITE}og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -60,6 +64,15 @@ ${body}
 </body>
 </html>
 `);
+  };
+
+  for (const language of languages) {
+    const { default: { roles, modals } } = await server.ssrLoadModule(`/src/i18n/locales/${language}.ts`);
+    await writePage(language, undefined, TEXTS[language].title, TEXTS[language].description, Site, { roles });
+    for (const role of Object.keys(ROLES)) {
+      const title = ROLE_PAGES[language].title.replace('{name}', roles[role].name);
+      await writePage(language, role, title, roles[role].desc, RolePage, { role, roles, guide: modals });
+    }
   }
 } finally {
   await server.close();
@@ -67,7 +80,7 @@ ${body}
 await cp('site/sw.js', `${OUT}sw.js`);
 await writeFile(`${OUT}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${languages.map(language => `  <url><loc>${SITE}${pathOf(language)}</loc></url>`).join('\n')}
+${paths.map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}
 </urlset>
 `);
 for (const file of ['icons', 'og.jpg', 'licenses', 'security.txt', '.well-known', 'llms.txt']) await cp(`public/${file}`, OUT + file, { recursive: true, filter: source => !source.endsWith('.DS_Store') });

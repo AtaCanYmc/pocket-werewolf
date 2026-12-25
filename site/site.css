@@ -29,10 +29,10 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 
 /* Cover */
 .hero { position: relative; display: flex; flex-direction: column; min-height: 100svh; overflow: clip; }
-.hero nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 clamp(0.25rem, 3vw, 1.25rem); padding: 0.25rem 1rem; background: var(--paper); }
-.hero nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.25rem; font-size: 1rem; text-decoration: none; }
-.hero nav a:hover { text-decoration: underline; }
-.hero nav [aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
+.languages { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 clamp(0.25rem, 3vw, 1.25rem); padding: 0.25rem 1rem; background: var(--paper); }
+.languages a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.25rem; font-size: 1rem; text-decoration: none; }
+.languages a:hover { text-decoration: underline; }
+.languages [aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; }
 .hero-art { display: flex; flex: 1 1 14rem; min-height: 14rem; }
 .hero-text { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; overflow-wrap: break-word; padding: 1.25rem 1.25rem 4.5rem; background: var(--paper); }
 .lede { max-width: 32rem; font-size: 1.375rem; line-height: 1.35; }
@@ -82,13 +82,39 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 .table dl > div { padding-block: 1rem; border-top: 4px solid var(--ink); }
 .table dt { font-size: 1.375rem; font-weight: 700; }
 
-.end .page-body { display: grid; justify-items: start; gap: 1.5rem; padding-bottom: 2rem; }
+.end .page-body { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: break-word; justify-items: start; gap: 1.5rem; padding-bottom: 2rem; }
 .end p { font-size: 1.25rem; }
 .end footer { display: flex; flex-wrap: wrap; gap: 0 2rem; width: 100%; margin-top: 4rem; }
 .end footer > * { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* The page of a role */
+.cards h4 a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -0.5rem; }
+.role-top { overflow: clip; }
+.role-top h1 { font-size: min(6.5rem, 100cqi / (var(--letters) * 0.62)); line-height: 0.9; }
+.role-bar { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.role-bar > a { display: inline-flex; align-items: center; min-height: 44px; margin: 0.25rem 1.25rem; }
+.role-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 76rem; margin-inline: auto; padding: 1.5rem 1.25rem 5.5rem; }
+.role-intro > .woodcut-role { width: min(16rem, 60vw); }
+.role-intro > div { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1rem; min-width: 0; overflow-wrap: break-word; }
+.side { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 700; }
+.side svg { width: 1.5rem; height: 1.5rem; }
+.role-text .page-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 5 5; }
+.role-text .words { grid-template-columns: minmax(0, 1fr); }
+.role-text h2 { font-size: min(11vw, 3.5rem); }
+.role-text h3 { margin-top: 1rem; font-size: 1.375rem; }
+.words .hint { font-size: 1rem; }
+.tips li { padding-block: 1rem; border-top: 4px solid var(--ink); font-size: 1.25rem; text-wrap: pretty; }
+.tips li:last-child { border-bottom: 4px solid var(--ink); }
+.others { width: 100%; min-width: 0; overflow-wrap: anywhere; hyphens: auto; margin-top: 3rem; }
+.others h3 { font-size: 1.375rem; }
+.others ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem 1.5rem; margin-top: 1rem; }
+.others a { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-weight: 700; }
+.others .woodcut-role { flex: none; width: 3.5rem; }
+
 @media (min-width: 40rem) {
   .cards { grid-template-columns: 1fr 1fr; }
+  .role-intro { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem; }
+  .role-intro > .woodcut-role { width: 100%; max-width: 24rem; }
   .phone-title { font-size: 2.25rem; padding-inline: 1rem; }
   .phone ul { padding-inline: 1rem; }
   .phone li, .vote li { gap: 0.875rem; }
@@ -96,7 +122,7 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 
 @media (min-width: 60rem) {
   h1 { font-size: min(9rem, 10vw); }
-  .hero nav { align-self: flex-end; }
+  .languages { align-self: flex-end; }
   .hero-art { position: absolute; inset: 0 0 0 50%; overflow: clip; }
   .hero-text { flex: 1; align-content: center; width: 50%; padding: 1rem 1.5rem 6rem max(1.25rem, calc((100vw - 76rem) / 2 + 1.25rem)); }
   .page-body { padding-block: 6rem 9rem; }
@@ -106,6 +132,7 @@ h2 { font-size: min(12.5vw, 5.5rem); }
   .phones { gap: 1.25rem; }
   .dawn .page-body { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: end; }
   .dead { margin-top: 0; }
+  .role-text .page-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5rem; padding-top: 4rem; }
   .cards { grid-template-columns: repeat(3, 1fr); gap: 2.25rem 2rem; }
   .cards li { grid-template-columns: 8rem 1fr; }
   .table dl > div { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: baseline; }
