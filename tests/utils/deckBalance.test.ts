@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { RoleDeckItem } from '@/types/game';
-import { judgeDeck, surpriseDeck } from '@/utils/deckBalance';
+import { judgeDeck, surpriseDeck, tableDeck } from '@/utils/deckBalance';
 
 const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.count, 0);
 
@@ -61,4 +61,21 @@ describe.each(['classic', 'one_night'] as const)('surpriseDeck: %s', (mode) => {
   it('still fills a very large room', () => {
     expect(sizeOf(surpriseDeck(30, mode))).toBe(30);
   });
+});
+
+describe.each(['classic', 'one_night'] as const)('tableDeck: %s', (mode) => {
+  it('has a balanced deck of plain roles for every table, always the same one', () => {
+    for (let size = 4; size <= 50; size++) {
+      const deck = tableDeck(size, mode);
+      expect(sizeOf(deck), `${size} players`).toBe(size);
+      expect(deck.every(item => item.count > 0)).toBe(true);
+      expect(deck.find(item => item.role === 'Werewolf')).toBeDefined();
+      expect(tableDeck(size, mode)).toEqual(deck);
+      if (size <= 14) expect(judgeDeck(deck, mode), `${size} players`).toBe('balanced');
+    }
+  });
+});
+
+it('uses the ready-made decks for a classic game', () => {
+  for (const preset of DEFAULT_PRESETS) expect(tableDeck(preset.minPlayers)).toEqual(preset.deck);
 });

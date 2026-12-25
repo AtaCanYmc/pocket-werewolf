@@ -1,4 +1,4 @@
-import { ROLES } from '@/config/roles';
+import { DEFAULT_PRESETS, ROLES } from '@/config/roles';
 import type { GameMode, RoleDeckItem, RoleId } from '@/types/game';
 
 type Weights = { BASE: number; LOG_SIZE: number } & Record<Exclude<RoleId, 'Villager'>, number>;
@@ -131,4 +131,51 @@ export function surpriseDeck(size: number, mode: GameMode = 'classic'): RoleDeck
     if (distance < bestDistance) [best, bestDistance] = [deck, distance];
   }
   return best;
+}
+
+/** Fewer do not make a fair game: the first kill would decide it. */
+export const SMALLEST_TABLE = 4;
+
+/** The most useful first */
+const FAMILIAR: Record<GameMode, RoleId[]> = {
+  classic: ['Seer', 'Doctor', 'Hunter', 'Witch', 'Bodyguard', 'Mayor'],
+  one_night: ['Seer', 'Hunter', 'Mayor', 'Doctor', 'Bodyguard', 'Witch']
+};
+const MINIONS: RoleId[] = ['KnowingMinion', 'BlindMinion'];
+
+/**
+ * Which villageChance() to look for. Bots won more often as the village than it says when
+ * they played the decks below, and most of all at large classic tables.
+ */
+const aimFor = (size: number, mode: GameMode) =>
+  size <= 6 ? 0.5 : mode === 'one_night' ? 0.47 : size <= 12 ? 0.43 : size <= 14 ? 0.39 : 0.28;
+
+/**
+ * The deck for this many players when nobody chooses one: always the same for the same
+ * number, fair for both sides, and made of roles that are easy to explain.
+ */
+export function tableDeck(size: number, mode: GameMode = 'classic'): RoleDeckItem[] {
+  const preset = DEFAULT_PRESETS.find(({ minPlayers }) => minPlayers === size);
+  if (preset && mode === 'classic') return preset.deck;
+
+  const candidates: { deck: RoleDeckItem[]; unfairness: number; plainness: number }[] = [];
+  // About a quarter of the table is evil
+  for (let evil = Math.max(1, Math.floor(size / 5)); evil <= Math.ceil(size / 3); evil++) {
+    for (let minions = 0; minions <= MINIONS.length && minions < evil; minions++) {
+      for (let special = 1; special <= FAMILIAR[mode].length && evil + special < size; special++) {
+        const deck: RoleDeckItem[] = [
+          { role: 'Werewolf', count: evil - minions },
+          ...[...MINIONS.slice(0, minions), ...FAMILIAR[mode].slice(0, special)].map(role => ({ role, count: 1 })),
+          { role: 'Villager', count: size - evil - special }
+        ];
+        if (isTooEvil(deck, mode)) continue;
+        candidates.push({ deck, unfairness: Math.abs(villageChance(deck, mode) - aimFor(size, mode)), plainness: Math.abs(special - size / 2) });
+      }
+    }
+  }
+  // Of the fair ones, the one in which about half of the players have something special to do
+  const isFair = (candidate: typeof candidates[number]) => candidate.unfairness <= 0.04;
+  candidates.sort((a, b) => Number(isFair(b)) - Number(isFair(a))
+    || (isFair(a) ? a.plainness - b.plainness : 0) || a.unfairness - b.unfairness);
+  return candidates[0]?.deck ?? [];
 }

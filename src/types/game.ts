@@ -104,6 +104,8 @@ export interface RoomSettings {
   runoff?: string[];
   /** Normal if absent */
   botLevel?: 'easy' | 'normal' | 'hard';
+  /** The deck adjusts itself to the number of players, until the host changes it by hand */
+  autoDeck?: boolean;
   /** A practice game that explains itself */
   tutorial?: boolean;
   pendingHunter?: PendingHunter | null;

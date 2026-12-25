@@ -234,6 +234,7 @@ const de: TranslationTree = {
     deckError: 'Es gibt {roles} Rollen für {players} Spieler. Die Zahlen müssen gleich sein.',
     deckErrorMiddle: 'Es gibt {roles} Rollen für {players} Spieler und drei Karten in der Mitte. Das Deck braucht drei Rollen mehr als Spieler.',
     minPlayersError: 'Es braucht mindestens 3 Spieler.',
+    tooFewError: 'Drei sind zu wenige für ein faires Spiel. Füge einen Bot hinzu oder wähle die Rollen selbst.',
     waitingHost: 'Warten auf Spielleiter zum Starten...',
     evilTeam: 'Werwolf-Team',
     goodTeam: 'Dorf-Team',
@@ -284,6 +285,8 @@ const de: TranslationTree = {
     hint: 'Nur in diesem Browser gespeichert.',
   },
   deckBalance: {
+    follow: 'Passend zur Runde',
+    followHint: 'Die Rollen ändern sich von selbst, wenn jemand kommt oder geht, bis du sie selbst wählst.',
     wolves: 'Dieses Deck begünstigt die Wölfe',
     balanced: 'Dieses Deck ist ausgeglichen',
     village: 'Dieses Deck begünstigt das Dorf',

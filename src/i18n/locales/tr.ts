@@ -234,6 +234,7 @@ const tr: TranslationTree = {
     deckError: '{players} oyuncu için {roles} rol var. Sayılar eşit olmalı.',
     deckErrorMiddle: '{players} oyuncu ve ortadaki üç kart için {roles} rol var. Destede oyunculardan üç fazla rol olmalı.',
     minPlayersError: 'En az 3 oyuncu gerekli.',
+    tooFewError: 'Üç kişi adil bir oyun için az. Bir bot ekle veya rolleri kendin seç.',
     waitingHost: 'Oda kurucusunun oyunu başlatması bekleniyor...',
     evilTeam: 'Kurt Takımı',
     goodTeam: 'Köy Takımı',
@@ -284,6 +285,8 @@ const tr: TranslationTree = {
     hint: 'Yalnız bu tarayıcıda saklanır.',
   },
   deckBalance: {
+    follow: 'Masaya uysun',
+    followHint: 'Biri gelince veya gidince roller kendiliğinden değişir. Desteyi elle değiştirince durur.',
     wolves: 'Bu deste kurtlardan yana',
     balanced: 'Bu deste dengeli',
     village: 'Bu deste köyden yana',

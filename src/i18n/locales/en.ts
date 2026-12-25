@@ -235,6 +235,7 @@ const en: TranslationTree = {
     deckError: 'There are {roles} roles for {players} players. The numbers must match.',
     deckErrorMiddle: 'There are {roles} roles for {players} players and three cards in the middle. The deck needs three more roles than there are players.',
     minPlayersError: 'At least 3 players are needed.',
+    tooFewError: 'Three are too few for a fair game. Add a bot, or choose the roles yourself.',
     waitingHost: 'Waiting for the host to start the game...',
     evilTeam: 'Werewolf Team',
     goodTeam: 'Village Team',
@@ -285,6 +286,8 @@ const en: TranslationTree = {
     hint: 'Saved only in this browser.',
   },
   deckBalance: {
+    follow: 'Follow the table',
+    followHint: 'The roles change by themselves when someone joins or leaves, until you choose them yourself.',
     wolves: 'This deck favors the wolves',
     balanced: 'This deck is balanced',
     village: 'This deck favors the village',

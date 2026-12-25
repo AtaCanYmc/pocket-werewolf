@@ -22,6 +22,28 @@ async function openRoom(browser: Browser) {
   return { host, guest };
 }
 
+test('the deck follows the table until the host changes it', async ({ browser }) => {
+  const { host, guest } = await openRoom(browser);
+  const roles = (count: number) => expect(button(host.page, `Roles (${count})`)).toBeVisible();
+  await roles(4);
+  await button(host.page, 'Fill 4 seats with bots').click();
+  await roles(6);
+  await button(host.page, 'Add a bot').click();
+  await roles(7);
+  await expect(button(guest.page, 'Roles (7)')).toBeVisible();
+  await button(host.page, /^Remove.*Bora/).click();
+  await roles(6);
+
+  await button(host.page, /^Roles/).click();
+  await button(host.page, 'Add Cupid').click();
+  await expect(button(host.page, /^Follow the table/)).toHaveAttribute('aria-pressed', 'false');
+  await button(host.page, 'Close').click();
+  await roles(7);
+  await button(host.page, 'Add a bot').click();
+  await expect(host.page.getByText('One for each player')).toBeVisible();
+  await roles(7);
+});
+
 test('two phones and four bots play a game to the end', async ({ browser }) => {
   const { host, guest } = await openRoom(browser);
   await button(host.page, /^House rules/).click();

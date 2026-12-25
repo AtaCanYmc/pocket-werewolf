@@ -10,12 +10,14 @@ import { formatErrorMessage, needsRoomPassword, isNotInRoom } from '@/utils/erro
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { PRACTICE_BOTS, PRACTICE_DECK, PRACTICE_SETTINGS } from '@/config/tutorial';
 import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, unblockPlayer, leaveRoom, setReady, setRoomPassword, startGame, updateDeck, updateSettings } from '@/services/roomService';
+import { useAutoDeck } from '@/hooks/useAutoDeck';
 import { Room, Player, PlayerView, RoleDeckItem, RoomSettings, UserProfile } from '@/types/game';
 
 interface UseRoomActionsProps {
   profile: UserProfile;
   room: Room | null;
   me: Player | null;
+  playerCount: number;
   isHost: boolean;
   setSessionId: React.Dispatch<React.SetStateAction<string>>;
   setRoom: React.Dispatch<React.SetStateAction<Room | null>>;
@@ -32,6 +34,7 @@ export function useRoomActions({
   profile,
   room,
   me,
+  playerCount,
   isHost,
   setSessionId,
   setRoom,
@@ -55,7 +58,8 @@ export function useRoomActions({
         profile.name,
         profile.avatar,
         initialDeck,
-        settings,
+        // A deck that someone chose stays as it is
+        customDeck ? settings : { ...settings, autoDeck: true },
         adminPassword
       );
       setSessionId(newPlayer.session_id);
@@ -269,7 +273,13 @@ export function useRoomActions({
     }
   };
 
+  /** A deck chosen by hand no longer follows the number of players. */
   const handleUpdateDeck = async (newDeck: RoleDeckItem[]): Promise<void> => {
+    if (room?.settings?.autoDeck) handleUpdateSettings({ autoDeck: false });
+    await saveDeck(newDeck);
+  };
+
+  const saveDeck = async (newDeck: RoleDeckItem[]): Promise<void> => {
     if (!isHost || !room) return;
 
     setRoom(prev => prev ? { ...prev, deck: newDeck } : null);
@@ -292,6 +302,8 @@ export function useRoomActions({
       setError(formatErrorMessage(err));
     }
   };
+
+  useAutoDeck(room, playerCount, isHost, saveDeck);
 
   return {
     loading,

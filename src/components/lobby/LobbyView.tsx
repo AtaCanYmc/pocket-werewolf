@@ -8,11 +8,15 @@ import RulesSheet from '@/components/lobby/RulesSheet';
 import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { SMALLEST_TABLE } from '@/utils/deckBalance';
 import { haptics } from '@/utils/haptics';
 import { phoneSeats } from '@/utils/phoneSeats';
 import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
 import RoleCut from '@/woodcut/RoleCut';
+
+/** Enough for a game with roles on both sides */
+const GOOD_TABLE = 6;
 
 interface LobbyViewProps {
   onOpenShare: () => void;
@@ -34,6 +38,8 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   const middle = middleCount(room.settings);
   const emptySeats = roleCount - middle - players.length;
   const fits = emptySeats === 0;
+  // A deck that follows the table has no empty seats, so bots fill it up to a good size
+  const seatsForBots = room.settings?.autoDeck ? GOOD_TABLE - players.length : emptySeats;
   const open = (next: 'deck' | 'rules' | 'guest') => {
     haptics.tap();
     setSheet(next);
@@ -61,6 +67,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
 
   // What still keeps the game from starting
   const obstacle = players.length < 3 ? t('lobby.minPlayersError')
+    : !fits && room.settings?.autoDeck && players.length + middle < SMALLEST_TABLE ? t('lobby.tooFewError')
     : !fits ? t(middle > 0 ? 'lobby.deckErrorMiddle' : 'lobby.deckError', { roles: roleCount, players: players.length })
     : null;
 
@@ -147,9 +154,9 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
               <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(1)}>
                 {t('lobby.addBot')}
               </button>
-              {emptySeats > 1 && (
-                <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(emptySeats)}>
-                  {t('lobby.fillWithBots', { count: emptySeats })}
+              {seatsForBots > 1 && (
+                <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(seatsForBots)}>
+                  {t('lobby.fillWithBots', { count: seatsForBots })}
                 </button>
               )}
             </div>
