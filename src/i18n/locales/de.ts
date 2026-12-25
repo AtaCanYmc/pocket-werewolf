@@ -677,6 +677,16 @@ const de: TranslationTree = {
     copyJoinLink: 'Einladungslink kopieren',
     shareMobile: 'Link teilen',
   },
+  inApp: {
+    notice: 'Du bist in {app}. Für ein langes Spiel öffne es im Browser, bevor du einen Raum betrittst.',
+    open: 'Im Browser öffnen',
+    stay: 'Hier bleiben',
+    copy: 'Link kopieren',
+    byHand: 'Hat sich dein Browser nicht geöffnet, lässt {app} das nicht zu. Von Hand geht es so:',
+    step1: 'Tippe auf die drei Punkte (⋯) in einer Ecke dieser Seite.',
+    step2: 'Wähle „Im Browser öffnen“ oder „In externem Browser öffnen“.',
+    step3: 'Gibt es das nicht, kopiere den Link und füge ihn in Safari oder Chrome ein.',
+  },
   pwa: {
     title: 'Spiel installieren',
     installNowBtn: 'App Jetzt Installieren',

@@ -677,6 +677,16 @@ const fr: TranslationTree = {
     copyJoinLink: 'Copier le lien d’invitation',
     shareMobile: 'Partager le lien',
   },
+  inApp: {
+    notice: 'Vous êtes dans {app}. Pour une longue partie, ouvrez le jeu dans votre navigateur avant d’entrer dans une salle.',
+    open: 'Ouvrir dans le navigateur',
+    stay: 'Rester ici',
+    copy: 'Copier le lien',
+    byHand: 'Si votre navigateur ne s’est pas ouvert, {app} ne le permet pas. À la main, faites ainsi :',
+    step1: 'Touchez les trois points (⋯) dans un coin de cette page.',
+    step2: 'Choisissez « Ouvrir dans le navigateur » ou « Ouvrir dans un navigateur externe ».',
+    step3: 'Si ce choix n’existe pas, copiez le lien et collez-le dans Safari ou Chrome.',
+  },
   pwa: {
     title: 'Installer le jeu',
     installNowBtn: 'Installer l\'Application',

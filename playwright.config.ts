@@ -27,7 +27,7 @@ export default defineConfig({
       // Browsers on an iPhone have the engine of Safari. The pictures were made in Chromium,
       // and the tests left out here control Chromium in ways that WebKit does not offer.
       name: 'safari',
-      testMatch: /(twoPhones|sharedPhone|weakConnection|crashPage|pages)\.spec\.ts/,
+      testMatch: /(twoPhones|sharedPhone|weakConnection|crashPage|pages|inAppBrowser)\.spec\.ts/,
       grepInvert: /looks as before/,
       use: { ...devices['iPhone 15'] }
     }

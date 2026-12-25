@@ -223,6 +223,15 @@
   border: 4px solid var(--red);
   text-align: left;
 }
+/* A remark between two printed lines, quieter than a notice */
+.woodcut-aside {
+  padding-top: 0.5rem;
+  border-block: 2px solid var(--ink);
+}
+.woodcut-aside a {
+  display: inline-flex;
+  align-items: center;
+}
 .woodcut-heads {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
