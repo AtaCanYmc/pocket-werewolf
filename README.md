@@ -74,7 +74,7 @@ Without installing anything, this button opens the project in your browser and s
 
 To use a [Supabase](https://supabase.com/dashboard) project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone.
 
-This button does the same in your browser, without installing anything. It opens a terminal that asks the questions:
+This button does the same in your browser, without installing anything. It opens a terminal that asks the questions. The [guide with pictures](https://atacanymc.com.tr/pocket-werewolf/en/setup/) shows each step:
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf?devcontainer_path=.devcontainer%2Fsetup%2Fdevcontainer.json)
 

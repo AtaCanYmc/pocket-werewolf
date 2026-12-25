@@ -613,7 +613,7 @@ const fr: TranslationTree = {
     noRolesFound: 'Aucun rôle ne correspond à votre recherche.',
     settingsTitle: 'Paramètres',
     serverTitle: 'Votre propre serveur',
-    serverGuide: 'Guide : votre propre serveur (en anglais)',
+    serverGuide: 'Guide : votre propre serveur',
     serverNotNeeded: 'Vous n’en avez pas besoin pour jouer',
     settingsMissing: 'Cette copie du jeu n’a pas encore de serveur',
     serverWhy: 'Le jeu a déjà un serveur. Le vôtre est utile si vous voulez garder les salons dans votre propre base de données, un mot de passe pour créer des salons ou des limites que vous ne partagez avec personne.',
