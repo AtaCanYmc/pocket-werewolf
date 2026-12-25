@@ -12,7 +12,7 @@ import { createTestDb, TestDb, userId } from './testDb';
  */
 const GAMES = Number(process.env.RANDOM_GAMES ?? 24);
 const PEOPLE = 5;
-const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'serial_kill'];
+const ACTIONS = ['werewolf_kill', 'seer_inspect', 'doctor_heal', 'bodyguard_guard', 'witch_heal', 'witch_kill', 'sorceress_inspect', 'serial_kill', 'alpha_turn'];
 
 let t: TestDb;
 beforeAll(async () => { t = await createTestDb(); }, 60_000);
@@ -39,7 +39,10 @@ function checkRules({ room, players, votes }: State, before: State) {
   for (const player of players) {
     const old = before.players.find(p => p.id === player.id)!;
     expect(player.is_alive && !old.is_alive, 'the dead stay dead').toBe(false);
-    expect(player.role, 'roles never change').toBe(old.role);
+    if (player.turned_from !== old.turned_from) {
+      expect([player.turned_from, player.role, player.team], 'an Alpha Wolf makes Werewolves').toEqual([old.role, 'Werewolf', 'evil']);
+      expect(before.room.status).toBe('night');
+    } else expect(player.role, 'roles never change otherwise').toBe(old.role);
     const lover = players.find(p => p.id === player.lover_id);
     if (lover) {
       expect(lover.lover_id, 'love is mutual').toBe(player.id);
@@ -78,11 +81,11 @@ async function checkSecrets({ room, players }: State) {
     const me = players.find(p => p.id === viewer.id)!;
     for (const seen of view.players) {
       const real = players.find(p => p.id === seen.id)!;
-      if (seen.id !== me.id) expect(seen.lover_id).toBeNull();
+      if (seen.id !== me.id) expect([seen.lover_id, seen.turned_from]).toEqual([null, null]);
       if (seen.id === me.id || real.is_revealed) expect(seen.role).toBe(real.role);
       else if (seen.role) {
         expect(me.team, `${me.role} sees ${real.role}`).toBe('evil');
-        expect(['Werewolf', 'ShadowWolf', 'DreamWolf']).toContain(real.role);
+        expect(['Werewolf', 'ShadowWolf', 'AlphaWolf', 'DreamWolf']).toContain(real.role);
       }
     }
     expect(view.night_actions.every(a => a.actor_id === me.id)).toBe(true);

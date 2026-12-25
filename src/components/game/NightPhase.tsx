@@ -5,7 +5,7 @@ import TownChat from '@/components/game/TownChat';
 import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { NightActionType, Player } from '@/types/game';
+import { NightActionType, Player, RoleId } from '@/types/game';
 import { haptics } from '@/utils/haptics';
 import { nightFeedback } from '@/utils/nightFeedback';
 import { Choice, Lines } from '@/woodcut/Lines';
@@ -13,6 +13,8 @@ import { PageBody } from '@/woodcut/Page';
 import Sheet from '@/woodcut/Sheet';
 
 const PASS = 'pass';
+/** Whom the pack knows. A Dream Wolf stays unknown. */
+const PACK: RoleId[] = ['Werewolf', 'ShadowWolf', 'AlphaWolf'];
 
 interface Task {
   type: NightActionType;
@@ -83,7 +85,8 @@ export default function NightPhase() {
         isSending={isSending}
         isChosen={!sending?.startsWith(type) && action !== undefined && action.target_id === (target?.id ?? null)}
         disabled={isFinal && action !== undefined}
-        onChoose={() => choose(type, target?.id ?? null)}
+        // Only the choice to turn someone can be taken back with a second tap
+        onChoose={() => choose(type, type === 'alpha_turn' && action?.target_id === target?.id ? null : target?.id ?? null)}
       >
         {extra}
       </Choice>
@@ -98,6 +101,10 @@ export default function NightPhase() {
       ? t(result?.isEvil ? 'night.seerFoundEvil' : 'night.seerNotEvil')
       : t(result?.isSeer ? 'night.sorceressFoundSeer' : 'night.sorceressNotSeer');
     const victim = me.role === 'Witch' && !me.witch_used_save ? players.find(p => p.id === packTargetId) : undefined;
+    const hasTurned = nightActions.some(a => a.actor_id === me.id && a.result?.turned);
+    // Like can_turn() in the database
+    const recruit = me.role === 'AlphaWolf' && !hasTurned
+      ? others.find(p => p.id === packTargetId && !p.is_revealed && !(p.role && PACK.includes(p.role))) : undefined;
     const packMessages = logs?.filter(l => l.type === 'chat' && l.target_role === 'Werewolf').length ?? 0;
 
     return (
@@ -107,12 +114,13 @@ export default function NightPhase() {
             ? <>{result?.targetName} <strong>{finding}</strong></>
             : task.ask}
         </p>
-        <Lines count={targets.length + (victim ? 2 : 1)} label={t('lobby.players')}>
+        <Lines count={targets.length + (victim || recruit ? 2 : 1)} label={t('lobby.players')}>
           {victim && choice('witch_heal', victim, t('night.witchSaveBtn', { name: victim.name }))}
+          {recruit && choice('alpha_turn', recruit, t('night.alphaTurnBtn', { name: recruit.name }))}
           {targets.map(p => choice(type, p, p.name, isFinal, (
             <>
               {p.id === me.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
-              {canHunt && (p.role === 'Werewolf' || p.role === 'ShadowWolf') && <span className="woodcut-tag">{t('night.wolfTeammate')}</span>}
+              {canHunt && p.role && PACK.includes(p.role) && <span className="woodcut-tag">{t('night.wolfTeammate')}</span>}
             </>
           )))}
           {!(type === 'witch_kill' && me.witch_used_kill) && choice(type, null, t('night.skipActionTitle'), isFinal)}
@@ -121,6 +129,7 @@ export default function NightPhase() {
           {canHunt ? (
             <button type="button" onClick={() => setIsPackOpen(true)}>{t('night.packChat', { count: packMessages })}</button>
           ) : isInspected && t(type === 'seer_inspect' ? 'night.seerHint' : 'night.sorceressHint')}
+          {me.role === 'AlphaWolf' && <p>{t(hasTurned ? 'night.alphaUsedTurn' : 'night.alphaHint')}</p>}
           {me.role === 'Witch' && me.witch_used_save && t('night.witchUsedSave')}
         </div>
       </>

@@ -246,6 +246,9 @@ const tr: TranslationTree = {
     waitingHost: 'Oyun kurucusunun geceyi başlatması bekleniyor...',
   },
   night: {
+    alphaTurnBtn: 'Öldürmek yerine kurda dönüştür: {name}',
+    alphaHint: 'Bütün oyunda bir kurbanı dönüştürebilirsin. Önce avını seç.',
+    alphaUsedTurn: 'Dönüştürme hakkını kullandın.',
     witchUsedPoison: 'Zehir iksiri zaten kullanıldı.',
     witchSaveBtn: '{name} adlı oyuncuyu kurtar',
     witchUsedSave: 'İyileştirme iksiri zaten kullanıldı.',
@@ -297,6 +300,7 @@ const tr: TranslationTree = {
     realRole: 'Rolü:',
     noCasualtiesTitle: 'Kimse ölmedi',
     noCasualtiesSubtitle: 'Doktorun başarılı koruması veya kurtların anlaşmazlığı sayesinde tüm köylüler sağ salim uyandı.',
+    maybeTurned: 'Sakin bir gece. Ama herkes hâlâ eskisi gibi mi?',
     advanceDayBtn: 'Tartışmayı başlat',
     waitingHost: 'Oda kurucusunun gündüz tartışmasını başlatması bekleniyor...',
   },
@@ -343,6 +347,10 @@ const tr: TranslationTree = {
     voted: '{total} kişiden {count} kişi oy verdi.',
     chatBtn: 'Sohbet',
   },
+  turned: {
+    note: 'Alfa Kurt seni dönüştürdü. Artık Kurtadamsın ve kurtlarla kazanırsın. Eski rolün bitti.',
+    was: 'önceden: {role}',
+  },
   lover: {
     note: '{player} ile birbirinize âşıksınız. Biriniz ölürse öteki de ölür. Bunu Aşk Tanrısı dışında kimse bilmiyor.',
   },
@@ -367,6 +375,7 @@ const tr: TranslationTree = {
     bodyguard_guard: '{actor}: {target} adlı oyuncunun önünde nöbet tuttu',
     cupid_link: '{actor}: {target} adlı oyuncuya aşk oku attı',
     serial_kill: '{actor}: {target} adlı oyuncuyu bıçakladı',
+    alpha_turn: '{actor}: {target} adlı oyuncuyu kurda dönüştürmek istedi',
     witch_heal: '{actor}: {target} için iyileştirme iksirini kullandı',
     witch_kill: '{actor}: {target} adlı oyuncuyu zehirledi',
     sorceress_inspect: '{actor}: {target} Gözcü mü diye baktı',
@@ -632,6 +641,11 @@ const tr: TranslationTree = {
       name: 'Rüya Kurdu',
       teamName: 'Kötü',
       desc: 'Kurtadamdır fakat diğer kurtlardan biri ölene kadar geceleri uyanmaz.',
+    },
+    AlphaWolf: {
+      name: 'Alfa Kurt',
+      teamName: 'Kötü',
+      desc: 'Kurtlarla birlikte avlanır. Oyunda bir kez, sürünün kurbanını öldürmek yerine kurda dönüştürebilir.',
     },
     ShadowWolf: {
       name: 'Gölge Kurt',

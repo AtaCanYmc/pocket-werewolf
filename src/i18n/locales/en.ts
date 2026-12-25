@@ -247,6 +247,9 @@ const en: TranslationTree = {
     waitingHost: 'Waiting for the host to start the night...',
   },
   night: {
+    alphaTurnBtn: 'Turn {name} instead of killing them',
+    alphaHint: 'You can turn one victim in the whole game. First choose whom to hunt.',
+    alphaUsedTurn: 'You have already turned someone.',
     witchUsedPoison: 'Poison potion has already been used.',
     witchSaveBtn: 'Save {name} from wolves',
     witchUsedSave: 'Save potion has already been used.',
@@ -298,6 +301,7 @@ const en: TranslationTree = {
     realRole: 'Role:',
     noCasualtiesTitle: 'Nobody died',
     noCasualtiesSubtitle: 'Thanks to the Doctor’s protection or werewolf discord, all villagers woke up safe and sound.',
+    maybeTurned: 'A quiet night. But is everyone still who they were?',
     advanceDayBtn: 'Start day discussion',
     waitingHost: 'Waiting for the host to start day discussion...',
   },
@@ -344,6 +348,10 @@ const en: TranslationTree = {
     voted: '{count} of {total} have voted.',
     chatBtn: 'Chat',
   },
+  turned: {
+    note: 'An Alpha Wolf turned you. You are a Werewolf now and win with the wolves. Your old role is gone.',
+    was: 'was: {role}',
+  },
   lover: {
     note: 'You and {player} are in love. If one of you dies, so does the other. Nobody else knows, except Cupid.',
   },
@@ -368,6 +376,7 @@ const en: TranslationTree = {
     bodyguard_guard: '{actor} stood guard over {target}',
     cupid_link: '{actor} shot an arrow of love at {target}',
     serial_kill: '{actor} stabbed {target}',
+    alpha_turn: '{actor} tried to turn {target} into a wolf',
     witch_heal: '{actor} used the save potion on {target}',
     witch_kill: '{actor} poisoned {target}',
     sorceress_inspect: '{actor} checked whether {target} is the Seer',
@@ -599,6 +608,11 @@ const en: TranslationTree = {
       name: 'Dream Wolf',
       teamName: 'Evil',
       desc: 'A werewolf who does not wake up with other wolves until one of them dies.',
+    },
+    AlphaWolf: {
+      name: 'Alpha Wolf',
+      teamName: 'Evil',
+      desc: 'Hunts with the werewolves. Once per game, can turn the victim of the pack into a Werewolf instead of killing them.',
     },
     ShadowWolf: {
       name: 'Shadow Wolf',

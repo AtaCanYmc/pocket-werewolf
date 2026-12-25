@@ -36,7 +36,10 @@ export default function DawnPhase() {
         <>
           <h2 className="woodcut-title">{t('dawn.noCasualtiesTitle')}</h2>
           {/* On a holy night nobody had to be saved */}
-          <p className="woodcut-ask">{t(room.settings?.nightEvent === 'nightTruce' ? 'events.quietNight' : 'dawn.noCasualtiesSubtitle')}</p>
+          <p className="woodcut-ask">{t(room.settings?.nightEvent === 'nightTruce' ? 'events.quietNight'
+            // The deck is public, so this gives nothing away
+            : room.deck?.some(item => item.role === 'AlphaWolf' && item.count > 0) ? 'dawn.maybeTurned'
+            : 'dawn.noCasualtiesSubtitle')}</p>
         </>
       ) : (
         <>

@@ -9,7 +9,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 
 const HOST = '00000000-0000-4000-8000-000000000001';
 const GAMES_PER_DECK = 5;
-const EXTRA_EVIL = ['Werewolf', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'ShadowWolf'];
+const EXTRA_EVIL = ['Werewolf', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'ShadowWolf', 'AlphaWolf'];
 const GOOD = ['Seer', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor', 'Cupid'];
 
 const pick = list => list[Math.floor(Math.random() * list.length)];

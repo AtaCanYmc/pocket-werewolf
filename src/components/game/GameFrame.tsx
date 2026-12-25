@@ -3,6 +3,7 @@ import PhaseLoader from '@/components/common/PhaseLoader';
 import PhaseTimer from '@/components/game/PhaseTimer';
 import Spectators from '@/components/game/Spectators';
 import LoverNote from '@/components/game/LoverNote';
+import TurnedNote from '@/components/game/TurnedNote';
 import TutorialTip from '@/components/game/TutorialTip';
 import { Notebook } from '@/components/game/PlayerNotes';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
@@ -62,6 +63,7 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
       <div className="woodcut-notices woodcut-recut">
         <TutorialTip />
         {isPlaying && <LoverNote />}
+        {isPlaying && <TurnedNote />}
         {isPlaying && <AwayPlayers />}
       </div>
       <Suspense fallback={<div className="woodcut-body woodcut-recut"><PhaseLoader /></div>}>{children}</Suspense>

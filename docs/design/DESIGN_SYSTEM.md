@@ -46,7 +46,7 @@ Sizes are in `rem`, so they follow the text size of the browser. From about 150%
 - A head gets public facts one by one, never a player object. `tests/components/Head.test.tsx` checks this.
 - No headwear, pattern or face may resemble a role.
 - The closed `SecretPage` is the same for every role, and it closes when the app loses attention. `tests/components/SecretPage.test.tsx` checks both.
-- Sleeping players solve sums in lines with the same title and heads as the lines of those who are awake. A few roles have a line more or less: Doctor, Witch and Cupid.
+- Sleeping players solve sums in lines with the same title and heads as the lines of those who are awake. A few roles have a line more or less: Doctor, Witch, Cupid and Alpha Wolf.
 - At night a chosen line gets a mark but no color.
 - Every tap at night calls `nightFeedback()`, which takes no arguments. `tests/components/nightFeedback.test.tsx` plays all roles.
 

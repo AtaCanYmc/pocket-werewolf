@@ -246,6 +246,9 @@ const de: TranslationTree = {
     waitingHost: 'Warten auf Spielleiter zum Starten der Nacht...',
   },
   night: {
+    alphaTurnBtn: '{name} verwandeln statt töten',
+    alphaHint: 'Du kannst im ganzen Spiel ein Opfer verwandeln. Wähle zuerst die Beute.',
+    alphaUsedTurn: 'Du hast schon jemanden verwandelt.',
     witchUsedPoison: 'Gifttrank wurde bereits verwendet.',
     witchSaveBtn: '{name} vor den Wölfen retten',
     witchUsedSave: 'Heiltrank wurde bereits verwendet.',
@@ -297,6 +300,7 @@ const de: TranslationTree = {
     realRole: 'Rolle:',
     noCasualtiesTitle: 'Niemand ist gestorben',
     noCasualtiesSubtitle: 'Dank des Schutzes des Doktors sind alle Dorfbewohner wohlauf erwacht.',
+    maybeTurned: 'Eine ruhige Nacht. Aber ist noch jeder, wer er war?',
     advanceDayBtn: 'Diskussion beginnen',
     waitingHost: 'Warten auf Spielleiter zum Starten der Diskussion...',
   },
@@ -343,6 +347,10 @@ const de: TranslationTree = {
     voted: '{count} von {total} haben abgestimmt.',
     chatBtn: 'Chat',
   },
+  turned: {
+    note: 'Ein Alphawolf hat dich verwandelt. Du bist jetzt ein Werwolf und gewinnst mit den Wölfen. Deine alte Rolle ist weg.',
+    was: 'vorher: {role}',
+  },
   lover: {
     note: 'Du und {player} seid verliebt. Stirbt einer von euch, stirbt auch der andere. Außer Amor weiß es niemand.',
   },
@@ -367,6 +375,7 @@ const de: TranslationTree = {
     bodyguard_guard: '{actor}: Leibwache für {target}',
     cupid_link: '{actor}: Liebespfeil auf {target}',
     serial_kill: '{actor}: Messerstich gegen {target}',
+    alpha_turn: '{actor}: Versuch, {target} in einen Wolf zu verwandeln',
     witch_heal: '{actor}: Heiltrank für {target}',
     witch_kill: '{actor}: Gift für {target}',
     sorceress_inspect: '{actor}: Ist {target} der Seher?',
@@ -632,6 +641,11 @@ const de: TranslationTree = {
       name: 'Traumwolf',
       teamName: 'Böse',
       desc: 'Ein Werwolf, der erst aufwacht, sobald einer der anderen Wölfe stirbt.',
+    },
+    AlphaWolf: {
+      name: 'Alphawolf',
+      teamName: 'Böse',
+      desc: 'Jagt mit den Werwölfen. Kann einmal im Spiel das Opfer des Rudels in einen Werwolf verwandeln, statt es zu töten.',
     },
     ShadowWolf: {
       name: 'Schattenwolf',

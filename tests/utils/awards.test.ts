@@ -36,7 +36,7 @@ describe('findAwards', () => {
   });
 
   it('gives a player only their first title', () => {
-    const inspect = { action_type: 'seer_inspect', actor_id: 'Ada', target_id: 'Wolf', round: 1 } as NightAction;
+    const inspect = { action_type: 'seer_inspect', actor_id: 'Ada', target_id: 'Wolf', round: 1, result: { isEvil: true } } as NightAction;
     const votes = [vote(1, 'Ada', 'Wolf'), vote(2, 'Ada', 'Wolf')];
     expect(findAwards([wolf, player('Ada')], [inspect], votes, 'good')).toEqual([{ id: 'moment', playerId: 'Ada', count: 1 }]);
   });

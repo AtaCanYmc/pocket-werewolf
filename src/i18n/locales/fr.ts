@@ -246,6 +246,9 @@ const fr: TranslationTree = {
     waitingHost: 'En attente de l’hôte pour démarrer la nuit...',
   },
   night: {
+    alphaTurnBtn: 'Transformer {name} au lieu de tuer',
+    alphaHint: 'Tu peux transformer une seule victime dans la partie. Choisis d’abord la proie.',
+    alphaUsedTurn: 'Tu as déjà transformé quelqu’un.',
     witchUsedPoison: 'La potion de poison a déjà été utilisée.',
     witchSaveBtn: 'Sauver {name} des loups',
     witchUsedSave: 'La potion de soin a déjà été utilisée.',
@@ -297,6 +300,7 @@ const fr: TranslationTree = {
     realRole: 'Rôle :',
     noCasualtiesTitle: 'Personne n’est mort',
     noCasualtiesSubtitle: 'Grâce aux soins du Docteur ou à la discorde des loups, tous les villageois sont sains et saufs.',
+    maybeTurned: 'Une nuit calme. Mais chacun est-il encore le même ?',
     advanceDayBtn: 'Commencer le débat',
     waitingHost: 'En attente de l’hôte pour lancer le débat...',
   },
@@ -343,6 +347,10 @@ const fr: TranslationTree = {
     voted: '{count} sur {total} ont voté.',
     chatBtn: 'Discussion',
   },
+  turned: {
+    note: 'Un Loup Alpha t’a transformé. Tu es maintenant un Loup-Garou et tu gagnes avec les loups. Ton ancien rôle est perdu.',
+    was: 'avant : {role}',
+  },
   lover: {
     note: 'Vous et {player} êtes amoureux. Si l\'un de vous meurt, l\'autre meurt aussi. Personne d\'autre ne le sait, sauf Cupidon.',
   },
@@ -367,6 +375,7 @@ const fr: TranslationTree = {
     bodyguard_guard: '{actor} a monté la garde devant {target}',
     cupid_link: '{actor} a décoché une flèche d\'amour sur {target}',
     serial_kill: '{actor} a poignardé {target}',
+    alpha_turn: '{actor} a voulu transformer {target} en loup',
     witch_heal: '{actor} a utilisé la potion de soin sur {target}',
     witch_kill: '{actor} a empoisonné {target}',
     sorceress_inspect: '{actor} a vérifié si {target} est la Voyante',
@@ -632,6 +641,11 @@ const fr: TranslationTree = {
       name: 'Loup Onirique',
       teamName: 'Mal',
       desc: 'Loup-garou qui ne se réveille pas avec la meute tant qu’aucun autre loup n’est mort.',
+    },
+    AlphaWolf: {
+      name: 'Loup Alpha',
+      teamName: 'Mal',
+      desc: 'Chasse avec les loups-garous. Une fois par partie, peut transformer la victime de la meute en Loup-Garou au lieu de la tuer.',
     },
     ShadowWolf: {
       name: 'Loup de l’Ombre',
