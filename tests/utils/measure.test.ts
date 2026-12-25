@@ -61,7 +61,9 @@ describe('what is sent', () => {
     measure.followGame(room('role_reveal'), table(4));
     measure.followGame(room('ended'), table(4));
     expect(events()).toEqual(['visit', 'room created', 'game started', 'game finished']);
-    expect(JSON.stringify(sent())).not.toMatch(/Ada|WOLF|r1|Seer|p0/);
+    // The visitor's number is random, so it can hold "r1" or "p0" by chance
+    const facts = JSON.stringify(sent(), (key, value) => key === 'distinct_id' ? undefined : value);
+    expect(facts).not.toMatch(/Ada|WOLF|r1|Seer|p0/);
     expect(sent()[2].properties).toEqual({ people: 4, game: 1, source: 'invite', $process_person_profile: false, $geoip_disable: true });
     expect(localStorage.length + sessionStorage.length).toBe(0);
   });
