@@ -34,12 +34,13 @@
 4. **`craft-cut` (4 craft stories):** Design Evolution (baseline vs woodcut), The Sound of a Woodcut (from generated sounds to layered CC0 recordings), Serverless Postgres architecture, 27 Printable Paper Cards.
 5. **`mini-trailer` (2 vertical cuts):** 15 s rapid hook, 30 s full loop.
 
-## 6-Week Publishing Cadence
+## Publishing Order
 
-- **Week 1:** Launch Trailer (EN + TR) on YouTube, update `README.md` & `site/Site.tsx` trailer link, publish 15 s vertical cut on Shorts/Reels/TikTok.
-- **Week 2:** Night Math Short, Jester Spotlight, White Wolf Spotlight.
-- **Week 3–4:** 3 shorts/week (2 Role Spotlights + 1 Mechanic or Craft video).
-- **Week 5–6:** Organic playtest clips + DE/FR batch rollout + Printable Cards campaign.
+The first wave is Turkish, on Instagram and YouTube. The texts and the checklist are in [LAUNCH_KIT.md](LAUNCH_KIT.md).
+
+1. **First wave:** Night Math, Jester and the 15 s trailer, three or four days apart. The free server plan carries a limited number of games, so never all on one day.
+2. **After 14 days:** decide with the numbers below. Make more of the hook that was shared most. Don't batch all 21 roles, and don't promise a weekly number of videos before that.
+3. **Later:** clips of real tables, the 48 s trailer (with its link back in `README.md`, `site/Site.tsx` and the game), English for Reddit and Hacker News, then DE/FR.
 
 ## Organic Real-Table Playtest Playbook
 
@@ -51,7 +52,6 @@ Automated UI videos explain the game; real friend reactions sell the emotion.
 ## Performance KPIs
 
 Evaluate every Short/Reel after 72 hours and 14 days:
-- **3-second retention:** Target `>= 70%` (measures hook clarity; compares Mechanic-first vs Emotion-first).
-- **Average percentage viewed:** Target `>= 85%` on 15–22 s videos.
+- **3-second retention and average percentage viewed:** Compare the videos with each other. There is no target yet, because there is no earlier video to base one on.
 - **Share & save rate:** Primary signal for party games (friends sending to group chats).
 - **Visits and finished games:** Count per platform, not per video, because links in the captions of Reels and Shorts cannot be tapped. Put `?utm_source=instagram`, `youtube` or `tiktok` in the profile link; see [Measure visits and games](../DEPLOYMENT.md#3-measure-visits-and-games).
