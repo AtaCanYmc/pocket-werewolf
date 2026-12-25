@@ -49,7 +49,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
   2. Add the role to `ROLES` in `src/config/roles.ts`. Role names and descriptions there are hardcoded Turkish, not i18n.
   3. Draw its picture in `src/woodcut/RoleCut.tsx` (see `docs/DEVELOPMENT.md`).
   4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, write its logic in the functions there, and add tests in `tests/supabase/`.
-  5. Add `roles.<Id>` to all four locales, and describe the role in `docs/ROLES.md`.
+  5. Add `roles.<Id>` to all four locales, describe the role in `docs/ROLES.md`, and write its page of the website in `site/roles/`.
   6. Play it on its pages in `tests/e2e/everyRole.spec.ts`, which fails for a role that is in none of its decks.
 - UI strings go through `t()` from `LanguageContext`. Add every key to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/locales/`. The app loads only the language in use, so a missing key shows as the key itself; `tests/i18n/` fails on one. Turkish is the default language. Database functions log events with a key from `events`, and the English texts in `src/i18n/errorTexts.ts` must match their `RAISE EXCEPTION` messages; `tests/i18n/` checks both.
 - `vite.config.js` sets `base: './'` so the app works under a GitHub Pages subpath. Reference `public/` assets with `getAssetPath()` from `src/config/roles.ts`, never a hardcoded `/assets/...`.

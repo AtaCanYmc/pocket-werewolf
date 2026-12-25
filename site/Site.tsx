@@ -1,10 +1,10 @@
-import { ReactNode } from 'react';
 import { ROLES } from '@/config/roles';
 import { LanguageCode, RoleId, Team } from '@/types/game';
-import { FACTION_MARKS, HILLS } from '@/woodcut/cuts';
+import { FACTION_MARKS } from '@/woodcut/cuts';
 import Head from '@/woodcut/Head';
 import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
+import { LanguageNav, Page, pathOf, PlayButton } from './parts';
 import { SiteText, TEXTS } from './texts';
 
 const REPOSITORY = 'https://github.com/AtaCanYmc/pocket-werewolf';
@@ -20,20 +20,6 @@ interface SiteProps {
   root: string;
   roles: Record<RoleId, { name: string; desc: string }>;
 }
-
-/** The hills of the next page, in front of the end of this one */
-const Ridge = () => (
-  <svg className="ridge" viewBox="-500 370 1400 42" preserveAspectRatio="none" aria-hidden="true">
-    <path d={`${HILLS}V414H-1700Z`} />
-  </svg>
-);
-
-const Page = ({ phase, className = '', children }: { phase: 'night' | 'day'; className?: string; children: ReactNode }) => (
-  <section className={`woodcut-root page ${className}`} data-phase={phase}>
-    <Ridge />
-    <div className="page-body">{children}</div>
-  </section>
-);
 
 /** A page of the game at night. The names leave out the first one, whose phone it is. */
 function Phone({ label, title, names, answers, marked }: {
@@ -55,10 +41,6 @@ function Phone({ label, title, names, answers, marked }: {
   );
 }
 
-const Cta = ({ t, playUrl }: { t: SiteText; playUrl: string }) => (
-  <a className="button" href={playUrl}>{t.play}</a>
-);
-
 export default function Site({ language, playUrl, root, roles }: SiteProps) {
   const t = TEXTS[language];
   const [, victim, ...rest] = t.names;
@@ -68,19 +50,13 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
   return (
     <>
       <header className="woodcut-root hero" data-phase="night">
-        <nav aria-label="Language">
-          {(Object.keys(TEXTS) as LanguageCode[]).map(code => (
-            <a key={code} href={code === 'tr' ? root : `${root}${code}/`} hrefLang={code} lang={code} aria-current={code === language ? 'page' : undefined}>
-              {TEXTS[code].languageName}
-            </a>
-          ))}
-        </nav>
+        <LanguageNav language={language} root={root} />
         <div className="hero-art"><WolfAndSun /></div>
         <div className="hero-text">
           <h1>Pocket Werewolf</h1>
           <p className="lede">{t.lede}</p>
           <p className="actions">
-            <Cta t={t} playUrl={playUrl} />
+            <PlayButton language={language} playUrl={playUrl} />
             <a href={TRAILER}>{t.trailer}</a>
           </p>
           <p>{t.terms}</p>
@@ -124,7 +100,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
 
         <Page phase="night" className="roles">
           <div className="words">
-            <h2>{t.roles.title}</h2>
+            <h2 id="roles">{t.roles.title}</h2>
             <p>{t.roles.text}</p>
           </div>
           {(['good', 'evil', 'neutral'] as const).map(side => (
@@ -138,7 +114,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
                   <li key={id}>
                     <RoleCut role={id} />
                     <div>
-                      <h4>{roles[id].name}</h4>
+                      <h4><a href={root + pathOf(language, id)}>{roles[id].name}</a></h4>
                       <p>{roles[id].desc}</p>
                     </div>
                   </li>
@@ -160,7 +136,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
         <Page phase="night" className="end">
           <h2>{t.end.title}</h2>
           <p>{t.end.text}</p>
-          <Cta t={t} playUrl={playUrl} />
+          <PlayButton language={language} playUrl={playUrl} />
           <footer>
             <a href={REPOSITORY}>{t.footer.source}</a>
             <a href={`${REPOSITORY}/blob/main/docs/ROLES.md`}>{t.footer.roles}</a>

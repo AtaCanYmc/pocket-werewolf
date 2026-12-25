@@ -71,7 +71,7 @@ New features for the table itself, in this order. The first three remove somethi
 
 ## The website
 
-- [ ] **A Page for Each Role**: The 21 roles in four languages, each with its picture, its rules, how often it wins and advice on playing it. People search for these rules, and find the game with them
+- [x] **A Page for Each Role**: The 21 roles in four languages, each with its picture, its rules, how often it wins and advice on playing it. People search for these rules, and find the game with them
 - [ ] **Cards to Print**: A page with the woodcuts of all roles, ready to print and cut out, for an evening without phones
 
 ## A server of your own, without the pain
