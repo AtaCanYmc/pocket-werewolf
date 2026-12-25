@@ -22,7 +22,7 @@ These are known, so they do not need a report:
 - A code that takes a record to another device works for 15 minutes, for anyone who has it. The record holds only counts of games, roles and badges, and the IDs of the last games, without a name. Each anonymous user gets ten tries in 10 minutes at about a trillion codes.
 - Other rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
 
-When the app fails, it sends the error message, the line of code, the app version, the phase of the game and the kind of browser to the Supabase project it plays on. The report holds no name, user, room or chat, and is deleted 30 days after the error was last seen.
+When the app fails, it sends the error message, the line of code, the app version, the phase of the game and the kind of browser to the Supabase project it plays on. The report holds no name, user, room or chat, and is deleted 30 days after the error was last seen. The hosted game also tells PostHog the same facts without the error message.
 
 Secret roles, night actions, anonymous votes and private chat reach only the players who may see them. Whoever runs the Supabase project can still read everything. Do not store anything sensitive in the same Supabase project.
 

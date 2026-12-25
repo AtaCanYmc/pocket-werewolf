@@ -3,6 +3,7 @@ import { errorTexts } from '@/i18n/errorTexts';
 import { RoomStatus } from '@/types/game';
 import { formatErrorMessage } from '@/utils/errors';
 import { logger } from '@/utils/logger';
+import { countError } from '@/utils/measure';
 
 /** One broken page can fail again and again. */
 const MAX_REPORTS = 5;
@@ -43,6 +44,8 @@ export async function reportError(error: unknown): Promise<void> {
     const message = `${error.name}: ${error.message}`.replace(/"[^"]*"/g, '"…"').replace(/https?:\S+/g, '(address)');
     if (sent.size >= MAX_REPORTS || sent.has(message + place)) return;
     sent.add(message + place);
+
+    countError(error, place, phase, browserName());
 
     // Nobody becomes a user only to report an error
     const session = await getSupabase()?.auth.getSession();
