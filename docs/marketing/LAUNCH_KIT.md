@@ -11,7 +11,7 @@ The handle is `pocketwerewolfs`, with an s at the end. [Instagram](https://www.i
 | Name | Pocket Werewolf \| Vampir Köylü |
 | Bio | Vampir Köylü, telefonunda. Anlatıcı yok, indirme yok, ücretsiz. Grubuna gönder. |
 | Picture | The wolf and the red sun (`public/icons/`) |
-| Link on Instagram | `https://pocketwerewolf.com.tr/?utm_source=instagram` |
+| Link on Instagram | `https://pocketwerewolf.com.tr/ig` |
 | Link on YouTube | `https://pocketwerewolf.com.tr/?utm_source=youtube` |
 
 ## Three videos
@@ -175,7 +175,7 @@ The lower part of each picture is empty for a sticker from the Instagram app. Ke
 | :--- | :--- | :--- |
 | 1. Bu akşam kim yalan söylüyor? | Poll | `Ben değilim` / `Kesin o` |
 | 2. Hangisi kurt? | Quiz | `A` / `B`, the right answer is `B` |
-| 3. Kartlar evde mi kaldı? | Link | `https://pocketwerewolf.com.tr/?utm_source=instagram`, shown as `Oyna` |
+| 3. Kartlar evde mi kaldı? | Link | `https://pocketwerewolf.com.tr/ig`, shown as `Oyna` |
 
 ## The trailer on YouTube (`launch-trailer`, tr)
 
