@@ -151,6 +151,8 @@ code { font-size: 0.95em; overflow-wrap: anywhere; }
 .press { max-width: 100%; padding: 0.5rem 1rem; background: var(--red); color: var(--on-red); font-weight: 700; }
 .screen[data-dark] > div { background: var(--ink); color: var(--paper); font-family: ui-monospace, Menlo, Consolas, monospace; }
 .screen mark { background: var(--red); color: var(--on-red); overflow-wrap: anywhere; }
+.screen-code { font: 800 2.75rem/1 'Grenze Gotisch', Georgia, serif; letter-spacing: 0.08em; }
+.screen-qr { width: 8rem; height: 8rem; }
 .caret { display: inline-block; width: 0.6em; height: 1.1em; background: currentColor; vertical-align: text-bottom; }
 
 @media (min-width: 40rem) {

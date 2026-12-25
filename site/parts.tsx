@@ -8,13 +8,13 @@ export const HELP = 'help@pocketwerewolf.com.tr';
 
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
-/** The page of a role, the cards to print, the setup of a server or what the game keeps about people. Without one, the start page of a language. */
-type PageName = RoleId | 'cards' | 'setup' | 'privacy';
+/** The page of a role, the cards to print, the setup of a server, the game on a TV or what the game keeps about people. Without one, the start page of a language. */
+type PageName = RoleId | 'cards' | 'setup' | 'tv' | 'privacy';
 
 /** Where a page is, seen from the first page of the website, which is in Turkish */
 export const pathOf = (language: LanguageCode, page?: PageName) =>
   (language === 'tr' ? '' : `${language}/`)
-  + (page === 'cards' || page === 'setup' || page === 'privacy' ? `${page}/` : page ? `roles/${page.replace(/(?<=.)[A-Z]/g, '-$&').toLowerCase()}/` : '');
+  + (page === 'cards' || page === 'setup' || page === 'tv' || page === 'privacy' ? `${page}/` : page ? `roles/${page.replace(/(?<=.)[A-Z]/g, '-$&').toLowerCase()}/` : '');
 
 /** The same page in the other languages. root leads from this page to the first one. */
 export const LanguageNav = ({ language, root, page }: { language: LanguageCode; root: string; page?: PageName }) => (
@@ -36,6 +36,22 @@ export const Page = ({ phase, className = '', children }: { phase: 'night' | 'da
     <div className="page-body">{children}</div>
   </section>
 );
+
+/** Bold for **names on the screen**, and code for `commands`. lang is the language of those names if it is another one. */
+export const rich = (text: string, lang?: string): ReactNode[] => text.split(/(\*\*.+?\*\*|`.+?`)/).map((part, i) =>
+  part.startsWith('**') ? <strong key={i} lang={lang}>{part.slice(2, -2)}</strong>
+    : part.startsWith('`') ? <code key={i}>{part.slice(1, -1)}</code> : part);
+
+/** A drawing of a window. The text beside it says the same, so a screen reader leaves it out. */
+export const Screen = ({ address, isDark, lang, children }: { address: string; isDark?: boolean; lang?: string; children: ReactNode }) => (
+  <div className="screen" data-dark={isDark || undefined} lang={lang} aria-hidden="true">
+    <p className="screen-bar">{address}</p>
+    <div>{children}</div>
+  </div>
+);
+
+/** What to press, marked as in the game */
+export const Press = ({ children }: { children: ReactNode }) => <span className="press">{children}</span>;
 
 export const PlayButton = ({ language, playUrl }: { language: LanguageCode; playUrl: string }) => (
   <a className="button" href={playUrl}>{TEXTS[language].play}</a>

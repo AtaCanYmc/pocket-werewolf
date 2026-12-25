@@ -1,5 +1,5 @@
 // Writes the website of the game to dist-site/: plain pages for the game, each role, the cards
-// to print, the setup of a server and privacy, in each language. Their only script
+// to print, the setup of a server, the game on a TV and privacy, in each language. Their only script
 // takes along what players of the old address had there (site/move.js).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +26,8 @@ await build({
 const paths = [];
 const server = await createServer({ configFile: false, logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, resolve: { alias } });
 try {
-  const [{ default: Site }, { default: RolePage }, { default: CardsPage }, { default: SetupPage }, { SETUP }, { default: PrivacyPage }, { PRIVACY }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
-    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/SetupPage.tsx', '/site/setup.ts', '/site/PrivacyPage.tsx', '/site/privacy.ts', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
+  const [{ default: Site }, { default: RolePage }, { default: CardsPage }, { default: SetupPage }, { SETUP }, { default: TvPage }, { TV }, { default: PrivacyPage }, { PRIVACY }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
+    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/SetupPage.tsx', '/site/setup.ts', '/site/TvPage.tsx', '/site/tv.ts', '/site/PrivacyPage.tsx', '/site/privacy.ts', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
   );
   const languages = Object.keys(TEXTS);
 
@@ -67,11 +67,13 @@ ${body}
   };
 
   for (const language of languages) {
-    const { default: { roles, modals } } = await server.ssrLoadModule(`/src/i18n/locales/${language}.ts`);
+    const { default: { roles, modals, tv, lobby, narrator, roomSound } } = await server.ssrLoadModule(`/src/i18n/locales/${language}.ts`);
     await writePage(language, undefined, TEXTS[language].title, TEXTS[language].description, Site, { roles });
     const { cards } = TEXTS[language];
     await writePage(language, 'cards', cards.tabTitle, cards.lede, CardsPage, { roles });
     await writePage(language, 'setup', SETUP[language].tabTitle, SETUP[language].lede, SetupPage, {});
+    const buttons = { invite: lobby.invite, show: tv.openBtn, open: tv.pairBtn, narrator: narrator.title, sound: roomSound.title, on: lobby.settingOn };
+    await writePage(language, 'tv', TV[language].tabTitle, TV[language].lede, TvPage, { buttons });
     await writePage(language, 'privacy', PRIVACY[language].tabTitle, PRIVACY[language].lede, PrivacyPage, {});
     for (const role of Object.keys(ROLES)) {
       const title = ROLE_PAGES[language].title.replace('{name}', roles[role].name);

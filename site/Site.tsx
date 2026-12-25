@@ -8,6 +8,7 @@ import { HELP, LanguageNav, Page, pathOf, PlayButton } from './parts';
 import { PRIVACY } from './privacy';
 import { SETUP } from './setup';
 import { SiteText, TEXTS } from './texts';
+import { TV } from './tv';
 
 const REPOSITORY = 'https://github.com/AtaCanYmc/pocket-werewolf';
 /** One for each name in the texts */
@@ -132,6 +133,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
               <div key={when}><dt>{when}</dt><dd>{then}</dd></div>
             ))}
           </dl>
+          <p className="details"><a href={root + pathOf(language, 'tv')}>{TV[language].link}</a></p>
         </Page>
 
         <Page phase="night" className="end">
