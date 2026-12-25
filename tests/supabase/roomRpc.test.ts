@@ -102,6 +102,36 @@ describe('rate limits', () => {
   });
 });
 
+describe('a record on its way to another device', () => {
+  const OTHER = userId(8);
+  const record = { played: 3, won: 1 };
+
+  it('is found under its code by another user, and more than once', async () => {
+    const code = await t.rpc<string>(HOST, 'offer_record', JSON.stringify(record));
+    expect(code).toMatch(/^[2-9A-HJ-NP-Z]{8}$/);
+    expect(await t.rpc(OTHER, 'take_record', code)).toEqual(record);
+    expect(await t.rpc(OTHER, 'take_record', code)).toEqual(record); // The answer may get lost on the way
+    expect(await t.rpc(OTHER, 'take_record', 'AAAAAAAA')).toBeNull();
+  });
+
+  it('is gone after 15 minutes, and when a new code replaces the old one', async () => {
+    const first = await t.rpc<string>(HOST, 'offer_record', JSON.stringify(record));
+    const second = await t.rpc<string>(HOST, 'offer_record', JSON.stringify(record));
+    expect(await t.rpc(OTHER, 'take_record', first)).toBeNull();
+    await t.asAdmin("UPDATE private.record_codes SET created_at = now() - interval '16 minutes'");
+    expect(await t.rpc(OTHER, 'take_record', second)).toBeNull();
+    await t.asAdmin('SELECT public.cleanup_daily_game_logs()');
+    expect(await t.select('SELECT * FROM private.record_codes')).toEqual([]);
+  });
+
+  it('cannot be large, and codes cannot be guessed at will', async () => {
+    await expect(t.rpc(HOST, 'offer_record', JSON.stringify({ a: 'x'.repeat(9000) }))).rejects.toThrow('cannot be copied');
+    await expect(t.rpc(HOST, 'offer_record', '[]')).rejects.toThrow('cannot be copied');
+    for (let n = 0; n < 10; n++) await t.rpc(OTHER, 'take_record', 'AAAAAAAA');
+    await expect(t.rpc(OTHER, 'take_record', 'AAAAAAAA')).rejects.toThrow('too often');
+  });
+});
+
 describe('report_error', () => {
   const report = (user = HOST, message = 'TypeError: x') => t.rpc(user, 'report_error', message, 'assets/index.js:1:2', '2.20.0', 'night', 'Safari on iOS');
   const reports = () => t.select<{ message: string; times: number }>('SELECT message, times FROM private.error_reports');

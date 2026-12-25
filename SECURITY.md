@@ -19,6 +19,7 @@ These are known, so they do not need a report:
 - A player whom the host removed from the lobby is blocked by their anonymous user. Someone who clears their browser data becomes a new user and can join again. Set a new room password to keep them out.
 - People who share a phone rely on each other: the page between them hides a role from a glance, but whoever holds the phone can say they are someone else on it.
 - Anyone with the room code, and the password if there is one, can watch a running game, or the lobby as a TV screen. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.
+- A code that takes a record to another device works for 15 minutes, for anyone who has it. The record holds only counts of games, roles and badges, and the IDs of the last games, without a name. Each anonymous user gets ten tries in 10 minutes at about a trillion codes.
 - Other rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
 
 When the app fails, it sends the error message, the line of code, the app version, the phase of the game and the kind of browser to the Supabase project it plays on. The report holds no name, user, room or chat, and is deleted 30 days after the error was last seen.

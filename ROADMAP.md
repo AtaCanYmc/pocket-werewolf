@@ -55,7 +55,7 @@ These need the project owner and other people. Each one ends with a list of prob
 ## Stage 3: Coming back
 
 - [ ] **Lasting Groups**: A group of friends keeps its score, past games and house rules across evenings, not only until the room is deleted. This needs finished games stored apart from rooms, and a decision on how long
-- [ ] **Take the Record Along**: Move statistics and badges to a new phone with a code. No accounts, no email address
+- [x] **Take the Record Along**: A short code copies statistics and badges to a new phone. No accounts, no email address
 
 ## Later, and only with players
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isWinner } from '@/utils/isWinner';
-import { addGame, BADGES, hasBadge, PlayerStats } from '@/utils/playerStats';
+import { addGame, BADGES, hasBadge, PlayerStats, readStats } from '@/utils/playerStats';
 import { Player, RoleId, WinnerTeam } from '@/types/game';
 
 const empty: PlayerStats = {
@@ -54,5 +54,13 @@ describe('player statistics', () => {
     const stats = play(empty, 'a', 'Jester', 'jester', { is_alive: false, death_reason: 'lynched' });
     expect(stats.newBadges).toEqual(['firstGame', 'firstWin', 'jester']);
     expect(BADGES.filter(b => hasBadge(stats, b)).map(b => b.id)).toEqual(['firstGame', 'firstWin', 'jester']);
+  });
+
+  it('reads a record from another device, without what it cannot count', () => {
+    const real = play(play(empty, 'a', 'Seer', 'good'), 'b', 'Werewolf', 'good');
+    expect(readStats(JSON.parse(JSON.stringify(real)))).toEqual(real);
+    expect(readStats({ played: '9', won: -1, streak: 0.5, gameIds: [1, 'a'], roles: { Seer: { played: 2 }, Dragon: { played: 1 }, Witch: null } }))
+      .toEqual({ ...empty, gameIds: ['a'], roles: { Seer: { played: 2, won: 0 }, Witch: { played: 0, won: 0 } } });
+    expect(readStats(null)).toBeNull();
   });
 });

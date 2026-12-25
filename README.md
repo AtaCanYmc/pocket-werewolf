@@ -36,7 +36,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Awards.** After a game, titles such as *Sharp eye* or *Perfect mask* go to the players who stood out.
 - **Replay.** Go through a finished game step by step, with every role and every secret move in view.
 - **A result card to share.** The winner, all roles and the best moment of the game as one picture, ready for your group chat.
-- **Your record.** Games, wins and ten badges to earn, kept on your device.
+- **Your record.** Games, wins and ten badges to earn, kept on your device. A short code takes them to a new phone, without an account.
 - **Private notes.** Mark whom you suspect and whom you trust, and keep a notebook during the game. The marks are there when you vote, and nobody else sees them.
 - **Accessible controls.** Buttons have names and say what is selected, and dialogs work with a keyboard and a screen reader.
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.

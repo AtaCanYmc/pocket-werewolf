@@ -43,7 +43,7 @@ After a game `ShareResult` draws a 1080×1350 JPEG on a canvas (`src/utils/resul
 
 ### Player record
 
-`MyRecord` on the end screen counts a finished game once, by the ID of its `gameStarted` log, and `playerStats` keeps the totals in `localStorage` (`PW_STATS`). Badges are computed from these totals. Practice games and spectators are not counted.
+`MyRecord` on the end screen counts a finished game once, by the ID of its `gameStarted` log, and `playerStats` keeps the totals in `localStorage` (`PW_STATS`). Badges are computed from these totals. Practice games and spectators are not counted. To take the record to another device, `offer_record` keeps a copy in `private.record_codes` for 15 minutes under a code of eight characters, and `take_record` returns it on the other device, which replaces its own record after asking. `readStats` drops whatever a foreign record holds that the app cannot count.
 
 The score of a room is kept in the database. When a room's status becomes `ended`, the trigger `count_game` adds the game to `private.room_scores` for every person who still has their seat, and `get_player_view()` puts `games` and `wins` on their row in `players`. `isWinner()` and the trigger must agree on who won; `randomGames.test.ts` compares them. The score is deleted with the room.
 
