@@ -34,37 +34,40 @@ export default function StatsModal({ onClose }: { onClose: () => void }) {
         ))}
       </dl>
 
-      {roles.length > 0 && (
-        <>
-          <h3 className="woodcut-subtitle">{t('stats.rolesTitle')}</h3>
+      <div className="woodcut-record">
+        {roles.length > 0 && (
+          <section>
+            <h3 className="woodcut-subtitle">{t('stats.rolesTitle')}</h3>
+            <ul className="woodcut-register">
+              {roles.map(({ role, played, won }) => (
+                <li key={role.id} className="woodcut-line">
+                  <RoleCut role={role.id} />
+                  <span className="min-w-0 py-2">
+                    <span className="block">{t(`roles.${role.id}.name`)}</span>
+                    <span className="block text-base font-normal">{t('stats.line', { played, won })}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section>
+          <h3 className="woodcut-subtitle">{t('stats.badgesTitle')}</h3>
           <ul className="woodcut-register">
-            {roles.map(({ role, played, won }) => (
-              <li key={role.id} className="woodcut-line">
-                <RoleCut role={role.id} />
+            {BADGES.map(badge => (
+              <li key={badge.id} className="woodcut-line">
                 <span className="min-w-0 py-2">
-                  <span className="block">{t(`roles.${role.id}.name`)}</span>
-                  <span className="block text-base font-normal">{t('stats.line', { played, won })}</span>
+                  <span className="block">{t(`stats.badges.${badge.id}.name`)}</span>
+                  <span className="block text-base font-normal">{t(`stats.badges.${badge.id}.desc`)}</span>
                 </span>
+                {hasBadge(stats, badge)
+                  ? <span className="woodcut-seal" role="img" aria-label={t('stats.earned')}>✓</span>
+                  : <span className="woodcut-tag">{badge.count(stats)}/{badge.goal}</span>}
               </li>
             ))}
           </ul>
-        </>
-      )}
-
-      <h3 className="woodcut-subtitle">{t('stats.badgesTitle')}</h3>
-      <ul className="woodcut-register">
-        {BADGES.map(badge => (
-          <li key={badge.id} className="woodcut-line">
-            <span className="min-w-0 py-2">
-              <span className="block">{t(`stats.badges.${badge.id}.name`)}</span>
-              <span className="block text-base font-normal">{t(`stats.badges.${badge.id}.desc`)}</span>
-            </span>
-            {hasBadge(stats, badge)
-              ? <span className="woodcut-seal" role="img" aria-label={t('stats.earned')}>✓</span>
-              : <span className="woodcut-tag">{badge.count(stats)}/{badge.goal}</span>}
-          </li>
-        ))}
-      </ul>
+        </section>
+      </div>
 
       <p className="woodcut-hint">
         {t('stats.hint')}{' '}
