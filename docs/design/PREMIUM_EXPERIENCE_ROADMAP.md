@@ -98,10 +98,10 @@ Built; the review on a phone is open. See below for its scope. The lobby pages o
 
 ### PX-04: Every phase and role
 
-The pages for the day, the Hunter, the end and spectators are built, and all 17 role pictures are drawn. Still open: a test that plays each role.
+The pages for the day, the Hunter, the end and spectators are built, and all 18 role pictures are drawn. `tests/e2e/everyRole.spec.ts` plays each role.
 
 - The remaining night roles, day with marks, notes and chat, Hunter, Mayor, lovers, village events, spectators, ties and skipped votes, away players, and the end with its reveal and Rematch.
-- **Done when:** each of the 17 roles is played through in a test; no time-limited phase needs scrolling at 360 x 740 with 10 players; anonymous votes show only the count; winners and losers get different endings.
+- **Done when:** each of the 18 roles is played through in a test; no time-limited phase needs scrolling at 360 x 740 with 10 players; anonymous votes show only the count; winners and losers get different endings.
 - **Risk:** rare combinations, such as a Hunter who dies of heartbreak. `randomGames.test.ts` covers the rules but not the screens.
 
 ### PX-05: The story of the match
