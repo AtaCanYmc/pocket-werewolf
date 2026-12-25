@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.20.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.19.0...pocket-werewolf-v2.20.0) (2026-12-25)
+
+
+### ✨ Features
+
+* add a last word, one set of sounds, and cards in the middle for One Night ([#200](https://github.com/AtaCanYmc/pocket-werewolf/issues/200)) ([7b7da3f](https://github.com/AtaCanYmc/pocket-werewolf/commit/7b7da3fc4ea792db0c5e33e03de6e7241107cc04))
+* add a quiet first night and a second vote after a tie as house rules ([#196](https://github.com/AtaCanYmc/pocket-werewolf/issues/196)) ([bb1dc72](https://github.com/AtaCanYmc/pocket-werewolf/commit/bb1dc720568fb146c612a0698b3566ddb4b69b29))
+* add quick phrases that everyone reads in their own language and bots understand ([#195](https://github.com/AtaCanYmc/pocket-werewolf/issues/195)) ([c3f06f2](https://github.com/AtaCanYmc/pocket-werewolf/commit/c3f06f2c2fe6aaa06b7e8542d0942ae6964c01bc))
+* add six ready-made evenings, and let a deck link carry the rules ([#197](https://github.com/AtaCanYmc/pocket-werewolf/issues/197)) ([74ce3c3](https://github.com/AtaCanYmc/pocket-werewolf/commit/74ce3c35e6a5c5f20e805fed3bd474df328f843d))
+* add the Jailer ([#185](https://github.com/AtaCanYmc/pocket-werewolf/issues/185)) ([7fc209a](https://github.com/AtaCanYmc/pocket-werewolf/commit/7fc209a0296870eec670e86b5c2318df5cc5cfdf))
+* add the White Wolf ([#187](https://github.com/AtaCanYmc/pocket-werewolf/issues/187)) ([69e1c03](https://github.com/AtaCanYmc/pocket-werewolf/commit/69e1c03372a8b4c021dec5042bdbc115a7f361dc))
+* ask someone with an invitation only for their name ([#193](https://github.com/AtaCanYmc/pocket-werewolf/issues/193)) ([10e1bae](https://github.com/AtaCanYmc/pocket-werewolf/commit/10e1bae623c0a23879ee935871783eea4d512d30))
+* clean up every night, and forget users nobody has seen for 90 days ([#194](https://github.com/AtaCanYmc/pocket-werewolf/issues/194)) ([dfc65d4](https://github.com/AtaCanYmc/pocket-werewolf/commit/dfc65d4418969844786e5d7070610988b3f1d96b))
+* let several people play on one phone ([#190](https://github.com/AtaCanYmc/pocket-werewolf/issues/190)) ([6864385](https://github.com/AtaCanYmc/pocket-werewolf/commit/6864385b8523454c184b5298f2503c2a37a5452a))
+* say in the role guide how often each role wins and survives ([#199](https://github.com/AtaCanYmc/pocket-werewolf/issues/199)) ([0fdbf93](https://github.com/AtaCanYmc/pocket-werewolf/commit/0fdbf93f7812e78e6e2c7745d921805672aa542c))
+* share a deck with a link ([#189](https://github.com/AtaCanYmc/pocket-werewolf/issues/189)) ([139f8eb](https://github.com/AtaCanYmc/pocket-werewolf/commit/139f8eba9166f66bd8524f65c14e9fa48b1f1279))
+* show a way back when the app breaks, and report the error ([#192](https://github.com/AtaCanYmc/pocket-werewolf/issues/192)) ([d11a422](https://github.com/AtaCanYmc/pocket-werewolf/commit/d11a422ee160374a8b918e973a94cad8e2eaa3e5))
+* take the record to another device with a short code ([#201](https://github.com/AtaCanYmc/pocket-werewolf/issues/201)) ([66f3f56](https://github.com/AtaCanYmc/pocket-werewolf/commit/66f3f56021b99086cecc0f20736d7b733ae5d663))
+
+
+### 🐛 Bug Fixes
+
+* keep a Hunter who dies at night from shooting a prisoner ([#188](https://github.com/AtaCanYmc/pocket-werewolf/issues/188)) ([9efaf4a](https://github.com/AtaCanYmc/pocket-werewolf/commit/9efaf4a07ec071c1a86161c93f38109a6dcf68f9))
+
+
+### 📚 Documentation
+
+* describe v2.20.0 ([#202](https://github.com/AtaCanYmc/pocket-werewolf/issues/202)) ([3c0f315](https://github.com/AtaCanYmc/pocket-werewolf/commit/3c0f315a1e6b5a6e5be245202a7772c6265d8107))
+
+
+### 🧪 Tests
+
+* run the browser tests in the engine of Safari too ([#191](https://github.com/AtaCanYmc/pocket-werewolf/issues/191)) ([a91e580](https://github.com/AtaCanYmc/pocket-werewolf/commit/a91e580c7fcebbb51321bab0d8c0f6cf6271a3e3))
+
 ## [2.19.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.18.0...pocket-werewolf-v2.19.0) (2026-12-25)
 
 
