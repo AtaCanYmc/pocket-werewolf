@@ -83,6 +83,20 @@ ${body}
 } finally {
   await server.close();
 }
+// The short link /ig for Instagram. GitHub Pages has no redirects, so a page sends visitors on.
+await mkdir(`${OUT}ig`);
+await writeFile(`${OUT}ig/index.html`, `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=../?utm_source=instagram">
+<meta name="robots" content="noindex">
+<title>Pocket Werewolf</title>
+</head>
+<body><a href="../?utm_source=instagram">Pocket Werewolf</a></body>
+</html>
+`);
 await writeFile(`${OUT}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}
