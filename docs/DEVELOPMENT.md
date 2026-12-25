@@ -20,6 +20,14 @@ This opens the whole game at <http://localhost:5174>, with its real rules and bo
 - When you save `supabase/schema.sql`, the running database takes the change over and keeps its rooms. A new file in `supabase/migrations/` alone changes nothing here.
 - To play with phones on your Wi-Fi, run `npm run dev:local -- --host` and open the address it shows as "Network". If the phone cannot reach it, the firewall of your computer blocks Node. Do this only in a network you trust.
 
+### In the browser
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf)
+
+[`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json) installs everything and starts `npm run dev:local`. Codespaces then opens the game in a new tab. GitHub accounts have a [free monthly allowance](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). VS Code can open the same container on your computer, which needs Docker.
+
+To let a phone join, set the port 5174 to public in the **Ports** tab. Then anyone with the address can open the game.
+
 ### With a Supabase project
 
 `npm run dev` uses a hosted or local Supabase. `make setup` walks through everything: it installs dependencies, creates `.env` if there is none, and can start a local Supabase. To do it by hand:

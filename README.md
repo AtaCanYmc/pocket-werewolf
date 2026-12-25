@@ -68,6 +68,10 @@ npm run dev:local
 
 The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
 
+Without installing anything, this button opens the project in your browser and starts the game there:
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf)
+
 To use a [Supabase](https://supabase.com/dashboard) project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone. By hand, run `cp .env.example .env`, then:
 
 1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
@@ -81,6 +85,14 @@ To use a [Supabase](https://supabase.com/dashboard) project of your own instead,
 3. Start the app with `npm run dev` and open <http://localhost:5173>.
 
 You can skip `.env` and enter the same two values in the app's Settings instead. To run Supabase on your own machine with Docker, use `make setup`; the [development guide](./docs/DEVELOPMENT.md) covers it.
+
+## Host your own copy
+
+The link from `npm run setup:server` already lets your friends play on your server in the hosted game. You only need a copy of the app if you want your own address or your own changes:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAtaCanYmc%2Fpocket-werewolf&project-name=pocket-werewolf&repository-name=pocket-werewolf&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY&envDescription=The%20address%20and%20the%20publishable%20key%20of%20your%20Supabase%20project.%20%22npm%20run%20setup%3Aserver%22%20writes%20both%20to%20.env.&envLink=https%3A%2F%2Fgithub.com%2FAtaCanYmc%2Fpocket-werewolf%2Fblob%2Fmain%2Fdocs%2FDEPLOYMENT.md%231-set-up-supabase) [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/AtaCanYmc/pocket-werewolf)
+
+Each button copies the repository to your account and asks for the two values above. The [deployment guide](./docs/DEPLOYMENT.md#2-choose-a-host) covers these and other hosts.
 
 ## How it works
 
