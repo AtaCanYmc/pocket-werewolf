@@ -19,6 +19,11 @@ export const roomEdits = {
     return saving;
   },
 
+  /** Resolves when every change made so far has been saved or refused. */
+  settled(): Promise<unknown> {
+    return last;
+  },
+
   /** Call before asking for the room. The result says whether the answer may lack a change. */
   watch(): () => boolean {
     const before = savedCount;
