@@ -218,6 +218,12 @@ const tr: TranslationTree = {
     neutralTeam: 'Bağımsız',
     invite: 'Davet et',
   },
+  sharedDeck: {
+    title: 'Paylaşılan deste',
+    shareBtn: 'Bu desteyi paylaş',
+    createBtn: 'Bu desteyle oda oluştur',
+    dismiss: 'Her zamanki desteyi kullan',
+  },
   savedDecks: {
     title: 'Destelerim',
     name: 'Deste adı',

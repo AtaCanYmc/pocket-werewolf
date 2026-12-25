@@ -4,9 +4,12 @@ import SavedDecks from '@/components/lobby/SavedDecks';
 import { DEFAULT_PRESETS, ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { useShareLink } from '@/hooks/useShareLink';
 import { RoleId } from '@/types/game';
 import { surpriseDeck } from '@/utils/deckBalance';
+import { deckUrl } from '@/utils/deckLink';
 import { haptics } from '@/utils/haptics';
+import { isSameDeck, savedDecks } from '@/utils/savedDecks';
 import Faction from '@/woodcut/Faction';
 import Sheet from '@/woodcut/Sheet';
 
@@ -14,9 +17,14 @@ import Sheet from '@/woodcut/Sheet';
 export default function DeckSheet({ onClose }: { onClose: () => void }) {
   const { room, players, isHost, updateDeck } = useGame();
   const { t } = useTranslation();
+  const { decks } = savedDecks.use();
+  const deck = room?.deck ?? [];
+  const name = decks.find(saved => isSameDeck(saved.deck, deck))?.name ?? '';
+  const link = useShareLink({
+    title: t('sharedDeck.title'), text: `${t('app.title')} - ${name || t('sharedDeck.title')}`, url: deckUrl({ name, deck })
+  });
   if (!room) return null;
 
-  const deck = room.deck ?? [];
   const roleCount = deck.reduce((sum, item) => sum + (item.count || 0), 0);
   const countOf = (role: RoleId) => deck.find(item => item.role === role)?.count ?? 0;
   const isPreset = (preset: typeof DEFAULT_PRESETS[number]) =>
@@ -32,7 +40,11 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Sheet title={`${t('lobby.deckTitle')} (${roleCount})`} onClose={onClose}>
+    <Sheet title={`${t('lobby.deckTitle')} (${roleCount})`} onClose={onClose} actions={deck.length > 0 && (
+      <button type="button" className="woodcut-button" onClick={link.canShare ? link.share : link.copy}>
+        {t(link.copied ? 'modals.copied' : 'sharedDeck.shareBtn')}
+      </button>
+    )}>
       {roleCount !== players.length && <p className="woodcut-ask">{t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</p>}
       <DeckVerdict deck={deck} mode={room.settings?.mode} />
       {isHost && (

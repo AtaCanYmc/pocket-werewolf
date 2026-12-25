@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { useShareLink } from '@/hooks/useShareLink';
 import { joinUrl } from '@/utils/joinUrl';
 import Sheet from '@/woodcut/Sheet';
 
@@ -9,30 +9,13 @@ import Sheet from '@/woodcut/Sheet';
 export default function ShareModal({ onClose }: { onClose: () => void }) {
   const { room } = useGame();
   const { t } = useTranslation();
-  const [copied, setCopied] = useState<boolean>(false);
+  const code = room?.code ?? '';
+  const url = joinUrl(code);
+  const { canShare, copied, copy, share } = useShareLink({
+    title: t('modals.shareTitle'), text: `${t('app.title')} - ${t('lobby.roomCode')} ${code}`, url
+  });
 
-  if (!room?.code) return null;
-
-  const url = joinUrl(room.code);
-  const canShare = typeof Reflect.get(navigator, 'share') === 'function';
-
-  const copyLink = () => {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const share = async () => {
-    try {
-      await navigator.share({
-        title: t('modals.shareTitle'),
-        text: `${t('app.title')} - ${t('lobby.roomCode')} ${room.code}`,
-        url
-      });
-    } catch {
-      // Closed without sharing
-    }
-  };
+  if (!code || !room) return null;
 
   return (
     <Sheet
@@ -41,7 +24,7 @@ export default function ShareModal({ onClose }: { onClose: () => void }) {
       actions={
         <>
           {canShare && <button type="button" className="woodcut-button" data-main onClick={share}>{t('modals.shareMobile')}</button>}
-          <button type="button" className="woodcut-button" data-main={!canShare || undefined} onClick={copyLink}>
+          <button type="button" className="woodcut-button" data-main={!canShare || undefined} onClick={copy}>
             {t(copied ? 'modals.copied' : 'modals.copyJoinLink')}
           </button>
         </>

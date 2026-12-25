@@ -218,6 +218,12 @@ const fr: TranslationTree = {
     neutralTeam: 'Indépendant',
     invite: 'Inviter',
   },
+  sharedDeck: {
+    title: 'Un paquet partagé',
+    shareBtn: 'Partager ce paquet',
+    createBtn: 'Créer une salle avec ce paquet',
+    dismiss: 'Utiliser le paquet habituel',
+  },
   savedDecks: {
     title: 'Mes paquets',
     name: 'Nom du paquet',

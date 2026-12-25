@@ -1,0 +1,18 @@
+import { RoleDeckItem } from '@/types/game';
+import { createLocalStore } from '@/utils/localStore';
+
+export interface NamedDeck {
+  name: string;
+  deck: RoleDeckItem[];
+}
+
+export const MAX_DECKS = 12;
+export const MAX_DECK_NAME = 30;
+
+/** The decks a host keeps in this browser. */
+export const savedDecks = createLocalStore<{ decks: NamedDeck[] }>('PW_DECKS', { decks: [] });
+
+export const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.count, 0);
+
+export const isSameDeck = (a: RoleDeckItem[], b: RoleDeckItem[]) =>
+  sizeOf(a) === sizeOf(b) && a.every(item => b.some(other => other.role === item.role && other.count === item.count));
