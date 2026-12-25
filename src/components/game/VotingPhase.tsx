@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import ChatButton from '@/components/game/ChatButton';
-import DayEvent from '@/components/game/DayEvent';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
+import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { usePlayerNotes } from '@/hooks/usePlayerNotes';
@@ -92,7 +92,7 @@ export default function VotingPhase() {
         {isAnonymous && ` ${t('voting.anonymousNotice')}.`}
       </p>
       {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t('voting.oneNightSubtitle')}</p>}
-      <div className="woodcut-recut"><DayEvent /></div>
+      <VillageEvent />
       <Lines count={living.length + 1} label={t('voting.title')}>
         {living.map(choice)}
         {choice(null)}

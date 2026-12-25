@@ -16,8 +16,8 @@ export default function MyRecord() {
 
   useEffect(() => {
     if (!counts || !me) return;
-    playerStats.record({ id, me, winner, hadBestMoment: findHighlight(players, nightActions)?.actorId === me.id });
-  }, [counts, id, me, winner, players, nightActions]);
+    playerStats.record({ id, me, winner, hadBestMoment: findHighlight(players, nightActions, logs)?.actorId === me.id });
+  }, [counts, id, me, winner, players, nightActions, logs]);
 
   if (!counts || !me || stats.gameIds.at(-1) !== id || stats.played === 0) return null;
 

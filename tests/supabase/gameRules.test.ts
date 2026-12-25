@@ -403,6 +403,80 @@ describe('voting', () => {
   });
 });
 
+describe('night events', () => {
+  const deck: RoleId[] = ['Doctor', 'Werewolf', 'Witch', 'Villager', 'Villager', 'Bodyguard', 'SerialKiller'];
+
+  /** The second night, with this rule. */
+  async function secondNight(nightEvent: string) {
+    await startNight(deck, { nightEvents: true });
+    await t.asAdmin(`UPDATE rooms SET round = 2, settings = settings || '${JSON.stringify({ nightEvent })}'`);
+  }
+  async function endNight() {
+    await as(HOST, 'resolve_night');
+    return (await Promise.all(deck.map((_, seat) => getPlayer(seat)))).flatMap((p, seat) => (p.is_alive ? [] : [seat]));
+  }
+
+  it('announces a rule from the second night on, never the same twice in a row', async () => {
+    await startNight(deck, { nightEvents: true });
+    expect((await getRoom()).settings.nightEvent).toBeUndefined();
+    const seen: string[] = [];
+    for (let night = 2; night < 8; night++) {
+      await t.asAdmin(`SELECT private.start_night('${roomId}', ${night})`);
+      const { nightEvent } = (await getRoom()).settings;
+      expect(['nightTruce', 'nightBloodMoon', 'nightSnow']).toContain(nightEvent);
+      expect(nightEvent).not.toBe(seen.at(-1));
+      expect(await t.select('SELECT 1 FROM game_logs WHERE round = $1 AND event->>\'key\' = $2', [night, nightEvent])).toHaveLength(1);
+      seen.push(nightEvent!);
+    }
+  });
+
+  it('has none unless the host turned them on, cannot be faked, and forgets the last game', async () => {
+    await openLobby(deck, {});
+    await as(HOST, 'update_settings', JSON.stringify({ nightEvent: 'nightTruce' }));
+    expect((await getRoom()).settings.nightEvent).toBeUndefined();
+    await as(HOST, 'start_game');
+    await t.asAdmin(`SELECT private.start_night('${roomId}', 2)`);
+    expect((await getRoom()).settings.nightEvent).toBeUndefined();
+    await t.asAdmin(`UPDATE rooms SET status = 'ended', settings = settings || '{"nightEvent": "nightSnow"}'`);
+    await as(HOST, 'start_game');
+    expect((await getRoom()).settings.nightEvent).toBeUndefined();
+  });
+
+  it('lets nobody kill in a holy night, except with poison', async () => {
+    await secondNight('nightTruce');
+    await act(1, 'werewolf_kill', 3);
+    await act(6, 'serial_kill', 4);
+    await act(0, 'doctor_heal', 0);
+    await act(5, 'bodyguard_guard', 3);
+    await act(2, 'witch_heal', 3);
+    await act(2, 'witch_kill', 0);
+    expect(await endNight()).toEqual([0]);
+    expect(await getPlayer(2)).toMatchObject({ witch_used_save: false, witch_used_kill: true });
+  });
+
+  it('heals nobody under a blood moon, and does not use up the potion', async () => {
+    await secondNight('nightBloodMoon');
+    await act(1, 'werewolf_kill', 3);
+    await act(6, 'serial_kill', 4);
+    await act(0, 'doctor_heal', 4);
+    await act(5, 'bodyguard_guard', null);
+    await act(2, 'witch_heal', 3);
+    expect(await endNight()).toEqual([3, 4]);
+    expect((await getPlayer(2)).witch_used_save).toBe(false);
+  });
+
+  it('shows after snow how many of the wolves’ side live, without names', async () => {
+    await secondNight('nightSnow');
+    await act(1, 'werewolf_kill', 3);
+    await act(6, 'serial_kill', null);
+    await act(0, 'doctor_heal', 3);
+    await act(5, 'bodyguard_guard', null);
+    expect(await endNight()).toEqual([]);
+    await as(HOST, 'advance_phase', 'dawn');
+    expect(await getEvents()).toContainEqual({ key: 'snowTracks', count: 1 });
+  });
+});
+
 describe('village events', () => {
   const deck: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'];
 

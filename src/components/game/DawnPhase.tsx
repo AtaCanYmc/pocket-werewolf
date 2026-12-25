@@ -35,7 +35,8 @@ export default function DawnPhase() {
       {dead.length === 0 ? (
         <>
           <h2 className="woodcut-title">{t('dawn.noCasualtiesTitle')}</h2>
-          <p className="woodcut-ask">{t('dawn.noCasualtiesSubtitle')}</p>
+          {/* On a holy night nobody had to be saved */}
+          <p className="woodcut-ask">{t(room.settings?.nightEvent === 'nightTruce' ? 'events.quietNight' : 'dawn.noCasualtiesSubtitle')}</p>
         </>
       ) : (
         <>

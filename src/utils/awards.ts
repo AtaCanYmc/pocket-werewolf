@@ -1,4 +1,4 @@
-import { NightAction, Player, Room, Vote } from '@/types/game';
+import { GameLog, NightAction, Player, Room, Vote } from '@/types/game';
 import { findHighlight } from '@/utils/highlight';
 
 export type AwardId = 'moment' | 'eye' | 'mask' | 'suspect' | 'first';
@@ -14,7 +14,7 @@ export interface Award {
  * Titles for a finished game, at most one per player. A tie gives no title, so that
  * nobody feels passed over. Pass no votes when the room votes in secret.
  */
-export function findAwards(players: Player[], nightActions: NightAction[], votes: Vote[], winner: Room['winner']): Award[] {
+export function findAwards(players: Player[], nightActions: NightAction[], votes: Vote[], winner: Room['winner'], logs: GameLog[] = []): Award[] {
   const teamOf = new Map(players.map(p => [p.id, p.team]));
   const awards: Award[] = [];
   const give = (id: AwardId, candidates: Player[], score: (player: Player) => number, minimum: number) => {
@@ -28,7 +28,7 @@ export function findAwards(players: Player[], nightActions: NightAction[], votes
   };
   const votesAgainst = (player: Player) => votes.filter(v => v.target_id === player.id).length;
 
-  const highlight = findHighlight(players, nightActions);
+  const highlight = findHighlight(players, nightActions, logs);
   if (highlight) awards.push({ id: 'moment', playerId: highlight.actorId, count: 1 });
 
   give('eye', players.filter(p => p.team === 'good'),

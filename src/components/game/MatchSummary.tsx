@@ -5,8 +5,9 @@ import { GameLog, NightAction } from '@/types/game';
 import { describeLog } from '@/utils/gameEvents';
 import Sign, { SignName } from '@/woodcut/Sign';
 
-/** The rules that pick_day_event() in the database can choose. */
-const DAY_EVENTS = ['dayMajority', 'dayNoPass', 'dayLot'];
+/** The rules that pick_event() in the database can choose, and what the snow showed. */
+const NIGHT_EVENTS = ['nightTruce', 'nightBloodMoon', 'nightSnow'];
+const DAY_EVENTS = ['snowTracks', 'dayMajority', 'dayNoPass', 'dayLot'];
 
 function Deed({ sign, children }: { sign: SignName; children: ReactNode }) {
   return (
@@ -61,7 +62,7 @@ export default function MatchSummary() {
       }));
   };
 
-  const rules = logs.filter(log => DAY_EVENTS.includes(log.event?.key ?? ''));
+  const rulesOf = (round: number, keys: string[]) => logs.filter(log => log.round === round && keys.includes(log.event?.key ?? ''));
   const outcomes = logs.filter(log => log.type === 'night_result' || log.type === 'lynch');
   const rounds = [...new Set([...outcomes, ...nightActions, ...votes].map(entry => entry.round))].sort((a, b) => a - b);
   if (rounds.length === 0) return null;
@@ -76,9 +77,10 @@ export default function MatchSummary() {
           <li key={round}>
             <h4>{t('summary.round', { round })}</h4>
             <ul>
+              {rulesOf(round, NIGHT_EVENTS).map(outcome)}
               {describeNight(round).map(({ key, sign, text }) => <Deed key={key} sign={sign}>{text}</Deed>)}
               {outcomes.filter(log => log.round === round && log.type === 'night_result').map(outcome)}
-              {rules.filter(log => log.round === round).map(outcome)}
+              {rulesOf(round, DAY_EVENTS).map(outcome)}
               {describeVotes(round).map(({ key, sign, text }) => <Deed key={key} sign={sign}>{text}</Deed>)}
               {outcomes.filter(log => log.round === round && log.type === 'lynch').map(outcome)}
             </ul>

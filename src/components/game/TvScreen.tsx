@@ -3,8 +3,8 @@ import { Check, Crown } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomSoundSwitch from '@/components/common/RoomSoundSwitch';
-import DayEvent from '@/components/game/DayEvent';
 import { MayorBadge } from '@/components/game/Mayor';
+import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -123,7 +123,7 @@ function News({ room, players }: TableProps) {
     <>
       <h2 className="woodcut-title">{t(`spectator.phase.${room.status}`, { round: room.round })}</h2>
       <p>{line}</p>
-      <div className="woodcut-recut"><DayEvent /></div>
+      <VillageEvent />
       {lastEvent && <p className="woodcut-tv-event">{describeLog(lastEvent, t)}</p>}
     </>
   );

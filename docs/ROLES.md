@@ -66,7 +66,17 @@ The host can turn on village events. Every day then begins with one of these rul
 - **Fury:** Passes do not count.
 - **Fate:** A tie between suspects is broken by lot. Passes that tie with the top suspect still stop the execution.
 
-The win rates below and the lobby's verdict on a deck were measured without these rules.
+### Night events
+
+A second option changes the nights, from the second one on. Everyone sees the rule of the night, and it changes only how the night ends, so nobody's page looks different from the others:
+
+- **Holy night:** Neither the wolves nor a Serial Killer can kill. The Witch's poison still works.
+- **Blood moon:** Nobody can be healed. The Witch keeps her potion, and a Bodyguard still steps in.
+- **Snow:** In the morning the village learns how many players on the wolves' side still live.
+
+In about 20,000 bot games these rules helped the village by 2 to 5 percentage points. One Night has no second night, so they change nothing there.
+
+The win rates below and the lobby's verdict on a deck were measured without village or night events.
 
 ## Ready-made decks
 

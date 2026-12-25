@@ -8,12 +8,12 @@ const SIGNS: Record<AwardId, SignName> = { moment: 'star', eye: 'seer_inspect', 
 
 /** Titles for the players who stood out in a finished game. */
 export default function Awards() {
-  const { room, players, nightActions, votes } = useGame();
+  const { room, players, nightActions, votes, logs } = useGame();
   const { t } = useTranslation();
   // In a secret vote each player only sees their own votes
   const publicVotes = room?.settings?.anonymousVoting ? [] : votes;
-  const awards = findAwards(players, nightActions, publicVotes, room?.winner ?? null);
-  const highlight = findHighlight(players, nightActions);
+  const awards = findAwards(players, nightActions, publicVotes, room?.winner ?? null, logs);
+  const highlight = findHighlight(players, nightActions, logs);
   if (awards.length === 0) return null;
 
   return (

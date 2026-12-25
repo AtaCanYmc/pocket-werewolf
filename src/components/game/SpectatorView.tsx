@@ -1,7 +1,7 @@
 import DawnPhase from '@/components/game/DawnPhase';
-import DayEvent from '@/components/game/DayEvent';
 import GameOverPhase from '@/components/game/GameOverPhase';
 import { MayorBadge } from '@/components/game/Mayor';
+import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { describeLog } from '@/utils/gameEvents';
@@ -55,7 +55,7 @@ export default function SpectatorView() {
       <div role="status"><h2 className="woodcut-title">{phase}</h2></div>
       <p className="woodcut-ask">{t('spectator.title')}. {t(isLobby ? 'spectator.lobbyHint' : 'spectator.hint')}</p>
       {isVoting && <p className="woodcut-ask">{t('voting.voted', { count: votesCast, total: players.filter(p => p.is_alive).length })}</p>}
-      <div className="woodcut-recut"><DayEvent /></div>
+      <VillageEvent />
       <ul className="woodcut-register" aria-label={t('spectator.players')}>
         {players.map(p => (
           <li key={p.id} className="woodcut-line">

@@ -1,4 +1,4 @@
-import { NightAction, NightActionType, Player } from '@/types/game';
+import { GameLog, NightAction, NightActionType, Player } from '@/types/game';
 
 export interface Highlight {
   /** A key under `resultCard` in the translations */
@@ -10,7 +10,9 @@ export interface Highlight {
 }
 
 /** The most dramatic thing a villager did in a finished game, or null if there was none. */
-export function findHighlight(players: Player[], nightActions: NightAction[]): Highlight | null {
+export function findHighlight(players: Player[], nightActions: NightAction[], logs: GameLog[] = []): Highlight | null {
+  // Nobody was in danger in a holy night
+  const quietRounds = logs.filter(l => l.event?.key === 'nightTruce').map(l => l.round);
   const byId = new Map(players.map(p => [p.id, p]));
   const acts = (type: NightActionType) => nightActions.filter(a => a.action_type === type && a.target_id);
   const first = (type: NightActionType, key: Highlight['key'], matches: (action: NightAction, target: Player) => boolean): Highlight | null => {
@@ -23,7 +25,7 @@ export function findHighlight(players: Player[], nightActions: NightAction[]): H
   };
   /** Whom the whole pack attacked that night; null if it was split, as the prey is then uncertain. */
   const preyOf = (round: number) => {
-    const targets = new Set(acts('werewolf_kill').filter(a => a.round === round).map(a => a.target_id));
+    const targets = new Set(acts('werewolf_kill').filter(a => a.round === round && !quietRounds.includes(round)).map(a => a.target_id));
     return targets.size === 1 ? [...targets][0] : null;
   };
   const diedThatNight = (player: Player | undefined, round: number) =>

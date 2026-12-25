@@ -18,7 +18,8 @@ export default function RulesSheet({ onClose }: { onClose: () => void }) {
     { key: 'revealRoleOnDeath', isOn: settings?.revealRoleOnDeath !== false, text: 'settingRevealRole' },
     { key: 'allowSelfProtect', isOn: settings?.allowSelfProtect !== false, text: 'settingSelfProtect' },
     { key: 'anonymousVoting', isOn: Boolean(settings?.anonymousVoting), text: 'settingAnonVoting' },
-    { key: 'villageEvents', isOn: Boolean(settings?.villageEvents), text: 'settingEvents' }
+    { key: 'villageEvents', isOn: Boolean(settings?.villageEvents), text: 'settingEvents' },
+    { key: 'nightEvents', isOn: Boolean(settings?.nightEvents), text: 'settingNightEvents' }
   ];
 
   return (
