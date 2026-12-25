@@ -31,7 +31,7 @@ export function useResumeRoom(onResume: (view: PlayerView, sessionId: string) =>
       } catch (err: unknown) {
         if (cancelled) return;
         if (isNotInRoom(err)) {
-          giveUpSeat();
+          giveUpSeat(true);
           setSaved(null);
         } else {
           logger.error('Failed to return to the room:', err);

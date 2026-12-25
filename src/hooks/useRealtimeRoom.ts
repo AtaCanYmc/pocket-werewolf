@@ -14,7 +14,7 @@ interface UseRealtimeRoomProps {
   isSpectator: boolean;
   sessionId: string;
   applyView: (view: PlayerView) => void;
-  clearRoom: () => void;
+  clearRoom: (wasRemoved: boolean) => void;
   setError: (err: string | null) => void;
   setConnectionLost: (lost: boolean) => void;
 }
@@ -98,7 +98,7 @@ export function useRealtimeRoom({
       if (activeRoomId.current !== roomId) return;
       // Kicked, or the room was deleted
       if (isNotInRoom(err)) {
-        clearRoom();
+        clearRoom(true);
         setError(formatErrorMessage(err));
         return;
       }

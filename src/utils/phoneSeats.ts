@@ -30,9 +30,9 @@ export const phoneSeats = {
   use: store.use,
 
   /** The lowest free slot, so that a later guest signs in as the same user as an earlier one. */
-  freeSlot: (): number => {
+  freeSlot: (from = 1): number => {
     const taken = store.get().guests.map(g => g.slot);
-    let slot = 1;
+    let slot = from;
     while (taken.includes(slot)) slot++;
     return slot;
   },
@@ -60,11 +60,18 @@ export function sessionsOnPhone(currentSessionId: string): { slot: number; sessi
   return [{ slot: 0, sessionId: owner }, ...guests];
 }
 
-/** The one who holds the phone is no longer in the room. The phone goes back to its owner. */
-export function giveUpSeat(): void {
-  const { active } = store.get();
+/**
+ * The one who holds the phone is no longer in the room. The phone goes back to its owner,
+ * or on to a guest if the host removed the owner. An owner who leaves takes the phone along.
+ */
+export function giveUpSeat(wasRemoved = false): void {
+  const { active, guests } = store.get();
   if (active !== 0) {
     phoneSeats.drop([active]);
+    return;
+  }
+  if (wasRemoved && guests.length > 0) {
+    phoneSeats.passTo(guests[0].slot);
     return;
   }
   forgetActiveRoom();

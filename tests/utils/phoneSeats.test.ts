@@ -39,6 +39,17 @@ describe('phoneSeats', () => {
     expect(getActiveRoom()?.id).toBe('room');
   });
 
+  it('goes on to a guest when the host removes the owner', () => {
+    phoneSeats.add('room', guest(1));
+    giveUpSeat(true);
+    expect(phoneSeats.get()).toMatchObject({ active: 1, guests: [guest(1)] });
+    // The room is gone for everyone: first for the guest, then nobody is left
+    giveUpSeat(true);
+    giveUpSeat(true);
+    expect(phoneSeats.get().roomId).toBeNull();
+    expect(getActiveRoom()).toBeNull();
+  });
+
   it('forgets the room and the guests when the owner leaves', () => {
     phoneSeats.add('room', guest(1));
     giveUpSeat();

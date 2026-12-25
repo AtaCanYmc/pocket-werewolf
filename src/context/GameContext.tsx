@@ -176,14 +176,14 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     });
   }, []);
 
-  const clearRoom = useCallback(() => {
+  const clearRoom = useCallback((wasRemoved = false) => {
     setRoom(null);
     setPlayers([]);
     setNightActions([]);
     setVotes([]);
     setLogs([]);
     setFacts(NO_FACTS);
-    giveUpSeat();
+    giveUpSeat(wasRemoved);
   }, []);
 
   // Return to the same room after a reload. The status is a dependency so that a
@@ -198,11 +198,13 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
   // A guest whom the host removed, or whose seat a bot took. Someone who just came may be
   // missing in an answer that was on its way.
   useEffect(() => {
-    const { active, guests } = phoneSeats.get();
+    const { roomId: sharedIn, active, guests } = phoneSeats.get();
+    // A second tab can show another room
+    if (sharedIn !== roomId) return;
     const gone = guests.filter(g => g.slot !== active && Date.now() - g.addedAt > 15_000
       && !players.some(p => p.session_id === g.sessionId));
     if (players.length > 0 && gone.length > 0) phoneSeats.drop(gone.map(g => g.slot));
-  }, [players]);
+  }, [players, roomId]);
 
   const handleResume = useCallback((view: PlayerView, savedSessionId: string) => {
     setSessionId(savedSessionId);

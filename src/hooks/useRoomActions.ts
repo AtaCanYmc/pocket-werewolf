@@ -123,9 +123,15 @@ export function useRoomActions({
 
   const handleAddGuest = async (name: string, password?: string): Promise<void> => {
     if (!room) return;
-    const slot = phoneSeats.freeSlot();
+    let slot = phoneSeats.freeSlot();
     const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
-    const { player, session_id: guestId } = await joinRoom(room.code, name, avatar, password, false, slot);
+    const join = () => joinRoom(room.code, name, avatar, password, false, slot);
+    const { player, session_id: guestId } = await join().catch((err: unknown) => {
+      // The host removed an earlier guest who had this slot. The next person is someone else.
+      if (!(err instanceof Error) || err.message !== errorTexts.removedFromRoom) throw err;
+      slot = phoneSeats.freeSlot(slot + 1);
+      return join();
+    });
     if (!player) {
       // The game has started meanwhile, so they would only watch
       await leaveRoom(room.id, slot);
