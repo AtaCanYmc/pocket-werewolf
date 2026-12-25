@@ -6,6 +6,8 @@ import Narrator from '@/components/common/Narrator';
 import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
 import { useTabTitle } from '@/hooks/useTabTitle';
+import { Handover } from '@/components/game/PassPhone';
+import { phoneSeats, roomToResume } from '@/utils/phoneSeats';
 import { followGame } from '@/utils/appUpdate';
 import { tvScreen } from '@/utils/tvScreen';
 import { pagePhase } from '@/woodcut/pagePhase';
@@ -41,6 +43,11 @@ export default function App() {
   const { t } = useTranslation();
   const { showError } = useToast();
   const tvRoomId = tvScreen.use().roomId;
+  // Starts anew with everyone who gets the phone, and with a reload
+  const [isHandedOver, setIsHandedOver] = useState<boolean>(() => {
+    const { room: sharedRoom } = phoneSeats.get();
+    return sharedRoom === null || sharedRoom.id !== roomToResume()?.id;
+  });
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isPwaGuideOpen, setIsPwaGuideOpen] = useState<boolean>(false);
@@ -126,7 +133,7 @@ export default function App() {
       {/* The pages bring their own menu */}
       <main className="h-[100dvh] flex flex-col">
         <Suspense fallback={<PhaseLoader />}>
-          {room ? (
+          {!isHandedOver && (room || resuming) ? <Handover onTaken={() => setIsHandedOver(true)} /> : room ? (
             <GameFrame
               onOpenSettings={() => setIsSettingsOpen(true)}
               onOpenGuide={() => setIsGuideOpen(true)}

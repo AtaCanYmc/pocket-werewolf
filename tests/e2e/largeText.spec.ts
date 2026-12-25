@@ -11,6 +11,7 @@ test.use({
 const DIALOGS: Record<string, [Scene, string | RegExp]> = {
   'the deck': ['lobby', /^Rollen/],
   'the house rules': ['lobby', /^Hausregeln/],
+  'the form for a guest': ['lobby', 'Jemand ohne Handy?'],
   'the invitation': ['lobby', /^Einladen/],
   'the menu of a game': ['day', 'Menü'],
   'the chat': ['day', /^Chat/],
@@ -18,6 +19,13 @@ const DIALOGS: Record<string, [Scene, string | RegExp]> = {
   'the settings': ['menu', 'Einstellungen'],
   'the role guide': ['menu', 'Rollen'],
   'the record': ['menu', /^Meine Bilanz/]
+};
+
+/** Maximilian has no phone and plays on Ada's. The IDs are those of the scenes. */
+const SHARED_PHONE = {
+  room: { id: '00000000-0000-4000-8000-000000000000', code: 'WOLF', sessionId: '00000000-0000-4000-8000-000000000001' },
+  active: 0,
+  guests: [{ slot: 1, name: 'Maximilian', sessionId: '00000000-0000-4000-8000-000000000002', addedAt: Date.now() }]
 };
 
 const SIZES = [[320, 568], [390, 844], [844, 390]];
@@ -55,6 +63,16 @@ for (const [width, height] of SIZES) {
         await expect(last).toBeInViewport({ ratio: 0.99 });
       });
     }
+
+    test('a phone that two people share', async ({ page }) => {
+      await page.addInitScript(guest => localStorage.setItem('PW_PHONE_SEATS', JSON.stringify(guest)), SHARED_PHONE);
+      await openScene(page, 'day', 'de');
+      await expectNothingLost(page);
+      await page.getByRole('button', { name: 'Ich bin Ada' }).click();
+      await page.getByRole('button', { name: 'Handy weitergeben' }).click();
+      await expect(page.getByRole('dialog').getByRole('button', { name: 'Maximilian' })).toBeVisible();
+      await expectNothingLost(page);
+    });
 
     for (const [title, [scene, button]] of Object.entries(DIALOGS)) {
       test(title, async ({ page }) => {

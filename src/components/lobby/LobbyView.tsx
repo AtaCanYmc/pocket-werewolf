@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Check, Crown, UserMinus } from 'lucide-react';
 import RoomScore from '@/components/game/RoomScore';
+import AddGuest from '@/components/lobby/AddGuest';
 import BlockedPlayers from '@/components/lobby/BlockedPlayers';
 import DeckSheet from '@/components/lobby/DeckSheet';
 import RulesSheet from '@/components/lobby/RulesSheet';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
+import { phoneSeats } from '@/utils/phoneSeats';
 import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
 
@@ -16,18 +18,20 @@ interface LobbyViewProps {
 
 /** The register of the village. Roles and house rules have pages of their own. */
 export default function LobbyView({ onOpenShare }: LobbyViewProps) {
-  const { room, players, me, isHost, toggleReady, addBots, kickPlayer, updateSettings, startGame, loading } = useGame();
+  const { room, players, me, isHost, toggleReady, addBots, kickPlayer, removeGuest, updateSettings, startGame, loading } = useGame();
   const { t } = useTranslation();
   const [isTogglingReady, setIsTogglingReady] = useState<boolean>(false);
   const [isAddingBots, setIsAddingBots] = useState<boolean>(false);
-  const [sheet, setSheet] = useState<'deck' | 'rules' | null>(null);
+  const [sheet, setSheet] = useState<'deck' | 'rules' | 'guest' | null>(null);
+  const { active, guests } = phoneSeats.use();
+  const slotOf = (id: string) => active === 0 ? guests.find(g => g.sessionId === id)?.slot : undefined;
 
   if (!room) return null;
 
   const roleCount = (room.deck ?? []).reduce((sum, item) => sum + (item.count || 0), 0);
   const fits = roleCount === players.length;
   const emptySeats = roleCount - players.length;
-  const open = (next: 'deck' | 'rules') => {
+  const open = (next: 'deck' | 'rules' | 'guest') => {
     haptics.tap();
     setSheet(next);
   };
@@ -106,12 +110,13 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
             <span className="woodcut-who">{p.name}</span>
             {p.is_host && <Crown className="w-5 h-5 flex-none" role="img" aria-label={t('lobby.host')} />}
             {p.id === me?.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
+            {slotOf(p.session_id) && <span className="woodcut-tag">{t('sharedPhone.badge')}</span>}
             {p.is_bot && <span className="woodcut-tag">{t('lobby.bot')}</span>}
             {p.is_away && p.id !== me?.id && <span className="woodcut-tag">{t('inactive.badge')}</span>}
             <span className="woodcut-tag woodcut-ready">
               {p.is_ready ? <Check className="w-6 h-6" strokeWidth={4} role="img" aria-label={t('lobby.ready')} /> : t('lobby.waiting')}
             </span>
-            {isHost && !p.is_host && (
+            {(slotOf(p.session_id) || (isHost && !p.is_host)) && (
               <button
                 type="button"
                 className="woodcut-icon"
@@ -119,7 +124,10 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                 aria-label={`${t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}: ${p.name}`}
                 onClick={() => {
                   haptics.tap();
-                  kickPlayer(p.id);
+                  // The host would block a guest, whose place on the phone the next one gets
+                  const slot = slotOf(p.session_id);
+                  if (slot) removeGuest(slot);
+                  else kickPlayer(p.id);
                 }}
               >
                 <UserMinus className="w-5 h-5" />
@@ -143,6 +151,9 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
       )}
 
       <div className="woodcut-register">
+        {active === 0 && (
+          <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('guest')}>{t('sharedPhone.title')}</button>
+        )}
         <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('deck')}>
           {t('lobby.deckTitle')} ({roleCount})
           <span className="woodcut-tag">{fits ? t('lobby.deckBalanced') : t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</span>
@@ -175,6 +186,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
         </fieldset>
       )}
 
+      {sheet === 'guest' && <AddGuest onClose={() => setSheet(null)} />}
       {sheet === 'deck' && <DeckSheet onClose={() => setSheet(null)} />}
       {sheet === 'rules' && <RulesSheet onClose={() => setSheet(null)} />}
     </PageBody>

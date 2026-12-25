@@ -4,7 +4,7 @@ import { getPlayerView } from '@/services/roomService';
 import { PlayerView } from '@/types/game';
 import { isNotInRoom } from '@/utils/errors';
 import { logger } from '@/utils/logger';
-import { forgetActiveRoom, getActiveRoom } from '@/utils/session';
+import { giveUpSeat, roomToResume } from '@/utils/phoneSeats';
 
 const RETRY_MS = 3000;
 
@@ -13,7 +13,7 @@ const RETRY_MS = 3000;
  * server cannot be reached, until the player gives up.
  */
 export function useResumeRoom(onResume: (view: PlayerView, sessionId: string) => void) {
-  const [saved, setSaved] = useState(() => getSupabaseCredentials().isConfigured ? getActiveRoom() : null);
+  const [saved, setSaved] = useState(() => getSupabaseCredentials().isConfigured ? roomToResume() : null);
 
   useEffect(() => {
     if (!saved) return;
@@ -29,7 +29,7 @@ export function useResumeRoom(onResume: (view: PlayerView, sessionId: string) =>
       } catch (err: unknown) {
         if (cancelled) return;
         if (isNotInRoom(err)) {
-          forgetActiveRoom();
+          giveUpSeat(true);
           setSaved(null);
         } else {
           logger.error('Failed to return to the room:', err);
@@ -46,7 +46,7 @@ export function useResumeRoom(onResume: (view: PlayerView, sessionId: string) =>
   }, [saved, onResume]);
 
   const cancelResume = useCallback(() => {
-    forgetActiveRoom();
+    giveUpSeat();
     setSaved(null);
   }, []);
 

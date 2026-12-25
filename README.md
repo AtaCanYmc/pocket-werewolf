@@ -43,6 +43,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Four languages.** English, Turkish, French and German.
 - **A TV as the village square.** Open the app on a TV, laptop or tablet, enter the room code and choose "Show on a TV". It takes no seat. The lobby shows a QR code to join, and the game shows the phase, the clock, the living and the dead, and the votes. It never shows a secret.
 - **A score for the evening.** From the second game in a room on, the lobby and the end page show how often each person has won. Bots are not counted.
+- **One phone for several people.** Someone without a phone? Add them in the lobby and pass your phone around. A page between two people keeps everyone's role to themselves.
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
 - **Sound without downloads.** Howls, bells and gongs are synthesized in the browser with the Web Audio API.
 

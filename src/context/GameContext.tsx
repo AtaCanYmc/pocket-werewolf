@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useMemo, useCallback, useEffect, ReactNode } from 'react';
 import { getSupabaseCredentials } from '@/lib/supabase';
-import { forgetActiveRoom, getStoredProfile, saveActiveRoom, saveStoredProfile } from '@/utils/session';
+import { getStoredProfile, saveActiveRoom, saveStoredProfile } from '@/utils/session';
+import { giveUpSeat, phoneSeats } from '@/utils/phoneSeats';
 import { sound } from '@/utils/audio';
 import { translateError } from '@/utils/errors';
 import { useTranslation } from '@/context/LanguageContext';
@@ -60,6 +61,9 @@ interface GameContextValue {
   startPractice: (adminPassword?: string) => Promise<void>;
   joinRoom: (code: string, password?: string, asTv?: boolean) => Promise<Room>;
   leaveRoom: () => Promise<void>;
+  /** Adds someone without a phone, who plays on this one. Rejects if they cannot join. */
+  addGuest: (name: string, password?: string) => Promise<void>;
+  removeGuest: (slot: number) => Promise<void>;
   toggleReady: () => Promise<void>;
   addBots: (count: number) => Promise<void>;
   kickPlayer: (playerId: string) => Promise<void>;
@@ -100,7 +104,13 @@ const NO_FACTS = {
   spectators: [] as Spectator[]
 };
 
+/** Starts afresh when the phone goes to someone else, so that nothing of the last person stays. */
 export function GameProvider({ children }: { children: ReactNode }) {
+  const { active } = phoneSeats.use();
+  return <SeatProvider key={active} slot={active}>{children}</SeatProvider>;
+}
+
+function SeatProvider({ slot, children }: { slot: number; children: ReactNode }) {
   const [credentials] = useState<SupabaseCredentials>(getSupabaseCredentials());
   const [profile, setProfile] = useState<UserProfile>(getStoredProfile());
   // Supabase user ID, known once the player has created or joined a room
@@ -166,14 +176,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const clearRoom = useCallback(() => {
+  const clearRoom = useCallback((wasRemoved = false) => {
     setRoom(null);
     setPlayers([]);
     setNightActions([]);
     setVotes([]);
     setLogs([]);
     setFacts(NO_FACTS);
-    forgetActiveRoom();
+    giveUpSeat(wasRemoved);
   }, []);
 
   // Return to the same room after a reload. The status is a dependency so that a
@@ -182,8 +192,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const roomCode = room?.code;
   const roomStatus = room?.status;
   useEffect(() => {
-    if (roomId && roomCode && sessionId) saveActiveRoom({ id: roomId, code: roomCode, sessionId });
-  }, [roomId, roomCode, roomStatus, sessionId]);
+    if (slot === 0 && roomId && roomCode && sessionId) saveActiveRoom({ id: roomId, code: roomCode, sessionId });
+  }, [slot, roomId, roomCode, roomStatus, sessionId]);
+
+  // A guest whom the host removed, or whose seat a bot took. Someone who just came may be
+  // missing in an answer that was on its way.
+  useEffect(() => {
+    const { room: sharedRoom, active, guests } = phoneSeats.get();
+    // A second tab can show another room
+    if (sharedRoom?.id !== roomId) return;
+    const gone = guests.filter(g => g.slot !== active && Date.now() - g.addedAt > 15_000
+      && !players.some(p => p.session_id === g.sessionId));
+    if (players.length > 0 && gone.length > 0) phoneSeats.drop(gone.map(g => g.slot));
+  }, [players, roomId]);
 
   const handleResume = useCallback((view: PlayerView, savedSessionId: string) => {
     setSessionId(savedSessionId);
@@ -210,6 +231,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
+    addGuest: handleAddGuest,
+    removeGuest: handleRemoveGuest,
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,
@@ -285,6 +308,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
+    addGuest: handleAddGuest,
+    removeGuest: handleRemoveGuest,
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,

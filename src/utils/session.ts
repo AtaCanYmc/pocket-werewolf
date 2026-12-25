@@ -29,7 +29,7 @@ export function saveStoredProfile(name: string, avatar: string): void {
 
 const ACTIVE_ROOM_KEY = 'PW_ACTIVE_ROOM';
 /** Older rooms are not reopened by themselves; the database deletes stale lobbies at the same age. */
-const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+export const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
 export interface ActiveRoom {
   id: string;
@@ -54,16 +54,21 @@ export function forgetActiveRoom(): void {
   localStorage.removeItem(ACTIVE_ROOM_KEY);
 }
 
-/** The room to return to, unless the page was opened with an invite to another one or with a deck for a new one. */
-export function getActiveRoom(): ActiveRoom | null {
+/** The room this browser was in last, whatever the page was opened with. */
+export function getSavedRoom(): ActiveRoom | null {
   try {
     const saved = JSON.parse(localStorage.getItem(ACTIVE_ROOM_KEY) ?? 'null') as (ActiveRoom & { savedAt: number }) | null;
-    if (!saved?.id || !saved.sessionId || Date.now() - saved.savedAt > ACTIVE_ROOM_MAX_AGE_MS) return null;
-    const address = new URLSearchParams(window.location.search);
-    if (address.has('deck')) return null;
-    const invitedTo = address.get('code')?.toUpperCase();
-    return invitedTo && invitedTo !== saved.code ? null : saved;
+    return saved?.id && saved.sessionId && Date.now() - saved.savedAt <= ACTIVE_ROOM_MAX_AGE_MS ? saved : null;
   } catch {
     return null;
   }
+}
+
+/** The room to return to, unless the page was opened with an invite to another one or with a deck for a new one. */
+export function getActiveRoom(): ActiveRoom | null {
+  const saved = getSavedRoom();
+  const address = new URLSearchParams(window.location.search);
+  if (address.has('deck')) return null;
+  const invitedTo = address.get('code')?.toUpperCase();
+  return invitedTo && invitedTo !== saved?.code ? null : saved;
 }

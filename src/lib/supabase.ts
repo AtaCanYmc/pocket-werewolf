@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SupabaseCredentials } from '@/types/game';
+import { phoneSeats } from '@/utils/phoneSeats';
 
 /**
  * Extracts the Supabase project ref from a URL like https://<ref>.supabase.co.
@@ -107,21 +108,24 @@ export function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {
   return fetch(input, { ...init, signal: controller.signal });
 }
 
-let supabaseInstance: SupabaseClient | null = null;
+/** One client for each person who plays on this phone, as each one is a user of their own. */
+const clients = new Map<number, SupabaseClient>();
 
 /**
- * Returns the singleton Supabase client instance if configured.
+ * Returns the Supabase client of a person on this phone, by default of the one who holds it.
  */
-export function getSupabase(): SupabaseClient | null {
+export function getSupabase(slot: number = phoneSeats.get().active): SupabaseClient | null {
   const { url, key, isConfigured } = getSupabaseCredentials();
 
   if (!isConfigured) {
     return null;
   }
 
-  if (!supabaseInstance) {
-    supabaseInstance = createClient(url, key, {
+  let client = clients.get(slot);
+  if (!client) {
+    client = createClient(url, key, {
       auth: {
+        ...(slot > 0 && { storageKey: `pw-guest-${slot}-${new URL(url).host}` }),
         persistSession: true,
         autoRefreshToken: true,
       },
@@ -132,9 +136,10 @@ export function getSupabase(): SupabaseClient | null {
         },
       },
     });
+    clients.set(slot, client);
   }
 
-  return supabaseInstance;
+  return client;
 }
 
 /**
@@ -171,23 +176,26 @@ const isLost = (status: number) => [0, 502, 503, 504].includes(status);
  * Pass `isRepeatable` if running the function twice in a row does the same as running
  * it once. A call that got lost on a weak connection is then sent again. The next
  * call of that function waits for it, or an old choice could replace a newer one.
+ *
+ * The phone can go to someone else while a call waits, so the caller is settled here.
  */
 export function callRpc<T = void>(
   name: string,
   params: Record<string, unknown>,
-  { isRepeatable = false }: { isRepeatable?: boolean } = {}
+  { isRepeatable = false, slot = phoneSeats.get().active }: { isRepeatable?: boolean; slot?: number } = {}
 ): Promise<T> {
-  if (!isRepeatable) return send<T>(name, params, false);
-  const call = (lastCalls.get(name) ?? Promise.resolve()).then(() => send<T>(name, params, true));
-  lastCalls.set(name, call.catch(() => {}));
+  if (!isRepeatable) return send<T>(slot, name, params, false);
+  const queue = `${slot} ${name}`;
+  const call = (lastCalls.get(queue) ?? Promise.resolve()).then(() => send<T>(slot, name, params, true));
+  lastCalls.set(queue, call.catch(() => {}));
   return call;
 }
 
-/** The last repeatable call of each function, settled or not. Never rejects. */
+/** The last repeatable call of each function and person, settled or not. Never rejects. */
 const lastCalls = new Map<string, Promise<unknown>>();
 
-async function send<T>(name: string, params: Record<string, unknown>, isRepeatable: boolean): Promise<T> {
-  const supabase = getSupabase();
+async function send<T>(slot: number, name: string, params: Record<string, unknown>, isRepeatable: boolean): Promise<T> {
+  const supabase = getSupabase(slot);
   if (!supabase) throw new Error('Supabase is not configured!');
   await ensureSignedIn(supabase);
 

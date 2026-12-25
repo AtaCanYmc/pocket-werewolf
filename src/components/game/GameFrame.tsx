@@ -6,6 +6,7 @@ import LoverNote from '@/components/game/LoverNote';
 import TurnedNote from '@/components/game/TurnedNote';
 import TutorialTip from '@/components/game/TutorialTip';
 import { Notebook } from '@/components/game/PlayerNotes';
+import PassPhone from '@/components/game/PassPhone';
 import { AwayPlayers, ManagePlayers } from '@/components/game/InactivePlayers';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -59,6 +60,7 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
           <button type="button" onClick={() => open('menu')}>{t('table.menu')}</button>
         </span>
       </div>
+      <PassPhone />
       {connectionLost && <p role="status" className="woodcut-notice mx-5">{t('connection.lost')}</p>}
       <div className="woodcut-notices woodcut-recut">
         <TutorialTip />

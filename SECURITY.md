@@ -17,6 +17,7 @@ These are known, so they do not need a report:
 - When a Hunter dies, the room's data names them so they can take their last shot. In a room that hides roles at death, a technically minded player could look that up.
 - A room password keeps out strangers who guess the code. Each anonymous user gets five tries in 10 minutes, but someone who keeps signing in as a new user gets more, limited by what Supabase applies per IP address. Use a password that is hard to guess, and not one you use elsewhere.
 - A player whom the host removed from the lobby is blocked by their anonymous user. Someone who clears their browser data becomes a new user and can join again. Set a new room password to keep them out.
+- People who share a phone rely on each other: the page between them hides a role from a glance, but whoever holds the phone can say they are someone else on it.
 - Anyone with the room code, and the password if there is one, can watch a running game, or the lobby as a TV screen. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.
 - Other rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
 

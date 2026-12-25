@@ -173,7 +173,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, in v2.17.0)
 - [x] **Village Events**: An option that changes the vote with a new rule every day (done early, in v2.17.0)
 - [x] **Night Events**: An option that changes how the nights end, next to the village events of the day (done early, in v2.19.0)
-- [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
+- [x] **Local Party Mode**: People without a phone play on someone else’s, which they pass around. A page between two people keeps their roles apart (done early, after v2.19.0)
 - [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, in v2.17.0)
 - [ ] **Custom Sandbox**: Configurable win conditions and voting rules
 - [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side, in both modes. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, in v2.17.0)

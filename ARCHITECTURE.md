@@ -25,6 +25,10 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 - `chatService.ts`: Town, Ghost and Werewolf chat.
 - `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
+### Shared phone
+
+Several people can play on one phone. Each of them is an anonymous user of their own, with a Supabase client and a stored session per slot (`getSupabase(slot)`), so the database treats them like players with separate phones and hides from each what they may not know. `src/utils/phoneSeats.ts` keeps in `PW_PHONE_SEATS` who they are and who holds the phone; slot 0 is its owner. `callRpc()` acts for the holder unless it gets a `slot`. When the phone changes hands, `GameProvider` starts afresh, and `App` shows the `Handover` page until the next person confirms. Heartbeats go out for everyone on the phone.
+
 ### Narrator
 
 `Narrator` reads new entries of `logs` aloud through the Web Speech API (`src/utils/narrator.ts`), plus the Hunter's last shot and the result. It reads only entries that have an `event` and no `target_role`, so chat and private messages stay silent. It is off by default and stored per phone, skips events older than 15 seconds, and keeps the screen on while it is in a room.
