@@ -103,9 +103,10 @@ describe('Realtime', () => {
   });
 
   it('lets a TV watch from the lobby without a seat', async () => {
-    const room = await createRoom();
+    // Not the host, who opens almost as many rooms here as the rate limit allows
+    const room = await createRoom(guests[0]);
     await outsider.rpc('join_room', { p_code: room.code, p_name: 'TV', p_avatar: '🦇', p_watch: true });
-    expect(await outsider.view(room.id)).toMatchObject({ spectating: true, players: [{ name: 'host' }] });
+    expect(await outsider.view(room.id)).toMatchObject({ spectating: true, players: [{ name: 'g1' }] });
   });
 
   it('keeps spectators out of the channel, but tells the players when they come and go', async () => {
