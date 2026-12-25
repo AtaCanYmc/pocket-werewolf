@@ -41,6 +41,10 @@ Colors are CSS variables on `.woodcut-root`, which holds the whole app, and on `
 
 Sizes are in `rem`, so they follow the text size of the browser. From about 150% on a phone, the last block of `woodcut.css` takes over: titles stop growing, heads get smaller and the whole menu scrolls. Names always wrap and are never cut off. Use `.woodcut-who` for a name in a `.woodcut-register`.
 
+## Wide screens
+
+A page is a column of at most 40 rem, because most pages are one list of names. The TV page, the lobby with its deck and house rules, the role guide, the record, the settings and the install guide are wider. From 60 rem, the lobby has the players on the left, and the deck with its pictures, the rules and the bots on the right. The role guide shows its roles in one to three columns, with the filters and the search beside them. The deck has its roles in one or two columns beside the ready-made decks, and the house rules stand beside the pace and the password. The record has the roles beside the badges, the settings have the sound beside the language and the server, and the install guide has a column for each device.
+
 ## Rules that protect the secret
 
 - A head gets public facts one by one, never a player object. `tests/components/Head.test.tsx` checks this.
@@ -52,7 +56,20 @@ Sizes are in `rem`, so they follow the text size of the browser. From about 150%
 
 ## Sound
 
-Night is one low knock on wood, morning two high ones. The knocks, the gong and the ending belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
+Everything is struck from wood or skin, and only the wolf has a voice. `src/utils/sounds.ts` generates all of it:
+
+| Moment | Sound |
+| :--- | :--- |
+| Night falls | One low knock |
+| Morning | Two high knocks |
+| The game starts, the vote opens | The watchman's clapper |
+| Someone dies | One beat of a drum |
+| The village wins | A wooden chime that climbs |
+| The wolves win | A howl |
+| Someone wins alone, or nobody | A chime that falls |
+| A tap | A small, quiet tick of the same wood |
+
+Between these moments it is quiet. Two sounds at the same moment follow each other: the morning first and then the drum, but the drum before the night or the end. These sounds, except for the tap, belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
 
 ## Icon
 

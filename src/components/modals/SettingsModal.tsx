@@ -7,16 +7,15 @@ import { buildSetupShareUrl, getSupabaseCredentials, parseProjectRef, saveSupaba
 import { sound } from '@/utils/audio';
 import { copySchema } from '@/utils/copySchema';
 import { haptics } from '@/utils/haptics';
+import type { SoundName } from '@/utils/sounds';
 import Sheet from '@/woodcut/Sheet';
 import Switch from '@/woodcut/Switch';
 
 const SCHEMA_URL = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql';
-const SOUNDS = [
-  { label: 'modals.soundNight', play: () => sound.playNightFall() },
-  { label: 'modals.soundDawn', play: () => sound.playMorningBell() },
-  { label: 'modals.soundWolf', play: () => sound.playWolfHowl() },
-  { label: 'modals.soundVictory', play: () => sound.playVictory() }
-];
+const SOUND_LABELS = {
+  night: 'modals.soundNight', dawn: 'modals.soundDawn', call: 'modals.soundCall',
+  death: 'modals.soundDeath', village: 'modals.soundVictory', wolves: 'modals.soundWolf'
+} satisfies Partial<Record<SoundName, string>>;
 
 export default function SettingsModal({ onClose }: { onClose: () => void }) {
   const { soundEnabled, toggleSound } = useGame();
@@ -24,39 +23,41 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title={t('modals.settingsTitle')} onClose={onClose}>
-      <fieldset className="woodcut-choices">
-        <legend>{t('modals.languageSelect')}</legend>
-        {languages.map(l => (
-          <button key={l.code} type="button" lang={l.code} aria-pressed={language === l.code} onClick={() => setLanguage(l.code)}>
-            {l.name}
-          </button>
-        ))}
-      </fieldset>
-
-      <div className="woodcut-register">
-        <Switch title={t('modals.soundSectionTitle')} isOn={soundEnabled} onToggle={toggleSound} />
-        <RoomSoundSwitch />
-        <NarratorSwitch />
-      </div>
-      {soundEnabled && (
+      <div className="woodcut-settings">
         <fieldset className="woodcut-choices">
-          <legend>{t('modals.testSoundsLabel')}</legend>
-          {SOUNDS.map(({ label, play }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                haptics.tap();
-                play();
-              }}
-            >
-              {t(label)}
+          <legend>{t('modals.languageSelect')}</legend>
+          {languages.map(l => (
+            <button key={l.code} type="button" lang={l.code} aria-pressed={language === l.code} onClick={() => setLanguage(l.code)}>
+              {l.name}
             </button>
           ))}
         </fieldset>
-      )}
-
-      <Server />
+        <div>
+          <div className="woodcut-register">
+            <Switch title={t('modals.soundSectionTitle')} isOn={soundEnabled} onToggle={toggleSound} />
+            <RoomSoundSwitch />
+            <NarratorSwitch />
+          </div>
+          {soundEnabled && (
+            <fieldset className="woodcut-choices">
+              <legend>{t('modals.testSoundsLabel')}</legend>
+              {Object.entries(SOUND_LABELS).map(([name, label]) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => {
+                    haptics.tap();
+                    sound.play(name as SoundName);
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </fieldset>
+          )}
+        </div>
+        <Server />
+      </div>
     </Sheet>
   );
 }

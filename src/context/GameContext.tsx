@@ -24,7 +24,7 @@ import {
   RoleDefinition,
   RoleDeckItem,
   NightActionType,
-  RoomSettings
+  RoomSettings, RoleId
 } from '@/types/game';
 
 interface GameContextValue {
@@ -47,6 +47,8 @@ interface GameContextValue {
   blockedPlayers: BlockedPlayer[];
   isSpectator: boolean;
   spectators: Spectator[];
+  /** The roles that nobody got, once a game with cards in the middle is over */
+  middleCards: RoleId[];
   /** Milliseconds to add to this device's clock to get the database's */
   clockOffset: number;
   logs: GameLog[];
@@ -90,6 +92,7 @@ interface GameContextValue {
   sendChatMessage: (message: string, targetRole?: string | null) => Promise<boolean>;
   /** Resolves to whether it was said. */
   sayPhrase: (phrase: Phrase, playerId: string) => Promise<boolean>;
+  sayLastWord: (words: string) => Promise<void>;
   resetToLobby: () => Promise<void>;
   expirePhase: () => Promise<void>;
   setTimerPaused: (paused: boolean) => Promise<void>;
@@ -105,7 +108,8 @@ const NO_FACTS = {
   nightProgress: null as PlayerView['night_progress'],
   blockedPlayers: [] as BlockedPlayer[],
   isSpectator: false,
-  spectators: [] as Spectator[]
+  spectators: [] as Spectator[],
+  middleCards: [] as RoleId[]
 };
 
 /** Starts afresh when the phone goes to someone else, so that nothing of the last person stays. */
@@ -178,7 +182,8 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
       // Missing until the database has the function's new version
       blockedPlayers: view.blocked_players ?? [],
       isSpectator: view.spectating ?? false,
-      spectators: view.spectators ?? []
+      spectators: view.spectators ?? [],
+      middleCards: view.middle_cards ?? []
     });
   }, []);
 
@@ -277,6 +282,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused
@@ -339,6 +345,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused,

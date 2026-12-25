@@ -29,46 +29,52 @@ export default function RoleGuideModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title={t('modals.guideTitle')} onClose={onClose}>
-      <p className="woodcut-ask">{t('modals.guideObjective')}</p>
-      <div className="woodcut-choices" role="group" aria-label={t('modals.guideTitle')}>
-        {FILTERS.map(({ team, label }) => (
-          <button
-            key={team}
-            type="button"
-            aria-pressed={filter === team}
-            onClick={() => {
-              haptics.tap();
-              setFilter(team);
-            }}
-          >
-            {t(label)}
-          </button>
-        ))}
+      <div className="woodcut-guide">
+        <div className="woodcut-guide-tools">
+          <p className="woodcut-ask">{t('modals.guideObjective')}</p>
+          <div className="woodcut-choices" role="group" aria-label={t('modals.guideTitle')}>
+            {FILTERS.map(({ team, label }) => (
+              <button
+                key={team}
+                type="button"
+                aria-pressed={filter === team}
+                onClick={() => {
+                  haptics.tap();
+                  setFilter(team);
+                }}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            aria-label={t('modals.searchRolesPlaceholder')}
+            placeholder={t('modals.searchRolesPlaceholder')}
+            className="woodcut-input"
+          />
+          <p className="woodcut-hint">{t('modals.roleFiguresHint')}</p>
+        </div>
+        <div>
+          <ul className="woodcut-entries">
+            {roles.map(role => (
+              <li key={role.id}>
+                <RoleCut role={role.id} />
+                <div className="min-w-0">
+                  <h3>{t(`roles.${role.id}.name`)}</h3>
+                  <Faction team={role.team} />
+                  <p>{t(`roles.${role.id}.desc`)}</p>
+                  {role.hasNightAction && <p><strong>{t('modals.hasNightAction')}</strong></p>}
+                  <p className="mt-2 text-base">{t('modals.roleFigures', ROLE_FIGURES[role.id])}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {roles.length === 0 && <p role="status" className="woodcut-ask">{t('modals.noRolesFound')}</p>}
+        </div>
       </div>
-      <input
-        type="search"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        aria-label={t('modals.searchRolesPlaceholder')}
-        placeholder={t('modals.searchRolesPlaceholder')}
-        className="woodcut-input"
-      />
-      <p className="woodcut-hint">{t('modals.roleFiguresHint')}</p>
-      <ul className="woodcut-entries">
-        {roles.map(role => (
-          <li key={role.id}>
-            <RoleCut role={role.id} />
-            <div className="min-w-0">
-              <h3>{t(`roles.${role.id}.name`)}</h3>
-              <Faction team={role.team} />
-              <p>{t(`roles.${role.id}.desc`)}</p>
-              {role.hasNightAction && <p><strong>{t('modals.hasNightAction')}</strong></p>}
-              <p className="mt-2 text-base">{t('modals.roleFigures', ROLE_FIGURES[role.id])}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {roles.length === 0 && <p role="status" className="woodcut-ask">{t('modals.noRolesFound')}</p>}
 
       <h3 className="woodcut-subtitle">{t('landing.flowTitle')}</h3>
       <ol className="woodcut-steps">

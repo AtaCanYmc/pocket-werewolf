@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/errors';
+import { roomEdits } from '@/utils/roomEdits';
 import {
   startGame as engineStartGame,
   advancePhase as engineAdvancePhase,
@@ -15,6 +16,7 @@ import {
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
   sayPhrase as engineSayPhrase,
+  sayLastWord as engineSayLastWord,
   resetToLobby as engineResetToLobby,
   expirePhase as engineExpirePhase,
   setTimerPaused as engineSetTimerPaused
@@ -47,7 +49,8 @@ export function usePhaseActions({
     if (!isHost || !room) return;
     setPhaseLoading(true);
     try {
-      sound.playWolfHowl();
+      // The last change to the deck may still be on its way
+      await roomEdits.settled();
       await engineStartGame(room.id);
     } catch (err: unknown) {
       logger.error('Failed to start game:', err);
@@ -270,6 +273,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleSayLastWord = async (words: string): Promise<void> => {
+    if (!room) return;
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineSayLastWord(room.id, words);
+    } catch (err: unknown) {
+      logger.error('Failed to say the last word:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleResetToLobby = async (): Promise<void> => {
     if (!room || !isHost) return;
     try {
@@ -317,6 +331,7 @@ export function usePhaseActions({
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
     sayPhrase: handleSayPhrase,
+    sayLastWord: handleSayLastWord,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused

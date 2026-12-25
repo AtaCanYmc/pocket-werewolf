@@ -42,6 +42,17 @@ describe('the deck in the lobby', () => {
     expect(screen.getByText(/The Serial Killer, the Jailer and the White Wolf need more than one night/)).toBeInTheDocument();
   });
 
+  it('asks for three more roles with cards in the middle, and does not judge them', () => {
+    const settings = { mode: 'one_night', middleCards: true };
+    show({ settings, people: 3 }); // The deck has 6 roles
+    expect(screen.getByRole('button', { name: 'Start game' })).toBeEnabled();
+    expect(screen.queryByText(/This deck/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Surprise me/ }));
+    cleanup();
+    show({ settings, people: 6 });
+    expect(screen.getAllByText(/three more roles than there are players/)).not.toHaveLength(0);
+  });
+
   it('builds a surprise deck for the people in the room', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /Surprise me/ }));

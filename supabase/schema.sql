@@ -550,6 +550,13 @@ CREATE TABLE IF NOT EXISTS private.room_scores (
     PRIMARY KEY (room_id, session_id)
 );
 
+-- The three roles that nobody got in a One Night game with cards in the middle.
+-- Secret until the game is over.
+CREATE TABLE IF NOT EXISTS private.middle_cards (
+    room_id UUID PRIMARY KEY REFERENCES public.rooms(id) ON DELETE CASCADE,
+    roles TEXT[] NOT NULL
+);
+
 -- How often each user did something lately. See private.limit_rate().
 CREATE TABLE IF NOT EXISTS private.rate_limits (
     user_id UUID NOT NULL,
@@ -1134,6 +1141,11 @@ BEGIN
         IF hunter.id IS NOT NULL THEN
             PERFORM private.apply_hunter_shot(room, private.bot_target(hunter));
         END IF;
+    ELSIF room.status = 'voting' AND room.settings ? 'condemned' THEN
+        -- The condemned left. A bot has no last word.
+        IF EXISTS (SELECT 1 FROM public.players WHERE id::text = room.settings->>'condemned' AND is_bot) THEN
+            PERFORM private.execute_player(p_room_id, (room.settings->>'condemned')::uuid);
+        END IF;
     ELSIF room.status = 'voting' AND NOT EXISTS (
         SELECT 1 FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_alive AND NOT p.is_bot
@@ -1214,6 +1226,8 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 -- Ends the game if a side has won; otherwise moves on to 'dawn' or the next 'night'.
 -- A one-night game never gets to a second night: the village wins if an evil player
 -- has died, other than by the pack's own hand, and the evil team wins if not.
+-- With cards in the middle, there may be no evil player at all. Then the village wins if
+-- it executes nobody, and otherwise nobody wins.
 -- Neither side wins while a Serial Killer lives, who needs to be half of the living.
 -- start_game() keeps that role out of one-night games.
 CREATE OR REPLACE FUNCTION private.continue_game(p_room_id uuid, p_next text)
@@ -1225,14 +1239,18 @@ DECLARE
     white_wolves int;
     evil_caught boolean;
     one_night boolean;
+    no_evil_dealt boolean;
+    executed boolean;
     won_by text;
     current_round int;
 BEGIN
     SELECT count(*) FILTER (WHERE is_alive), count(*) FILTER (WHERE is_alive AND team = 'evil'),
         count(*) FILTER (WHERE is_alive AND role = 'SerialKiller'),
         count(*) FILTER (WHERE is_alive AND role = 'WhiteWolf'),
-        COALESCE(bool_or(NOT is_alive AND team = 'evil' AND death_reason <> 'night_kill'), false)
-    INTO alive, evil, killers, white_wolves, evil_caught
+        COALESCE(bool_or(NOT is_alive AND team = 'evil' AND death_reason <> 'night_kill'), false),
+        NOT COALESCE(bool_or(team = 'evil'), false),
+        COALESCE(bool_or(death_reason = 'lynched'), false)
+    INTO alive, evil, killers, white_wolves, evil_caught, no_evil_dealt, executed
     FROM public.players
     WHERE room_id = p_room_id;
 
@@ -1252,6 +1270,11 @@ BEGIN
         WHEN killers >= alive - killers THEN 'serial_killer'
         WHEN white_wolves >= alive - white_wolves THEN 'white_wolf'
         WHEN killers > 0 OR white_wolves > 0 THEN NULL
+        WHEN no_evil_dealt AND EXISTS (SELECT 1 FROM private.middle_cards WHERE room_id = p_room_id) THEN CASE
+            WHEN p_next = 'dawn' THEN NULL -- The village has to find out by itself
+            WHEN executed THEN 'draw'
+            ELSE 'good'
+        END
         WHEN evil = 0 THEN 'good'
         WHEN one_night AND evil_caught THEN 'good'
         WHEN one_night AND p_next = 'dawn' AND evil < alive THEN NULL -- The vote decides
@@ -1370,6 +1393,9 @@ DECLARE
     seconds int := CASE WHEN jsonb_typeof(duration) = 'number'
         THEN LEAST(GREATEST((duration #>> '{}')::numeric, 0), 3600)::int ELSE 0 END;
 BEGIN
+    IF NEW.status = 'voting' AND NEW.settings ? 'condemned' THEN
+        seconds := LEAST(seconds, 45);
+    END IF;
     NEW.phase_timer_seconds := seconds;
     NEW.phase_end_time := CASE WHEN seconds > 0 THEN clock_timestamp() + make_interval(secs => seconds) END;
     NEW.is_timer_paused := false;
@@ -1386,6 +1412,8 @@ CREATE TRIGGER start_phase_timer BEFORE UPDATE ON public.rooms
         OR (NEW.status = 'hunter_shot' AND OLD.settings->'pendingHunter' IS DISTINCT FROM NEW.settings->'pendingHunter')
         -- So does the second vote after a tie
         OR (NEW.status = 'voting' AND NEW.settings ? 'runoff' AND NOT OLD.settings ? 'runoff')
+        -- The last word is short
+        OR (NEW.status = 'voting' AND NEW.settings ? 'condemned' AND NOT OLD.settings ? 'condemned')
     )
     EXECUTE FUNCTION private.start_phase_timer();
 
@@ -1441,7 +1469,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff'), updated_at = now()
+    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned'), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1612,6 +1640,8 @@ DECLARE
     room public.rooms := private.lock_room_as_host(p_room_id);
     dealt text[];
     player_count int;
+    middle int := CASE WHEN room.settings->>'mode' = 'one_night'
+        AND (room.settings->>'middleCards')::boolean THEN 3 ELSE 0 END;
 BEGIN
     IF room.status <> 'ended' THEN
         PERFORM private.require_lobby(room);
@@ -1634,7 +1664,10 @@ BEGIN
     IF player_count < 3 THEN
         RAISE EXCEPTION 'At least 3 players are needed to start.';
     END IF;
-    IF COALESCE(cardinality(dealt), 0) <> player_count THEN
+    IF COALESCE(cardinality(dealt), 0) <> player_count + middle THEN
+        IF middle > 0 THEN
+            RAISE EXCEPTION 'The deck must have one role per player and three more for the middle.';
+        END IF;
         RAISE EXCEPTION 'The deck must have exactly one role per player.';
     END IF;
     IF room.settings->>'mode' = 'one_night' AND dealt && ARRAY['SerialKiller', 'Jailer', 'WhiteWolf'] THEN
@@ -1652,6 +1685,11 @@ BEGIN
     JOIN private.roles r ON r.id = dealt[seats.seat]
     WHERE p.id = seats.id;
 
+    DELETE FROM private.middle_cards WHERE room_id = p_room_id;
+    IF middle > 0 THEN
+        INSERT INTO private.middle_cards (room_id, roles) VALUES (p_room_id, dealt[player_count + 1:]);
+    END IF;
+
     DELETE FROM public.night_actions WHERE room_id = p_room_id;
     DELETE FROM public.votes WHERE room_id = p_room_id;
     DELETE FROM public.game_logs WHERE room_id = p_room_id;
@@ -1660,7 +1698,7 @@ BEGIN
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
-        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff', updated_at = now()
+        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned', updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -2093,7 +2131,7 @@ DECLARE
     room public.rooms;
 BEGIN
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
-    IF room.status <> 'voting' THEN
+    IF room.status <> 'voting' OR room.settings ? 'condemned' THEN
         RAISE EXCEPTION 'Voting is not open.';
     END IF;
     IF NOT caller.is_alive THEN
@@ -2121,6 +2159,31 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
+-- What the village decided. Goes on with the night, the shot of a Hunter or the end.
+CREATE OR REPLACE FUNCTION private.execute_player(p_room_id uuid, p_player_id uuid)
+RETURNS void AS $$
+DECLARE
+    room public.rooms;
+    executed public.players;
+    role_suffix text;
+BEGIN
+    UPDATE public.rooms SET settings = settings - 'condemned' WHERE id = p_room_id RETURNING * INTO room;
+    SELECT * INTO executed FROM public.players WHERE id = p_player_id AND room_id = p_room_id;
+    role_suffix := private.kill_player(executed.id, 'lynched');
+    PERFORM private.add_log(p_room_id, room.round,
+        format('⚖️ The village made its decision: %s%s was executed!', executed.name, role_suffix), 'lynch',
+        jsonb_build_object('key', 'executed',
+            'player', executed.name, 'role', (SELECT role FROM public.players WHERE id = executed.id AND is_revealed)));
+
+    -- The Jester wanted this, and wins alone
+    IF executed.role = 'Jester' THEN
+        UPDATE public.rooms SET status = 'ended', winner = 'jester', updated_at = now() WHERE id = p_room_id;
+    ELSE
+        PERFORM private.after_deaths(p_room_id, ARRAY[executed.id], 'night');
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
 -- Counts the votes cast so far and executes the result.
 CREATE OR REPLACE FUNCTION private.apply_votes(p_room public.rooms)
 RETURNS void AS $$
@@ -2128,10 +2191,13 @@ DECLARE
     skips int;
     top_votes int;
     top_targets uuid[];
-    executed public.players;
-    role_suffix text;
     day_event text := p_room.settings->>'dayEvent';
 BEGIN
+    IF p_room.settings ? 'condemned' THEN
+        PERFORM private.execute_player(p_room.id, (p_room.settings->>'condemned')::uuid);
+        RETURN;
+    END IF;
+
     -- Time can run out before the people have voted
     PERFORM private.cast_bot_votes(p_room);
 
@@ -2197,21 +2263,20 @@ BEGIN
             '⚖️ Voting resulted in a tie or insufficient votes. No one was executed today!', 'lynch',
             jsonb_build_object('key', 'voteTied'));
     ELSE
-        SELECT * INTO executed FROM public.players WHERE id = top_targets[1];
-        role_suffix := private.kill_player(executed.id, 'lynched');
-        PERFORM private.add_log(p_room.id, p_room.round,
-            format('⚖️ The village made its decision: %s%s was executed!', executed.name, role_suffix), 'lynch',
-            jsonb_build_object('key', 'executed',
-                'player', executed.name, 'role', (SELECT role FROM public.players WHERE id = executed.id AND is_revealed)));
-
-        -- The Jester wanted this, and wins alone
-        IF executed.role = 'Jester' THEN
-            UPDATE public.rooms SET status = 'ended', winner = 'jester', updated_at = now() WHERE id = p_room.id;
-            RETURN;
+        -- The house rule of a last word. The votes stay, and this function runs again after it.
+        IF (p_room.settings->>'lastWord')::boolean AND EXISTS (
+            SELECT 1 FROM public.players WHERE id = top_targets[1] AND NOT is_bot
+        ) THEN
+            UPDATE public.rooms
+            SET settings = settings || jsonb_build_object('condemned', top_targets[1]), updated_at = now()
+            WHERE id = p_room.id;
+        ELSE
+            PERFORM private.execute_player(p_room.id, top_targets[1]);
         END IF;
+        RETURN;
     END IF;
 
-    PERFORM private.after_deaths(p_room.id, ARRAY[executed.id], 'night');
+    PERFORM private.after_deaths(p_room.id, ARRAY[]::uuid[], 'night');
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -2225,7 +2290,7 @@ BEGIN
         RETURN;
     END IF;
 
-    IF EXISTS (
+    IF NOT room.settings ? 'condemned' AND EXISTS (
         SELECT 1 FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_alive
           AND NOT EXISTS (SELECT 1 FROM public.votes v WHERE v.voter_id = p.id AND v.round = room.round)
@@ -2234,6 +2299,29 @@ BEGIN
     END IF;
 
     PERFORM private.apply_votes(room);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- One sentence from the player whom the village is about to execute
+CREATE OR REPLACE FUNCTION public.say_last_word(p_room_id uuid, p_words text)
+RETURNS void AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
+    room public.rooms;
+    words text := left(trim(p_words), 140);
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF room.status <> 'voting' OR caller.id::text IS DISTINCT FROM room.settings->>'condemned' OR EXISTS (
+        SELECT 1 FROM public.game_logs
+        WHERE room_id = p_room_id AND round = room.round AND event->>'key' = 'lastWord'
+    ) THEN
+        RAISE EXCEPTION 'Only the condemned can have a last word, and only one.';
+    END IF;
+    IF COALESCE(words, '') = '' THEN
+        RETURN;
+    END IF;
+    PERFORM private.add_log(p_room_id, room.round, format('%s: "%s"', caller.name, words), 'lynch',
+        jsonb_build_object('key', 'lastWord', 'player', caller.name, 'words', words));
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -2544,6 +2632,10 @@ BEGIN
             )
         ),
 
+        'middle_cards', CASE
+            WHEN room.status = 'ended' THEN (SELECT to_jsonb(roles) FROM private.middle_cards WHERE room_id = p_room_id)
+        END,
+
         'can_hunt', hunts,
 
         -- Whom the Witch can still save tonight, not who is attacking them, and whom an Alpha Wolf can turn
@@ -2621,6 +2713,7 @@ BEGIN
         'jail_player(uuid, uuid)',
         'submit_vote(uuid, uuid, boolean)',
         'resolve_voting(uuid)',
+        'say_last_word(uuid, text)',
         'resolve_hunter_shot(uuid, uuid)',
         'expire_phase(uuid)',
         'set_timer_paused(uuid, boolean)',

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import ChatButton from '@/components/game/ChatButton';
 import Jail from '@/components/game/Jail';
+import LastWord from '@/components/game/LastWord';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
 import VillageEvent from '@/components/game/VillageEvent';
+import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { usePlayerNotes } from '@/hooks/usePlayerNotes';
@@ -23,6 +25,7 @@ export default function VotingPhase() {
   const [sending, setSending] = useState<string | null>(null);
 
   if (!room || !me) return null;
+  if (room.settings?.condemned) return <LastWord condemnedId={room.settings.condemned} />;
 
   const isAnonymous = Boolean(room.settings?.anonymousVoting);
   const living = players.filter(p => p.is_alive);
@@ -95,7 +98,7 @@ export default function VotingPhase() {
         {t('voting.voted', { count: votesCast, total: living.length })}
         {isAnonymous && ` ${t('voting.anonymousNotice')}.`}
       </p>
-      {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t('voting.oneNightSubtitle')}</p>}
+      {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t(middleCount(room.settings) > 0 ? 'voting.middleSubtitle' : 'voting.oneNightSubtitle')}</p>}
       <VillageEvent />
       <Jail />
       <Lines count={suspects.length + 1} label={t('voting.title')}>

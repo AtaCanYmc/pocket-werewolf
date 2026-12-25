@@ -18,6 +18,10 @@ export const revealMayor = (roomId: string): Promise<void> =>
 export const jailPlayer = (roomId: string, targetId: string | null): Promise<void> =>
   callRpc('jail_player', { p_room_id: roomId, p_target_id: targetId }, { isRepeatable: true });
 
+/** One sentence from the player whom the village is about to execute. */
+export const sayLastWord = (roomId: string, words: string): Promise<void> =>
+  callRpc('say_last_word', { p_room_id: roomId, p_words: words });
+
 /**
  * Counts the votes, applies the execution and moves on.
  */

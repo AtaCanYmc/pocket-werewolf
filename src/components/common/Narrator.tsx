@@ -47,7 +47,7 @@ export default function Narrator() {
     if (room.status === before.status) return;
     if (room.status === 'hunter_shot') narrator.speak(t('spectator.phase.hunter_shot'), language);
     if (room.status === 'ended') {
-      narrator.speak(t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) }), language);
+      narrator.speak(t(`gameOver.${outcomeKey(room, players)}`, { name: soloWinner(room, players) }), language);
       const names = winningSurvivors(room, players);
       if (names) narrator.speak(t('gameOver.survivorWon', { names }), language);
     }

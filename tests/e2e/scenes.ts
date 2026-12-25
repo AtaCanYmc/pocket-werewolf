@@ -68,7 +68,7 @@ function viewOf(scene: Exclude<Scene, 'menu'>): PlayerView {
       log(1, 'night_result', { key: 'killedAtNight', player: 'Friederike', role: 'Villager' }),
       log(2, 'chat', null, { message: 'I was asleep, I promise!', sender_id: id(1), sender_name: 'Maximilian', sender_avatar: '' })
     ] : [],
-    can_hunt: false, pack_target_id: null, night_progress: status === 'night' ? { required: 4, completed: 2 } : null,
+    middle_cards: null, can_hunt: false, pack_target_id: null, night_progress: status === 'night' ? { required: 4, completed: 2 } : null,
     blocked_players: [], spectating: false, spectators: []
   };
 }

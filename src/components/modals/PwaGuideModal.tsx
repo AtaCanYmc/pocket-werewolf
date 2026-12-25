@@ -71,14 +71,16 @@ export default function PwaGuideModal({ onClose }: { onClose: () => void }) {
         <img src={getAssetPath('icons/icon-192.png')} alt="" width={64} height={64} />
         <p>{isDone ? <strong>{t('pwa.installedBadge')}</strong> : t('pwa.footerHint')}</p>
       </div>
-      {GUIDES.map(({ title, steps }) => (
-        <section key={title}>
-          <h3 className="woodcut-subtitle">{t(title)}</h3>
-          <ol className="woodcut-steps">
-            {steps.map(step => <li key={step}>{t(step)}</li>)}
-          </ol>
-        </section>
-      ))}
+      <div className="woodcut-devices">
+        {GUIDES.map(({ title, steps }) => (
+          <section key={title}>
+            <h3 className="woodcut-subtitle">{t(title)}</h3>
+            <ol className="woodcut-steps">
+              {steps.map(step => <li key={step}>{t(step)}</li>)}
+            </ol>
+          </section>
+        ))}
+      </div>
     </Sheet>
   );
 }

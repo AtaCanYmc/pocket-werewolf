@@ -1,6 +1,6 @@
 import { RoomSettings } from '@/types/game';
 
-type RuleKey = 'revealRoleOnDeath' | 'allowSelfProtect' | 'anonymousVoting' | 'calmFirstNight' | 'runoffVote' | 'villageEvents' | 'nightEvents';
+type RuleKey = 'revealRoleOnDeath' | 'allowSelfProtect' | 'anonymousVoting' | 'calmFirstNight' | 'runoffVote' | 'lastWord' | 'middleCards' | 'villageEvents' | 'nightEvents';
 
 /** What a host can turn on or off. `text` is a key under `lobby`. */
 export const HOUSE_RULES: { key: RuleKey; text: string; byDefault: boolean }[] = [
@@ -9,6 +9,8 @@ export const HOUSE_RULES: { key: RuleKey; text: string; byDefault: boolean }[] =
   { key: 'anonymousVoting', text: 'settingAnonVoting', byDefault: false },
   { key: 'calmFirstNight', text: 'settingCalmNight', byDefault: false },
   { key: 'runoffVote', text: 'settingRunoff', byDefault: false },
+  { key: 'lastWord', text: 'settingLastWord', byDefault: false },
+  { key: 'middleCards', text: 'settingMiddle', byDefault: false },
   { key: 'villageEvents', text: 'settingEvents', byDefault: false },
   { key: 'nightEvents', text: 'settingNightEvents', byDefault: false }
 ];
@@ -20,6 +22,10 @@ export function rulesOf(settings: RoomSettings = {}): GameRules {
   const rules = Object.fromEntries(HOUSE_RULES.map(({ key, byDefault }) => [key, settings[key] ?? byDefault]));
   return { ...rules, mode: settings.mode ?? 'classic' } as GameRules;
 }
+
+/** How many roles the deck needs beyond one for each player. */
+export const middleCount = (settings?: RoomSettings): number =>
+  settings?.mode === 'one_night' && settings.middleCards ? 3 : 0;
 
 export const haveSameRules = (a?: RoomSettings, b?: RoomSettings): boolean => {
   const [one, two] = [rulesOf(a), rulesOf(b)];
