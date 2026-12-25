@@ -15,12 +15,6 @@ All of these are true:
 5. The group wants another game, and finds its score, its rules and its deck where it left them.
 6. It keeps the measured limits: main content within 2.5 s, taps answered within 200 ms, text at 200%, and a screen reader for a whole game.
 
-## Now: a site and a game
-
-- [x] **The Game at Its Own Address**: Cloudflare serves the game at `pocketwerewolf.atacanymc.com.tr`
-- [x] **A Site for the Game**: The present address becomes a site that shows what the game is, in four languages, with a button to play
-- [x] **The Move**: Invitations and deck links to the old address lead to the new one, and records move along
-
 ## Stage 1: Proven
 
 Nothing new for players until this stage is done, apart from fixes.
@@ -76,7 +70,7 @@ New features for the table itself, in this order. The first three remove somethi
 
 ## A server of your own, without the pain
 
-Players need none of this: they open the link and play. It is for people who want to run their own copy, and for developers. Today the first group has to find its way through the Supabase dashboard, and the second needs Docker, the Supabase CLI and two keys before the first room opens.
+Players need none of this: they open the link and play. It is for people who want to run their own copy, and for developers. The first group used to find its way through the Supabase dashboard, and the second needed Docker, the Supabase CLI and two keys before the first room opened.
 
 The goal: a developer plays a local game within 5 minutes with one command, and someone who does not write code has a server of their own within 10 minutes, without opening an SQL editor.
 
@@ -120,7 +114,7 @@ Done along the way, with the change that needs it, never as a project of its own
 | Runtime validation (Zod) and selector subscriptions | The database is the only source of data and has its own tests, and taps are within the limit |
 | Separate staging project | CI starts a whole Supabase for every pull request and plays games on it |
 | WebRTC voice chat | Groups sit in one room or are already in a call. It needs paid relay servers and echo handling |
-| LAN mode | The rules run in Postgres. Playing without internet would need a second game server. Look at it again once `npm run dev:local` exists, which runs the same rules on one computer |
+| LAN mode | The rules run in Postgres. Playing without internet would need a second game server for players to run. `npm run dev:local -- --host` runs the same rules on one computer for phones in the same Wi-Fi, but it is made for development |
 | Role Workshop and custom rules engine | A second product. House rules and scenarios cover what groups ask for |
 | Setup on the website itself | Checked in December 2026: Supabase answers calls to its Management API only from its own pages, and signing in with Supabase needs a client secret, which a page cannot keep. It would take a server of ours that handles other people's access tokens. Look at it again if Supabase allows public clients and other origins |
 | Tournaments, ranked play, seasons and levels | They reward playing a lot, not a good evening, and need many players |
@@ -141,5 +135,6 @@ Two older decisions still hold: no separate game server next to Supabase, and no
 | `v2.18.0` | Woodcut Design | Every page redesigned, Cupid, Serial Killer, text at 200%, page pictures in CI |
 | `v2.19.0` | Evenings Together | TV screen, night events, Alpha Wolf, match replay, score of the room, lost votes sent again |
 | `v2.20.0` | Polish | Jailer and White Wolf, shared phone, decks shared by link, six ready-made evenings, more house rules, quick phrases, one set of sounds, layouts for large screens, the record on a new phone, crash page and error reports, Safari in CI |
+| `v2.21.0` | A Home of Its Own | The game at its own address and a website with a page for each role, cards to print and a guide with pictures, a deck that follows the table, something to do for the dead, votes of earlier rounds, a server and a local game with one command each, a check that names what is wrong with a server |
 
 The redesign has its own plan, the [Premium Experience Roadmap](docs/design/PREMIUM_EXPERIENCE_ROADMAP.md). [ARCHITECTURE.md](./ARCHITECTURE.md) describes how the game works and who may see what.
