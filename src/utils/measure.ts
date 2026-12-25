@@ -1,0 +1,67 @@
+import { getSupabaseCredentials } from '@/lib/supabase';
+import { LanguageCode, Player, Room, RoomStatus } from '@/types/game';
+
+/** PostHog's servers in Frankfurt */
+const ADDRESS = 'https://eu.i.posthog.com/i/v0/e/';
+/** The links that carry ?utm_source=. Anything else in an address counts as "other". */
+const SOURCES = ['instagram', 'youtube', 'tiktok', 'site'];
+/** Fewer people than this are trying the game out with bots. */
+const REAL_GAME = 3;
+
+/** New each time the page opens and never stored, so nobody is known again on their next visit. */
+const visitor = `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+
+/** The last state of a game that this phone hosts */
+let last: { roomId: string; status: RoomStatus; people: number } | null = null;
+
+/** Only where the build has a key, on the server it was built for, and for people who have not said no. */
+function mayMeasure(): boolean {
+  const { doNotTrack, globalPrivacyControl } = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return Boolean(import.meta.env.VITE_POSTHOG_KEY)
+    && doNotTrack !== '1' && !globalPrivacyControl
+    && getSupabaseCredentials().url === import.meta.env.VITE_SUPABASE_URL?.trim();
+}
+
+function source(): string {
+  const address = new URLSearchParams(window.location.search);
+  const named = address.get('utm_source')?.toLowerCase() ?? '';
+  return SOURCES.includes(named) ? named : address.has('code') ? 'invite' : 'other';
+}
+
+/** Never with a name, a room, a role or anything that was written. The privacy page lists what is sent. */
+function send(event: string, facts: Record<string, string | number> = {}): void {
+  if (!mayMeasure()) return;
+  fetch(ADDRESS, {
+    method: 'POST',
+    keepalive: true,
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      api_key: import.meta.env.VITE_POSTHOG_KEY,
+      event,
+      distinct_id: visitor,
+      properties: { ...facts, source: source(), $process_person_profile: false, $geoip_disable: true }
+    })
+  }).catch(() => {
+    // Blocked or offline. The game does not need it.
+  });
+}
+
+export const countVisit = (language: LanguageCode): void => send('visit', { language });
+export const countRoom = (): void => send('room created');
+
+/** Call on the host's phone with each new state of the room, so that every game is counted once. */
+export function followGame(room: Room, players: Player[]): void {
+  const before = last?.roomId === room.id ? last : null;
+  const isPlaying = (status: RoomStatus) => status !== 'lobby' && status !== 'ended';
+  const hasStarted = before !== null && !isPlaying(before.status) && isPlaying(room.status);
+  const hasFinished = before !== null && isPlaying(before.status) && room.status === 'ended';
+  // Whoever leaves a game becomes a bot, so the number at its start counts
+  const people = before && !hasStarted && room.status !== 'lobby' ? before.people : players.filter(p => !p.is_bot).length;
+  last = { roomId: room.id, status: room.status, people };
+  if (people < REAL_GAME) return;
+
+  if (hasStarted) send('game started', { people, game: 1 + Math.max(0, ...players.map(p => p.games ?? 0)) });
+  if (hasFinished) send('game finished', { people });
+}

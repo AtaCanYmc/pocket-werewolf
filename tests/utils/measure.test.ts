@@ -1,0 +1,103 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Player, Room, RoomStatus } from '@/types/game';
+
+const SERVER = 'https://game.supabase.co';
+const request = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response());
+const sent = () => request.mock.calls.map(([, init]) => JSON.parse(init.body as string));
+const events = () => sent().map(({ event }) => event);
+
+const room = (status: RoomStatus, id = 'r1') => ({ id, code: 'WOLF', status }) as Room;
+const table = (people: number, bots = 0, games?: number) => Array.from({ length: people + bots }, (_, i) =>
+  ({ id: `p${i}`, name: `Ada${i}`, role: 'Seer', is_bot: i >= people, games }) as Player);
+
+// The state of the last game counts, so each test starts with a fresh copy
+let measure: typeof import('@/utils/measure');
+beforeEach(async () => {
+  request.mockClear();
+  vi.stubGlobal('fetch', request);
+  vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
+  vi.stubEnv('VITE_SUPABASE_URL', SERVER);
+  localStorage.clear();
+  window.history.replaceState({}, '', '/');
+  vi.resetModules();
+  measure = await import('@/utils/measure');
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe('what is sent', () => {
+  it('names the source only from the list', () => {
+    for (const address of ['/?utm_source=Instagram', '/?utm_source=<b>', '/?code=WOLF', '/']) {
+      window.history.replaceState({}, '', address);
+      measure.countVisit('tr');
+    }
+    expect(sent().map(({ properties }) => properties.source)).toEqual(['instagram', 'other', 'invite', 'other']);
+  });
+
+  it('holds no name, room or role, and stores nothing', () => {
+    window.history.replaceState({}, '', '/?code=WOLF');
+    measure.countVisit('tr');
+    measure.countRoom();
+    measure.followGame(room('lobby'), table(4));
+    measure.followGame(room('role_reveal'), table(4));
+    measure.followGame(room('ended'), table(4));
+    expect(events()).toEqual(['visit', 'room created', 'game started', 'game finished']);
+    expect(JSON.stringify(sent())).not.toMatch(/Ada|WOLF|r1|Seer|p0/);
+    expect(sent()[2].properties).toEqual({ people: 4, game: 1, source: 'invite', $process_person_profile: false, $geoip_disable: true });
+    expect(localStorage.length + sessionStorage.length).toBe(0);
+  });
+});
+
+describe('who is left out', () => {
+  it.each([
+    ['a build without a key', () => vi.stubEnv('VITE_POSTHOG_KEY', '')],
+    ['a server of their own', () => localStorage.setItem('PW_SUPABASE_URL', 'https://mine.supabase.co')],
+    ['Do Not Track', () => vi.spyOn(navigator, 'doNotTrack', 'get').mockReturnValue('1')],
+    ['Global Privacy Control', () => vi.stubGlobal('navigator', { globalPrivacyControl: true })]
+  ])('%s', (_name, prepare) => {
+    if (!('doNotTrack' in navigator)) Object.defineProperty(navigator, 'doNotTrack', { configurable: true, get: () => null });
+    prepare();
+    measure.countVisit('tr');
+    expect(request).not.toHaveBeenCalled();
+  });
+});
+
+describe('followGame', () => {
+  const play = (players: Player[], ...states: RoomStatus[]) => states.forEach(status => measure.followGame(room(status), players));
+
+  it('counts each game once, and says which one of the room it is', () => {
+    play(table(5), 'lobby', 'lobby', 'role_reveal', 'night', 'night', 'dawn', 'ended', 'ended');
+    play(table(5, 0, 1), 'role_reveal', 'night');
+    expect(events()).toEqual(['game started', 'game finished', 'game started']);
+    expect(sent()[2].properties.game).toBe(2);
+  });
+
+  it('counts a game that began before a reload only when it ends', () => {
+    play(table(5), 'night', 'day', 'ended');
+    expect(events()).toEqual(['game finished']);
+  });
+
+  it('counts no game that was over or stopped, or of another room', () => {
+    play(table(5), 'ended', 'lobby');
+    measure.followGame(room('night', 'r2'), table(5));
+    play(table(5), 'lobby');
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('leaves out games with bots for one or two people, but not one that people left', () => {
+    play(table(2, 6), 'lobby', 'role_reveal', 'ended', 'lobby');
+    expect(request).not.toHaveBeenCalled();
+    play(table(3), 'lobby', 'role_reveal');
+    play(table(2, 1), 'day', 'ended');
+    expect(sent().map(({ event, properties }) => [event, properties.people])).toEqual([['game started', 3], ['game finished', 3]]);
+  });
+
+  it('does not disturb the game when it is blocked', async () => {
+    request.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    expect(() => measure.countRoom()).not.toThrow();
+    await new Promise(resolve => setTimeout(resolve));
+  });
+});

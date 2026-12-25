@@ -146,7 +146,25 @@ npm run build
 
 Upload `dist/`. Asset paths are relative, so the app also works from a subfolder.
 
-## 3. Point link previews at your copy
+## 3. Measure visits and games
+
+Optional. The app can tell [PostHog](https://posthog.com) how many visits turn into finished games. Without a key it sends nothing.
+
+1. Create a PostHog organization in the **EU** region and copy the project token, which starts with `phc_`. It ends up in the public JavaScript bundle, as PostHog intends. Never use a personal API key (`phx_`) here.
+2. In the project's settings, check that **Discard client IP data** is on. EU organizations start with it on.
+3. Set `VITE_POSTHOG_KEY` for the build. On GitHub it is a variable under **Settings > Secrets and variables > Actions**.
+4. Put `?utm_source=instagram`, `youtube` or `tiktok` behind the game's address in the profile of that account. The website uses `site`, and invitations count as `invite`.
+
+| Event | Sent by | With |
+| :--- | :--- | :--- |
+| `visit` | Every phone that opens the page | `source`, `language` |
+| `room created` | The host's phone, but not for practice with bots | `source` |
+| `game started` | The host's phone, with 3 or more people | `source`, `people`, `game` (2 or more is a rematch in the same room) |
+| `game finished` | The host's phone, with 3 or more people | `source`, `people` |
+
+A funnel of these four events, broken down by `source`, shows where people drop out. Each opened page has a random ID that is not stored, so a host who reloads the page starts a new row in the funnel; compare the plain totals too. Players on a server of their own, and browsers with Do Not Track or Global Privacy Control, send nothing. `src/utils/measure.ts` sends the events without PostHog's library, so nothing else is collected. The privacy page in `site/privacy.ts` describes all this; change both together, and take the paragraph out of your copy if you do not measure.
+
+## 4. Point link previews at your copy
 
 Social previews need absolute addresses. In a fork, replace `https://pocketwerewolf.atacanymc.com.tr/` with your own address in `index.html`, `public/robots.txt`, `public/sitemap.xml` and both copies of `security.txt` under `public/`.
 

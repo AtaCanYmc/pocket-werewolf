@@ -54,4 +54,4 @@ Evaluate every Short/Reel after 72 hours and 14 days:
 - **3-second retention:** Target `>= 70%` (measures hook clarity; compares Mechanic-first vs Emotion-first).
 - **Average percentage viewed:** Target `>= 85%` on 15–22 s videos.
 - **Share & save rate:** Primary signal for party games (friends sending to group chats).
-- **Game click-through:** Track with clean UTM links (`https://pocketwerewolf.atacanymc.com.tr/?utm_source=shorts&utm_campaign=<slug>`).
+- **Visits and finished games:** Count per platform, not per video, because links in the captions of Reels and Shorts cannot be tapped. Put `?utm_source=instagram`, `youtube` or `tiktok` in the profile link; see [Measure visits and games](../DEPLOYMENT.md#3-measure-visits-and-games).

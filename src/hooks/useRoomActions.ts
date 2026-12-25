@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
+import { countRoom } from '@/utils/measure';
 import { tvScreen } from '@/utils/tvScreen';
 import { phoneSeats } from '@/utils/phoneSeats';
 import { roomEdits } from '@/utils/roomEdits';
@@ -62,6 +63,7 @@ export function useRoomActions({
         customDeck ? settings : { ...settings, autoDeck: true },
         adminPassword
       );
+      countRoom();
       setSessionId(newPlayer.session_id);
       applyView(await getPlayerView(newRoom.id));
       return newRoom;

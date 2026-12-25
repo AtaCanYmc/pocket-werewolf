@@ -5,6 +5,7 @@ import { giveUpSeat, phoneSeats } from '@/utils/phoneSeats';
 import { sound } from '@/utils/audio';
 import { translateError } from '@/utils/errors';
 import { notePhase } from '@/utils/errorReports';
+import { followGame } from '@/utils/measure';
 import { useTranslation } from '@/context/LanguageContext';
 import type { Phrase } from '@/services/chatService';
 import { ROLES } from '@/config/roles';
@@ -208,6 +209,10 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
   useEffect(() => {
     if (slot === 0 && roomId && roomCode && sessionId) saveActiveRoom({ id: roomId, code: roomCode, sessionId });
   }, [slot, roomId, roomCode, roomStatus, sessionId]);
+
+  useEffect(() => {
+    if (room && isHost) followGame(room, players);
+  }, [room, players, isHost]);
 
   // A guest whom the host removed, or whose seat a bot took. Someone who just came may be
   // missing in an answer that was on its way.

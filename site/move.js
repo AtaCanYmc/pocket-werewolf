@@ -20,7 +20,7 @@
     return;
   }
   addEventListener('DOMContentLoaded', () => {
-    for (const link of document.querySelectorAll(`a[href="${game}"]`)) link.href = game + mark;
+    for (const link of document.querySelectorAll(`a[href^="${game}"]`)) link.href += mark;
   });
   // The files of the old app. Other sites share this address, so only its own.
   globalThis.caches?.keys().then(names => {
