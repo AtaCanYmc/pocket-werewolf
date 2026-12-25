@@ -3,6 +3,7 @@ import CreateForm from '@/components/home/CreateForm';
 import JoinForm from '@/components/home/JoinForm';
 import ProfileFields from '@/components/home/ProfileFields';
 import ServerNotice from '@/components/home/ServerNotice';
+import TvWaiting from '@/components/home/TvWaiting';
 import StatsModal from '@/components/modals/StatsModal';
 import { HOUSE_RULES } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
@@ -13,6 +14,7 @@ import { haptics } from '@/utils/haptics';
 import { playerStats } from '@/utils/playerStats';
 import { sizeOf } from '@/utils/savedDecks';
 import { hasChosenName } from '@/utils/session';
+import { forgetTvLink, isTvLink, tvCodeFromUrl } from '@/utils/tvLink';
 import Page from '@/woodcut/Page';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 
@@ -38,6 +40,8 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [sharedDeck, setSharedDeck] = useState(deckFromUrl);
   const stats = playerStats.use();
   const [showStats, setShowStats] = useState<boolean>(false);
+  const [isTv, setIsTv] = useState<boolean>(isTvLink);
+  const [waitingTv] = useState(tvCodeFromUrl);
 
   const links = [
     { label: t('home.guideLink'), open: onOpenGuide },
@@ -45,6 +49,17 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
     { label: t('home.installLink'), open: onOpenPwaGuide },
     { label: t('home.settingsLink'), open: onOpenSettings }
   ];
+
+  if (isTv) {
+    return (
+      <TvWaiting
+        onBack={() => {
+          forgetTvLink();
+          setIsTv(false);
+        }}
+      />
+    );
+  }
 
   const actions = (
     <>
@@ -56,6 +71,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           onCodeChange={setJoinCode}
           isInvited={isInvited}
           onOpenSettings={onOpenSettings}
+          onShowTv={() => setIsTv(true)}
           onBack={() => {
             setIsJoining(false);
             setIsInvited(false);
@@ -96,6 +112,11 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
         ) : error && <p role="alert" className="woodcut-notice">{error}</p>}
         <ServerNotice isInvited={isInvited} onOpenSettings={onOpenSettings} />
 
+        {waitingTv && (
+          <p role="status" className="woodcut-notice">
+            {t('tv.waitingForRoom', { code: waitingTv, invite: t('lobby.invite'), show: t('tv.openBtn') })}
+          </p>
+        )}
         {sharedDeck && (
           <section className="woodcut-notice" aria-label={t('sharedDeck.title')}>
             <strong className="block break-words">{sharedDeck.name || t('sharedDeck.title')} ({sizeOf(sharedDeck.deck)})</strong>

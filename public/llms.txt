@@ -23,7 +23,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Private Notes:** Suspect and trust marks and a notebook for each player, kept in their own browser.
 - **Replay:** A finished game can be gone through step by step, with all roles and secret actions.
 - **Result Card:** A picture of the winner, the roles and the best moment, to share after a game. It is drawn on the phone.
-- **TV screen:** A TV or tablet can show a room to everyone without taking a seat: a QR code in the lobby, then the phase, clock, players and votes.
+- **TV screen:** A TV or tablet can show a room to everyone without taking a seat. The host pairs it by scanning a code on the TV. It shows a QR code in the lobby, then the phase, clock, players and votes.
 - **Score:** From the second game in a room on, players see how often each person has won there.
 - **Shared phone:** People without a phone can play on someone else's, which is passed around with a cover page between players.
 - **Narrator:** A phone can read the public events aloud with its own voice, for people playing in one room.

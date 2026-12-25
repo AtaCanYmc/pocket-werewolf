@@ -492,3 +492,57 @@ describe('direct access by a client', () => {
     await expect(t.db.query(`SELECT verify_admin_password('guess')`)).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('a TV that a host pairs with a phone', () => {
+  const TV = userId(3);
+
+  it('shows the room without a seat, and without its password', async () => {
+    const { room } = await createRoom();
+    await t.rpc(HOST, 'set_room_password', room.id, 'secret');
+    const code = await t.rpc<string>(TV, 'offer_tv');
+    expect(code).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
+    expect(await t.rpc(TV, 'get_tv_room')).toBeNull();
+
+    expect(await t.rpc(HOST, 'pair_tv', room.id, code)).toBe(true);
+    expect(await t.rpc(TV, 'get_tv_room')).toBe(room.code);
+    const joined = await t.rpc<{ player: Player | null }>(TV, 'join_room', room.code, 'TV', '', null, true);
+    expect(joined.player).toBeNull();
+    expect(await t.rpc(TV, 'get_player_view', room.id)).toMatchObject({ spectating: true, spectators: [{ name: 'TV' }] });
+    expect(await count('players')).toBe(1);
+  });
+
+  it('is for the host only, and never on a player\'s own screen', async () => {
+    const { room } = await createRoom();
+    await joinRoom(room.code, GUEST);
+    const code = await t.rpc<string>(TV, 'offer_tv');
+    await expect(t.rpc(GUEST, 'pair_tv', room.id, code)).rejects.toThrow('Only the host');
+    await expect(t.rpc(TV, 'pair_tv', room.id, code)).rejects.toThrow('not in this room');
+    expect(await t.rpc(HOST, 'pair_tv', room.id, await t.rpc<string>(GUEST, 'offer_tv'))).toBe(false);
+    expect(await t.rpc(TV, 'get_tv_room')).toBeNull();
+  });
+
+  it('can come back after the host removed it', async () => {
+    const { room } = await createRoom();
+    await t.rpc(HOST, 'pair_tv', room.id, await t.rpc<string>(TV, 'offer_tv'));
+    const { spectators } = await t.rpc<{ spectators: { id: string }[] }>(HOST, 'get_player_view', room.id);
+    await t.rpc(HOST, 'kick_player', room.id, spectators[0].id);
+    await expect(t.rpc(TV, 'join_room', room.code, 'TV', '', null, true)).rejects.toThrow('removed you');
+
+    expect(await t.rpc(HOST, 'pair_tv', room.id, await t.rpc<string>(TV, 'offer_tv'))).toBe(true);
+    await t.rpc(TV, 'join_room', room.code, 'TV', '', null, true);
+  });
+
+  it('waits for 15 minutes, and only a few codes can be tried', async () => {
+    const { room } = await createRoom();
+    const first = await t.rpc<string>(TV, 'offer_tv');
+    const second = await t.rpc<string>(TV, 'offer_tv');
+    expect(await t.rpc(HOST, 'pair_tv', room.id, first)).toBe(false);
+    await t.asAdmin("UPDATE private.tv_codes SET created_at = now() - interval '16 minutes'");
+    expect(await t.rpc(HOST, 'pair_tv', room.id, second)).toBe(false);
+    await t.asAdmin('SELECT public.cleanup_daily_game_logs()');
+    expect(await t.select('SELECT * FROM private.tv_codes')).toEqual([]);
+
+    for (let n = 0; n < 8; n++) await t.rpc(HOST, 'pair_tv', room.id, 'AAAAAA');
+    await expect(t.rpc(HOST, 'pair_tv', room.id, 'AAAAAA')).rejects.toThrow('too often');
+  });
+});

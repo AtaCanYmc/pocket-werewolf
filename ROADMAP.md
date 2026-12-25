@@ -70,13 +70,13 @@ New features for the table itself, in this order. The first three remove somethi
 
 ## The game on Android TV
 
-"Show on a TV" already works in a browser, so a box such as the Mi Box needs no app of ours: install a browser made for TVs, for example [TV Bro](https://github.com/truefedex/tv-bro), open the game, enter the room code and choose "Show on a TV". A computer can also cast a Chrome tab that shows the TV page. Never mirror a player's phone, because that shows their role to everyone. Nobody has tried any of this on a real box yet.
+"Show on a TV" already works in a browser, so a box such as the Mi Box needs no app of ours: install a browser made for TVs, for example [TV Bro](https://github.com/truefedex/tv-bro), open the address of the game with `/?tv` at the end and scan the code there with the host's phone. A computer can also cast a Chrome tab that shows the TV page. Never mirror a player's phone, because that shows their role to everyone. Nobody has tried any of this on a real box yet.
 
 In this order, and the last two only if the ones before show that people want them:
 
 - [ ] **Try It on a Mi Box**: One game with a TV browser. Write down the version of its web engine, whether the page fits, whether the screen stays on, and whether the narrator and the sounds work. The app needs an engine from Chrome 111 or later, and boxes with Android 9 or older no longer get new ones
 - [x] **Fit the TV Page**: Every TV page fits at 960 x 540, the size at which Android TV lays pages out, with up to 16 players and the full address of the game. Text keeps the margin that Google asks for, because some TVs cut off the edge of the picture
-- [ ] **Pair with a Phone**: Typing a code with a remote control is slow. The TV opens a short address and shows a QR code, and the host scans it to put the room on that TV. The same page then works on any TV with a browser
+- [x] **Pair with a Phone**: Typing a code with a remote control is slow. The TV opens the address of the game with `/?tv` and shows a QR code and a short code. The host scans it, or enters the code on the invitation page of the room, and the room opens on that TV. It works on any TV with a browser
 - [ ] **TV Page on the Website**: The steps above in four languages, with the warning about mirroring a phone
 - [ ] **Cast Button**: Send the room from a phone to the TV, without a browser on the box. It needs a Google Cast developer account for $5 once, and a page that Cast loads. Check first which phones could use it, because the web version of Cast needs Chrome
 - [ ] **An App for Android TV**: Only for being found in the store and for an icon on the home screen. It would be a small app around the TV page. Google Play allows [only a WebView](https://developer.android.com/docs/quality-guidelines/tv-app-quality) for web content on a TV, so the usual way to publish a web app (Trusted Web Activity) does not work there. It costs $25 once, a new personal account needs [12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465), and every control must work with the arrow keys of a remote
