@@ -96,6 +96,10 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # Linux may give these ports to any outgoing connection, and Supabase then fails to start
+      - name: Keep the Ports of Supabase Free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - name: Start Supabase
         run: make supabase-init supabase-start SUPABASE="$SUPABASE"
 
