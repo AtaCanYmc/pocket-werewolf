@@ -7,11 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Only the job that deploys to GitHub Pages gets more
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One run at a time for each branch or PR, so that they do not cancel each other's
 # waiting runs. A new push to a PR replaces its old run; a run on main always finishes.
@@ -175,6 +173,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
 
     steps:

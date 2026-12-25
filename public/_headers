@@ -1,4 +1,10 @@
-# Cache rules for Cloudflare and Netlify, the same as in vercel.json. Everything else is checked on each visit.
+# Headers for Cloudflare and Netlify, the same as in vercel.json.
+# No other page may show the game in a frame, where it could trick players into taps.
+/*
+  Strict-Transport-Security: max-age=2592000
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: frame-ancestors 'none'
+# Cache rules. Everything else is checked on each visit.
 # no-transform keeps Cloudflare from adding its Web Analytics script to the page, which the privacy page does not mention.
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform

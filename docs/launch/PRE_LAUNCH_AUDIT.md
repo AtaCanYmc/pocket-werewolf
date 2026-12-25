@@ -14,6 +14,9 @@ Checked again on `ecd3f4c`. The findings below keep their text from the day befo
 | F6 | Done, and live since v2.22.0 |
 | F10 | The nightly cleanup is scheduled and has not run in production yet. There are no error reports |
 | F12 | Still open. There is no DMARC record |
+| F15 | HSTS for 30 days, `nosniff` and a ban on frames are in `public/_headers`. TLS 1.2 as the minimum is still a setting in Cloudflare |
+| F18 | Explained: `rls_auto_enable()` belongs to a Supabase option that turns on RLS for new tables. It runs only as an event trigger, so nobody can call it over the API |
+| F19 | Cause found: GitHub blocks `pull_request_target` in public repositories. The workflow uses `pull_request` now. The next pull request of Dependabot will show whether it works |
 
 Everything else is open as described. The verdict stays no-go until the test evening (F4) has passed.
 
