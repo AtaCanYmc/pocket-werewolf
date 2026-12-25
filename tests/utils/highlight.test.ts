@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NightAction, NightActionType, Player } from '@/types/game';
+import { GameLog, NightAction, NightActionType, Player } from '@/types/game';
 import { findHighlight } from '@/utils/highlight';
 
 const player = (id: string, extra: Partial<Player> = {}) =>
@@ -42,6 +42,8 @@ describe('findHighlight', () => {
     const heal = act('doctor_heal', 'Doc', 'Ada');
     expect(findHighlight(players, [attack, heal])).toEqual({ key: 'doctor', actor: 'Doc', actorId: 'Doc', target: 'Ada', round: 1 });
     expect(findHighlight(players, [heal])).toBeNull();
+    // Nobody can be killed in a holy night, so nobody was saved
+    expect(findHighlight(players, [attack, heal], [{ round: 1, event: { key: 'nightTruce' } } as GameLog])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('witch_heal', 'Witch', 'Ada')])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('werewolf_kill', 'Wolf2', 'Doc')])).toBeNull();
     expect(findHighlight(players, [attack, heal, act('doctor_heal', 'Witch', 'Ada')])).toBeNull();

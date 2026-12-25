@@ -14,12 +14,12 @@ interface ShareResultProps {
 
 /** Shows the result as a picture that the player can share or save. */
 export default function ShareResult({ title, subtitle }: ShareResultProps) {
-  const { room, players, nightActions } = useGame();
+  const { room, players, nightActions, logs } = useGame();
   const { t } = useTranslation();
   const [picture, setPicture] = useState<{ file: File; url: string } | null>(null);
 
   const link = (window.location.host + window.location.pathname).replace(/\/$/, '');
-  const highlight = findHighlight(players, nightActions);
+  const highlight = findHighlight(players, nightActions, logs);
   const card: ResultCard = {
     isDark: room?.winner === 'evil',
     title,

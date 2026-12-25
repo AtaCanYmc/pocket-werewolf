@@ -2,6 +2,7 @@ import { ReactNode, useState } from 'react';
 import CupidPanel from '@/components/game/CupidPanel';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
 import TownChat from '@/components/game/TownChat';
+import VillageEvent from '@/components/game/VillageEvent';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { NightActionType, Player } from '@/types/game';
@@ -149,6 +150,8 @@ export default function NightPhase() {
       )}
     >
       <h2 className="woodcut-title">{t('night.title')}</h2>
+      {/* The same for everyone, like the title */}
+      <VillageEvent />
       {!me.is_alive ? <p className="woodcut-ask">{t('night.deadSubtitle')}</p>
         : task ? renderTask(task)
         : me.role === 'Cupid' && round === 1 ? <CupidPanel />

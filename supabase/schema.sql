@@ -928,7 +928,8 @@ BEGIN
               SELECT 1 FROM public.night_actions a WHERE a.actor_id = p.id AND a.round = p_room.round
           )
     LOOP
-        IF victim IS NOT NULL AND NOT bot.witch_used_save AND (victim = bot.id OR random() < 0.5) THEN
+        IF victim IS NOT NULL AND NOT bot.witch_used_save
+            AND COALESCE(p_room.settings->>'nightEvent', '') NOT IN ('nightTruce', 'nightBloodMoon') AND (victim = bot.id OR random() < 0.5) THEN
             PERFORM private.take_night_action(bot, 'witch_heal', victim);
         ELSIF p_room.round > 1 AND NOT bot.witch_used_kill AND random() < 0.25 THEN
             PERFORM private.take_night_action(bot, 'witch_kill', private.bot_target(bot));
@@ -1069,6 +1070,10 @@ BEGIN
         jsonb_build_object('key', 'nightFalls'));
     UPDATE public.rooms SET status = 'night', round = p_round, updated_at = now()
     WHERE id = p_room_id;
+    -- The first night is hard enough to follow without a special rule
+    IF p_round > 1 AND (SELECT (settings->>'nightEvents')::boolean FROM public.rooms WHERE id = p_room_id) THEN
+        PERFORM private.pick_event(p_room_id, 'night');
+    END IF;
     PERFORM private.play_bots(p_room_id);
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
@@ -1264,7 +1269,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent'), updated_at = now()
+    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent'), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1483,7 +1488,7 @@ BEGIN
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
-        settings = settings - 'pendingHunter' - 'dayEvent', updated_at = now()
+        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent', updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1499,28 +1504,41 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
--- Picks the rule that changes today's vote, never the same one twice in a row.
--- apply_votes() applies it.
-CREATE OR REPLACE FUNCTION private.pick_day_event(p_room public.rooms)
+-- Before events could change the night
+DROP FUNCTION IF EXISTS private.pick_day_event(public.rooms);
+
+-- Announces a rule for this 'day' or 'night', never the same one twice in a row. A day's
+-- rule changes the vote, in apply_votes(). A night's rule only changes how the night
+-- ends, in apply_night(), so that nobody's screen or choices differ from other nights.
+CREATE OR REPLACE FUNCTION private.pick_event(p_room_id uuid, p_time text)
 RETURNS void AS $$
 DECLARE
+    room public.rooms;
     picked record;
 BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+
     SELECT * INTO picked FROM (VALUES
-        (jsonb_build_object('key', 'dayMajority'),
+        ('day', jsonb_build_object('key', 'dayMajority'),
             '📜 By decree, only a majority of the living can execute someone today.'),
-        (jsonb_build_object('key', 'dayNoPass'),
+        ('day', jsonb_build_object('key', 'dayNoPass'),
             '🔥 The village is furious: passes do not count today.'),
-        (jsonb_build_object('key', 'dayLot'),
-            '🎲 Fate decides: a tie is broken by lot today.')
-    ) AS choices (event, message)
-    WHERE event->>'key' IS DISTINCT FROM p_room.settings->>'dayEvent'
+        ('day', jsonb_build_object('key', 'dayLot'),
+            '🎲 Fate decides: a tie is broken by lot today.'),
+        ('night', jsonb_build_object('key', 'nightTruce'),
+            '🕯️ Holy night: neither the wolves nor a Serial Killer can kill tonight.'),
+        ('night', jsonb_build_object('key', 'nightBloodMoon'),
+            '🌕 Blood moon: nobody can be healed tonight.'),
+        ('night', jsonb_build_object('key', 'nightSnow'),
+            '❄️ It is snowing: the tracks will show in the morning how many on the wolves'' side still live.')
+    ) AS choices (time_of_day, event, message)
+    WHERE time_of_day = p_time AND event->>'key' IS DISTINCT FROM room.settings->>(p_time || 'Event')
     ORDER BY random()
     LIMIT 1;
 
-    UPDATE public.rooms SET settings = settings || jsonb_build_object('dayEvent', picked.event->>'key')
-    WHERE id = p_room.id;
-    PERFORM private.add_log(p_room.id, p_room.round, picked.message, 'info', picked.event);
+    UPDATE public.rooms SET settings = settings || jsonb_build_object(p_time || 'Event', picked.event->>'key')
+    WHERE id = p_room_id;
+    PERFORM private.add_log(p_room_id, room.round, picked.message, 'info', picked.event);
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -1543,7 +1561,16 @@ BEGIN
                 format('Day %s: Villagers gather in the town square to discuss suspicions!', room.round), 'info',
                 jsonb_build_object('key', 'dayBegins'));
             IF (room.settings->>'villageEvents')::boolean THEN
-                PERFORM private.pick_day_event(room);
+                PERFORM private.pick_event(p_room_id, 'day');
+            END IF;
+            IF room.settings->>'nightEvent' = 'nightSnow' THEN
+                PERFORM private.add_log(p_room_id, room.round,
+                    format('❄️ Tracks in the snow: %s on the wolves'' side still live.', evil_alive), 'info',
+                    jsonb_build_object('key', 'snowTracks', 'count', evil_alive))
+                FROM (
+                    SELECT count(*) AS evil_alive FROM public.players
+                    WHERE room_id = p_room_id AND is_alive AND team = 'evil'
+                ) AS tracks;
             END IF;
             UPDATE public.rooms SET status = 'day', updated_at = now() WHERE id = p_room_id;
             PERFORM private.play_bots(p_room_id);
@@ -1688,6 +1715,8 @@ DECLARE
     dead uuid[] := '{}';
     victim record;
     couple record;
+    is_truce constant boolean := COALESCE(p_room.settings->>'nightEvent' = 'nightTruce', false);
+    is_blood_moon constant boolean := COALESCE(p_room.settings->>'nightEvent' = 'nightBloodMoon', false);
 BEGIN
     PERFORM private.play_bot_witches(p_room);
 
@@ -1714,7 +1743,7 @@ BEGIN
 
     SELECT COALESCE(array_agg(target_id), '{}') INTO healed FROM public.night_actions
     WHERE room_id = p_room.id AND round = p_room.round
-      AND action_type IN ('doctor_heal', 'witch_heal') AND target_id IS NOT NULL;
+      AND action_type IN ('doctor_heal', 'witch_heal') AND target_id IS NOT NULL AND NOT is_blood_moon;
 
     -- First the pack attacks, then every Serial Killer
     FOR attack IN
@@ -1724,7 +1753,7 @@ BEGIN
             SELECT target_id, 'serial_kill', created_at FROM public.night_actions
             WHERE room_id = p_room.id AND round = p_room.round AND action_type = 'serial_kill'
         ) AS attacks
-        WHERE target_id IS NOT NULL
+        WHERE target_id IS NOT NULL AND NOT is_truce
         ORDER BY reason = 'serial_kill', created_at, target_id
     LOOP
         CONTINUE WHEN attack.target_id = ANY(healed);
@@ -1747,9 +1776,9 @@ BEGIN
         PERFORM private.kill_player(poison_target, 'witch_poison');
     END IF;
 
-    -- Each potion works once per game
+    -- Each potion works once per game. One that could not heal tonight is not used up.
     UPDATE public.players p
-    SET witch_used_save = p.witch_used_save OR EXISTS (
+    SET witch_used_save = p.witch_used_save OR (NOT is_truce AND NOT is_blood_moon) AND EXISTS (
             SELECT 1 FROM public.night_actions
             WHERE actor_id = p.id AND round = p_room.round
               AND action_type = 'witch_heal' AND target_id IS NOT NULL

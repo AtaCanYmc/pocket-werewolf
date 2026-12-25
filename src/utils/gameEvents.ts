@@ -12,6 +12,7 @@ export function describeLog(log: GameLog, t: Translate): string {
   const text = t(key, {
     round: log.round,
     votes: event.votes ?? 0,
+    count: event.count ?? 0,
     role: event.role ? ` (${t(`roles.${event.role}.name`)})` : '',
     player: event.player ?? ''
   });

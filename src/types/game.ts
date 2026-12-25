@@ -83,6 +83,10 @@ export interface RoomSettings {
   villageEvents?: boolean;
   /** Today's rule: a key under `events` */
   dayEvent?: string;
+  /** From the second night on, a new rule changes how each night ends */
+  nightEvents?: boolean;
+  /** Tonight's rule, or last night's by day: a key under `events` */
+  nightEvent?: string;
   /** Normal if absent */
   botLevel?: 'easy' | 'normal' | 'hard';
   /** A practice game that explains itself */
@@ -212,6 +216,7 @@ export interface GameEvent {
   /** Null when the room hides roles on death */
   role?: RoleId | null;
   votes?: number;
+  count?: number;
   /** The player a bot speaks against, by ID */
   accused?: string;
 }

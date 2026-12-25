@@ -23,7 +23,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v2.18.0` | Woodcut Design | Shipped | Every page, role picture and dialog redesigned as a woodcut, Cupid, Serial Killer, an end to games that tied forever, large text | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
-| `v3.2.0` | Gameplay Expansion | P1 | More roles, Chaos mode, Balance Simulator | 2 to 4 weeks |
+| `v3.2.0` | Gameplay Expansion | P1 | More roles, Balance Simulator | 2 to 4 weeks |
 | `v3.3.0` | Solo Experience and AI | P2 | Smarter bots, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
 | `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
@@ -170,7 +170,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, in v2.17.0)
 - [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, in v2.17.0)
 - [x] **Village Events**: An option that changes the vote with a new rule every day (done early, in v2.17.0)
-- [ ] **Chaos Mode**: Events that change the night as well
+- [x] **Night Events**: An option that changes how the nights end, next to the village events of the day (done early, after v2.18.0)
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
 - [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, in v2.17.0)
 - [ ] **Custom Sandbox**: Configurable win conditions and voting rules
