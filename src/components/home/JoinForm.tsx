@@ -13,10 +13,12 @@ interface JoinFormProps {
   isInvited: boolean;
   onOpenSettings: () => void;
   onBack: () => void;
+  /** Without a code, the TV gets its room from the host's phone. */
+  onShowTv: () => void;
 }
 
 /** Enters a room, and asks for its password only when the database does. */
-export default function JoinForm({ profile, code, onCodeChange, isInvited, onOpenSettings, onBack }: JoinFormProps) {
+export default function JoinForm({ profile, code, onCodeChange, isInvited, onOpenSettings, onBack, onShowTv }: JoinFormProps) {
   const { updateProfile, joinRoom, credentials, loading } = useGame();
   const { t } = useTranslation();
   // Set once the database has asked for a password for this code
@@ -96,7 +98,7 @@ export default function JoinForm({ profile, code, onCodeChange, isInvited, onOpe
         {t(loading ? 'home.joiningBtn' : 'home.joinBtn')}
       </button>
       {!isInvited && (
-        <button type="button" disabled={!canJoin} className="woodcut-button" onClick={() => join(true)}>
+        <button type="button" disabled={code.trim() !== '' && !canJoin} className="woodcut-button" onClick={() => code.trim() ? join(true) : onShowTv()}>
           {t('tv.openBtn')}
         </button>
       )}

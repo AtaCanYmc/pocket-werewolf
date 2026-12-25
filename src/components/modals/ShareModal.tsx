@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import PairTv from '@/components/modals/PairTv';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useShareLink } from '@/hooks/useShareLink';
@@ -7,7 +9,7 @@ import Sheet from '@/woodcut/Sheet';
 
 /** The code of the room, to read out, to scan or to send. */
 export default function ShareModal({ onClose }: { onClose: () => void }) {
-  const { room } = useGame();
+  const { room, isHost } = useGame();
   const { t } = useTranslation();
   const code = room?.code ?? '';
   const url = joinUrl(code);
@@ -15,7 +17,10 @@ export default function ShareModal({ onClose }: { onClose: () => void }) {
     title: t('modals.shareTitle'), text: `${t('app.title')} - ${t('lobby.roomCode')} ${code}`, url
   });
 
+  const [isPairing, setIsPairing] = useState<boolean>(false);
+
   if (!code || !room) return null;
+  if (isPairing) return <PairTv onClose={onClose} />;
 
   return (
     <Sheet
@@ -36,6 +41,9 @@ export default function ShareModal({ onClose }: { onClose: () => void }) {
         <QRCodeSVG value={url} title={t('modals.scanQr')} level="M" marginSize={4} fgColor="#16211f" bgColor="#cbd8d1" className="woodcut-qr" />
         <p>{t('modals.scanQr')}</p>
         {room.has_password && <p><strong>{t('roomPassword.shareHint')}</strong></p>}
+        {isHost && (
+          <button type="button" className="touch-target underline underline-offset-4" onClick={() => setIsPairing(true)}>{t('tv.openBtn')}</button>
+        )}
       </div>
     </Sheet>
   );

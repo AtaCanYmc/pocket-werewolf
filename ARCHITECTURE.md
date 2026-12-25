@@ -157,6 +157,8 @@ Whoever calls `join_room()` after the game has begun, and has no seat, gets a ro
 
 A TV screen is a spectator too. It calls `join_room()` with `p_watch`, which gives it no seat in the lobby either, and the browser remembers in `PW_TV` which room to show as `TvScreen`. A player who calls it that way keeps their seat.
 
+A TV without a room (`TvWaiting`, opened by `/?tv`) gets a code from `offer_tv()` and asks `get_tv_room()` every 3 seconds. The host enters the code or scans it (`/?tv=CODE`), and `pair_tv()` makes the TV a spectator of the room, so that `join_room()` then lets it in without the password. A code lasts 15 minutes in `private.tv_codes`. `pair_tv()` refuses the browser of a player in that room, whose own page would show their role to everyone.
+
 The Realtime channel is for players only, so spectators follow the game with the 3-second poll. In the lobby they call `join_room()` again to take a seat, without the password. Every view lists the spectators who reported in within the last 25 seconds, and `kick_player` removes and blocks one by ID.
 
 ### Phase timers

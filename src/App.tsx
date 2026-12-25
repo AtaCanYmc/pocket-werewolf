@@ -10,6 +10,7 @@ import { Handover } from '@/components/game/PassPhone';
 import { phoneSeats, roomToResume } from '@/utils/phoneSeats';
 import { followGame } from '@/utils/appUpdate';
 import { tvScreen } from '@/utils/tvScreen';
+import { forgetTvLink, tvCodeFromUrl } from '@/utils/tvLink';
 import { pagePhase } from '@/woodcut/pagePhase';
 import '@/woodcut/woodcut.css';
 
@@ -29,6 +30,7 @@ const TvScreen = lazy(() => import('@/components/game/TvScreen'));
 const SettingsModal = lazy(() => import('@/components/modals/SettingsModal'));
 const RoleGuideModal = lazy(() => import('@/components/modals/RoleGuideModal'));
 const PwaGuideModal = lazy(() => import('@/components/modals/PwaGuideModal'));
+const PairTv = lazy(() => import('@/components/modals/PairTv'));
 const ShareModal = lazy(() => import('@/components/modals/ShareModal'));
 
 const REPO_URL = 'https://github.com/AtaCanYmc/pocket-werewolf';
@@ -51,6 +53,8 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isPwaGuideOpen, setIsPwaGuideOpen] = useState<boolean>(false);
+  // From the QR code of a TV. It waits until this phone is in a room.
+  const [scannedTv, setScannedTv] = useState<string | null>(tvCodeFromUrl);
   const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
 
   // Sync game engine / network errors with Toast notification system
@@ -170,6 +174,15 @@ export default function App() {
         {isSettingsOpen && <SettingsModal onClose={() => setIsSettingsOpen(false)} />}
         {isGuideOpen && <RoleGuideModal onClose={() => setIsGuideOpen(false)} />}
         {isPwaGuideOpen && <PwaGuideModal onClose={() => setIsPwaGuideOpen(false)} />}
+        {scannedTv && room && !isSpectator && isHandedOver && (
+          <PairTv
+            scannedCode={scannedTv}
+            onClose={() => {
+              forgetTvLink();
+              setScannedTv(null);
+            }}
+          />
+        )}
         {isShareOpen && <ShareModal onClose={() => setIsShareOpen(false)} />}
       </Suspense>
     </div>

@@ -713,6 +713,11 @@
 .woodcut-bar ~ .woodcut-body .woodcut-tv .woodcut-title { font-size: 2.4em; }
 .woodcut-tv-code { font-size: 3.5em; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
 .woodcut-tv-qr { width: min(100%, 11em); height: auto; }
+/* A TV that waits for a room has no menu bar above it */
+.woodcut-tv-steps { display: flex; flex-direction: column; align-items: flex-start; gap: 1em; font-size: 1.25em; line-height: 1.35; }
+.woodcut .woodcut-tv-steps .woodcut-title { font-size: 2.4em; }
+/* Six letters, where a room has four */
+.woodcut-tv:has(.woodcut-tv-steps) .woodcut-tv-code { font-size: 2.75em; }
 .woodcut-tv-sun { align-self: stretch; height: 8em; overflow: hidden; }
 .woodcut-tv-sun > svg { height: 100%; }
 .woodcut-tv-event { padding-top: 0.75em; border-top: 4px solid var(--ink); }
@@ -739,9 +744,11 @@
   /* The menu button is 44px high, which already keeps smaller text away from the top */
   .woodcut:has(.woodcut-tv) > .woodcut-bar { padding-top: calc(5vh - max(0px, 22px - var(--tv))); }
   .woodcut:has(.woodcut-tv) > .woodcut-body { padding-block: calc(var(--tv) * 0.5) 5vh; }
+  .woodcut:has(.woodcut-tv-steps) > .woodcut-body { padding-top: calc(5vh + var(--tv)); }
   .woodcut-tv { grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
   /* The QR code takes the height that the words leave, so that nobody has to scroll */
   .woodcut-body:has(> .woodcut-tv) { display: grid; grid-template-rows: minmax(0, 1fr); }
   .woodcut-tv > section:has(.woodcut-tv-qr) { gap: 0.5em; }
   .woodcut-tv-qr { flex: 0 1 11em; width: auto; min-height: 6em; aspect-ratio: 1; }
+  .woodcut-tv:has(.woodcut-tv-steps) .woodcut-tv-qr { flex-basis: 14em; }
 }
