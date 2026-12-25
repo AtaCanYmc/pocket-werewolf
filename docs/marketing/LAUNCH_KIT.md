@@ -169,6 +169,40 @@ Pictures without sound, so they need no licence for a voice. `node media/scripts
 >
 > #vampirköylü #kurtadam #partioyunu
 
+### Kurt kim? (`post-riddle`, 2 slides)
+
+> Dört kişi, bir kurt. Yalnız kurt yalan söylüyor.
+>
+> Cevabını yoruma yaz, sonra kaydır. Çözemeyeni bu akşam masaya çağır.
+>
+> #vampirköylü #kurtadam #bilmece
+
+### "Asın beni." (`post-jester`, 3 slides)
+
+> Masada biri "Asın beni" diyorsa dur, bir düşün.
+>
+> Soytarı oylamayla asılırsa tek başına kazanır. Ama kurt da aynı cümleyi kurabilir. Sen asar mıydın? Yoruma yaz.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Televizyon köy meydanı olsun (`post-tv`, 4 slides)
+
+> Televizyonu köy meydanı yapın: süre, oylar ve ölenler ekranda, rolünüz telefonda.
+>
+> TV'nin tarayıcısında pocketwerewolf.com.tr/?tv adresini açın, çıkan kodu oda kuran okutsun. Kaydet, akşam kurarsın.
+>
+> #vampirköylü #oyungecesi #evpartisi
+
+### Kaç kişisiniz? (`post-decks`, 6 slides)
+
+The decks come from `DEFAULT_PRESETS`, so render it again when they change.
+
+> 4, 6, 8 ya da 10 kişi: hangi roller lazım? Kaydır, grubuna uyanı bul.
+>
+> Uygulamada saymana gerek yok, desteyi oyun kuruyor. Siz kaç kişisiniz? Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
+
 ### Stories (`stories`, 3)
 
 The lower part of each picture is empty for a sticker from the Instagram app. Keep them in the highlights as "Nasıl oynanır?".

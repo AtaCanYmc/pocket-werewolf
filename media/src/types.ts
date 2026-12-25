@@ -18,6 +18,10 @@ export type CompositionId =
   | 'reel-story'
   | 'post-how-to'
   | 'post-who'
+  | 'post-riddle'
+  | 'post-jester'
+  | 'post-tv'
+  | 'post-decks'
   | 'stories'
   | 'thumbnail';
 
