@@ -14,6 +14,8 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Practice Game:** A game with five bots, no time limits and a tip for every step.
 - **Village Events:** An option that changes the vote with a new rule every day, and another that changes how the nights end.
 - **One Night Mode:** One night and one vote, over in 5 to 10 minutes.
+- **House Rules:** Switches for a quiet first night, a second vote after a tie, a last word for the condemned, and three extra cards in the middle for One Night.
+- **Ready-Made Evenings:** Six decks with a story and rules, for 6 to 12 players. A link shares any deck with its rules.
 - **Player Record:** Games, wins, roles and badges, kept in the player's own browser. A code that works for 15 minutes copies them to another device, without an account.
 - **Private Notes:** Suspect and trust marks and a notebook for each player, kept in their own browser.
 - **Replay:** A finished game can be gone through step by step, with all roles and secret actions.

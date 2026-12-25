@@ -31,7 +31,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **One Night mode.** One night, one vote, done in 5 to 10 minutes. The village wins if it catches a single evil player.
 - **Watch and join later.** Friends who come after the game has begun can watch it, without seeing any secrets, and take a seat in the next one.
 - **Private rooms.** Set a room password, and only friends who know it can join. Anyone the host removes from the lobby stays out until the host lets them back in.
-- **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous.
+- **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous. Groups can also play a quiet first night, a second vote after a tie, a last word for the condemned, and three extra cards in the middle for One Night.
 - **Rematch and match summary.** After a game, see what everyone did each night and who voted for whom, then deal the same deck again with one tap.
 - **Awards.** After a game, titles such as *Sharp eye* or *Perfect mask* go to the players who stood out.
 - **Replay.** Go through a finished game step by step, with every role and every secret move in view.
@@ -45,7 +45,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **A score for the evening.** From the second game in a room on, the lobby and the end page show how often each person has won. Bots are not counted.
 - **One phone for several people.** Someone without a phone? Add them in the lobby and pass your phone around. A page between two people keeps everyone's role to themselves.
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
-- **Sound without downloads.** Howls, bells and gongs are synthesized in the browser with the Web Audio API.
+- **Sound without downloads.** Knocks, drums, a wooden bell and one howl, all made in the browser with the Web Audio API.
 
 ## How a match flows
 

@@ -15,12 +15,6 @@ All of these are true:
 5. The group wants another game, and finds its score, its rules and its deck where it left them.
 6. It keeps the measured limits: main content within 2.5 s, taps answered within 200 ms, text at 200%, and a screen reader for a whole game.
 
-## Now: ready to release
-
-- [x] **Jailer and White Wolf**: Two more roles, which makes 21
-- [x] **Shared Decks**: A link carries a deck and its name, and opens a room with it
-- [x] **Shared Phone**: People without a phone play on someone else's, which they pass around
-
 ## Stage 1: Proven
 
 Nothing new for players until this stage is done, apart from fixes.
@@ -73,7 +67,7 @@ Each of these waits for a reason, not for a date.
 Done along the way, with the change that needs it, never as a project of its own:
 
 - A new role touches many functions in `supabase/schema.sql`. Move what a role is into columns of `private.roles` (hunts, needs more than one night, counts for the pack) whenever a function with such a list changes anyway.
-- `Home.tsx` and `GameContext.tsx` are the largest files in the client. Split the first with "The First Minute".
+- `GameContext.tsx` is the largest file in the client. Split it when a change needs it.
 - Every bug that a real evening finds gets a test.
 
 ## Taken off this roadmap
@@ -105,5 +99,6 @@ Two older decisions still hold: no separate game server next to Supabase, and no
 | `v2.17.0` | More Roles | Bodyguard, Mayor, Survivor, Shadow Wolf and Medium, village events, hard bots and bots that talk, spectators, narrator, result card, record and badges, accessibility and browser tests |
 | `v2.18.0` | Woodcut Design | Every page redesigned, Cupid, Serial Killer, text at 200%, page pictures in CI |
 | `v2.19.0` | Evenings Together | TV screen, night events, Alpha Wolf, match replay, score of the room, lost votes sent again |
+| `v2.20.0` | Polish | Jailer and White Wolf, shared phone, decks shared by link, six ready-made evenings, more house rules, quick phrases, one set of sounds, layouts for large screens, the record on a new phone, crash page and error reports, Safari in CI |
 
 The redesign has its own plan, the [Premium Experience Roadmap](docs/design/PREMIUM_EXPERIENCE_ROADMAP.md). [ARCHITECTURE.md](./ARCHITECTURE.md) describes how the game works and who may see what.
