@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.18.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.17.0...pocket-werewolf-v2.18.0) (2026-12-25)
+
+
+### ✨ Features
+
+* add Cupid ([#163](https://github.com/AtaCanYmc/pocket-werewolf/issues/163)) ([51dacac](https://github.com/AtaCanYmc/pocket-werewolf/commit/51dacacc334ac80e76d4ce8929079183952525f6))
+* add the foundation of the woodcut design ([1d208e4](https://github.com/AtaCanYmc/pocket-werewolf/commit/1d208e41d30cf5044b4035a723d35a61ee851ce1))
+* add the Serial Killer ([#173](https://github.com/AtaCanYmc/pocket-werewolf/issues/173)) ([8b69542](https://github.com/AtaCanYmc/pocket-werewolf/commit/8b69542e3772acaedb8d0ad7ff8a18af1578f901))
+* bring the dialogs, the shared result and the app icon into the woodcut design ([#167](https://github.com/AtaCanYmc/pocket-werewolf/issues/167)) ([e5e0a60](https://github.com/AtaCanYmc/pocket-werewolf/commit/e5e0a60ef0b6c7a456c4fa4f7872bff1695c7b7f))
+* draw a woodcut for every role ([397c5a9](https://github.com/AtaCanYmc/pocket-werewolf/commit/397c5a9f5636a70fb25cebe03dbf5a751a38471e))
+* play the whole game on woodcut pages ([397c5a9](https://github.com/AtaCanYmc/pocket-werewolf/commit/397c5a9f5636a70fb25cebe03dbf5a751a38471e))
+* replace the remaining emojis with cut signs ([5315d16](https://github.com/AtaCanYmc/pocket-werewolf/commit/5315d1669e7c749df791802308cf8feba56daa98))
+* tell the match story with cut signs instead of emojis ([410f58c](https://github.com/AtaCanYmc/pocket-werewolf/commit/410f58ccfc8b31ac3405da44caf83c77c8999e6e))
+* turn the start page into a title page in the woodcut design ([397c5a9](https://github.com/AtaCanYmc/pocket-werewolf/commit/397c5a9f5636a70fb25cebe03dbf5a751a38471e))
+
+
+### 🐛 Bug Fixes
+
+* keep dialogs clear of the notch on a phone held sideways ([#172](https://github.com/AtaCanYmc/pocket-werewolf/issues/172)) ([c56f764](https://github.com/AtaCanYmc/pocket-werewolf/commit/c56f7641a1b22cd12a88c1f1ff990be8f7c07cd1))
+* keep every button on the screen in the installed app ([#171](https://github.com/AtaCanYmc/pocket-werewolf/issues/171)) ([8294572](https://github.com/AtaCanYmc/pocket-werewolf/commit/8294572d251f467ffe93990f94e81b5a7d3a8f03))
+* keep every page usable with text at 200% ([#174](https://github.com/AtaCanYmc/pocket-werewolf/issues/174)) ([d06adb9](https://github.com/AtaCanYmc/pocket-werewolf/commit/d06adb938ef039886e092b9ac8250c3542d83610))
+* keep long pages from scrolling past their end on small phones ([410f58c](https://github.com/AtaCanYmc/pocket-werewolf/commit/410f58ccfc8b31ac3405da44caf83c77c8999e6e))
+* keep sound and vibration from revealing roles ([1d208e4](https://github.com/AtaCanYmc/pocket-werewolf/commit/1d208e41d30cf5044b4035a723d35a61ee851ce1))
+* keep the role out of the page until its owner turns the card ([397c5a9](https://github.com/AtaCanYmc/pocket-werewolf/commit/397c5a9f5636a70fb25cebe03dbf5a751a38471e))
+* never cut off the name of a player to choose ([5315d16](https://github.com/AtaCanYmc/pocket-werewolf/commit/5315d1669e7c749df791802308cf8feba56daa98))
+* show a vote as cast only once the database has accepted it ([397c5a9](https://github.com/AtaCanYmc/pocket-werewolf/commit/397c5a9f5636a70fb25cebe03dbf5a751a38471e))
+
+
+### ⚡ Performance Improvements
+
+* stop downloading unused role pictures ([1d208e4](https://github.com/AtaCanYmc/pocket-werewolf/commit/1d208e41d30cf5044b4035a723d35a61ee851ce1))
+
+
+### 📚 Documentation
+
+* bring the roadmaps up to date for v2.18.0 ([#175](https://github.com/AtaCanYmc/pocket-werewolf/issues/175)) ([9fb0f98](https://github.com/AtaCanYmc/pocket-werewolf/commit/9fb0f987fbf8153fad525a4ef4b33ebbc00e69bc))
+
+
+### 🧪 Tests
+
+* play all 17 roles on their pages ([#170](https://github.com/AtaCanYmc/pocket-werewolf/issues/170)) ([14fc7f5](https://github.com/AtaCanYmc/pocket-werewolf/commit/14fc7f5b12db2ed0d5f520e3c1e3d56670e9c817))
+
 ## [2.17.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.16.0...pocket-werewolf-v2.17.0) (2026-12-24)
 
 
