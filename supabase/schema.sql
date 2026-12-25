@@ -238,6 +238,7 @@ BEGIN
     SELECT count(*) INTO deleted_count FROM deleted_logs;
     
     DELETE FROM private.rate_limits WHERE window_start < now() - INTERVAL '24 hours';
+    DELETE FROM private.error_reports WHERE last_seen < now() - INTERVAL '30 days';
 
     -- Also trigger stale rooms purge
     PERFORM public.cleanup_stale_rooms();
@@ -571,6 +572,20 @@ CREATE TABLE IF NOT EXISTS private.rate_limits (
     window_start TIMESTAMPTZ NOT NULL,
     uses INT NOT NULL,
     PRIMARY KEY (user_id, action)
+);
+
+-- Mistakes in the app that happened on players' devices. One row for the same mistake,
+-- without anything about who it was or which room, so there is no user or room ID.
+CREATE TABLE IF NOT EXISTS private.error_reports (
+    message TEXT NOT NULL,
+    place TEXT NOT NULL,
+    version TEXT NOT NULL,
+    phase TEXT NOT NULL,
+    browser TEXT NOT NULL,
+    times INT NOT NULL DEFAULT 1,
+    first_seen TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    last_seen TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (message, place, version, phase, browser)
 );
 
 -- ------------------------------------------------------------------------------
@@ -2491,6 +2506,28 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
+-- Counts a mistake in the app. Anyone can call this, so what it stores is limited.
+CREATE OR REPLACE FUNCTION public.report_error(
+    p_message text, p_place text, p_version text, p_phase text, p_browser text
+)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.limit_rate('error_report', 10, INTERVAL '1 hour');
+
+    UPDATE private.error_reports SET times = times + 1, last_seen = clock_timestamp()
+    WHERE message = left(p_message, 300) AND place = left(p_place, 200) AND version = left(p_version, 40)
+      AND phase = left(p_phase, 20) AND browser = left(p_browser, 40);
+    IF FOUND OR (SELECT count(*) FROM private.error_reports) >= 1000 THEN
+        RETURN;
+    END IF;
+
+    INSERT INTO private.error_reports AS r (message, place, version, phase, browser)
+    VALUES (left(p_message, 300), left(p_place, 200), left(p_version, 40), left(p_phase, 20), left(p_browser, 40))
+    ON CONFLICT (message, place, version, phase, browser) DO UPDATE
+    SET times = r.times + 1, last_seen = clock_timestamp();
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
 -- Only signed-in players may call the functions above
 DO $$
 DECLARE
@@ -2521,7 +2558,8 @@ BEGIN
         'set_timer_paused(uuid, boolean)',
         'reset_to_lobby(uuid)',
         'send_chat_message(uuid, text, text)',
-        'get_player_view(uuid)'
+        'get_player_view(uuid)',
+        'report_error(text, text, text, text, text)'
     ] LOOP
         EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', signature);
         EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated', signature);

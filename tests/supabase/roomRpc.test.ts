@@ -102,6 +102,43 @@ describe('rate limits', () => {
   });
 });
 
+describe('report_error', () => {
+  const report = (user = HOST, message = 'TypeError: x') => t.rpc(user, 'report_error', message, 'assets/index.js:1:2', '2.20.0', 'night', 'Safari on iOS');
+  const reports = () => t.select<{ message: string; times: number }>('SELECT message, times FROM private.error_reports');
+  beforeEach(() => t.asAdmin('DELETE FROM private.error_reports'));
+
+  it('counts the same mistake in one row', async () => {
+    await report();
+    await report(GUEST);
+    expect(await reports()).toEqual([{ message: 'TypeError: x', times: 2 }]);
+  });
+
+  it('keeps a user from filling the table', async () => {
+    await report(HOST, 'x'.repeat(5000));
+    expect((await reports())[0].message).toHaveLength(300);
+    for (let i = 0; i < 9; i++) await report(HOST, `Error ${i}`);
+    await expect(report(HOST, 'one more')).rejects.toThrow(/too often/);
+  });
+
+  it('stores no more than 1000 different mistakes, and still counts those', async () => {
+    await report();
+    await t.asAdmin(`INSERT INTO private.error_reports (message, place, version, phase, browser)
+      SELECT 'Error ' || n, '', '', '', '' FROM generate_series(1, 999) n`);
+    await report(HOST, 'another');
+    await report();
+    expect(await reports()).toHaveLength(1000);
+    expect(await reports()).toContainEqual({ message: 'TypeError: x', times: 2 });
+  });
+
+  it('shows the reports to nobody, and forgets them after 30 days', async () => {
+    await report();
+    await expect(t.queryAs(HOST, 'SELECT * FROM private.error_reports')).rejects.toThrow(/permission denied/);
+    await t.asAdmin(`UPDATE private.error_reports SET last_seen = now() - interval '31 days'`);
+    await t.rpc(HOST, 'cleanup_daily_game_logs');
+    expect(await reports()).toEqual([]);
+  });
+});
+
 describe('join_room', () => {
   it('adds a guest and accepts an untidy code', async () => {
     const { room } = await createRoom();

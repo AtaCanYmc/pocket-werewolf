@@ -59,6 +59,15 @@ SET session_id = (SELECT id::text FROM auth.users ORDER BY created_at DESC LIMIT
 WHERE name = 'Alice (Host)';
 ```
 
+### Errors on players' phones
+
+The app reports mistakes in its code to the database. To read them, run this in the SQL Editor of the project:
+
+```sql
+SELECT times, last_seen, version, phase, browser, message, place
+FROM private.error_reports ORDER BY last_seen DESC;
+```
+
 ## Commands
 
 | Command | What it does |

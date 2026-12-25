@@ -35,8 +35,8 @@ These need the project owner and other people. Each one ends with a list of prob
 
 ### Nothing breaks an evening
 
-- [ ] **Crash Page**: The app has no error boundary, so an error while drawing a page leaves it white in the middle of a game. Catch it, say so in the player's language, and return to the room with one tap. The same for a page that cannot be loaded after an update
-- [ ] **Error Reports**: Errors on players' phones are invisible today. Store the message, the version and the phase in the project's own database, without names, chat or room codes, and with a limit per user
+- [x] **Crash Page**: An error while drawing or loading a page no longer leaves it white. The app says so in the player's language and returns to the room with one tap
+- [x] **Error Reports**: Errors on players' phones reach the project's own database, with the version and the phase, without names, chat or room codes
 - [ ] **Safari in CI**: The browser tests run in Chromium only, but every iPhone uses WebKit. Run the two-phone game and the page checks there too
 - [ ] **Protected Main Branch**: `main` deploys to players, but GitHub does not require the checks to pass. A broken dependency update already stopped a deployment that way. Require "Build & Verify" and "Test on Supabase"
 - [ ] **Database Upkeep**: Clean up on a schedule instead of when someone opens a room, delete anonymous users who have not been seen for a long time, and write down how to restore a backup. Check what the hosting plan does with a project that nobody uses for a week

@@ -25,6 +25,10 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 - `chatService.ts`: Town, Ghost and Werewolf chat.
 - `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
+### When something breaks
+
+`CrashGuard` surrounds the app and shows `CrashPage` instead of a white page when a page cannot be drawn or loaded. Its button loads the app again, and `useResumeRoom` leads back to the room. `src/utils/errorReports.ts` then sends the mistake to `report_error()`, as it does for errors outside of drawing. A report has the message without quoted text, the line of code, the version, the phase and the browser, never a user or a room. Lost connections are not reported. `private.error_reports` counts equal reports in one row, holds 1000 at most and drops those not seen for 30 days.
+
 ### Shared phone
 
 Several people can play on one phone. Each of them is an anonymous user of their own, with a Supabase client and a stored session per slot (`getSupabase(slot)`), so the database treats them like players with separate phones and hides from each what they may not know. `src/utils/phoneSeats.ts` keeps in `PW_PHONE_SEATS` who they are and who holds the phone; slot 0 is its owner. `callRpc()` acts for the holder unless it gets a `slot`. When the phone changes hands, `GameProvider` starts afresh, and `App` shows the `Handover` page until the next person confirms. Heartbeats go out for everyone on the phone.
