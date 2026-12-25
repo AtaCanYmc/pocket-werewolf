@@ -49,6 +49,10 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
   await button(host.page, /^House rules/).click();
   await button(host.page, /^One Night/).click();
   await button(host.page, 'Close').click();
+  // A deck without the Hunter, whose shot would hold up the game
+  await button(host.page, /^Roles/).click();
+  await button(host.page, /\(6 Players\)/).click();
+  await button(host.page, 'Close').click();
   await button(guest.page, 'I am ready').click();
   await button(host.page, /^Fill \d+ seats with bots$/).click();
   await button(host.page, 'Start game').click();
