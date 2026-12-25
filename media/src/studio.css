@@ -108,7 +108,13 @@ body,
   transform: translate(-50%, -50%);
 }
 
-.media-heart .woodcut-sign {
+.media-sign {
+  width: 620px;
+  height: 620px;
+}
+
+.media-heart .woodcut-sign,
+.media-sign .woodcut-sign {
   display: block;
   width: 100%;
   height: 100%;

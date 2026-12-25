@@ -58,6 +58,27 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     getMeta: () => getVoicedReelMeta('reel-types'),
     render: (frame, options) => <VoicedReel id="reel-types" frame={frame} options={options} />,
   },
+  'reel-confession': {
+    id: 'reel-confession',
+    label: 'Reel — The Confession (21s · TR voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-confession'),
+    render: (frame, options) => <VoicedReel id="reel-confession" frame={frame} options={options} />,
+  },
+  'reel-hunter': {
+    id: 'reel-hunter',
+    label: 'Reel — The Last Shot (22s · TR voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-hunter'),
+    render: (frame, options) => <VoicedReel id="reel-hunter" frame={frame} options={options} />,
+  },
+  'reel-ghost': {
+    id: 'reel-ghost',
+    label: 'Reel — The Ghost (23s · TR voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-ghost'),
+    render: (frame, options) => <VoicedReel id="reel-ghost" frame={frame} options={options} />,
+  },
   'reel-lovers': {
     id: 'reel-lovers',
     label: 'Reel — The Lovers (28s · TR voice)',

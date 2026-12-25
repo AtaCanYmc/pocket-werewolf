@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ROLES } from '@/config/roles';
 import type { RoleId } from '@/types/game';
-import Sign from '@/woodcut/Sign';
+import Sign, { type SignName } from '@/woodcut/Sign';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 import { CAST } from '../cast';
 import { BigHead, RoleCard, Title } from '../components/Cuts';
@@ -13,7 +13,7 @@ import { getMarketingCopy } from '../copy';
 import { captureUrl, FORMAT_SPECS, FPS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
 
-export type ReelId = 'reel-types' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story';
+export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story';
 
 interface Scene {
   /** Second in the recording at which its first word is spoken */
@@ -66,6 +66,8 @@ const phones = (names: string[], width: number, isTouched: boolean) => (frame: n
   </div>
 );
 
+const sign = (name: SignName) => () => <div className="media-sign"><Sign name={name} /></div>;
+
 /** Two people who look at each other, with or without a heart between them */
 const pair = (left: (typeof CAST)[number], right: (typeof CAST)[number], { heart = false, dead = [] as typeof CAST } = {}) => () => (
   <div style={{ position: 'relative', display: 'flex', gap: '16px' }}>
@@ -105,6 +107,60 @@ const REELS: Record<ReelId, Reel> = {
       { at: 20.24, text: 'O, Soytarı.', picture: role('Jester'), sound: 'page_turn' },
       { at: 21.68, text: 'Senin grubunda kim hangisi?', picture: () => heads(TYPES, 2, 400), sound: 'call' },
       { at: 23.76, text: 'Gönder, kendileri bilsin.', picture: () => heads(TYPES, 2, 400), isSamePage: true, sound: 'tap' },
+    ],
+  },
+  'reel-confession': {
+    title: 'Reel — A wolf confesses',
+    end: 18.2,
+    cover: 2.5,
+    scenes: [
+      { at: 0, text: 'Dün gece en yakın arkadaşımı yedim.', picture: role('Werewolf'), isNight: true, sound: 'night' },
+      { at: 3.56, text: 'Sabah en çok ben ağladım.', picture: pair(ECE, GIZEM, { dead: [GIZEM] }), sound: 'dawn', gain: 0.8 },
+      { at: 5.84, text: '“Kim yaptı bunu?” dedim.', picture: head(ECE), sound: 'call' },
+      { at: 7.68, text: 'Ve Bora’ya baktım.', picture: pair(ECE, BORA), sound: 'tap' },
+      { at: 9.04, text: 'Herkes Bora’ya baktı.', picture: () => phone('phone-voting'), sound: 'call' },
+      { at: 10.72, text: 'Astık.', picture: head(BORA, false), sound: 'death' },
+      { at: 11.68, text: 'Köylüymüş.', picture: role('Villager'), sound: 'page_turn' },
+      { at: 12.8, text: 'Tüh.', picture: head(ECE), sound: 'drum_pulse' },
+      { at: 13.6, text: 'Bu gece sıra Cem’de.', picture: head(CEM), isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 15.8, text: 'Ama sen bir şey duymadın.', picture: head(ECE), isNight: true, sound: 'tap' },
+    ],
+  },
+  'reel-hunter': {
+    title: 'Reel — The last shot of the Hunter',
+    end: 19.2,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'Beni asabilirsiniz.', picture: head(GIZEM), sound: 'drum_pulse' },
+      { at: 1.52, text: 'Ama tek gitmem.', picture: head(GIZEM), isNight: true, isSamePage: true, sound: 'drum_pulse' },
+      { at: 2.8, text: 'Ben Avcıyım.', picture: role('Hunter'), isNight: true, sound: 'page_turn' },
+      { at: 4.4, text: 'Ölürken son bir atışım var.', picture: () => phone('phone-hunter'), isNight: true, sound: 'call' },
+      { at: 6.56, text: 'Birinizi de yanımda götürürüm.', picture: () => heads(CAST.filter(who => who !== GIZEM).slice(0, 6), 3, 270), isNight: true, sound: 'call' },
+      { at: 8.48, text: 'Şimdi iyi düşünün.', picture: head(GIZEM), sound: 'tap' },
+      { at: 9.76, text: 'Hâlâ beni mi asıyorsunuz?', picture: head(GIZEM), isSamePage: true },
+      { at: 11.6, text: 'Peki.', picture: head(GIZEM, false), isSamePage: true, sound: 'death', gain: 0.7 },
+      { at: 13.36, text: 'Cem.', picture: head(CEM), isNight: true, sound: 'drum_pulse' },
+      { at: 14.08, text: 'Seni hiç sevmemiştim.', picture: head(CEM, false), isNight: true, isSamePage: true, sound: 'death', gain: 0.7 },
+      { at: 15.84, text: 'Aa! Cem kurtmuş.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 17.68, text: 'Rica ederim.', picture: head(GIZEM, false), sound: 'dawn', gain: 0.8 },
+    ],
+  },
+  'reel-ghost': {
+    title: 'Reel — Dead, but still playing',
+    end: 20.4,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'İlk gece öldün.', picture: head(BORA, false), isNight: true, sound: 'death' },
+      { at: 1.48, text: 'Telefonu bırakma!', picture: sign('ghost'), isNight: true, sound: 'call' },
+      { at: 2.76, text: 'Ölülerin kendi sohbeti var.', picture: sign('ghost'), isNight: true, isSamePage: true, sound: 'tap' },
+      { at: 4.64, text: 'Yaşayanlar göremez.', picture: () => heads(CAST.filter(who => who !== BORA).slice(0, 6), 3, 270), sound: 'call' },
+      { at: 6.32, text: 'Sen kurdu tahmin et.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.6 },
+      { at: 7.92, text: 'Onlar birbirini assın.', picture: head(CEM, false), sound: 'death', gain: 0.7 },
+      { at: 9.72, text: 'Bir tek Medyum yazdıklarınızı okur.', picture: role('Medium'), isNight: true, sound: 'page_turn' },
+      { at: 12.04, text: 'Ama o da cevap veremez.', picture: role('Medium'), isNight: true, isSamePage: true, sound: 'tap' },
+      { at: 14.08, text: 'Yani kaybetmedin.', picture: sign('ghost'), isNight: true, sound: 'call' },
+      { at: 15.4, text: 'Sadece dedikodu grubuna geçtin.', picture: () => <div style={{ display: 'flex', gap: '40px' }}>{[0, 1, 2].map(i => <div key={i} className="media-sign" style={{ width: '250px', height: '250px' }}><Sign name="ghost" /></div>)}</div>, isNight: true, isSamePage: true, sound: 'tap' },
+      { at: 17.88, text: 'Hep ilk ölen arkadaşına gönder.', picture: head(BORA), sound: 'dawn', gain: 0.8 },
     ],
   },
   'reel-lovers': {
@@ -262,7 +318,7 @@ export function getVoicedReelMeta(id: ReelId): CompositionMeta {
       ...scenes.map(({ at, text }, i) => ({ startFrame: toFrame(at), endFrame: toFrame(scenes[i + 1]?.at ?? end), text })),
       { startFrame: toFrame(end) + 24, endFrame: totalFrames, text: `pocketwerewolf.com.tr. ${getMarketingCopy('tr').ctaBadge}` },
     ],
-    requiredCaptures: ['phone-menu', 'phone-lobby', 'phone-voting', 'phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf', 'phone-night-wolf', 'phone-night-villager', 'tv-lobby', 'story-tv-end'],
+    requiredCaptures: ['phone-menu', 'phone-hunter', 'phone-lobby', 'phone-voting', 'phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf', 'phone-night-wolf', 'phone-night-villager', 'tv-lobby', 'story-tv-end'],
   };
 }
 

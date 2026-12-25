@@ -56,7 +56,7 @@ YouTube title: `Köy senin masan | Pocket Werewolf`
 
 ## Reels with a voice (tr)
 
-Six more videos for Instagram, with a Turkish voice. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
+Nine more videos for Instagram, with a Turkish voice: a man's in the first six, a woman's in the last three. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
 
 ### Her grupta bu 4 kişi vardır (`reel-types`, 29 s)
 
@@ -120,6 +120,30 @@ Six more videos for Instagram, with a Turkish voice. The spoken words are on the
 > Bu akşamki gruba gönder.
 >
 > #vampirköylü #oyungecesi #partioyunu
+
+### Dün gece en yakın arkadaşımı yedim (`reel-confession`, 21 s)
+
+> Sabah en çok ağlayan kimdi, hatırlıyor musun?
+>
+> Pocket Werewolf, telefondan oynanan Vampir Köylü. Ücretsiz, bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Avcı'nın son atışı (`reel-hunter`, 22 s)
+
+> Avcı'yı asarsan yanında birini götürür. Sen kimi götürürdün? Etiketle.
+>
+> Ücretsiz, indirme yok. Bağlantı profilde.
+>
+> #vampirköylü #avcı #oyungecesi
+
+### İlk gece öldün (`reel-ghost`, 23 s)
+
+> Bizde ölenler de oynuyor: kendi sohbetleri var ve kurdu tahmin ediyorlar.
+>
+> Hep ilk ölen arkadaşına gönder. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
 
 ## The trailer on YouTube (`launch-trailer`, tr)
 
