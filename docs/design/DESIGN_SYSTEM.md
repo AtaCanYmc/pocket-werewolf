@@ -37,6 +37,10 @@ The code is in `src/woodcut/`. The reasons are in [CREATIVE_DIRECTION.md](./CREA
 
 Colors are CSS variables on `.woodcut-root`, which holds the whole app, and on `.woodcut`: `--ink`, `--paper`, `--red` and `--on-red`. `data-phase` inverts them in the menu, at role reveal, at night and for the Hunter. A game that the werewolves win ends dark. There is no theme setting, because the time of day decides the light. The QR code of an invitation is always dark on light, since many cameras cannot read the reverse. Text reaches a contrast of 9.5 by day and 12.1 at night.
 
+## Large text
+
+Sizes are in `rem`, so they follow the text size of the browser. From about 150% on a phone, the last block of `woodcut.css` takes over: titles stop growing, heads get smaller and the whole menu scrolls. Names always wrap and are never cut off. Use `.woodcut-who` for a name in a `.woodcut-register`.
+
 ## Rules that protect the secret
 
 - A head gets public facts one by one, never a player object. `tests/components/Head.test.tsx` checks this.

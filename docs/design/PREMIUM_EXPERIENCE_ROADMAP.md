@@ -113,6 +113,8 @@ The picture to share, all dialogs, the app icon, `og.jpg` and the pictures in th
 
 ### PX-06: Hardening
 
+Done: the pictures of eight pages, `axe-core` with real colors, and text at 200%. LCP was 1.9 to 2.1 s, CLS 0.007 and the first page 228 KB, measured on the live site on 25 December 2026 with 1.6 Mbit/s, 150 ms latency and 4x CPU slowdown. Still open: INP, real phones, a screen reader and a weak connection.
+
 - Visual tests for eight screens at 320, 390 and 1280 px with fixed data. Real iPhone and Android, installed PWA, screen reader, 200% text, weak connection.
 - App icon, screenshots, README, `ASSETS.md`.
 - **Done when:** LCP 2.5 s, CLS 0.1 and INP 200 ms are measured and met; no critical `axe-core` findings; first download at most 700 KB, against 1048 KB today; a whole game on two real phones without a defect that blocks play.

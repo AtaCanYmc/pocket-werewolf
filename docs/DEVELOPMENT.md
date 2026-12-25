@@ -67,6 +67,7 @@ WHERE name = 'Alice (Host)';
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |
 | `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |
+| `make test-e2e` | Plays whole games and checks the pages in browsers. Needs the running local Supabase and `npx playwright install chromium`. |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
 | `npm run build` | Typechecks `src/` and builds `dist/` |
@@ -77,6 +78,18 @@ To run one file or one test:
 ```bash
 npx vitest run tests/supabase/gameRules.test.ts -t "test name"
 ```
+
+### Pictures of the pages
+
+`tests/e2e/pages.spec.ts` compares eight pages in three sizes with the pictures in `tests/e2e/pages/`. The data is fixed in `tests/e2e/scenes.ts`. The pictures come from the Linux of CI, because other systems draw letters slightly differently, so a few can differ on your computer.
+
+When you change a page on purpose:
+
+1. Delete its pictures and push. "Test on Supabase" fails and uploads the new ones.
+2. Download them with `gh run download <run-id> -n playwright-trace -D new-pictures`.
+3. Look at each `*-actual.png`, move it to `tests/e2e/pages/` without `-actual`, and commit it.
+
+`tests/e2e/largeText.spec.ts` opens every page and the dialogs with the browser's text at 200%, and fails when something sticks out or is cut off.
 
 ## Images
 

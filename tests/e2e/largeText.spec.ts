@@ -23,7 +23,8 @@ const SIZES = [[320, 568], [390, 844], [844, 390]];
 
 /** Nothing sticks out at the side, no text is cut off, and what to do next can be reached. */
 async function expectNothingLost(page: Page) {
-  const lost = await page.evaluate(() => {
+  const lost = await page.evaluate(async () => {
+    await document.fonts.ready;
     const root = document.querySelector('dialog[open]') ?? document.querySelector('main')!;
     const name = (element: Element) => `${element.tagName} "${element.textContent?.slice(0, 30)}"`;
     return [...root.querySelectorAll('*')].flatMap(element => {
@@ -32,7 +33,9 @@ async function expectNothingLost(page: Page) {
       if (!width || element.closest('svg, .sr-only, .overflow-x-auto')) return [];
       if (left < -1 || right > innerWidth + 1) return [`${name(element)} sticks out`];
       const isCut = getComputedStyle(element).overflow === 'hidden' && element.scrollWidth > element.clientWidth + 1;
-      return isCut && !element.matches('.woodcut-sun') ? [`${name(element)} is cut off`] : [];
+      if (isCut && !element.matches('.woodcut-sun')) return [`${name(element)} is cut off`];
+      const isWide = element.matches('.woodcut-body') && element.scrollWidth > element.clientWidth + 1;
+      return isWide ? [`${name(element)} is wider than its page`] : [];
     });
   });
   expect(lost).toEqual([]);

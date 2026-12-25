@@ -90,11 +90,13 @@ export async function openScene(page: Page, scene: Scene, language: LanguageCode
   await page.addInitScript(([lang, room]) => {
     localStorage.setItem('PW_LANGUAGE', lang);
     localStorage.setItem('PW_PLAYER_NAME', 'Ada');
+    localStorage.setItem('PW_PLAYER_AVATAR', '🐺'); // Otherwise a random one
     if (room) localStorage.setItem('PW_ACTIVE_ROOM', JSON.stringify({ ...JSON.parse(room), savedAt: Date.now() }));
   }, [language, scene === 'menu' ? '' : JSON.stringify({ id: ROOM, code: 'WOLF', sessionId: id(0) })]);
 
   await page.goto('/');
-  await page.locator(scene === 'menu' ? '.woodcut-form' : '.woodcut-bar ~ .woodcut-body').first().waitFor();
+  // The page itself, not the notice that it is loading
+  await page.locator(scene === 'menu' ? '.woodcut-form' : '.woodcut-body .woodcut-title').first().waitFor();
   if (scene === 'role') await page.locator('.woodcut-secret').click();
   await page.evaluate(() => document.fonts.ready);
 }
