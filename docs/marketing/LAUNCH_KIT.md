@@ -121,6 +121,38 @@ Six more videos for Instagram, with a Turkish voice. The spoken words are on the
 >
 > #vampirköylü #oyungecesi #partioyunu
 
+## Posts and stories (tr)
+
+Pictures without sound, so they need no licence for a voice. `node media/scripts/render.mjs --composition <name> --lang tr --out <name>-tr` writes them to `media/out/`, numbered in their order.
+
+### Kartlar evde mi kaldı? (`post-how-to`, 6 slides)
+
+> Kartlar evde kaldıysa Vampir Köylü'yü telefonla oynayın.
+>
+> Biri oda açıyor, herkes karekodla geliyor. Rolleri ve geceyi telefonlar hallediyor, kimse anlatıcı olmuyor. En az 3 kişi, ücretsiz, indirme yok.
+>
+> Kaydet, akşam lazım olur. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Grubunda kim hangisi? (`post-who`, 1 picture)
+
+> Kurt, Gözcü, Doktor, Soytarı. Senin grubunda kim hangisi?
+>
+> Etiketle, kendileri bilsin. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
+
+### Stories (`stories`, 3)
+
+The lower part of each picture is empty for a sticker from the Instagram app. Keep them in the highlights as "Nasıl oynanır?".
+
+| Picture | Sticker | Text of the sticker |
+| :--- | :--- | :--- |
+| 1. Bu akşam kim yalan söylüyor? | Poll | `Ben değilim` / `Kesin o` |
+| 2. Hangisi kurt? | Quiz | `A` / `B`, the right answer is `B` |
+| 3. Kartlar evde mi kaldı? | Link | `https://pocketwerewolf.com.tr/?utm_source=instagram`, shown as `Oyna` |
+
 ## The trailer on YouTube (`launch-trailer`, tr)
 
 16:9, 52 seconds, for the channel page and for people who search. Upload `launch-trailer-tr.srt` with it as the Turkish subtitles, and `launch-trailer-tr.thumb.jpg` as the thumbnail.

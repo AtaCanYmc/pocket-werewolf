@@ -152,13 +152,13 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
       </div>
 
       {/* Quick Reaction Emojis */}
-      <div className="px-3 py-1.5 border-t border-slate-200/60 dark:border-slate-800/60 bg-surface-light/40 flex items-center gap-1 overflow-x-auto">
+      <div className="px-3 py-1.5 border-t border-slate-200/60 dark:border-slate-800/60 bg-surface-light/40 woodcut-emojis">
         {QUICK_EMOJIS.map((emoji) => (
           <button
             key={emoji}
             type="button"
             onClick={() => handleQuickEmoji(emoji)}
-            className="w-7 h-7 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-all active:scale-90 flex-shrink-0"
+            className="rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-all active:scale-90"
           >
             {emoji}
           </button>
