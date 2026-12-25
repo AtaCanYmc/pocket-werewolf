@@ -21,6 +21,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v2.10.0` to `v2.16.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode, bots that take over from missing players, room passwords, practice game | Completed |
 | `v2.17.0` | More Roles and Smarter Bots | Shipped | Bodyguard, Mayor, Survivor, Shadow Wolf, Medium, village events, hard bots that talk, deck balance, spectators, narrator, result card, player record, accessibility, browser tests | Completed |
 | `v2.18.0` | Woodcut Design | Shipped | Every page, role picture and dialog redesigned as a woodcut, Cupid, Serial Killer, an end to games that tied forever, large text | Completed |
+| `v2.19.0` | Evenings Together | Shipped | TV screen, night events, Alpha Wolf, match replay, a score for the room, lost votes and night actions sent again | Completed |
 | `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
 | `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
 | `v3.2.0` | Gameplay Expansion | P1 | More roles, Balance Simulator | 2 to 4 weeks |
@@ -158,7 +159,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Medium**: Reads the chat of the dead without being able to answer (done early, in v2.17.0)
 - [x] **Cupid**: Links two players in the first night, who then live and die together (done early, in v2.18.0)
 - [ ] **More Villager Roles**: `Jailer` (isolates and role-blocks a target at night)
-- [x] **Alpha Wolf**: Hunts with the pack and can turn one victim into a Werewolf (done early, after v2.18.0)
+- [x] **Alpha Wolf**: Hunts with the pack and can turn one victim into a Werewolf (done early, in v2.19.0)
 - [ ] **White Wolf**: Wolf faction with a solo win condition
 - [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)
 - [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
@@ -171,7 +172,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, in v2.17.0)
 - [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, in v2.17.0)
 - [x] **Village Events**: An option that changes the vote with a new rule every day (done early, in v2.17.0)
-- [x] **Night Events**: An option that changes how the nights end, next to the village events of the day (done early, after v2.18.0)
+- [x] **Night Events**: An option that changes how the nights end, next to the village events of the day (done early, in v2.19.0)
 - [ ] **Local Party Mode**: In-person play on a single device. With one phone per player it already works, with the narrator on for one of them
 - [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, in v2.17.0)
 - [ ] **Custom Sandbox**: Configurable win conditions and voting rules
@@ -201,8 +202,8 @@ Decouple permanent match records from ephemeral rooms and add retention features
 - [ ] **Match Persistence**: Separate `matches` records from `rooms` so `resetToLobby()` preserves historical game data
 - [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, in v2.17.0)
 - [x] **Post-Game Awards**: Titles such as Sharp eye and Perfect mask for the players who stood out, next to the timeline of nights and votes (done early, in v2.17.0)
-- [x] **Match Replay**: Goes through a finished game step by step, with all roles and secret actions (done early, after v2.18.0)
-- [x] **Score of the Room**: Who won how often over all games in a room, from the second game on, in the lobby, on the end page and on the TV (done early, after v2.18.0)
+- [x] **Match Replay**: Goes through a finished game step by step, with all roles and secret actions (done early, in v2.19.0)
+- [x] **Score of the Room**: Who won how often over all games in a room, from the second game on, in the lobby, on the end page and on the TV (done early, in v2.19.0)
 - [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, in v2.17.0)
 - [ ] **Player Profiles and Progression**: Statistics that follow a player across devices, role mastery, profile levels, and seasonal stats
 - [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications
@@ -213,7 +214,7 @@ Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensibl
 
 - [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
 - [ ] **Scenario Editor and Community Decks**: Preset story scenarios and shareable community role decks
-- [x] **TV Screen**: A TV or tablet shows the lobby with a QR code, then the phase, the clock, the players and the votes, while secrets stay on the phones (done early, after v2.18.0)
+- [x] **TV Screen**: A TV or tablet shows the lobby with a QR code, then the phase, the clock, the players and the votes, while secrets stay on the phones (done early, in v2.19.0)
 - [ ] **LAN Party Mode**: Offline play on a local network
 - [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, in v2.17.0)
 - [ ] **WebRTC Voice Chat**: Phase-aware voice channels (public day room, private team night channels, separate ghost channel) with push-to-talk and mute controls
