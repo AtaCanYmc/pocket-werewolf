@@ -66,15 +66,15 @@ npm run dev:local
 
 The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
 
-To use a Supabase project of your own instead, run `cp .env.example .env`, then:
+To use a Supabase project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone. By hand, run `cp .env.example .env`, then:
 
 1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
-2. Put your project's URL and anon key in `.env`:
+2. Put your project's URL and publishable key in `.env`:
 
    | Variable | Value |
    | :--- | :--- |
    | `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-   | `VITE_SUPABASE_ANON_KEY` | The project's public anon key |
+   | `VITE_SUPABASE_ANON_KEY` | The project's publishable key, or the older `anon` key |
 
 3. Start the app with `npm run dev` and open <http://localhost:5173>.
 

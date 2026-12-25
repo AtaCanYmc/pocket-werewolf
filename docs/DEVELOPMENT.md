@@ -88,6 +88,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | Command | What it does |
 | :--- | :--- |
 | `npm run dev:local` | Starts the game with a database of its own |
+| `npm run setup:server` | Creates and sets up a Supabase project of your own. See the [deployment guide](DEPLOYMENT.md#1-set-up-supabase). |
 | `npm run dev` | Starts the dev server for the Supabase project in `.env` |
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |

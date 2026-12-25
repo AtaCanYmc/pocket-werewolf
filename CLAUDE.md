@@ -10,6 +10,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Each npm script has a `make` equ
 
 - `npm run dev:local`: the whole game at http://localhost:5174 with a database inside Node (`scripts/localSupabase.ts`). Needs no Docker, account or `.env`
 - `npm run dev`: Vite dev server at http://localhost:5173, for the Supabase project in `.env`
+- `npm run setup:server`: creates a Supabase project of one's own with the Management API (`scripts/setupServer.mjs`)
 - `npm test`: Vitest single run (jsdom; Web Audio is mocked in `tests/setup.ts`)
 - `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`: one file, or one test with `-t`
 - `npm run lint`: ESLint (typescript-eslint recommended + react-hooks)
