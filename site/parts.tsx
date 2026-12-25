@@ -5,6 +5,7 @@ import { TEXTS } from './texts';
 
 /** Where players and the press can write */
 export const HELP = 'help@pocketwerewolf.com.tr';
+export const INSTAGRAM = 'https://www.instagram.com/pocketwerewolfs/';
 
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
