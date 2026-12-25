@@ -1,5 +1,5 @@
 /* TEAM */
-  Developer: Ata Can Yaymacı
+  Contact: help@pocketwerewolf.com.tr
   GitHub: https://github.com/AtaCanYmc
   Project: Pocket Werewolf
   Location: Turkey

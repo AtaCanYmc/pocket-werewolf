@@ -3,6 +3,9 @@ import { LanguageCode, RoleId } from '@/types/game';
 import { HILLS } from '@/woodcut/cuts';
 import { TEXTS } from './texts';
 
+/** Where players and the press can write */
+export const HELP = 'help@pocketwerewolf.com.tr';
+
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
 /** The page of a role, the cards to print, the setup of a server or what the game keeps about people. Without one, the start page of a language. */

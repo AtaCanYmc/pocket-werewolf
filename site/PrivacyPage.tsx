@@ -1,9 +1,7 @@
 import { LanguageCode } from '@/types/game';
-import { LanguageNav, Page, pathOf, PlayButton } from './parts';
+import { HELP, LanguageNav, Page, pathOf, PlayButton } from './parts';
 import { PRIVACY } from './privacy';
 import { TEXTS } from './texts';
-
-const CONTACT = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/SECURITY.md#reporting-procedure';
 
 interface PrivacyPageProps {
   language: LanguageCode;
@@ -34,7 +32,7 @@ export default function PrivacyPage({ language, playUrl, root }: PrivacyPageProp
           <dl>
             {t.rows.map(([question, answer]) => <div key={question}><dt>{question}</dt><dd>{answer}</dd></div>)}
           </dl>
-          <p className="details"><a href={CONTACT}>{t.contact}</a></p>
+          <p className="details">{t.contact}: <a href={`mailto:${HELP}`}>{HELP}</a></p>
         </Page>
 
         <Page phase="night" className="end">
