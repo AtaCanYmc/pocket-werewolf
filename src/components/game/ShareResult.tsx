@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { ROLES } from '@/config/roles';
+import { isWolfVictory } from '@/utils/gameEvents';
 import { haptics } from '@/utils/haptics';
 import { findHighlight } from '@/utils/highlight';
 import { logger } from '@/utils/logger';
@@ -21,7 +22,7 @@ export default function ShareResult({ title, subtitle }: ShareResultProps) {
   const link = (window.location.host + window.location.pathname).replace(/\/$/, '');
   const highlight = findHighlight(players, nightActions, logs);
   const card: ResultCard = {
-    isDark: room?.winner === 'evil',
+    isDark: isWolfVictory(room),
     title,
     subtitle,
     highlight: highlight && {

@@ -376,6 +376,13 @@ const en: TranslationTree = {
     lastNight: 'There last night',
     nobody: 'Nobody'
   },
+  whiteWolf: {
+    open: 'Attack another wolf too',
+    chosen: 'Also attacked tonight: {name}',
+    title: 'The White Wolf',
+    ask: 'Which wolf do you attack tonight, besides the prey of the pack? The others do not learn who it was.',
+    notTonight: 'In every second night you can also attack another wolf.'
+  },
   summary: {
     title: 'What Happened',
     round: 'Round {round}',
@@ -387,6 +394,7 @@ const en: TranslationTree = {
     serial_kill: '{actor} stabbed {target}',
     jail: '{actor} locked up {target}',
     alpha_turn: '{actor} tried to turn {target} into a wolf',
+    white_kill: '{actor} turned on {target}',
     witch_heal: '{actor} used the save potion on {target}',
     witch_kill: '{actor} poisoned {target}',
     sorceress_inspect: '{actor} checked whether {target} is the Seer',
@@ -466,9 +474,11 @@ const en: TranslationTree = {
     jesterWonSub: '{name} wanted to be executed all along, and the village obliged!',
     serialKillerWon: 'The Serial Killer wins',
     serialKillerWonSub: '{name} outlived everyone who could have stopped them.',
+    whiteWolfWon: 'The White Wolf wins',
+    whiteWolfWonSub: '{name} outlived the village and the pack.',
     survivorWon: 'Survived to the end and shares the win: {names}',
     nobodyWon: 'Nobody wins',
-    nobodyWonSub: 'No one in the village survived.',
+    nobodyWonSub: 'There is no one left who could win.',
     allRolesTitle: 'Who was who',
     deadBadge: 'Deceased',
     playAgainBtn: 'Rematch',
@@ -628,6 +638,11 @@ const en: TranslationTree = {
       name: 'Alpha Wolf',
       teamName: 'Evil',
       desc: 'Hunts with the werewolves. Once per game, can turn the victim of the pack into a Werewolf instead of killing them.',
+    },
+    WhiteWolf: {
+      name: 'White Wolf',
+      teamName: 'Evil',
+      desc: 'Hunts with the werewolves, but can also kill another wolf every second night. Wins only alone, as one of the last two alive.',
     },
     ShadowWolf: {
       name: 'Shadow Wolf',

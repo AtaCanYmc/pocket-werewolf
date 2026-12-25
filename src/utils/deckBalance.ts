@@ -7,7 +7,8 @@ type Weights = { BASE: number; LOG_SIZE: number } & Record<Exclude<RoleId, 'Vill
  * How much each role helps the village, from tens of thousands of games between
  * normal bots. Fitted by scripts/simulate-decks.mjs; run it again for both modes
  * after a rule change. The Medium has no weight, because dead bots do not write.
- * Games that the Serial Killer wins do not count for either side.
+ * A win of the White Wolf counts as one of the wolves. Games that the Serial Killer
+ * wins do not count for either side.
  */
 const WEIGHTS: Record<GameMode, Weights> = {
   classic: {
@@ -20,6 +21,7 @@ const WEIGHTS: Record<GameMode, Weights> = {
     DreamWolf: -2.83,
     ShadowWolf: -3.21,
     AlphaWolf: -3.88,
+    WhiteWolf: -1.14,
     Seer: 1.84,
     Doctor: 0.42,
     Witch: 0.69,
@@ -56,7 +58,8 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Survivor: -0.21,
     // Not part of this mode
     SerialKiller: 0,
-    Jailer: 0
+    Jailer: 0,
+    WhiteWolf: 0
   }
 };
 
@@ -73,7 +76,7 @@ const isTooEvil = (deck: RoleDeckItem[], mode: GameMode) =>
   mode === 'one_night' && evilIn(deck) > Math.max(1, Math.round(sizeOf(deck) * 0.4));
 
 /** The database does not start a One Night game with one of these. */
-const MORE_NIGHTS: RoleId[] = ['SerialKiller', 'Jailer'];
+const MORE_NIGHTS: RoleId[] = ['SerialKiller', 'Jailer', 'WhiteWolf'];
 
 export const needsMoreNights = (deck: RoleDeckItem[], mode: GameMode = 'classic') =>
   mode === 'one_night' && deck.some(item => MORE_NIGHTS.includes(item.role) && item.count > 0);
@@ -108,7 +111,7 @@ const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]
 export function surpriseDeck(size: number, mode: GameMode = 'classic'): RoleDeckItem[] {
   const special = Object.values(ROLES).filter(role => role.id !== 'Villager' && role.id !== 'Werewolf'
     // Two threats at once are too much for a small table
-    && (role.id !== 'SerialKiller' || size >= 7)
+    && (size >= 7 || (role.id !== 'SerialKiller' && role.id !== 'WhiteWolf'))
     && (mode === 'classic' || !MORE_NIGHTS.includes(role.id)));
   let best: RoleDeckItem[] = [];
   let bestDistance = Infinity;

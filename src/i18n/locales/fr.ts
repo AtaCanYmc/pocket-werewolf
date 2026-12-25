@@ -375,6 +375,13 @@ const fr: TranslationTree = {
     lastNight: 'Ici la nuit dernière',
     nobody: 'Personne'
   },
+  whiteWolf: {
+    open: 'Attaquer aussi un autre loup',
+    chosen: 'Aussi attaqué cette nuit : {name}',
+    title: 'Le Loup Blanc',
+    ask: 'Quel loup attaquez-vous cette nuit, en plus de la proie de la meute ? Les autres ne sauront pas qui l’a fait.',
+    notTonight: 'Une nuit sur deux, vous pouvez aussi attaquer un autre loup.'
+  },
   summary: {
     title: 'Ce qui s\'est passé',
     round: 'Tour {round}',
@@ -386,6 +393,7 @@ const fr: TranslationTree = {
     serial_kill: '{actor} a poignardé {target}',
     jail: '{actor} a enfermé {target}',
     alpha_turn: '{actor} a voulu transformer {target} en loup',
+    white_kill: '{actor} s’est retourné contre {target}',
     witch_heal: '{actor} a utilisé la potion de soin sur {target}',
     witch_kill: '{actor} a empoisonné {target}',
     sorceress_inspect: '{actor} a vérifié si {target} est la Voyante',
@@ -465,9 +473,11 @@ const fr: TranslationTree = {
     jesterWonSub: '{name} voulait être exécuté depuis le début, et le village l’a fait !',
     serialKillerWon: 'Le Tueur en série gagne',
     serialKillerWonSub: '{name} a survécu à tous ceux qui pouvaient l’arrêter.',
+    whiteWolfWon: 'Le Loup Blanc gagne',
+    whiteWolfWonSub: '{name} a survécu au village et à la meute.',
     survivorWon: 'A survécu jusqu’au bout et partage la victoire : {names}',
     nobodyWon: 'Personne ne gagne',
-    nobodyWonSub: 'Personne n’a survécu au village.',
+    nobodyWonSub: 'Il ne reste personne qui puisse gagner.',
     allRolesTitle: 'Qui était qui',
     deadBadge: 'Décédé',
     playAgainBtn: 'Revanche',
@@ -587,7 +597,7 @@ const fr: TranslationTree = {
     invalidDeck: 'Le paquet contient un rôle ou un nombre invalide.',
     tooFewPlayers: 'Il faut au moins 3 joueurs pour commencer.',
     deckSize: 'Le paquet doit contenir exactement un rôle par joueur.',
-    moreNights: 'Le Tueur en série et le Geôlier ont besoin de plus d’une nuit. Retirez-les du paquet ou jouez en mode Classique.',
+    moreNights: 'Le Tueur en série, le Geôlier et le Loup Blanc ont besoin de plus d’une nuit. Retirez-les du paquet ou jouez en mode Classique.',
     inJail: 'Vous êtes en prison cette nuit.',
     jailerOnly: 'Seul un Geôlier vivant peut choisir un prisonnier, et seulement pendant le jour.',
     notNight: 'Ce n\'est pas la nuit.',
@@ -663,6 +673,11 @@ const fr: TranslationTree = {
       name: 'Loup Alpha',
       teamName: 'Mal',
       desc: 'Chasse avec les loups-garous. Une fois par partie, peut transformer la victime de la meute en Loup-Garou au lieu de la tuer.',
+    },
+    WhiteWolf: {
+      name: 'Loup Blanc',
+      teamName: 'Mal',
+      desc: 'Chasse avec les loups-garous, mais peut aussi tuer un autre loup une nuit sur deux. Gagne seulement seul, parmi les deux derniers en vie.',
     },
     ShadowWolf: {
       name: 'Loup de l’Ombre',

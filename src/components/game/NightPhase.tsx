@@ -3,6 +3,7 @@ import CupidPanel from '@/components/game/CupidPanel';
 import DreamMathMinigame from '@/components/game/DreamMathMinigame';
 import TownChat from '@/components/game/TownChat';
 import VillageEvent from '@/components/game/VillageEvent';
+import WhiteWolfHunt from '@/components/game/WhiteWolfHunt';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { NightActionType, Player, RoleId } from '@/types/game';
@@ -13,7 +14,7 @@ import { PageBody } from '@/woodcut/Page';
 import Sheet from '@/woodcut/Sheet';
 
 const PASS = 'pass';
-/** Whom the pack knows. A Dream Wolf stays unknown. */
+/** Whom the pack knows. A Dream Wolf stays unknown, and a White Wolf looks like a Werewolf. */
 const PACK: RoleId[] = ['Werewolf', 'ShadowWolf', 'AlphaWolf'];
 
 interface Task {
@@ -125,6 +126,7 @@ export default function NightPhase() {
           )))}
           {!(type === 'witch_kill' && me.witch_used_kill) && choice(type, null, t('night.skipActionTitle'), isFinal)}
         </Lines>
+        <WhiteWolfHunt pack={PACK} />
         <div className="woodcut-hint">
           {canHunt ? (
             <button type="button" onClick={() => setIsPackOpen(true)}>{t('night.packChat', { count: packMessages })}</button>

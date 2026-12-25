@@ -34,27 +34,30 @@ const rings = (x: number, y: number, count: number, from: number) => lines(count
   return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 });
 
-/** The right half of a wolf's face, with one eye */
-const WolfFace = ({ isAsleep = false }: { isAsleep?: boolean }) => (
-  <>
-    <path className="cut-paper" d="M241 74L256 160L216 144Z" />
-    <path className="cut-ink-line" d="M241 100L230 146M247 124L243 154" />
-    {isAsleep ? <path className="cut-paper-line" d="M186 226Q216 256 252 214M204 240L198 254M222 242L224 256M240 232L248 244" /> : (
-      <>
-        <path className="cut-red cut-gap-thin" d="M186 232L252 200L240 236Q214 254 186 232Z" />
-        <circle className="cut-paper" cx="224" cy="225" r="6" />
-      </>
-    )}
-    <path className="cut-paper-line" d="M178 160L192 200M192 156L214 186M292 244L262 248M272 276L248 264M248 282L230 268M228 326L212 296M182 262L190 300" />
-    <path className="cut-paper" d="M165 306L194 302L184 326L165 334Z" />
-    {isAsleep ? <path className="cut-paper-line" d="M165 334V362Q186 378 210 352" /> : (
-      <>
-        <path className="cut-paper" d="M165 350L214 336L198 384L165 402Z" />
-        <path className="cut-ink" d="M165 350L172 348L177 366L184 345L194 342L198 372L207 338L165 340ZM170 402L176 382L184 392Z" />
-      </>
-    )}
-  </>
-);
+/** The right half of a wolf's face, with one eye. A pale wolf has light and dark the other way round. */
+const WolfFace = ({ isAsleep = false, isPale = false }: { isAsleep?: boolean; isPale?: boolean }) => {
+  const [light, dark] = isPale ? ['cut-ink', 'cut-paper'] : ['cut-paper', 'cut-ink'];
+  return (
+    <>
+      <path className={light} d="M241 74L256 160L216 144Z" />
+      <path className={`${dark}-line`} d="M241 100L230 146M247 124L243 154" />
+      {isAsleep ? <path className={`${light}-line`} d="M186 226Q216 256 252 214M204 240L198 254M222 242L224 256M240 232L248 244" /> : (
+        <>
+          <path className="cut-red cut-gap-thin" d="M186 232L252 200L240 236Q214 254 186 232Z" />
+          <circle className={light} cx="224" cy="225" r="6" />
+        </>
+      )}
+      <path className={`${light}-line`} d="M178 160L192 200M192 156L214 186M292 244L262 248M272 276L248 264M248 282L230 268M228 326L212 296M182 262L190 300" />
+      <path className={light} d="M165 306L194 302L184 326L165 334Z" />
+      {isAsleep ? <path className={`${light}-line`} d="M165 334V362Q186 378 210 352" /> : (
+        <>
+          <path className={light} d="M165 350L214 336L198 384L165 402Z" />
+          <path className={dark} d="M165 350L172 348L177 366L184 345L194 342L198 372L207 338L165 340ZM170 402L176 382L184 392Z" />
+        </>
+      )}
+    </>
+  );
+};
 const WOLF_HALF = 'M165 138L212 128L248 38L272 160L312 232L278 236L296 296L252 290L226 350L198 408L165 426Z';
 const WOLF = 'M165 138L118 128L82 38L58 160L18 232L52 236L34 296L78 290L104 350L132 408L165 426L198 408L226 350L252 290L296 296L278 236L312 232L272 160L248 38L212 128Z';
 const MOON = 'M212 78A44 44 0 1 0 258 128A36 36 0 0 1 212 78Z';
@@ -64,6 +67,16 @@ const Werewolf = () => (
     <path className="cut-line" d={rays(165, 235, 48, 60)} />
     <path className="cut-ink cut-gap" d={WOLF} />
     <Mirrored><WolfFace /></Mirrored>
+  </>
+);
+
+/** Pale, with blood on the chin that is not only from the prey */
+const WhiteWolf = () => (
+  <>
+    <path className="cut-line" d={lines(24, i => `M0 ${10 + i * 20}H330`)} />
+    <path className="cut-paper cut-edge" d={WOLF} />
+    <Mirrored><WolfFace isPale /></Mirrored>
+    <path className="cut-red cut-gap-thin" d="M150 392Q136 420 150 430Q164 420 150 392ZM178 396Q160 432 178 446Q196 432 178 396ZM206 372Q194 396 206 406Q218 396 206 372Z" />
   </>
 );
 
@@ -376,7 +389,7 @@ const Jailer = () => (
 
 const ROLE_CUTS: Record<RoleId, () => ReactNode> = {
   Seer, Werewolf, Doctor, Villager, Witch, Hunter, Sorceress, BlindMinion, KnowingMinion,
-  DreamWolf, ShadowWolf, AlphaWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller, Jailer
+  DreamWolf, ShadowWolf, AlphaWolf, WhiteWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller, Jailer
 };
 
 /** The picture of a role. Secret: render it only for its owner, or once the role is public. */

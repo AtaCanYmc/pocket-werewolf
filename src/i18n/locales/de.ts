@@ -375,6 +375,13 @@ const de: TranslationTree = {
     lastNight: 'Letzte Nacht hier',
     nobody: 'Niemand'
   },
+  whiteWolf: {
+    open: 'Auch einen anderen Wolf angreifen',
+    chosen: 'Heute Nacht auch angegriffen: {name}',
+    title: 'Der Weiße Wolf',
+    ask: 'Welchen Wolf greifst du heute Nacht an, neben der Beute des Rudels? Die anderen erfahren nicht, wer es war.',
+    notTonight: 'In jeder zweiten Nacht kannst du auch einen anderen Wolf angreifen.'
+  },
   summary: {
     title: 'Was geschah',
     round: 'Runde {round}',
@@ -386,6 +393,7 @@ const de: TranslationTree = {
     serial_kill: '{actor}: Messerstich gegen {target}',
     jail: '{actor}: {target} eingesperrt',
     alpha_turn: '{actor}: Versuch, {target} in einen Wolf zu verwandeln',
+    white_kill: '{actor}: Angriff auf {target} aus dem eigenen Rudel',
     witch_heal: '{actor}: Heiltrank für {target}',
     witch_kill: '{actor}: Gift für {target}',
     sorceress_inspect: '{actor}: Ist {target} der Seher?',
@@ -465,9 +473,11 @@ const de: TranslationTree = {
     jesterWonSub: '{name} wollte von Anfang an hingerichtet werden, und das Dorf hat es getan!',
     serialKillerWon: 'Der Serienmörder gewinnt',
     serialKillerWonSub: '{name} hat alle überlebt, die im Weg standen.',
+    whiteWolfWon: 'Der Weiße Wolf gewinnt',
+    whiteWolfWonSub: '{name} hat Dorf und Rudel überlebt.',
     survivorWon: 'Hat bis zum Ende überlebt und gewinnt mit: {names}',
     nobodyWon: 'Niemand gewinnt',
-    nobodyWonSub: 'Im Dorf hat niemand überlebt.',
+    nobodyWonSub: 'Es ist niemand mehr da, der gewinnen könnte.',
     allRolesTitle: 'Wer war wer',
     deadBadge: 'Tot',
     playAgainBtn: 'Revanche',
@@ -587,7 +597,7 @@ const de: TranslationTree = {
     invalidDeck: 'Das Deck enthält eine ungültige Rolle oder Anzahl.',
     tooFewPlayers: 'Zum Starten werden mindestens 3 Spieler benötigt.',
     deckSize: 'Das Deck muss genau eine Rolle pro Spieler enthalten.',
-    moreNights: 'Der Serienmörder und der Kerkermeister brauchen mehr als eine Nacht. Nimm sie aus dem Deck oder spiele Klassisch.',
+    moreNights: 'Der Serienmörder, der Kerkermeister und der Weiße Wolf brauchen mehr als eine Nacht. Nimm sie aus dem Deck oder spiele Klassisch.',
     inJail: 'Du sitzt heute Nacht im Gefängnis.',
     jailerOnly: 'Nur ein lebender Kerkermeister kann jemanden einsperren, und nur am Tag.',
     notNight: 'Es ist nicht Nacht.',
@@ -663,6 +673,11 @@ const de: TranslationTree = {
       name: 'Alphawolf',
       teamName: 'Böse',
       desc: 'Jagt mit den Werwölfen. Kann einmal im Spiel das Opfer des Rudels in einen Werwolf verwandeln, statt es zu töten.',
+    },
+    WhiteWolf: {
+      name: 'Weißer Wolf',
+      teamName: 'Böse',
+      desc: 'Jagt mit den Werwölfen, kann aber in jeder zweiten Nacht auch einen anderen Wolf töten. Gewinnt nur allein, als einer der letzten zwei Lebenden.',
     },
     ShadowWolf: {
       name: 'Schattenwolf',

@@ -1412,6 +1412,91 @@ describe('the Jailer', () => {
   });
 });
 
+describe('the White Wolf', () => {
+  const DECK: RoleId[] = ['WhiteWolf', 'Werewolf', 'KnowingMinion', 'Doctor', 'Bodyguard', 'Villager', 'Villager', 'Villager', 'Villager'];
+  const expire = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+  /** From one night to the next, without an execution */
+  const nextNight = async () => { await expire(); await openVoting(); await expire(); };
+  const kill = (seat: number) => t.asAdmin(`UPDATE players SET is_alive = false, death_reason = 'lynched', death_round = 1
+    WHERE room_id = '${roomId}' AND session_id = '${userId(seat + 1)}'`);
+
+  it('kills another wolf besides the prey, but only every second night', async () => {
+    await startNight(DECK, LIMITS);
+    await expect(act(0, 'white_kill', 1)).rejects.toThrow('You cannot do this tonight.');
+    await nextNight();
+    for (const target of [0, 2, 5]) await expect(act(0, 'white_kill', target)).rejects.toThrow('You cannot choose this player.');
+    await expect(act(1, 'white_kill', 0)).rejects.toThrow('You cannot do this tonight.');
+    await act(0, 'werewolf_kill', 5);
+    await act(0, 'white_kill', 1);
+    await expire();
+    expect(await getPlayer(5)).toMatchObject({ is_alive: false, death_reason: 'night_kill' });
+    expect(await getPlayer(1)).toMatchObject({ is_alive: false, death_reason: 'night_kill' });
+  });
+
+  it('can be stopped by the Doctor and the Bodyguard', async () => {
+    await startNight(DECK, LIMITS);
+    await nextNight();
+    await act(0, 'white_kill', 1);
+    await act(3, 'doctor_heal', 1);
+    await expire();
+    expect(await getPlayer(1)).toMatchObject({ is_alive: true });
+    await openVoting();
+    await expire();
+    await nextNight();
+    await act(0, 'white_kill', 1);
+    await act(4, 'bodyguard_guard', 1);
+    await expire();
+    expect([(await getPlayer(1)).is_alive, (await getPlayer(4)).is_alive]).toEqual([true, false]);
+  });
+
+  it('looks like a Werewolf to the pack and the Knowing Minion', async () => {
+    await startNight(DECK);
+    const white = await idOf(0);
+    const seenBy = async (seat: number) =>
+      (await as(seat, 'get_player_view') as PlayerView).players.find(p => p.id === white)!.role;
+    expect([await seenBy(0), await seenBy(1), await seenBy(2), await seenBy(5)]).toEqual(['WhiteWolf', 'Werewolf', 'Werewolf', null]);
+  });
+
+  it('keeps the pack from winning, and wins alone as one of the last two', async () => {
+    await startNight(DECK, LIMITS);
+    for (const seat of [2, 3, 4, 5, 6]) await kill(seat);
+    await act(0, 'werewolf_kill', 7); // The White Wolf, a Werewolf and a villager are left
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+    await openVoting();
+    await expire();
+    await act(0, 'white_kill', 1);
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'white_wolf' });
+    const scores = await t.select<{ session_id: string; wins: number }>('SELECT session_id, wins FROM private.room_scores WHERE wins > 0');
+    expect(scores).toEqual([{ session_id: userId(1), wins: 1 }]);
+  });
+
+  it('cannot win, or lose, against a Serial Killer whom it loves', async () => {
+    await startNight(['WhiteWolf', 'SerialKiller', 'Villager', 'Villager'], LIMITS);
+    await t.asAdmin(`UPDATE players SET lover_id = '${await idOf(1)}' WHERE id = '${await idOf(0)}';
+      UPDATE players SET lover_id = '${await idOf(0)}' WHERE id = '${await idOf(1)}'`);
+    await act(0, 'werewolf_kill', 2);
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+    await openVoting();
+    await expire();
+    await act(1, 'serial_kill', 3);
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'draw' });
+  });
+
+  it('leaves the game to the pack once dead, and does not win with it', async () => {
+    await startNight(DECK, LIMITS);
+    for (const seat of [0, 2, 3, 4, 5, 6]) await kill(seat);
+    await act(1, 'werewolf_kill', 7);
+    await expire();
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
+    const scores = await t.select<{ session_id: string }>('SELECT session_id FROM private.room_scores WHERE wins > 0 ORDER BY session_id');
+    expect(scores.map(s => s.session_id)).toEqual([userId(2), userId(3)]);
+  });
+});
+
 describe('a vote that is always tied', () => {
   /** The Mayor's two votes against those of two lovers, the last evil player among them. */
   const start = async (round: number) => {

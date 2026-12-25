@@ -40,7 +40,7 @@ export const deadAtDawn = (room: Room, players: Player[]): Player[] =>
 
 /** The key under `gameOver` for the winner. */
 export const winnerKey = (room: Room | null): string => ({
-  evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', serial_killer: 'serialKillerWon', draw: 'nobodyWon'
+  evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', serial_killer: 'serialKillerWon', white_wolf: 'whiteWolfWon', draw: 'nobodyWon'
 })[room?.winner ?? 'draw'];
 
 /** The key under `gameOver` for the sentence that says why the game ended. */
@@ -51,13 +51,17 @@ export function outcomeKey(room: Room | null): string {
     case 'good': return oneNight ? 'villagersWonOneNight' : 'villagersWonSub';
     case 'jester': return 'jesterWonSub';
     case 'serial_killer': return 'serialKillerWonSub';
+    case 'white_wolf': return 'whiteWolfWonSub';
     default: return 'nobodyWonSub';
   }
 }
 
-/** Who won without a side: the Jester or the Serial Killer. */
+/** Whether a wolf won, so the last page belongs to the night. */
+export const isWolfVictory = (room: Room | null): boolean => room?.winner === 'evil' || room?.winner === 'white_wolf';
+
+/** Who won without a side: the Jester, the Serial Killer or the White Wolf. */
 export function soloWinner(room: Room | null, players: Player[]): string {
-  if (room?.winner !== 'jester' && room?.winner !== 'serial_killer') return '';
+  if (room?.winner !== 'jester' && room?.winner !== 'serial_killer' && room?.winner !== 'white_wolf') return '';
   return players.filter(p => isWinner(p, room.winner)).map(p => p.name).join(', ');
 }
 

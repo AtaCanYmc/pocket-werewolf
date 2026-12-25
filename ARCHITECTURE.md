@@ -55,7 +55,7 @@ After every night, vote and Hunter's shot the database checks, in this order, wh
 
 1. The vote executed the Jester: the Jester wins alone.
 2. Nobody is alive: a draw.
-3. A Serial Killer is alive: they win alone if they are at least half of the living, and nobody wins otherwise.
+3. A Serial Killer or a White Wolf is alive: they win alone if they are at least half of the living, and nobody wins otherwise. While both roles are alive the game goes on, unless they are lovers and the last two: a draw.
 4. No evil player is alive: the village wins.
 5. In One Night mode (`settings.mode` is `one_night`), the vote decides instead of step 6. The village wins if an evil player has died, unless the pack killed them; otherwise the evil team wins after the vote. The game ends at dawn if only evil players are left.
 6. Living evil players equal or outnumber everyone else, a living Jester or Survivor included: the evil team wins.
@@ -79,11 +79,11 @@ A living Survivor shares the win in steps 4 to 6. `rooms.winner` names only the 
    - `deck (JSONB)`: Role distribution array.
    - `settings (JSONB)`: `mode`, `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `villageEvents`, `dayEvent` (today's rule), `nightEvents`, `nightEvent` (tonight's rule), `botLevel`, phase durations, and `pendingHunter`.
    - `phase_end_time (TIMESTAMPTZ)`, `is_timer_paused (BOOLEAN)`, `timer_remaining_ms (INT)`: The [phase timer](#phase-timers).
-   - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `serial_killer`, `draw`, or `null`.
+   - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `serial_killer`, `white_wolf`, `draw`, or `null`.
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`, `Cupid`, `SerialKiller`, `Jailer`, `AlphaWolf`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`, `Cupid`, `SerialKiller`, `Jailer`, `AlphaWolf`, `WhiteWolf`). `get_player_view()` shows a White Wolf to the rest of the pack as a `Werewolf` until the game ends.
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, `heartbreak`, `serial_kill`, or `null`. `death_round (INT)` holds the round.
@@ -92,7 +92,7 @@ A living Survivor shares the win in steps 4 to 6. `rooms.winner` names only the 
    - `turned_from (VARCHAR 50)`: The role before an Alpha Wolf turned the player, whose `role` is then `Werewolf`. `get_player_view()` shows it only to that player until the game ends.
    - `in_jail (BOOLEAN)`: Whether a Jailer holds the player in the current night, or held them in the last one. `start_night()` sets it from the `jail` rows in `night_actions`, which have the round of the day they were chosen on. Shown like `turned_from`.
 3. `public.night_actions`:
-   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`, `cupid_link`, `serial_kill`, `alpha_turn`, `jail`). Cupid has one row per lover. An `alpha_turn` that worked has the result `{"turned": true}`, which also uses up the ability.
+   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`, `cupid_link`, `serial_kill`, `alpha_turn`, `jail`, `white_kill`). Cupid has one row per lover. An `alpha_turn` that worked has the result `{"turned": true}`, which also uses up the ability.
 4. `public.votes`:
    - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote. `private.vote_weight()` says how much a ballot counts: two for a Mayor who has come forward, otherwise one. `src/utils/votes.ts` does the same for the tally on screen.
 5. `public.game_logs`:

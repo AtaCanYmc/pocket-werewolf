@@ -375,6 +375,13 @@ const tr: TranslationTree = {
     lastNight: 'Dün gece hapisteydi',
     nobody: 'Hiç kimse'
   },
+  whiteWolf: {
+    open: 'Başka bir kurda da saldır',
+    chosen: 'Bu gece ona da saldırıyorsun: {name}',
+    title: 'Beyaz Kurt',
+    ask: 'Sürünün avından başka, bu gece hangi kurda saldırıyorsun? Ötekiler kimin yaptığını öğrenmez.',
+    notTonight: 'İki gecede bir, başka bir kurda da saldırabilirsin.'
+  },
   summary: {
     title: 'Neler Oldu',
     round: '{round}. tur',
@@ -386,6 +393,7 @@ const tr: TranslationTree = {
     serial_kill: '{actor}: {target} adlı oyuncuyu bıçakladı',
     jail: '{actor}: {target} adlı oyuncuyu hapsetti',
     alpha_turn: '{actor}: {target} adlı oyuncuyu kurda dönüştürmek istedi',
+    white_kill: '{actor}: sürüden {target} adlı oyuncuya saldırdı',
     witch_heal: '{actor}: {target} için iyileştirme iksirini kullandı',
     witch_kill: '{actor}: {target} adlı oyuncuyu zehirledi',
     sorceress_inspect: '{actor}: {target} Gözcü mü diye baktı',
@@ -465,9 +473,11 @@ const tr: TranslationTree = {
     jesterWonSub: '{name} en başından beri infaz edilmek istiyordu, köy de bu isteği yerine getirdi!',
     serialKillerWon: 'Seri Katil kazandı',
     serialKillerWonSub: '{name} onu durdurabilecek herkesten uzun yaşadı.',
+    whiteWolfWon: 'Beyaz Kurt kazandı',
+    whiteWolfWonSub: '{name} hem köyden hem sürüden uzun yaşadı.',
     survivorWon: 'Sona kadar hayatta kaldı, o da kazandı: {names}',
     nobodyWon: 'Kimse kazanamadı',
-    nobodyWonSub: 'Köyde sağ kalan olmadı.',
+    nobodyWonSub: 'Kazanabilecek kimse kalmadı.',
     allRolesTitle: 'Kim kimdi',
     deadBadge: 'Öldü',
     playAgainBtn: 'Rövanş',
@@ -587,7 +597,7 @@ const tr: TranslationTree = {
     invalidDeck: 'Destede geçersiz bir rol veya sayı var.',
     tooFewPlayers: 'Başlamak için en az 3 oyuncu gerekli.',
     deckSize: 'Destede oyuncu başına tam bir rol olmalı.',
-    moreNights: 'Seri Katil’e ve Gardiyan’a tek gece yetmez. Onları desteden çıkar veya Klasik oyna.',
+    moreNights: 'Seri Katil’e, Gardiyan’a ve Beyaz Kurt’a tek gece yetmez. Onları desteden çıkar veya Klasik oyna.',
     inJail: 'Bu gece hapistesin.',
     jailerOnly: 'Yalnızca yaşayan Gardiyan, yalnızca gündüz mahkûm seçebilir.',
     notNight: 'Şu an gece değil.',
@@ -663,6 +673,11 @@ const tr: TranslationTree = {
       name: 'Alfa Kurt',
       teamName: 'Kötü',
       desc: 'Kurtlarla birlikte avlanır. Oyunda bir kez, sürünün kurbanını öldürmek yerine kurda dönüştürebilir.',
+    },
+    WhiteWolf: {
+      name: 'Beyaz Kurt',
+      teamName: 'Kötü',
+      desc: 'Kurtlarla birlikte avlanır, ama iki gecede bir başka bir kurdu da öldürebilir. Yalnızca son iki kişiden biri olursa, tek başına kazanır.',
     },
     ShadowWolf: {
       name: 'Gölge Kurt',

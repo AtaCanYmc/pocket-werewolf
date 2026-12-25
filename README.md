@@ -22,7 +22,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 ## What is in the game
 
-- **Twenty roles.** The village has the Villager, Seer, Doctor, Bodyguard, Jailer, Witch, Hunter, Mayor, Medium and Cupid. The pack has the Werewolf, Alpha Wolf, Shadow Wolf, Dream Wolf, Sorceress, Blind Minion and Knowing Minion. Three belong to no side: the Jester wins if the village executes them, the Survivor by living to the end, and the Serial Killer by killing almost everyone. [What each one does](./docs/ROLES.md).
+- **Twenty-one roles.** The village has the Villager, Seer, Doctor, Bodyguard, Jailer, Witch, Hunter, Mayor, Medium and Cupid. The pack has the Werewolf, Alpha Wolf, Shadow Wolf, White Wolf, Dream Wolf, Sorceress, Blind Minion and Knowing Minion. The White Wolf hunts with them but wins only alone. Three belong to no side: the Jester wins if the village executes them, the Survivor by living to the end, and the Serial Killer by killing almost everyone. [What each one does](./docs/ROLES.md).
 - **Ready-made or custom decks.** Presets for 4, 6, 8 and 10 players, or build your own and save it for the next room. The lobby says whether a deck favors one side, judged from simulated bot games, and can deal a balanced surprise deck. A game needs at least three players, bots included.
 - **Village events.** An option for groups that know the game: every day a new rule changes the vote. Sometimes only a majority can execute, sometimes passes do not count, sometimes a tie is broken by lot. Night events do the same for the nights: a holy night without attacks, a blood moon without healing, or snow that shows how many wolves are left.
 - **Practice game.** New to Werewolf? One tap deals you into a game with five bots, without time limits, and tips explain each step.
@@ -50,7 +50,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 
 ![Game phases: lobby, role reveal, night, dawn, day and voting, repeating until someone wins, with a Hunter interrupt](./docs/diagrams/game-phase-state-machine.svg)
 
-The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. Neither can win while a Serial Killer lives, who wins alone as one of the last two. The Jester wins alone if the vote executes them, and the game ends there. A Survivor who is still alive shares the win of either side. In One Night mode the first vote decides the game. The night, the day and the vote have a time limit that the host picks in the lobby. When it runs out the game moves on by itself, and whoever has not acted is skipped. The host can also move on early, pause, or play without limits.
+The village wins when no evil player is left alive. The pack wins when living evil players equal or outnumber the rest. Neither can win while a Serial Killer or a White Wolf lives, who each win alone as one of the last two. The Jester wins alone if the vote executes them, and the game ends there. A Survivor who is still alive shares the win of either side. In One Night mode the first vote decides the game. The night, the day and the vote have a time limit that the host picks in the lobby. When it runs out the game moves on by itself, and whoever has not acted is skipped. The host can also move on early, pause, or play without limits.
 
 ## Run it locally
 
