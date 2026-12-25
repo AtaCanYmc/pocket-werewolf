@@ -16,7 +16,7 @@ export interface SiteText {
   table: { title: string; rows: [string, string][] };
   end: { title: string; text: string };
   cards: { tabTitle: string; link: string; title: string; lede: string; print: string; notes: string[]; phones: string };
-  footer: { source: string; roles: string; author: string };
+  footer: { source: string; roles: string };
 }
 
 export const TEXTS: Record<LanguageCode, SiteText> = {
@@ -76,7 +76,7 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ],
       phones: 'Geceyi oyun yönetsin, sen de oyna. Odayı kur, kodu arkadaşlarına söyle.'
     },
-    footer: { source: 'Açık kaynak, GPL-3.0', roles: 'Rollerin bütün kuralları', author: 'Yapan: Ata Can Yaymacı' }
+    footer: { source: 'Açık kaynak, GPL-3.0', roles: 'Rollerin bütün kuralları' }
   },
   en: {
     languageName: 'English',
@@ -134,7 +134,7 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ],
       phones: 'Let the game run the night, and play along yourself. Open a room and tell your friends the code.'
     },
-    footer: { source: 'Open source, GPL-3.0', roles: 'Every rule of every role', author: 'Made by Ata Can Yaymacı' }
+    footer: { source: 'Open source, GPL-3.0', roles: 'Every rule of every role' }
   },
   de: {
     languageName: 'Deutsch',
@@ -192,7 +192,7 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ],
       phones: 'Lass das Spiel die Nacht leiten und spiel selbst mit. Öffne einen Raum und sag den anderen den Code.'
     },
-    footer: { source: 'Open Source, GPL-3.0', roles: 'Alle Regeln aller Rollen', author: 'Von Ata Can Yaymacı' }
+    footer: { source: 'Open Source, GPL-3.0', roles: 'Alle Regeln aller Rollen' }
   },
   fr: {
     languageName: 'Français',
@@ -250,6 +250,6 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ],
       phones: 'Laissez le jeu diriger la nuit et jouez aussi. Ouvrez une salle et donnez le code aux autres.'
     },
-    footer: { source: 'Open source, GPL-3.0', roles: 'Toutes les règles des rôles', author: 'Créé par Ata Can Yaymacı' }
+    footer: { source: 'Open source, GPL-3.0', roles: 'Toutes les règles des rôles' }
   }
 };

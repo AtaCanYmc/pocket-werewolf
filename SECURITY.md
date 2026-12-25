@@ -33,7 +33,7 @@ Security issues must be reported privately to prevent premature disclosure.
 ### Reporting Procedure
 
 1. Do not open public GitHub issues or pull requests for security vulnerabilities.
-2. Email reports directly to: [atacanymc@gmail.com](mailto:atacanymc@gmail.com) with the subject line `[SECURITY] Pocket Werewolf Vulnerability Report`.
+2. Email reports directly to: [security@pocketwerewolf.com.tr](mailto:security@pocketwerewolf.com.tr) with the subject line `[SECURITY] Pocket Werewolf Vulnerability Report`.
 3. Include the following details in your report:
    - Vulnerability category (for example, Supabase Row Level Security policy bypass, cross-site scripting, denial of service).
    - Step-by-step reproduction instructions or a minimal proof-of-concept payload.
