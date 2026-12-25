@@ -202,6 +202,7 @@ Decouple permanent match records from ephemeral rooms and add retention features
 - [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, in v2.17.0)
 - [x] **Post-Game Awards**: Titles such as Sharp eye and Perfect mask for the players who stood out, next to the timeline of nights and votes (done early, in v2.17.0)
 - [x] **Match Replay**: Goes through a finished game step by step, with all roles and secret actions (done early, after v2.18.0)
+- [x] **Score of the Room**: Who won how often over all games in a room, from the second game on, in the lobby, on the end page and on the TV (done early, after v2.18.0)
 - [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, in v2.17.0)
 - [ ] **Player Profiles and Progression**: Statistics that follow a player across devices, role mastery, profile levels, and seasonal stats
 - [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications

@@ -1,6 +1,7 @@
 import { ROLES } from '@/config/roles';
 import { Player, RoleId, WinnerTeam } from '@/types/game';
 import { createLocalStore } from '@/utils/localStore';
+import { isWinner } from '@/utils/isWinner';
 
 export interface PlayerStats {
   /** The last games counted, so that a reload does not count one twice */
@@ -41,15 +42,6 @@ export const BADGES = [
 export type BadgeId = (typeof BADGES)[number]['id'];
 
 export const hasBadge = (stats: PlayerStats, badge: (typeof BADGES)[number]) => badge.count(stats) >= badge.goal;
-
-/** Whether this player is among the winners of a finished game. */
-export function isWinner(player: Player, winner: WinnerTeam): boolean {
-  if (winner === 'jester') return player.role === 'Jester' && player.death_reason === 'lynched';
-  if (winner === 'serial_killer') return player.role === 'SerialKiller' && player.is_alive;
-  // The Survivor shares the win of whichever side it is
-  if (player.role === 'Survivor') return player.is_alive && (winner === 'good' || winner === 'evil');
-  return winner !== null && player.role !== null && ROLES[player.role]?.team === winner;
-}
 
 interface FinishedGame {
   id: string;

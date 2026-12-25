@@ -1,5 +1,5 @@
 import { GameLog, Player, Room } from '@/types/game';
-import { isWinner } from '@/utils/playerStats';
+import { isWinner } from '@/utils/isWinner';
 
 export type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 

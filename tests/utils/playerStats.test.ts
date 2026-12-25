@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addGame, BADGES, hasBadge, isWinner, PlayerStats } from '@/utils/playerStats';
+import { isWinner } from '@/utils/isWinner';
+import { addGame, BADGES, hasBadge, PlayerStats } from '@/utils/playerStats';
 import { Player, RoleId, WinnerTeam } from '@/types/game';
 
 const empty: PlayerStats = {
