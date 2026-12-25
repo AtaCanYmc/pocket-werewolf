@@ -717,7 +717,7 @@
 .woodcut-tv-sun > svg { height: 100%; }
 .woodcut-tv-event { padding-top: 0.75em; border-top: 4px solid var(--ink); }
 .woodcut-tv-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: 1em; text-align: center; }
-.woodcut-tv-people[data-crowd] { font-size: 0.7em; }
+.woodcut-tv-people[data-crowd] { row-gap: 0.4em; font-size: 0.7em; }
 .woodcut-tv-people > li { display: flex; flex-direction: column; align-items: center; min-width: 0; padding-bottom: 0.5em; border-bottom: 4px solid var(--ink); }
 .woodcut-tv-people .woodcut-head { width: 4.75em; height: 4.5em; }
 .woodcut-tv-name { max-width: 100%; font-size: 1.15em; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
