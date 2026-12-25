@@ -7,7 +7,6 @@ export interface SiteText {
   description: string;
   lede: string;
   play: string;
-  trailer: string;
   terms: string;
   names: [string, string, string, string, string];
   night: { title: string; text: string; awake: string; hunt: string; asleep: string; sleep: string; same: string };
@@ -27,7 +26,6 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
     description: 'Kurtadam oyununu herkes kendi telefonundan oynar. Rolleri oyun dağıtır, geceyi oyun yönetir, kimse hakem olmaz. Ücretsiz, hesap gerekmez.',
     lede: 'Herkes kendi telefonundan oynar. Rolleri oyun dağıtır, geceyi oyun yönetir. Hakem yok, kimse dışarıda kalmaz.',
     play: 'Oyna',
-    trailer: 'Fragmanı izle',
     terms: 'Ücretsiz. Kurulum, hesap ve indirme yok: aç ve oyna.',
     names: ['Ada', 'Bora', 'Cem', 'Deniz', 'Ece'],
     night: {
@@ -86,7 +84,6 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
     description: 'Play Werewolf (Mafia) with friends on your phones. The game deals the roles and runs the night, so nobody has to moderate. Free, no account needed.',
     lede: 'Everyone plays on their own phone. The game deals the roles and runs the night. No moderator, so nobody sits out.',
     play: 'Play',
-    trailer: 'Watch the trailer',
     terms: 'Free. No setup, no account, no download: open it and play.',
     names: ['Ada', 'Bruno', 'Cleo', 'Dara', 'Gus'],
     night: {
@@ -145,7 +142,6 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
     description: 'Werwolf mit Freunden auf euren Handys. Das Spiel verteilt die Rollen und leitet die Nacht, niemand muss moderieren. Kostenlos und ohne Konto.',
     lede: 'Alle spielen auf dem eigenen Handy. Das Spiel verteilt die Rollen und leitet die Nacht. Ohne Spielleitung, also sitzt niemand draußen.',
     play: 'Spielen',
-    trailer: 'Trailer ansehen',
     terms: 'Kostenlos. Keine Einrichtung, kein Konto, kein Download: öffnen und spielen.',
     names: ['Ada', 'Bruno', 'Cleo', 'Dara', 'Gus'],
     night: {
@@ -204,7 +200,6 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
     description: 'Jouez au Loup-Garou entre amis sur vos téléphones. Le jeu distribue les rôles et mène la nuit : plus besoin de meneur. Gratuit, sans compte.',
     lede: 'Chacun joue sur son téléphone. Le jeu distribue les rôles et mène la nuit. Pas de meneur, donc personne ne reste à l’écart.',
     play: 'Jouer',
-    trailer: 'Voir la bande-annonce',
     terms: 'Gratuit. Rien à installer, pas de compte : ouvrez et jouez.',
     names: ['Ada', 'Bruno', 'Cléo', 'Dara', 'Gus'],
     night: {

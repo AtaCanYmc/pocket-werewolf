@@ -125,7 +125,6 @@ const en: TranslationTree = {
     privacyLink: 'Privacy',
     sourceLink: 'Source code',
     issueLink: 'Report a bug',
-    videoLink: 'Watch the trailer',
     flowTitle: 'How a Match Unfolds',
     step1Title: 'Lobby & Settings',
     step1Desc: 'Pick a preset or custom deck and configure death reveals, self-protect, and anonymous voting.',

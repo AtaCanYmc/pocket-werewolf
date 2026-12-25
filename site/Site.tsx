@@ -10,7 +10,6 @@ import { SETUP } from './setup';
 import { SiteText, TEXTS } from './texts';
 
 const REPOSITORY = 'https://github.com/AtaCanYmc/pocket-werewolf';
-const TRAILER = 'https://youtu.be/p_DoCfhigFc';
 /** One for each name in the texts */
 const HEADWEAR = ['👨‍🌾', '🕵️', '🌙', '👑', '🔮'];
 const SUMS = ['12', '13', '15', '11'];
@@ -59,7 +58,6 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
           <p className="lede">{t.lede}</p>
           <p className="actions">
             <PlayButton language={language} playUrl={playUrl} />
-            <a href={TRAILER}>{t.trailer}</a>
           </p>
           <p>{t.terms}</p>
         </div>

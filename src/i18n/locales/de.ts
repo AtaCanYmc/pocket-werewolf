@@ -124,7 +124,6 @@ const de: TranslationTree = {
     privacyLink: 'Datenschutz',
     sourceLink: 'Quellcode',
     issueLink: 'Fehler melden',
-    videoLink: 'Trailer ansehen',
     flowTitle: 'So läuft eine Runde ab',
     step1Title: 'Lobby & Einstellungen',
     step1Desc: 'Wähle ein Deck und konfiguriere Rollenanzeige, Selbstschutz und anonyme Abstimmung.',

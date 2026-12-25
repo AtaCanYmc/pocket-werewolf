@@ -37,7 +37,6 @@ const ShareModal = lazy(() => import('@/components/modals/ShareModal'));
 const REPO_URL = 'https://github.com/AtaCanYmc/pocket-werewolf';
 const FOOTER_LINKS = [
   { href: REPO_URL, label: 'landing.sourceLink' },
-  { href: 'https://youtu.be/p_DoCfhigFc', label: 'landing.videoLink' },
   { href: `${REPO_URL}/issues`, label: 'landing.issueLink' },
 ];
 
