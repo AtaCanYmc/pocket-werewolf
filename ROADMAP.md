@@ -37,7 +37,7 @@ These need the project owner and other people. Each one ends with a list of prob
 
 - [x] **Crash Page**: An error while drawing or loading a page no longer leaves it white. The app says so in the player's language and returns to the room with one tap
 - [x] **Error Reports**: Errors on players' phones reach the project's own database, with the version and the phase, without names, chat or room codes
-- [ ] **Safari in CI**: The browser tests run in Chromium only, but every iPhone uses WebKit. Run the two-phone game and the page checks there too
+- [x] **Safari in CI**: The games on two phones and on a shared phone, a weak connection, the crash page and the checks for accessibility also run in WebKit, the engine of every iPhone browser
 - [ ] **Protected Main Branch**: `main` deploys to players, but GitHub does not require the checks to pass. A broken dependency update already stopped a deployment that way. Require "Build & Verify" and "Test on Supabase"
 - [ ] **Database Upkeep**: Clean up on a schedule instead of when someone opens a room, delete anonymous users who have not been seen for a long time, and write down how to restore a backup. Check what the hosting plan does with a project that nobody uses for a week
 - [ ] **How Many Rooms Fit**: Measure once how many rooms the hosting plan carries when every player fetches the game every 3 seconds. The answer decides whether syncing needs work at all

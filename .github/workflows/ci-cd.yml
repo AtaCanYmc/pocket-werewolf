@@ -89,10 +89,10 @@ jobs:
       - name: Run Tests Against Supabase
         run: make test-stack SUPABASE="$SUPABASE"
 
-      - name: Install Browser
-        run: npx playwright install --with-deps --only-shell chromium
+      - name: Install Browsers
+        run: npx playwright install --with-deps --only-shell chromium webkit
 
-      - name: Play a Game in Two Browsers
+      - name: Play Games in Chromium and WebKit
         run: make test-e2e SUPABASE="$SUPABASE"
 
       - name: Upload Browser Trace
