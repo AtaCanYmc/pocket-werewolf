@@ -580,6 +580,8 @@ const fr: TranslationTree = {
     evilTeamFilter: 'Loups-Garous (Mal)',
     neutralTeamFilter: 'Indépendant',
     hasNightAction: 'Action de Nuit',
+    roleFigures: 'Gagne : {wins} %. En vie à la fin : {survives} %, meurt la première nuit : {firstNight} %.',
+    roleFiguresHint: 'Ces chiffres viennent de milliers de parties classiques entre bots avec des paquets équilibrés. Les humains jouent autrement.',
     guideObjective: 'Objectif : Les villageois doivent pendre les loups ; les loups doivent envahir le village.',
     shareTitle: 'Inviter des Joueurs',
     scanQr: 'Scannez avec votre appareil photo pour rejoindre',
