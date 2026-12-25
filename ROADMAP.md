@@ -68,6 +68,19 @@ New features for the table itself, in this order. The first three remove somethi
 - [x] **A Page for Each Role**: The 21 roles in four languages, each with its picture, its rules, how often it wins and advice on playing it. People search for these rules, and find the game with them
 - [x] **Cards to Print**: A page with the woodcuts of all roles, ready to print and cut out, for an evening without phones
 
+## The game on Android TV
+
+"Show on a TV" already works in a browser, so a box such as the Mi Box needs no app of ours: install a browser made for TVs, for example [TV Bro](https://github.com/truefedex/tv-bro), open the game, enter the room code and choose "Show on a TV". A computer can also cast a Chrome tab that shows the TV page. Never mirror a player's phone, because that shows their role to everyone. Nobody has tried any of this on a real box yet.
+
+In this order, and the last two only if the ones before show that people want them:
+
+- [ ] **Try It on a Mi Box**: One game with a TV browser. Write down the version of its web engine, whether the page fits, whether the screen stays on, and whether the narrator and the sounds work. The app needs an engine from Chrome 111 or later, and boxes with Android 9 or older no longer get new ones
+- [ ] **Fit the TV Page**: Android TV lays pages out at 960 x 540, which our tests do not cover. At that size the lobby is 40 pixels too tall and cuts off the address to join, and the vote and the last page are 17 pixels too tall with 8 players. Text also needs the margin that Google asks for, 48 pixels at the sides and 27 at the top and bottom
+- [ ] **Pair with a Phone**: Typing a code with a remote control is slow. The TV opens a short address and shows a QR code, and the host scans it to put the room on that TV. The same page then works on any TV with a browser
+- [ ] **TV Page on the Website**: The steps above in four languages, with the warning about mirroring a phone
+- [ ] **Cast Button**: Send the room from a phone to the TV, without a browser on the box. It needs a Google Cast developer account for $5 once, and a page that Cast loads. Check first which phones could use it, because the web version of Cast needs Chrome
+- [ ] **An App for Android TV**: Only for being found in the store and for an icon on the home screen. It would be a small app around the TV page. Google Play allows [only a WebView](https://developer.android.com/docs/quality-guidelines/tv-app-quality) for web content on a TV, so the usual way to publish a web app (Trusted Web Activity) does not work there. It costs $25 once, a new personal account needs [12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465), and every control must work with the arrow keys of a remote
+
 ## A server of your own, without the pain
 
 Players need none of this: they open the link and play. It is for people who want to run their own copy, and for developers. The first group used to find its way through the Supabase dashboard, and the second needed Docker, the Supabase CLI and two keys before the first room opened.
