@@ -30,6 +30,7 @@ Read only the files needed for the selected mode:
 - Scoring Rubric & Severity Rules: `.claude/skills/playtest/rubric.md`
 - Report Template: `.claude/skills/playtest/report-template.md`
 - Reusable Black-Box Runner: `.claude/skills/playtest/scripts/playtest-session.mjs`
+- Scripted Scenario Suite: `.claude/skills/playtest/scripts/playtest-suite.mjs`
 - Architecture & Multiplayer Feasibility: `docs/playtest/ARCHITECTURE.md`
 
 ## Non-Negotiable Rules

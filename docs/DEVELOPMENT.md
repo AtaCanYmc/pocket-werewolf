@@ -53,7 +53,7 @@ This needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/cli).
 | `make supabase-db-reset` | Erases the local database, then applies all migrations and the sample data |
 | `make supabase-stop` | Stops Supabase |
 
-If you created `supabase/config.toml` or `config.jsonc` before this was automatic, set `enable_anonymous_sign_ins` to `true` in it and restart Supabase.
+If you created `config.toml` or `config.jsonc` in `supabase/` before this was automatic, set `enable_anonymous_sign_ins` to `true` in it and restart Supabase.
 
 ### Schema changes
 
@@ -106,7 +106,8 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
 | `npm run build` | Typechecks `src/` and builds `dist/` |
-| `make verify` | Runs lint, tests, test typechecking and the build |
+| `npm run build:site` | Builds the [website](#the-website) to `dist-site/` |
+| `make verify` | Runs lint, test typechecking, the tests and both builds, as CI does |
 
 To run one file or one test:
 

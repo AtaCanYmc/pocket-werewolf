@@ -10,7 +10,7 @@ Pocket Werewolf is a serverless real-time web application built with React 19, V
 
 `GameContext` composes four hooks:
 
-- `useRealtimeRoom`: Fetches the player's view of the room whenever Realtime reports a change to `rooms`, with a 3-second polling fallback, sends the heartbeats and takes over from a host who is away. Once Realtime has reported a change, it polls every 10 seconds, until the channel fails or a poll finds a change that was not reported. A hidden tab polls every 15 seconds. While requests fail the wait doubles up to 30 seconds; returning to the tab or to the network asks at once.
+- `useRealtimeRoom`: Fetches the player's view of the room whenever Realtime reports a change to `rooms`, with a 3-second polling fallback, sends the heartbeats and takes over from a host who is away. Once Realtime has reported a change, it polls every 10 seconds, until the channel fails or a poll finds a change that was not reported. A hidden tab polls every 15 seconds. While requests fail the wait doubles up to 30 seconds; returning to the tab or to the network asks at once. The notice about a lost connection appears as soon as the browser reports that it is offline.
 - `useResumeRoom`: Returns to the room this browser was in before a reload, and keeps trying while the server cannot be reached.
 - `useRoomActions`: Handles room creation, joining, leaving, lobby ready toggles, bots, player kicking, deck updates, and room settings updates.
 - `usePhaseActions`: Calls the phase transitions (`startGame`, `advanceToNight`, `resolveNight`, `advanceToDay`, `advanceToVoting`, `resolveVoting`, `resetToLobby`), the phase timer, night actions, voting, `submitHunterShot` and chat.
@@ -23,6 +23,8 @@ Game rules run in Postgres functions (see [section 4](#4-game-functions)). `src/
 - `hunterService.ts`: The Hunter's last shot in the `hunter_shot` phase.
 - `timerService.ts`: Pausing the phase timer and ending a phase whose time is up.
 - `chatService.ts`: Town, Ghost and Werewolf chat.
+- `recordService.ts`: Taking a player's record to another device.
+- `tvService.ts`: Putting a room on a TV with a code.
 - `adminService.ts`: Checks whether creating a room needs the admin password. The `create_room` RPC verifies it.
 
 ### When something breaks
@@ -117,7 +119,9 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 
 | Function | Who may call it |
 | :--- | :--- |
-| `create_room`, `join_room` | Any signed-in user |
+| `create_room`, `join_room`, `offer_record`, `take_record`, `offer_tv`, `get_tv_room`, `report_error` | Any signed-in user |
+| `schema_version`, `is_admin_password_required`, `cleanup_stale_rooms`, `cleanup_daily_game_logs` | Everyone, even without signing in |
+| `get_player_view` | Room members and spectators |
 | `leave_room`, `heartbeat` | Room members and spectators |
 | `set_ready`, `send_chat_message` | Room members |
 | `say_phrase` | Living players, by day |
@@ -132,8 +136,10 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `jail_player` | A living Jailer, during the day or the vote |
 | `guess_as_ghost` | The dead: at night whom the wolves will take, during the day or the vote whom they suspect |
 | `submit_vote` | Living players, during voting |
+| `say_last_word` | The condemned, once |
+| `end_turn` | The speaker whose turn it is, or the host |
 | `resolve_hunter_shot` | The dead Hunter; the host may only hold fire |
-| `set_timer_paused` | The host |
+| `set_timer_paused`, `pair_tv` | The host |
 | `expire_phase` | Room members, once the time of the phase is up |
 | `claim_host` | Room members, once the host has sent no heartbeat for 25 seconds |
 

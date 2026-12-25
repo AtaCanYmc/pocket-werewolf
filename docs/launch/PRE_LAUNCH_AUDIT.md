@@ -2,6 +2,21 @@
 
 State of 25 December 2026, commit `a682161`. It says what stands between the game and its first public video. What to build is in [ROADMAP.md](../../ROADMAP.md), how to run a server in [DEPLOYMENT.md](../DEPLOYMENT.md), and what to post in [LAUNCH_KIT.md](../marketing/LAUNCH_KIT.md); this page links to them instead of repeating them.
 
+## Update of 26 December 2026
+
+Checked again on `ecd3f4c`. The findings below keep their text from the day before.
+
+| Finding | Now |
+| :--- | :--- |
+| F1 | 1.1.1.1, 8.8.8.8 and 9.9.9.9 find both addresses ten times out of ten. Still open: one home router did not find them, and nobody has tried three mobile networks |
+| F2 | Done. The website and the privacy pages answer over HTTPS, and `http://` redirects. The certificate is valid until 25 March 2027 |
+| F3 | Done. A run on `main` waited for both test jobs and the schema before it deployed |
+| F6 | Done, and live since v2.22.0 |
+| F10 | The nightly cleanup is scheduled and has not run in production yet. There are no error reports |
+| F12 | Still open. There is no DMARC record |
+
+Everything else is open as described. The verdict stays no-go until the test evening (F4) has passed.
+
 ## Verdict: no-go today
 
 The rules, the isolation of secrets and the automatic tests are in good shape. What is missing is outside the code: an address that opens for everyone, a website with HTTPS, videos that show the right address, and one evening with real people. The gap in the pipeline that let a broken version reach players (F3) is closed on this branch.
@@ -247,8 +262,8 @@ These marks are a start, not measured values. Stop posting at 50% of the traffic
 All must be ticked by the owner before the first video.
 
 - [ ] F1: Three resolvers and three mobile networks open the game
-- [ ] F2: The privacy page opens over HTTPS
-- [ ] F3: A run on `main` has waited for the tests and the schema before it deployed
+- [x] F2: The privacy page opens over HTTPS
+- [x] F3: A run on `main` has waited for the tests and the schema before it deployed
 - [ ] F4: The test evening has passed on the candidate
 - [ ] F5: The three Turkish videos are new and have been watched
 - [ ] F7: One real game is in PostHog
