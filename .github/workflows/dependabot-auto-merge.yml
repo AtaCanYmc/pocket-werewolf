@@ -17,8 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
+      # For a group, update-type is the largest step of any package in it
+      - name: Read what is updated
+        id: update
+        uses: dependabot/fetch-metadata@v3
       # Auto-merge waits for required status checks; no approval is required.
+      # A new major version waits for a person.
       - name: Enable auto-merge
+        if: contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.update.outputs.update-type)
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

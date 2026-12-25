@@ -16,8 +16,9 @@ updates:
       - "dependencies"
       - "javascript"
     groups:
-      # Group updates by area. All update types are eligible for auto-merge
-      # after the required CI check passes.
+      # Group updates by area. Minor and patch updates merge by themselves once CI passes.
+      # A major version gets a pull request of its own, so that it does not hold up the rest.
+      # Only React's packages stay together, because they have to be the same version.
       react:
         patterns:
           - "react"
@@ -32,7 +33,6 @@ updates:
         patterns:
           - "@supabase/*"
         update-types:
-          - "major"
           - "minor"
           - "patch"
       build-tooling:
@@ -43,7 +43,6 @@ updates:
           - "typescript"
           - "@types/node"
         update-types:
-          - "major"
           - "minor"
           - "patch"
       testing:
@@ -52,7 +51,6 @@ updates:
           - "jsdom"
           - "@testing-library/*"
         update-types:
-          - "major"
           - "minor"
           - "patch"
       styling:
@@ -61,7 +59,6 @@ updates:
           - "postcss"
           - "autoprefixer"
         update-types:
-          - "major"
           - "minor"
           - "patch"
       ui:
@@ -71,14 +68,12 @@ updates:
           - "qrcode.react"
           - "@types/canvas-confetti"
         update-types:
-          - "major"
           - "minor"
           - "patch"
       npm-other:
         patterns:
           - "*"
         update-types:
-          - "major"
           - "minor"
           - "patch"
 
