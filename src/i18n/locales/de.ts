@@ -145,6 +145,8 @@ const de: TranslationTree = {
     supabaseWarning: 'Supabase-Verbindung noch nicht konfiguriert. Zum Konfigurieren klicken.',
     supabasePausedError: 'Dein Supabase-Projekt ist nicht erreichbar oder pausiert (HTTP 410 Gone). Bitte aktiviere/entpausiere dein Projekt im Supabase-Dashboard oder aktualisiere deine Anmeldedaten in den Einstellungen.',
     setupBtn: 'Konfigurieren',
+    serverProblem: 'Mit diesem Server stimmt etwas nicht.',
+    serverProblemGuest: 'Mit diesem Server stimmt etwas nicht. Sag der Person Bescheid, die dich eingeladen hat.',
     adminPasswordLabel: 'Admin-Passwort (Erforderlich zum Erstellen)',
     adminPasswordPlaceholder: 'Admin-Passwort eingeben',
     adminPasswordError: 'Falsches Admin-Passwort! Nur autorisierte Hosts können Räume erstellen.',

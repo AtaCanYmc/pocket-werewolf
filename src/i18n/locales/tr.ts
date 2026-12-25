@@ -145,6 +145,8 @@ const tr: TranslationTree = {
     supabaseWarning: 'Supabase BaaS bağlantısı henüz ayarlanmadı. Ayarlamak için tıklayın.',
     supabasePausedError: 'Supabase projenize ulaşılamıyor (HTTP 410 Gone). Projeniz Supabase tarafından duraklatılmış (inactivity pause) veya silinmiş olabilir. Lütfen Supabase Dashboard üzerinden projeyi Restore/Unpause edin veya Ayarlar menüsünden yeni Supabase bilgilerinizi girin.',
     setupBtn: 'Ayarla',
+    serverProblem: 'Bu sunucuda düzeltilmesi gereken bir şey var.',
+    serverProblemGuest: 'Bu sunucuda düzeltilmesi gereken bir şey var. Sizi davet eden kişiye haber verin.',
     adminPasswordLabel: 'Yönetici Şifresi (Oda Açmak İçin Zorunlu)',
     adminPasswordPlaceholder: 'Yönetici şifresini girin',
     adminPasswordError: 'Hatalı yönetici şifresi! Sadece yetkili yöneticiler oda açabilir.',

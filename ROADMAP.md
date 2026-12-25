@@ -84,7 +84,7 @@ The goal: a developer plays a local game within 5 minutes with one command, and 
 - [x] **One Command for Developers**: `npm run dev:local` starts the whole game with its real rules and bots, without Docker, an account or keys. The database runs inside Node with PGlite, as it already does in the tests. For development only: a real Supabase stays the reference in CI
 - [x] **One Command for a Server**: `npm run setup:server` asks for a Supabase access token, creates the project, installs the database, turns on anonymous sign-ins, writes `.env`, tests the connection and prints a link that sets up everyone's phone
 - [x] **A Doctor**: One check that names what is wrong and how to fix it, in the terminal and behind "Test connection" in the settings: a paused project, a missing or old database, sign-ins that are off, a wrong key. Each answer links to the exact page of the dashboard
-- [ ] **Old Database, New App**: The app notices when the database of an own server is older than the app, and tells the host what to run instead of failing in the middle of a game
+- [x] **Old Database, New App**: The start page says when the database of an own server is older than the app and what to run, so that it does not fail in the middle of a game
 - [ ] **Deploy Buttons**: A button in the README for each host that offers one. It copies the repository and asks for the two values it needs
 - [ ] **Ready in the Browser**: A dev container, so that GitHub Codespaces opens the project with everything installed
 - [ ] **A Guide with Pictures**: The setup step by step on the website, in four languages, for people who have never seen a dashboard

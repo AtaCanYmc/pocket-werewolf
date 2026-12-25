@@ -2,6 +2,7 @@ import { useState } from 'react';
 import CreateForm from '@/components/home/CreateForm';
 import JoinForm from '@/components/home/JoinForm';
 import ProfileFields from '@/components/home/ProfileFields';
+import ServerNotice from '@/components/home/ServerNotice';
 import StatsModal from '@/components/modals/StatsModal';
 import { HOUSE_RULES } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
@@ -93,6 +94,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
             {t('home.supabaseWarning')} <u>{t('home.setupBtn')}</u>
           </button>
         ) : error && <p role="alert" className="woodcut-notice">{error}</p>}
+        <ServerNotice isInvited={isInvited} onOpenSettings={onOpenSettings} />
 
         {sharedDeck && (
           <section className="woodcut-notice" aria-label={t('sharedDeck.title')}>

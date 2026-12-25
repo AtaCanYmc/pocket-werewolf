@@ -44,6 +44,11 @@ describe('checkServer', () => {
     expect((await checkServer('http://localhost:54321', 'key')).fixUrl).toBeUndefined();
   });
 
+  it('does not take an empty answer for an old database', async () => {
+    serve({ version: [200, null] });
+    expect((await checkServer(URL_OF_PROJECT, 'key')).problem).toBe('unknown');
+  });
+
   it('passes on an answer that it does not know', async () => {
     serve({ version: [503, { message: 'Try again' }] });
     expect(await checkServer(URL_OF_PROJECT, 'key')).toMatchObject({ problem: 'unknown', detail: '503 Try again' });

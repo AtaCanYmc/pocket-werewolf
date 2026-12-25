@@ -44,7 +44,7 @@ function isSecretKey(key: string): boolean {
 
 /**
  * Finds out what keeps a server from working. Changes nothing there and signs nobody in.
- * Used by "Test connection" in the settings and by `npm run doctor`.
+ * Used on the start page, by "Test connection" in the settings and by `npm run doctor`.
  */
 export async function checkServer(address: string, publicKey: string): Promise<ServerCheck> {
   const url = address.trim().replace(/\/+$/, '');
@@ -82,8 +82,10 @@ export async function checkServer(address: string, publicKey: string): Promise<S
       // Databases from before this function have the other one
       return found((await call('is_admin_password_required')).status === 200 ? 'oldDatabase' : 'noDatabase');
     }
-    if (version.status !== 200) return found('unknown', `${version.status} ${version.error.message ?? ''}`.trim());
-    if (Number(version.body) < SCHEMA_VERSION) return found('oldDatabase');
+    if (version.status !== 200 || typeof version.body !== 'number') {
+      return found('unknown', `${version.status} ${version.error.message ?? ''}`.trim());
+    }
+    if (version.body < SCHEMA_VERSION) return found('oldDatabase');
 
     // Without a readable answer, the first room will show whether players can sign in
     const settings = (await send('/auth/v1/settings')).body as { external?: { anonymous_users?: boolean } } | null;

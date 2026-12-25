@@ -145,6 +145,8 @@ const fr: TranslationTree = {
     supabaseWarning: 'La connexion Supabase n’est pas configurée. Cliquez pour configurer.',
     supabasePausedError: 'Votre projet Supabase est inaccessible ou suspendu (HTTP 410 Gone). Veuillez réactiver votre projet dans le tableau de bord Supabase ou mettre à jour vos identifiants dans les paramètres.',
     setupBtn: 'Configurer',
+    serverProblem: 'Ce serveur a un problème.',
+    serverProblemGuest: 'Ce serveur a un problème. Prévenez la personne qui vous a invité.',
     adminPasswordLabel: 'Mot de passe administrateur (Requis pour créer)',
     adminPasswordPlaceholder: 'Entrez le mot de passe administrateur',
     adminPasswordError: 'Mot de passe administrateur incorrect !',
