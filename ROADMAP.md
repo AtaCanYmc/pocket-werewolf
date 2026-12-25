@@ -75,7 +75,7 @@ New features for the table itself, in this order. The first three remove somethi
 In this order, and the last two only if the ones before show that people want them:
 
 - [ ] **Try It on a Mi Box**: One game with a TV browser. Write down the version of its web engine, whether the page fits, whether the screen stays on, and whether the narrator and the sounds work. The app needs an engine from Chrome 111 or later, and boxes with Android 9 or older no longer get new ones
-- [ ] **Fit the TV Page**: Android TV lays pages out at 960 x 540, which our tests do not cover. At that size the lobby is 40 pixels too tall and cuts off the address to join, and the vote and the last page are 17 pixels too tall with 8 players. Text also needs the margin that Google asks for, 48 pixels at the sides and 27 at the top and bottom
+- [x] **Fit the TV Page**: Every TV page fits at 960 x 540, the size at which Android TV lays pages out, with up to 16 players and the full address of the game. Text keeps the margin that Google asks for, because some TVs cut off the edge of the picture
 - [ ] **Pair with a Phone**: Typing a code with a remote control is slow. The TV opens a short address and shows a QR code, and the host scans it to put the room on that TV. The same page then works on any TV with a browser
 - [ ] **TV Page on the Website**: The steps above in four languages, with the warning about mirroring a phone
 - [ ] **Cast Button**: Send the room from a phone to the TV, without a browser on the box. It needs a Google Cast developer account for $5 once, and a page that Cast loads. Check first which phones could use it, because the web version of Cast needs Chrome
