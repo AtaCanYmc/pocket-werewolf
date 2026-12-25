@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/errors';
+import { roomEdits } from '@/utils/roomEdits';
 import {
   startGame as engineStartGame,
   advancePhase as engineAdvancePhase,
@@ -48,6 +49,8 @@ export function usePhaseActions({
     setPhaseLoading(true);
     try {
       sound.playWolfHowl();
+      // The last change to the deck may still be on its way
+      await roomEdits.settled();
       await engineStartGame(room.id);
     } catch (err: unknown) {
       logger.error('Failed to start game:', err);

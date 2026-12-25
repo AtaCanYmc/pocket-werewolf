@@ -1,14 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { usePhaseActions } from '@/hooks/usePhaseActions';
-import { sendChatMessage, submitVote } from '@/services/gameEngine';
+import { sendChatMessage, startGame, submitVote } from '@/services/gameEngine';
+import { roomEdits } from '@/utils/roomEdits';
 import { GameLog, Player, Room, Vote } from '@/types/game';
 
-vi.mock('@/services/gameEngine', () => ({ submitVote: vi.fn(), sendChatMessage: vi.fn() }));
+vi.mock('@/services/gameEngine', () => ({ startGame: vi.fn(), submitVote: vi.fn(), sendChatMessage: vi.fn() }));
 
 const room = { id: 'r', round: 2, status: 'voting' } as Room;
 const me = { id: 'me' } as Player;
 const other: Vote = { id: 'v', room_id: 'r', round: 2, voter_id: 'a', target_id: 'me' };
+
+it('starts the game only after the last change to the deck is saved', async () => {
+  let save = () => {};
+  void roomEdits.save(() => new Promise(resolve => { save = resolve; }));
+  const { result } = renderHook(() => usePhaseActions({
+    room, me, isHost: true, setVotes: vi.fn(), setError: vi.fn(), setNightActions: vi.fn(), setLogs: vi.fn()
+  }));
+  await act(async () => {
+    const starting = result.current.startGame();
+    await new Promise(resolve => setTimeout(resolve));
+    expect(startGame).not.toHaveBeenCalled();
+    save();
+    await starting;
+  });
+  expect(startGame).toHaveBeenCalledExactlyOnceWith('r');
+});
 
 describe('a vote', () => {
   let votes: Vote[];
