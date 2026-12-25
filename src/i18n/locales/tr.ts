@@ -570,6 +570,7 @@ const tr: TranslationTree = {
     executed: 'Köy kararını verdi: {player}{role} infaz edildi!',
     hunterHeldFire: 'Avcı ateş etmedi, herkesin canını bağışladı.',
     hunterShot: 'Avcının son atışı! {player}{role} vuruldu!',
+    hunterMissed: 'Avcı son kez ateş etti ama kimseyi vuramadı.',
     heartbreak: '{player}{role} kalp kırıklığından öldü.',
     botTookOver: '{player} ayrıldı. Yerine bir bot oynuyor.',
     mayorRevealed: '{player} muhtar olduğunu açıkladı! Artık oyu iki sayılıyor.',

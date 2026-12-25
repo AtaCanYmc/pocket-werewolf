@@ -2216,11 +2216,19 @@ BEGIN
         IF target.id IS NULL THEN
             RAISE EXCEPTION 'You cannot choose this player.';
         END IF;
-        role_suffix := private.kill_player(target.id, 'hunter_shot');
-        PERFORM private.add_log(p_room.id, p_room.round,
-            format('🏹 Hunter''s final shot! %s%s was taken down!', target.name, role_suffix), log_type,
-            jsonb_build_object('key', 'hunterShot', 'playerId', target.id,
-                'player', target.name, 'role', (SELECT role FROM public.players WHERE id = target.id AND is_revealed)));
+        -- The night is not over yet, and nobody can reach a prisoner. The log does not say who it was.
+        IF return_to = 'dawn' AND target.in_jail THEN
+            target := NULL;
+            PERFORM private.add_log(p_room.id, p_room.round,
+                '🏹 The Hunter fired one last shot, but hit nobody.', log_type,
+                jsonb_build_object('key', 'hunterMissed'));
+        ELSE
+            role_suffix := private.kill_player(target.id, 'hunter_shot');
+            PERFORM private.add_log(p_room.id, p_room.round,
+                format('🏹 Hunter''s final shot! %s%s was taken down!', target.name, role_suffix), log_type,
+                jsonb_build_object('key', 'hunterShot', 'playerId', target.id,
+                    'player', target.name, 'role', (SELECT role FROM public.players WHERE id = target.id AND is_revealed)));
+        END IF;
     END IF;
 
     -- A lover of the target dies too, and may be another Hunter
