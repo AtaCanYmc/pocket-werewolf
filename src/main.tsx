@@ -8,6 +8,7 @@ import { detectLanguage, loadTranslations } from '@/i18n/translations';
 import { updateIsReady } from '@/utils/appUpdate';
 import { unpackArrival } from '@/utils/arrival';
 import { watchForErrors } from '@/utils/errorReports';
+import { countVisit } from '@/utils/measure';
 import { registerSW } from 'virtual:pwa-register';
 import { ToastProvider } from '@/context/ToastContext';
 import './index.css';
@@ -46,6 +47,8 @@ try {
   rootElement.append(message, button);
   throw error;
 }
+
+countVisit(language);
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>

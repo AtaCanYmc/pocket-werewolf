@@ -34,7 +34,7 @@ try {
   const writePage = async (language, page, title, description, component, props) => {
     const path = pathOf(language, page);
     const root = '../'.repeat(path.split('/').length - 1) || './';
-    const body = renderToStaticMarkup(createElement(component, { language, playUrl: GAME, root, ...props }));
+    const body = renderToStaticMarkup(createElement(component, { language, playUrl: `${GAME}?utm_source=site`, root, ...props }));
     paths.push(path);
     await mkdir(OUT + path, { recursive: true });
     await writeFile(`${OUT}${path}index.html`, `<!DOCTYPE html>
