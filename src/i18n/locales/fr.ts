@@ -120,7 +120,8 @@ const fr: TranslationTree = {
     leaveConfirm: 'Voulez-vous vraiment quitter la salle ? Si une partie est en cours, un bot prend votre place.',
   },
   landing: {
-    heroLead: 'Un téléphone chacun, sans cartes ni meneur. Le jeu distribue les rôles et gère la nuit : tout le monde joue.',
+    heroLead: 'Un téléphone chacun, pas de meneur. Le jeu distribue les rôles et gère la nuit : tout le monde joue.',
+    privacyLink: 'Confidentialité',
     sourceLink: 'Code source',
     issueLink: 'Signaler un bug',
     videoLink: 'Voir la bande-annonce',

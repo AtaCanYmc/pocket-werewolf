@@ -120,7 +120,8 @@ const de: TranslationTree = {
     leaveConfirm: 'Möchtest du den Raum wirklich verlassen? In einem laufenden Spiel übernimmt ein Bot deinen Platz.',
   },
   landing: {
-    heroLead: 'Ein Handy pro Person, keine Karten, keine Spielleitung. Das Spiel verteilt die Rollen und führt durch die Nacht, damit alle mitspielen können.',
+    heroLead: 'Ein Handy pro Person, keine Spielleitung. Das Spiel verteilt die Rollen und führt durch die Nacht, damit alle mitspielen können.',
+    privacyLink: 'Datenschutz',
     sourceLink: 'Quellcode',
     issueLink: 'Fehler melden',
     videoLink: 'Trailer ansehen',

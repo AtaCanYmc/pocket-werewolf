@@ -121,7 +121,8 @@ const en: TranslationTree = {
     leaveConfirm: 'Are you sure you want to leave the room? If a game is running, a bot takes your seat.',
   },
   landing: {
-    heroLead: 'One phone each, no cards, no moderator. The game deals the roles and runs the night, so everyone gets to play.',
+    heroLead: 'One phone each, no moderator. The game deals the roles and runs the night, so everyone gets to play.',
+    privacyLink: 'Privacy',
     sourceLink: 'Source code',
     issueLink: 'Report a bug',
     videoLink: 'Watch the trailer',

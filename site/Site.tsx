@@ -5,6 +5,7 @@ import Head from '@/woodcut/Head';
 import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 import { LanguageNav, Page, pathOf, PlayButton } from './parts';
+import { PRIVACY } from './privacy';
 import { SETUP } from './setup';
 import { SiteText, TEXTS } from './texts';
 
@@ -141,6 +142,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
           <PlayButton language={language} playUrl={playUrl} />
           <footer>
             <a href={root + pathOf(language, 'setup')}>{SETUP[language].link}</a>
+            <a href={root + pathOf(language, 'privacy')}>{PRIVACY[language].link}</a>
             <a href={REPOSITORY}>{t.footer.source}</a>
             <a href={`${REPOSITORY}/blob/main/docs/ROLES.md`}>{t.footer.roles}</a>
             <span>{t.footer.author}</span>

@@ -1,5 +1,5 @@
 // Writes the website of the game to dist-site/: plain pages for the game, each role, the cards
-// to print and the setup of a server, in each language. Their only script
+// to print, the setup of a server and privacy, in each language. Their only script
 // takes along what players of the old address had there (site/move.js).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +26,8 @@ await build({
 const paths = [];
 const server = await createServer({ configFile: false, logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, resolve: { alias } });
 try {
-  const [{ default: Site }, { default: RolePage }, { default: CardsPage }, { default: SetupPage }, { SETUP }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
-    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/SetupPage.tsx', '/site/setup.ts', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
+  const [{ default: Site }, { default: RolePage }, { default: CardsPage }, { default: SetupPage }, { SETUP }, { default: PrivacyPage }, { PRIVACY }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
+    ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/SetupPage.tsx', '/site/setup.ts', '/site/PrivacyPage.tsx', '/site/privacy.ts', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
   );
   const languages = Object.keys(TEXTS);
 
@@ -72,6 +72,7 @@ ${body}
     const { cards } = TEXTS[language];
     await writePage(language, 'cards', cards.tabTitle, cards.lede, CardsPage, { roles });
     await writePage(language, 'setup', SETUP[language].tabTitle, SETUP[language].lede, SetupPage, {});
+    await writePage(language, 'privacy', PRIVACY[language].tabTitle, PRIVACY[language].lede, PrivacyPage, {});
     for (const role of Object.keys(ROLES)) {
       const title = ROLE_PAGES[language].title.replace('{name}', roles[role].name);
       await writePage(language, role, title, roles[role].desc, RolePage, { role, roles, guide: modals });
