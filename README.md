@@ -12,9 +12,11 @@
 
 </div>
 
+**You do not need to set anything up.** Open [the game](https://pocketwerewolf.atacanymc.com.tr/) and play: it is free, and nobody needs an account, an installation or a server. Everything below about servers is for people who want to run or change the game themselves.
+
 One person opens a room, everyone else joins with a four-letter code or a QR code. The game deals secret roles, collects the night actions, works out who died, and counts the votes. Nobody has to sit out as moderator.
 
-It runs in the browser, needs no account, and can be installed to a phone's home screen. There is no game server to operate: the app is a static site, and [Supabase](https://supabase.com) stores the rooms and syncs the players.
+It runs in the browser and can be installed to a phone's home screen. There is no game server to operate: the app is a static site, and [Supabase](https://supabase.com) stores the rooms and syncs the players.
 
 | Gather in the lobby | Learn your role | Act at night | Vote by day |
 | :---: | :---: | :---: | :---: |
@@ -55,7 +57,7 @@ The village wins when no evil player is left alive. The pack wins when living ev
 
 ## Run it locally
 
-You need Node.js `^20.19.0` or `>=22.12.0`, and a free [Supabase](https://supabase.com/dashboard) project.
+This is for changing the game, not for playing it. You need Node.js `^20.19.0` or `>=22.12.0`.
 
 ```bash
 git clone https://github.com/AtaCanYmc/pocket-werewolf.git
@@ -66,7 +68,11 @@ npm run dev:local
 
 The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
 
-To use a Supabase project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone. By hand, run `cp .env.example .env`, then:
+Without installing anything, this button opens the project in your browser and starts the game there:
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf)
+
+To use a [Supabase](https://supabase.com/dashboard) project of your own instead, run `npm run setup:server`. It creates the project, installs the database, writes `.env` and prints a link that sets up everyone's phone. By hand, run `cp .env.example .env`, then:
 
 1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
 2. Put your project's URL and publishable key in `.env`:
@@ -79,6 +85,14 @@ To use a Supabase project of your own instead, run `npm run setup:server`. It cr
 3. Start the app with `npm run dev` and open <http://localhost:5173>.
 
 You can skip `.env` and enter the same two values in the app's Settings instead. To run Supabase on your own machine with Docker, use `make setup`; the [development guide](./docs/DEVELOPMENT.md) covers it.
+
+## Host your own copy
+
+The link from `npm run setup:server` already lets your friends play on your server in the hosted game. You only need a copy of the app if you want your own address or your own changes:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAtaCanYmc%2Fpocket-werewolf&project-name=pocket-werewolf&repository-name=pocket-werewolf&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY&envDescription=The%20address%20and%20the%20publishable%20key%20of%20your%20Supabase%20project.%20%22npm%20run%20setup%3Aserver%22%20writes%20both%20to%20.env.&envLink=https%3A%2F%2Fgithub.com%2FAtaCanYmc%2Fpocket-werewolf%2Fblob%2Fmain%2Fdocs%2FDEPLOYMENT.md%231-set-up-supabase) [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/AtaCanYmc/pocket-werewolf)
+
+Each button copies the repository to your account and asks for the two values above. The [deployment guide](./docs/DEPLOYMENT.md#2-choose-a-host) covers these and other hosts.
 
 ## How it works
 

@@ -1,0 +1,11 @@
+# For the "Deploy to Netlify" button. public/_headers holds the cache rules.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[template.environment]
+  VITE_SUPABASE_URL = "Address of your Supabase project"
+  VITE_SUPABASE_ANON_KEY = "Its publishable key"

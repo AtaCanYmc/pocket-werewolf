@@ -1,0 +1,14 @@
+// The project with everything installed, for GitHub Codespaces and VS Code. See docs/DEVELOPMENT.md.
+{
+  "name": "Pocket Werewolf",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": "npm run dev:local -- --host",
+  "forwardPorts": [5174],
+  "portsAttributes": {
+    "5174": { "label": "The game", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["dbaeumer.vscode-eslint", "bradlc.vscode-tailwindcss", "vitest.explorer"] }
+  }
+}

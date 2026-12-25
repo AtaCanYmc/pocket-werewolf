@@ -1,5 +1,7 @@
 # Deployment guide
 
+You do not need any of this to play: the game is at <https://pocketwerewolf.atacanymc.com.tr>. This guide is for running it yourself, for example to keep the rooms in your own database, to protect the creation of rooms with a password, or to have limits that you share with nobody.
+
 Pocket Werewolf builds to static files, so any static host works. You also need a Supabase project for the rooms.
 
 ## 1. Set up Supabase
@@ -97,11 +99,18 @@ Serving files from Cloudflare Workers is [free and without a limit on requests](
 
 A browser keeps records, settings and the player's identity for each address, so they do not follow the app to a new one. Players can take their record along with a code from **My record**.
 
-### Vercel
+### Vercel and Netlify
 
-1. Import the repository. [`vercel.json`](../vercel.json) already sets the build command, output folder and cache headers.
-2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables.
-3. Deploy.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAtaCanYmc%2Fpocket-werewolf&project-name=pocket-werewolf&repository-name=pocket-werewolf&env=VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY&envDescription=The%20address%20and%20the%20publishable%20key%20of%20your%20Supabase%20project.%20%22npm%20run%20setup%3Aserver%22%20writes%20both%20to%20.env.&envLink=https%3A%2F%2Fgithub.com%2FAtaCanYmc%2Fpocket-werewolf%2Fblob%2Fmain%2Fdocs%2FDEPLOYMENT.md%231-set-up-supabase) [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/AtaCanYmc/pocket-werewolf)
+
+1. Click a button and sign in. It copies the repository to your GitHub account.
+2. Enter the address and the publishable key of your Supabase project. `npm run setup:server` writes both to `.env`.
+3. Deploy. [`vercel.json`](../vercel.json) and [`netlify.toml`](../netlify.toml) already set the build.
+
+- The copy does not follow this repository by itself. To update it, merge the new version into it, and [update the database](#update-the-database) first.
+- The GitHub workflows come along with the copy. If you do not need them, turn them off in the copy under **Settings > Actions**. Otherwise the job for GitHub Pages fails until you turn Pages on.
+
+There is no button for Cloudflare: [`wrangler.jsonc`](../wrangler.jsonc) names a domain that only this project owns.
 
 ### Any other static host
 

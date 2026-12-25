@@ -13,6 +13,7 @@ import Sheet from '@/woodcut/Sheet';
 import Switch from '@/woodcut/Switch';
 
 const SCHEMA_URL = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql';
+const GUIDE_URL = 'https://github.com/AtaCanYmc/pocket-werewolf/blob/main/docs/DEPLOYMENT.md#1-set-up-supabase';
 const SOUND_LABELS = {
   night: 'modals.soundNight', dawn: 'modals.soundDawn', call: 'modals.soundCall',
   death: 'modals.soundDeath', village: 'modals.soundVictory', wolves: 'modals.soundWolf'
@@ -112,8 +113,11 @@ function Server() {
     <details className="woodcut-details" open={!saved.isConfigured}>
       <summary>{t('modals.serverTitle')}</summary>
       <p className={saved.isConfigured ? '' : 'woodcut-notice'}>
-        <strong>{t(saved.isConfigured ? 'modals.settingsConfigured' : 'modals.settingsMissing')}.</strong>{' '}
-        {t(saved.isConfigured ? 'modals.settingsConfiguredSub' : 'modals.settingsMissingSub')}
+        <strong>{t(saved.isConfigured ? 'modals.serverNotNeeded' : 'modals.settingsMissing')}.</strong>{' '}
+        {t(saved.isConfigured ? 'modals.serverWhy' : 'modals.settingsMissingSub')}
+      </p>
+      <p className="woodcut-links">
+        <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer">{t('modals.serverGuide')}</a>
       </p>
       <ul>
         {[1, 2, 3].map(step => <li key={step}>{t(`modals.setupStep${step}`)}</li>)}

@@ -39,5 +39,6 @@ export default mergeConfig(base, defineConfig({
     'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify('local')
   },
   // Another port than `npm run dev`, because a browser keeps settings and sessions for each address
-  server: { port: 5174 }
+  // GitHub Codespaces shows the page under an address of its own
+  server: { port: 5174, allowedHosts: ['.app.github.dev'] }
 }));
