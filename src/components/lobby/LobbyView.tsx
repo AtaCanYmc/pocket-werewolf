@@ -11,6 +11,7 @@ import { haptics } from '@/utils/haptics';
 import { phoneSeats } from '@/utils/phoneSeats';
 import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
+import RoleCut from '@/woodcut/RoleCut';
 
 interface LobbyViewProps {
   onOpenShare: () => void;
@@ -88,103 +89,117 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
         </>
       )}
     >
-      <h2 className="woodcut-title">{t('lobby.title')}</h2>
-      <div className="woodcut-ask flex items-center justify-between gap-3">
-        <p>{players.length} {t('lobby.players')}, {players.filter(p => p.is_ready).length} {t('lobby.readyCount')}</p>
-        <button
-          type="button"
-          className="woodcut-button woodcut-small"
-          onClick={() => {
-            haptics.tap();
-            onOpenShare();
-          }}
-        >
-          {t('lobby.invite')}
-        </button>
-      </div>
-
-      <ul className="woodcut-register">
-        {players.map(p => (
-          <li key={p.id} className="woodcut-line">
-            <Head id={p.id} avatar={p.avatar} isAlive />
-            <span className="woodcut-who">{p.name}</span>
-            {p.is_host && <Crown className="w-5 h-5 flex-none" role="img" aria-label={t('lobby.host')} />}
-            {p.id === me?.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
-            {slotOf(p.session_id) && <span className="woodcut-tag">{t('sharedPhone.badge')}</span>}
-            {p.is_bot && <span className="woodcut-tag">{t('lobby.bot')}</span>}
-            {p.is_away && p.id !== me?.id && <span className="woodcut-tag">{t('inactive.badge')}</span>}
-            <span className="woodcut-tag woodcut-ready">
-              {p.is_ready ? <Check className="w-6 h-6" strokeWidth={4} role="img" aria-label={t('lobby.ready')} /> : t('lobby.waiting')}
-            </span>
-            {(slotOf(p.session_id) || (isHost && !p.is_host)) && (
-              <button
-                type="button"
-                className="woodcut-icon"
-                title={t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}
-                aria-label={`${t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}: ${p.name}`}
-                onClick={() => {
-                  haptics.tap();
-                  // The host would block a guest, whose place on the phone the next one gets
-                  const slot = slotOf(p.session_id);
-                  if (slot) removeGuest(slot);
-                  else kickPlayer(p.id);
-                }}
-              >
-                <UserMinus className="w-5 h-5" />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-
-      {isHost && (
-        <div className="woodcut-pair woodcut-bots">
-          <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(1)}>
-            {t('lobby.addBot')}
-          </button>
-          {emptySeats > 1 && (
-            <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(emptySeats)}>
-              {t('lobby.fillWithBots', { count: emptySeats })}
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="woodcut-register">
-        {active === 0 && (
-          <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('guest')}>{t('sharedPhone.title')}</button>
-        )}
-        <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('deck')}>
-          {t('lobby.deckTitle')} ({roleCount})
-          <span className="woodcut-tag">{fits ? t('lobby.deckBalanced') : t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</span>
-        </button>
-        <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('rules')}>
-          {t('lobby.settingsTitle')}
-          <span className="woodcut-tag">{t(`lobby.mode_${room.settings?.mode ?? 'classic'}`)}</span>
-        </button>
-      </div>
-
-      <RoomScore />
-      <div className="woodcut-recut"><BlockedPlayers /></div>
-      {isHost && players.some(p => p.is_bot) && (
-        <fieldset className="woodcut-choices">
-          <legend>{t('lobby.botLevelTitle')}</legend>
-          {(['easy', 'normal', 'hard'] as const).map(level => (
+      <div className="woodcut-lobby">
+        <div>
+          <h2 className="woodcut-title">{t('lobby.title')}</h2>
+          <div className="woodcut-ask flex items-center justify-between gap-3">
+            <p>{players.length} {t('lobby.players')}, {players.filter(p => p.is_ready).length} {t('lobby.readyCount')}</p>
             <button
-              key={level}
               type="button"
-              aria-pressed={(room.settings?.botLevel ?? 'normal') === level}
+              className="woodcut-button woodcut-small"
               onClick={() => {
                 haptics.tap();
-                updateSettings({ botLevel: level });
+                onOpenShare();
               }}
             >
-              <strong>{t(`lobby.botLevel_${level}`)}</strong>
-              <span>{t(`lobby.botLevelDesc_${level}`)}</span>
+              {t('lobby.invite')}
             </button>
-          ))}
-        </fieldset>
-      )}
+          </div>
+
+          <ul className="woodcut-register">
+            {players.map(p => (
+              <li key={p.id} className="woodcut-line">
+                <Head id={p.id} avatar={p.avatar} isAlive />
+                <span className="woodcut-who">{p.name}</span>
+                {p.is_host && <Crown className="w-5 h-5 flex-none" role="img" aria-label={t('lobby.host')} />}
+                {p.id === me?.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
+                {slotOf(p.session_id) && <span className="woodcut-tag">{t('sharedPhone.badge')}</span>}
+                {p.is_bot && <span className="woodcut-tag">{t('lobby.bot')}</span>}
+                {p.is_away && p.id !== me?.id && <span className="woodcut-tag">{t('inactive.badge')}</span>}
+                <span className="woodcut-tag woodcut-ready">
+                  {p.is_ready ? <Check className="w-6 h-6" strokeWidth={4} role="img" aria-label={t('lobby.ready')} /> : t('lobby.waiting')}
+                </span>
+                {(slotOf(p.session_id) || (isHost && !p.is_host)) && (
+                  <button
+                    type="button"
+                    className="woodcut-icon"
+                    title={t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}
+                    aria-label={`${t(p.is_bot ? 'lobby.removeBot' : 'lobby.kick')}: ${p.name}`}
+                    onClick={() => {
+                      haptics.tap();
+                      // The host would block a guest, whose place on the phone the next one gets
+                      const slot = slotOf(p.session_id);
+                      if (slot) removeGuest(slot);
+                      else kickPlayer(p.id);
+                    }}
+                  >
+                    <UserMinus className="w-5 h-5" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {isHost && (
+            <div className="woodcut-pair woodcut-bots">
+              <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(1)}>
+                {t('lobby.addBot')}
+              </button>
+              {emptySeats > 1 && (
+                <button type="button" className="woodcut-button woodcut-small" disabled={isAddingBots} onClick={() => handleAddBots(emptySeats)}>
+                  {t('lobby.fillWithBots', { count: emptySeats })}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="woodcut-setup">
+          <div className="woodcut-register">
+            {active === 0 && (
+              <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('guest')}>{t('sharedPhone.title')}</button>
+            )}
+            <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('deck')}>
+              {t('lobby.deckTitle')} ({roleCount})
+              <span className="woodcut-tag">{fits ? t('lobby.deckBalanced') : t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</span>
+            </button>
+            <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('rules')}>
+              {t('lobby.settingsTitle')}
+              <span className="woodcut-tag">{t(`lobby.mode_${room.settings?.mode ?? 'classic'}`)}</span>
+            </button>
+          </div>
+          {/* Only on a wide screen, where there is room for it */}
+          <ul className="woodcut-deck">
+            {(room.deck ?? []).filter(item => item.count > 0).map(({ role, count }) => (
+              <li key={role}>
+                <RoleCut role={role} />
+                {t(`roles.${role}.name`)}{count > 1 && ` × ${count}`}
+              </li>
+            ))}
+          </ul>
+
+          <RoomScore />
+          <div className="woodcut-recut"><BlockedPlayers /></div>
+          {isHost && players.some(p => p.is_bot) && (
+            <fieldset className="woodcut-choices">
+              <legend>{t('lobby.botLevelTitle')}</legend>
+              {(['easy', 'normal', 'hard'] as const).map(level => (
+                <button
+                  key={level}
+                  type="button"
+                  aria-pressed={(room.settings?.botLevel ?? 'normal') === level}
+                  onClick={() => {
+                    haptics.tap();
+                    updateSettings({ botLevel: level });
+                  }}
+                >
+                  <strong>{t(`lobby.botLevel_${level}`)}</strong>
+                  <span>{t(`lobby.botLevelDesc_${level}`)}</span>
+                </button>
+              ))}
+            </fieldset>
+          )}
+        </div>
+      </div>
 
       {sheet === 'guest' && <AddGuest onClose={() => setSheet(null)} />}
       {sheet === 'deck' && <DeckSheet onClose={() => setSheet(null)} />}
