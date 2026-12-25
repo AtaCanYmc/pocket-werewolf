@@ -21,7 +21,7 @@ function ReplaceButton({ player }: { player: Player }) {
         if (window.confirm(t('inactive.confirm', { player: player.name }))) kickPlayer(player.id);
       }}
       aria-label={`${t('inactive.replace')}: ${player.name}`}
-      className="touch-target flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-surface border border-surface-border text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+      className="touch-target max-w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-surface border border-surface-border text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
     >
       <Bot className="w-4 h-4" aria-hidden="true" />
       {t('inactive.replace')}
@@ -39,7 +39,7 @@ export function AwayPlayers() {
   return (
     <ul role="status" className="max-w-3xl w-full mx-auto mb-3 px-3 sm:px-4 space-y-2">
       {away.map(p => (
-        <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-950/40 border border-amber-500/40">
+        <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-950/40 border border-amber-500/40">
           <span className="flex items-center gap-2 min-w-0 text-xs text-amber-900 dark:text-amber-200">
             <WifiOff className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
             <span className="break-words min-w-0">{t('inactive.away', { player: p.name })}</span>
@@ -65,7 +65,7 @@ export function ManagePlayers() {
       </summary>
       <ul className="space-y-2">
         {people.map(p => (
-          <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-surface-light border border-surface-border">
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 rounded-xl bg-surface-light border border-surface-border">
             <span className="truncate text-slate-900 dark:text-slate-100">{p.name}</span>
             <ReplaceButton player={p} />
           </li>

@@ -7,7 +7,12 @@ const { url, key } = readStack();
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 120_000,
-  expect: { timeout: 15_000 },
+  expect: {
+    timeout: 15_000,
+    toHaveScreenshot: { maxDiffPixelRatio: 0.01 }
+  },
+  // One set of pictures, made on the Linux of CI. See docs/DEVELOPMENT.md.
+  snapshotPathTemplate: '{testDir}/pages/{arg}{ext}',
   fullyParallel: true,
   workers: 3,
   forbidOnly: Boolean(process.env.CI),

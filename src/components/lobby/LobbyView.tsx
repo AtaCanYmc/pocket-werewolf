@@ -102,7 +102,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
         {players.map(p => (
           <li key={p.id} className="woodcut-line">
             <Head id={p.id} avatar={p.avatar} isAlive />
-            <span className="min-w-0 truncate">{p.name}</span>
+            <span className="woodcut-who">{p.name}</span>
             {p.is_host && <Crown className="w-5 h-5 flex-none" role="img" aria-label={t('lobby.host')} />}
             {p.id === me?.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
             {p.is_bot && <span className="woodcut-tag">{t('lobby.bot')}</span>}
