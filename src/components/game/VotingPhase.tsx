@@ -5,6 +5,7 @@ import Jail from '@/components/game/Jail';
 import LastWord from '@/components/game/LastWord';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
+import Trial from '@/components/game/Trial';
 import VillageEvent from '@/components/game/VillageEvent';
 import VotesSoFar from '@/components/game/VotesSoFar';
 import { middleCount } from '@/config/houseRules';
@@ -29,11 +30,17 @@ export default function VotingPhase() {
   if (!room || !me) return null;
   if (room.settings?.condemned) return <LastWord condemnedId={room.settings.condemned} />;
 
+  const court = room.settings?.court;
+  if (court?.accused) return <Trial accusedId={court.accused} />;
+
   const isAnonymous = Boolean(room.settings?.anonymousVoting);
   const living = players.filter(p => p.is_alive);
   // After a tie, everyone votes again between those who were tied
   const runoff = room.settings?.runoff;
-  const suspects = runoff ? living.filter(p => runoff.includes(p.id)) : living;
+  const suspects = living.filter(p => (!runoff || runoff.includes(p.id))
+    // Nobody accuses themselves, or whom the village has just acquitted
+    && !(court && (p.id === me.id || p.id === court.acquitted)));
+  const title = t(court ? 'trial.title' : 'voting.title');
   const roundVotes = votes.filter(v => v.round === (room.round || 1));
   const myVote = roundVotes.find(v => v.voter_id === me.id);
   const allVoted = living.length > 0 && votesCast >= living.length;
@@ -50,6 +57,7 @@ export default function VotingPhase() {
 
   const choice = (target: Player | null) => {
     const id = target?.id ?? null;
+    const accuser = court && target && players.find(p => roundVotes.some(v => v.voter_id === p.id && v.target_id === id));
     const count = roundVotes.filter(v => v.target_id === id).reduce((sum, v) => sum + voteWeight(v.voter_id, players), 0);
     return (
       <Choice
@@ -68,7 +76,9 @@ export default function VotingPhase() {
             {id !== me.id && <MarkBadge mark={marks[target.id]} />}
           </span>
         )}
-        {!isAnonymous && count > 0 && <span className="woodcut-tag">{t('voting.votesBadge', { count })}</span>}
+        {/* Said out loud, even where the vote is secret */}
+        {accuser && <span className="woodcut-tag">{t('trial.accusedBy', { player: accuser.name })}</span>}
+        {!court && !isAnonymous && count > 0 && <span className="woodcut-tag">{t('voting.votesBadge', { count })}</span>}
       </Choice>
     );
   };
@@ -89,23 +99,23 @@ export default function VotingPhase() {
                 resolveVoting();
               }}
             >
-              {t(loading ? 'voting.resolvingBtn' : 'voting.resolveVotingBtn')}
+              {t(loading ? 'voting.resolvingBtn' : court ? 'trial.closeBtn' : 'voting.resolveVotingBtn')}
             </button>
           )}
         </div>
       )}
     >
-      <h2 className="woodcut-title">{t('voting.title')}</h2>
+      <h2 className="woodcut-title">{title}</h2>
       <p className="woodcut-ask" role="status">
         {t('voting.voted', { count: votesCast, total: living.length })}
-        {isAnonymous && ` ${t('voting.anonymousNotice')}.`}
+        {isAnonymous && !court && ` ${t('voting.anonymousNotice')}.`}
       </p>
       {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t(middleCount(room.settings) > 0 ? 'voting.middleSubtitle' : 'voting.oneNightSubtitle')}</p>}
       <VillageEvent />
       <Jail />
       <GhostSuspect />
       <VotesSoFar />
-      <Lines count={suspects.length + 1} label={t('voting.title')}>
+      <Lines count={suspects.length + 1} label={title}>
         {suspects.map(choice)}
         {choice(null)}
       </Lines>

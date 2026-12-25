@@ -902,6 +902,7 @@ RETURNS uuid AS $$
       -- someone is lying: a Seer finds nothing about a Serial Killer. Passing could go on forever.
       AND (k.is_friend IS NOT TRUE OR r.status = 'voting')
       AND (r.status <> 'voting' OR NOT r.settings ? 'runoff' OR r.settings->'runoff' ? p.id::text)
+      AND (r.status <> 'voting' OR r.settings->'court'->>'acquitted' IS DISTINCT FROM p.id::text)
     ORDER BY k.is_friend IS FALSE DESC, k.is_friend IS TRUE, random() * 2 + private.claims_about(p_bot, p) + CASE
         -- Stands by what it said today
         WHEN EXISTS (
@@ -926,6 +927,26 @@ RETURNS uuid AS $$
                 ELSE private.suspicion(p)
             END
     END DESC
+    LIMIT 1;
+$$ LANGUAGE sql VOLATILE SET search_path = public, pg_temp;
+
+-- Whether a bot finds the accused guilty: by what it knows, else by what was said and by
+-- earlier votes. Whoever accused stands by it. In doubt it leans towards guilty.
+CREATE OR REPLACE FUNCTION private.bot_condemns(p_bot public.players, p_accused public.players)
+RETURNS boolean AS $$
+    SELECT CASE
+        WHEN p_accused.id = p_bot.lover_id THEN false -- It would die with them
+        WHEN k.is_friend IS NOT NULL THEN NOT k.is_friend
+        WHEN r.settings->'court'->'accusers' ? p_bot.id::text THEN true
+        ELSE random() * 2 - 0.8 + private.claims_about(p_bot, p_accused) + CASE
+            WHEN r.settings->>'botLevel' = 'easy' OR COALESCE((r.settings->>'anonymousVoting')::boolean, false) THEN 0
+            ELSE private.suspicion(p_accused)
+        END > 0
+    END
+    FROM public.rooms r
+    LEFT JOIN private.bot_knows(p_bot) k ON k.player_id = p_accused.id
+    WHERE r.id = p_bot.room_id
+    ORDER BY k.is_friend
     LIMIT 1;
 $$ LANGUAGE sql VOLATILE SET search_path = public, pg_temp;
 
@@ -1053,10 +1074,14 @@ CREATE OR REPLACE FUNCTION private.cast_bot_votes(p_room public.rooms)
 RETURNS void AS $$
 DECLARE
     bot public.players;
+    accused public.players;
 BEGIN
+    IF p_room.settings->'court'->>'stage' = 'verdict' THEN
+        SELECT * INTO accused FROM public.players WHERE id::text = p_room.settings->'court'->>'accused';
+    END IF;
     FOR bot IN
         SELECT * FROM public.players p
-        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND NOT EXISTS (
+        WHERE p.room_id = p_room.id AND p.is_bot AND p.is_alive AND p.id IS DISTINCT FROM accused.id AND NOT EXISTS (
             SELECT 1 FROM public.votes v WHERE v.voter_id = p.id AND v.round = p_room.round
         )
         ORDER BY EXISTS (
@@ -1065,7 +1090,14 @@ BEGIN
         ) DESC, random()
     LOOP
         INSERT INTO public.votes (room_id, round, voter_id, target_id)
-        VALUES (p_room.id, p_room.round, bot.id, private.bot_target(bot));
+        VALUES (p_room.id, p_room.round, bot.id, CASE
+            WHEN accused.id IS NULL THEN private.bot_target(bot)
+            WHEN private.bot_condemns(bot, accused) THEN accused.id
+        END);
+        -- Two bots that agree are enough for a trial, and the others then judge
+        IF private.open_trial(p_room.id) THEN
+            RETURN;
+        END IF;
     END LOOP;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
@@ -1166,9 +1198,15 @@ BEGIN
         IF EXISTS (SELECT 1 FROM public.players WHERE id::text = room.settings->>'condemned' AND is_bot) THEN
             PERFORM private.execute_player(p_room_id, (room.settings->>'condemned')::uuid);
         END IF;
+    ELSIF room.status = 'voting' AND room.settings->'court'->>'stage' = 'defence' THEN
+        -- A bot has nothing to say, and neither has an accused who left
+        IF EXISTS (SELECT 1 FROM public.players WHERE id::text = room.settings->'court'->>'accused' AND is_bot) THEN
+            PERFORM private.open_verdict(p_room_id);
+        END IF;
     ELSIF room.status = 'voting' AND NOT EXISTS (
         SELECT 1 FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_alive AND NOT p.is_bot
+          AND p.id::text IS DISTINCT FROM room.settings->'court'->>'accused'
           AND NOT EXISTS (SELECT 1 FROM public.votes v WHERE v.voter_id = p.id AND v.round = room.round)
     ) THEN
         PERFORM private.cast_bot_votes(room);
@@ -1415,6 +1453,8 @@ DECLARE
 BEGIN
     IF NEW.status = 'voting' AND NEW.settings ? 'condemned' THEN
         seconds := LEAST(seconds, 45);
+    ELSIF NEW.status = 'voting' AND NEW.settings->'court'->>'stage' = 'defence' THEN
+        seconds := LEAST(seconds, 30);
     END IF;
     NEW.phase_timer_seconds := seconds;
     NEW.phase_end_time := CASE WHEN seconds > 0 THEN clock_timestamp() + make_interval(secs => seconds) END;
@@ -1434,6 +1474,8 @@ CREATE TRIGGER start_phase_timer BEFORE UPDATE ON public.rooms
         OR (NEW.status = 'voting' AND NEW.settings ? 'runoff' AND NOT OLD.settings ? 'runoff')
         -- The last word is short
         OR (NEW.status = 'voting' AND NEW.settings ? 'condemned' AND NOT OLD.settings ? 'condemned')
+        -- Each stage of a trial has its own time
+        OR (NEW.status = 'voting' AND NEW.settings ? 'court' AND OLD.settings->'court' IS DISTINCT FROM NEW.settings->'court')
     )
     EXECUTE FUNCTION private.start_phase_timer();
 
@@ -1489,7 +1531,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned'), updated_at = now()
+    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court'), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1718,18 +1760,35 @@ BEGIN
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
-        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned', updated_at = now()
+        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court', updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 CREATE OR REPLACE FUNCTION private.open_voting(p_room public.rooms)
 RETURNS void AS $$
+DECLARE
+    -- The house rule of a trial. One Night has a single vote, and two players cannot accuse
+    -- a third. After three rounds without a death, the usual vote decides: it can end a tie.
+    has_trial boolean := COALESCE((p_room.settings->>'trial')::boolean, false)
+        AND p_room.settings->>'mode' IS DISTINCT FROM 'one_night'
+        AND (SELECT count(*) FROM public.players WHERE room_id = p_room.id AND is_alive) > 2
+        AND p_room.round <= 3 + COALESCE((
+            SELECT max(death_round) FROM public.players WHERE room_id = p_room.id
+        ), 0);
 BEGIN
-    PERFORM private.add_log(p_room.id, p_room.round,
-        'Voting has begun! Cast your vote on the suspect.', 'info',
-        jsonb_build_object('key', 'votingOpens'));
-    UPDATE public.rooms SET status = 'voting', updated_at = now() WHERE id = p_room.id;
+    IF has_trial THEN
+        PERFORM private.add_log(p_room.id, p_room.round,
+            '⚖️ The court is open. Who is accused by two players stands trial.', 'info',
+            jsonb_build_object('key', 'courtOpens'));
+    ELSE
+        PERFORM private.add_log(p_room.id, p_room.round,
+            'Voting has begun! Cast your vote on the suspect.', 'info',
+            jsonb_build_object('key', 'votingOpens'));
+    END IF;
+    UPDATE public.rooms SET status = 'voting', updated_at = now(),
+        settings = CASE WHEN has_trial THEN settings || '{"court": {"stage": "accusing"}}' ELSE settings END
+    WHERE id = p_room.id;
     PERFORM private.play_bots(p_room.id);
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
@@ -1763,6 +1822,8 @@ BEGIN
             '❄️ It is snowing: the tracks will show in the morning how many on the wolves'' side still live.')
     ) AS choices (time_of_day, event, message)
     WHERE time_of_day = p_time AND event->>'key' IS DISTINCT FROM room.settings->>(p_time || 'Event')
+      -- A trial has no passes
+      AND NOT (event->>'key' = 'dayNoPass' AND COALESCE((room.settings->>'trial')::boolean, false))
     ORDER BY random()
     LIMIT 1;
 
@@ -2179,9 +2240,12 @@ RETURNS void AS $$
 DECLARE
     caller public.players := private.lock_room_as_member(p_room_id);
     room public.rooms;
+    court jsonb;
 BEGIN
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
-    IF room.status <> 'voting' OR room.settings ? 'condemned' THEN
+    court := room.settings->'court';
+    IF room.status <> 'voting' OR room.settings ? 'condemned' OR court->>'stage' = 'defence'
+       OR court->>'accused' = caller.id::text THEN
         RAISE EXCEPTION 'Voting is not open.';
     END IF;
     IF NOT caller.is_alive THEN
@@ -2198,6 +2262,13 @@ BEGIN
         SELECT 1 FROM public.players WHERE id = p_target_id AND room_id = p_room_id AND is_alive
           -- After a tie, only between those who were tied
           AND (NOT room.settings ? 'runoff' OR room.settings->'runoff' ? id::text)
+          -- In a trial, first an accusation of someone else who was not acquitted today, then
+          -- the verdict: the accused for guilty, nobody for innocent
+          AND CASE court->>'stage'
+              WHEN 'accusing' THEN id <> caller.id AND id::text IS DISTINCT FROM court->>'acquitted'
+              WHEN 'verdict' THEN id::text = court->>'accused'
+              ELSE true
+          END
     ) THEN
         RAISE EXCEPTION 'You cannot choose this player.';
     END IF;
@@ -2205,9 +2276,131 @@ BEGIN
     INSERT INTO public.votes (room_id, round, voter_id, target_id)
     VALUES (p_room_id, room.round, caller.id, p_target_id)
     ON CONFLICT (room_id, round, voter_id) DO UPDATE SET target_id = EXCLUDED.target_id;
+    PERFORM private.open_trial(p_room_id);
     PERFORM private.play_bots(p_room_id);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+-- ---- The Trial, a house rule. settings.court says where it is, while status stays 'voting':
+-- 'accusing' until two players name the same person, 'defence' while that person speaks, and
+-- 'verdict' while the others judge. An acquittal leaves time for one more trial that day.
+
+-- Puts on trial whom two players accuse. Returns whether it did.
+CREATE OR REPLACE FUNCTION private.open_trial(p_room_id uuid)
+RETURNS boolean AS $$
+DECLARE
+    room public.rooms;
+    accused public.players;
+    accusers jsonb;
+BEGIN
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    IF room.status <> 'voting' OR room.settings->'court'->>'stage' IS DISTINCT FROM 'accusing' THEN
+        RETURN false;
+    END IF;
+    SELECT * INTO accused FROM public.players WHERE id = (
+        SELECT target_id FROM public.votes
+        WHERE room_id = p_room_id AND round = room.round AND target_id IS NOT NULL
+        GROUP BY target_id HAVING count(*) > 1 LIMIT 1
+    );
+    IF accused.id IS NULL THEN
+        RETURN false;
+    END IF;
+
+    SELECT jsonb_agg(voter_id) INTO accusers FROM public.votes
+    WHERE room_id = p_room_id AND round = room.round AND target_id = accused.id;
+    PERFORM private.add_log(p_room_id, room.round,
+        format('⚖️ %s stands trial, accused by %s.', accused.name, names), 'lynch',
+        jsonb_build_object('key', 'accused', 'player', accused.name, 'players', names))
+    FROM (
+        SELECT string_agg(name, ', ' ORDER BY name) AS names FROM public.players WHERE accusers ? id::text
+    ) AS voices;
+    DELETE FROM public.votes WHERE room_id = p_room_id AND round = room.round;
+    UPDATE public.rooms SET updated_at = now(), settings = jsonb_set(settings, '{court}',
+        settings->'court' || jsonb_build_object('stage', 'defence', 'accused', accused.id, 'accusers', accusers))
+    WHERE id = p_room_id;
+    PERFORM private.play_bots(p_room_id);
+    RETURN true;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- The accused has spoken, and the others judge.
+CREATE OR REPLACE FUNCTION private.open_verdict(p_room_id uuid)
+RETURNS void AS $$
+BEGIN
+    PERFORM private.add_log(p_room_id, r.round, format('⚖️ The village judges %s: guilty or innocent?', p.name), 'info',
+        jsonb_build_object('key', 'verdictOpens', 'player', p.name))
+    FROM public.rooms r JOIN public.players p ON p.id::text = r.settings->'court'->>'accused'
+    WHERE r.id = p_room_id;
+    UPDATE public.rooms SET updated_at = now(), settings = jsonb_set(settings, '{court,stage}', '"verdict"')
+    WHERE id = p_room_id;
+    PERFORM private.play_bots(p_room_id);
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Ends the current stage of the court.
+CREATE OR REPLACE FUNCTION private.apply_court(p_room public.rooms)
+RETURNS void AS $$
+DECLARE
+    court jsonb := p_room.settings->'court';
+    accused public.players;
+    guilty int;
+    innocent int;
+    is_guilty boolean;
+    day_event text := p_room.settings->>'dayEvent';
+BEGIN
+    IF court->>'stage' = 'defence' THEN
+        PERFORM private.open_verdict(p_room.id);
+        RETURN;
+    END IF;
+
+    -- Time can run out before the people have voted
+    PERFORM private.cast_bot_votes(p_room);
+
+    IF court->>'stage' = 'accusing' THEN
+        IF (SELECT settings->'court'->>'stage' FROM public.rooms WHERE id = p_room.id) IS DISTINCT FROM 'accusing' THEN
+            RETURN; -- The bots brought someone to trial
+        END IF;
+        PERFORM private.add_log(p_room.id, p_room.round,
+            '⚖️ No accusation found a second voice. No one was executed today!', 'lynch',
+            jsonb_build_object('key', 'noTrial'));
+    ELSE
+        SELECT * INTO accused FROM public.players WHERE id::text = court->>'accused';
+        SELECT COALESCE(sum(private.vote_weight(voter_id)) FILTER (WHERE target_id IS NOT NULL), 0),
+               COALESCE(sum(private.vote_weight(voter_id)) FILTER (WHERE target_id IS NULL), 0)
+        INTO guilty, innocent
+        FROM public.votes WHERE room_id = p_room.id AND round = p_room.round;
+
+        is_guilty := guilty > innocent;
+        IF day_event = 'dayLot' AND guilty = innocent AND guilty > 0 THEN
+            is_guilty := random() < 0.5;
+        ELSIF day_event = 'dayMajority' THEN
+            is_guilty := guilty * 2 > (
+                SELECT sum(private.vote_weight(id)) FROM public.players WHERE room_id = p_room.id AND is_alive
+            );
+        END IF;
+
+        IF is_guilty THEN
+            UPDATE public.rooms SET settings = settings - 'court' WHERE id = p_room.id;
+            PERFORM private.condemn(p_room.id, accused.id);
+            RETURN;
+        END IF;
+        PERFORM private.add_log(p_room.id, p_room.round,
+            format('⚖️ %s was acquitted (guilty: %s, innocent: %s).', accused.name, guilty, innocent), 'lynch',
+            jsonb_build_object('key', 'acquitted', 'player', accused.name, 'votes', guilty, 'count', innocent));
+        IF NOT court ? 'acquitted' THEN
+            DELETE FROM public.votes WHERE room_id = p_room.id AND round = p_room.round;
+            UPDATE public.rooms SET updated_at = now(), settings = jsonb_set(settings, '{court}',
+                jsonb_build_object('stage', 'accusing', 'acquitted', accused.id))
+            WHERE id = p_room.id;
+            PERFORM private.play_bots(p_room.id);
+            RETURN;
+        END IF;
+    END IF;
+
+    UPDATE public.rooms SET settings = settings - 'court' WHERE id = p_room.id;
+    PERFORM private.after_deaths(p_room.id, ARRAY[]::uuid[], 'night');
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- What the village decided. Goes on with the night, the shot of a Hunter or the end.
 CREATE OR REPLACE FUNCTION private.execute_player(p_room_id uuid, p_player_id uuid)
@@ -2234,6 +2427,22 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
+-- Executes a player, after the house rule of a last word if the room plays with it. The
+-- votes stay, and apply_votes() runs again after the last word. A bot has none.
+CREATE OR REPLACE FUNCTION private.condemn(p_room_id uuid, p_player_id uuid)
+RETURNS void AS $$
+BEGIN
+    IF (SELECT (settings->>'lastWord')::boolean FROM public.rooms WHERE id = p_room_id)
+        AND EXISTS (SELECT 1 FROM public.players WHERE id = p_player_id AND NOT is_bot) THEN
+        UPDATE public.rooms
+        SET settings = settings || jsonb_build_object('condemned', p_player_id), updated_at = now()
+        WHERE id = p_room_id;
+    ELSE
+        PERFORM private.execute_player(p_room_id, p_player_id);
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
 -- Counts the votes cast so far and executes the result.
 CREATE OR REPLACE FUNCTION private.apply_votes(p_room public.rooms)
 RETURNS void AS $$
@@ -2245,6 +2454,10 @@ DECLARE
 BEGIN
     IF p_room.settings ? 'condemned' THEN
         PERFORM private.execute_player(p_room.id, (p_room.settings->>'condemned')::uuid);
+        RETURN;
+    END IF;
+    IF p_room.settings ? 'court' THEN
+        PERFORM private.apply_court(p_room);
         RETURN;
     END IF;
 
@@ -2313,16 +2526,7 @@ BEGIN
             '⚖️ Voting resulted in a tie or insufficient votes. No one was executed today!', 'lynch',
             jsonb_build_object('key', 'voteTied'));
     ELSE
-        -- The house rule of a last word. The votes stay, and this function runs again after it.
-        IF (p_room.settings->>'lastWord')::boolean AND EXISTS (
-            SELECT 1 FROM public.players WHERE id = top_targets[1] AND NOT is_bot
-        ) THEN
-            UPDATE public.rooms
-            SET settings = settings || jsonb_build_object('condemned', top_targets[1]), updated_at = now()
-            WHERE id = p_room.id;
-        ELSE
-            PERFORM private.execute_player(p_room.id, top_targets[1]);
-        END IF;
+        PERFORM private.condemn(p_room.id, top_targets[1]);
         RETURN;
     END IF;
 
@@ -2340,9 +2544,10 @@ BEGIN
         RETURN;
     END IF;
 
-    IF NOT room.settings ? 'condemned' AND EXISTS (
+    IF NOT room.settings ? 'condemned' AND room.settings->'court'->>'stage' IS DISTINCT FROM 'defence' AND EXISTS (
         SELECT 1 FROM public.players p
         WHERE p.room_id = p_room_id AND p.is_alive
+          AND p.id::text IS DISTINCT FROM room.settings->'court'->>'accused'
           AND NOT EXISTS (SELECT 1 FROM public.votes v WHERE v.voter_id = p.id AND v.round = room.round)
     ) THEN
         RAISE EXCEPTION 'Some players have not voted yet.';
@@ -2665,6 +2870,8 @@ BEGIN
             WHERE v.room_id = p_room_id AND (
                 v.voter_id = caller.id
                 OR NOT COALESCE((room.settings->>'anonymousVoting')::boolean, false)
+                -- An accusation is made out loud, as it needs a second voice. The verdict stays secret.
+                OR (room.status = 'voting' AND room.settings->'court'->>'stage' = 'accusing' AND v.round = room.round)
             )
         ),
         'votes_cast', (
@@ -2926,7 +3133,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261226030000 $$;
+$$ SELECT 20261226040000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 

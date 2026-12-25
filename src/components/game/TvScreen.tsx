@@ -13,7 +13,7 @@ import { Player, Room } from '@/types/game';
 import { sound } from '@/utils/audio';
 import { DEATH_REASONS, deadAtDawn, describeLog, isWolfVictory, outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
 import { joinUrl, shortAppUrl } from '@/utils/joinUrl';
-import { voteWeight } from '@/utils/votes';
+import { votersOf, voteWeight } from '@/utils/votes';
 import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
 import WolfAndSun from '@/woodcut/WolfAndSun';
@@ -124,7 +124,9 @@ function News({ room, players }: TableProps) {
   const lastEvent = logs.filter(l => l.event && l.type !== 'chat').at(-1);
   const living = players.filter(p => p.is_alive).length;
   let line: ReactNode = t('tv.ownPhone');
-  if (room.status === 'voting') line = t('voting.voted', { count: votesCast, total: living });
+  if (room.status === 'voting' && room.settings?.court?.stage !== 'defence') {
+    line = t('voting.voted', { count: votesCast, total: votersOf(room, players).length });
+  }
   if (room.status === 'day') line = t('day.aliveTitle', { count: living });
   return (
     <>

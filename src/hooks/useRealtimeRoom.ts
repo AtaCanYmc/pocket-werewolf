@@ -47,7 +47,12 @@ function playChanges(previous: PlayerView, next: PlayerView): void {
   // whoever is hanged dies before the night falls or the game ends
   const isMorning = status === 'dawn';
   if (hasDied) sound.play('death', isMorning ? 0.9 : 0);
-  if (status === previous.room.status) return;
+  if (status === previous.room.status) {
+    // The accused has spoken, and everyone else has to look at their phone again
+    const stage = next.room.settings?.court?.stage;
+    if (stage === 'verdict' && previous.room.settings?.court?.stage !== stage) sound.play('call');
+    return;
+  }
 
   const delay = hasDied && !isMorning ? 1.3 : 0;
   if (status === 'night') sound.play('night', delay);

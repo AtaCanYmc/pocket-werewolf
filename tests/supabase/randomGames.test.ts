@@ -63,6 +63,16 @@ function checkRules({ room, players, votes }: State, before: State) {
     expect(room.status, 'a second vote ends with the vote').toBe('voting');
     expect(votes.every(v => v.round !== room.round || v.target_id === null || runoff.includes(v.target_id))).toBe(true);
   }
+  const { court } = room.settings;
+  if (court) {
+    expect(room.status, 'the court closes with the vote').toBe('voting');
+    expect(room.settings.condemned).toBeUndefined();
+    const cast = votes.filter(v => v.round === room.round);
+    if (court.stage === 'accusing') expect(cast.every(v => v.target_id !== v.voter_id && (v.target_id === null || v.target_id !== court.acquitted))).toBe(true);
+    if (court.stage === 'defence') expect(cast).toHaveLength(0);
+    if (court.stage === 'verdict') expect(cast.every(v => v.voter_id !== court.accused && (v.target_id === null || v.target_id === court.accused))).toBe(true);
+    if (court.accused) expect(court.accused).not.toBe(court.acquitted);
+  }
   expect(new Set(votes.map(v => `${v.round} ${v.voter_id}`)).size).toBe(votes.length);
 
   if (room.settings.mode === 'one_night') {
@@ -117,7 +127,7 @@ async function checkSecrets({ room, players }: State) {
       }
     }
     expect(view.night_actions.every(a => a.actor_id === me.id)).toBe(true);
-    if (room.settings.anonymousVoting) expect(view.votes.every(v => v.voter_id === me.id)).toBe(true);
+    if (room.settings.anonymousVoting && room.settings.court?.stage !== 'accusing') expect(view.votes.every(v => v.voter_id === me.id)).toBe(true);
   }
 }
 
@@ -133,6 +143,7 @@ async function playGame() {
     calmFirstNight: chance(0.3),
     runoffVote: chance(0.5),
     lastWord: chance(0.5),
+    trial: chance(0.5),
     botLevel: pick(['easy', 'normal', 'hard'] as const)
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);

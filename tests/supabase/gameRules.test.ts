@@ -513,6 +513,152 @@ describe('house rules', () => {
   });
 });
 
+describe('the trial', () => {
+  const deck: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'];
+
+  /** The court is open, and nobody has died. */
+  async function openCourt(settings: object = {}, roles = deck) {
+    await startNight(roles, { trial: true, ...settings });
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+  }
+  const court = async () => (await getRoom()).settings.court;
+  /** P1 and P2 accuse this seat, and the defence is over. */
+  async function toVerdict(seat: number, accusers = [1, 2]) {
+    for (const accuser of accusers) await vote(accuser, seat);
+    await as(HOST, 'resolve_voting');
+  }
+
+  it('begins once a second player supports an accusation', async () => {
+    await openCourt({ votingDuration: 120 });
+    expect(await court()).toEqual({ stage: 'accusing' });
+    await expect(vote(1, 1)).rejects.toThrow('You cannot choose this player.');
+    await vote(1, 0);
+    expect((await court())?.stage).toBe('accusing');
+    await expect(as(HOST, 'resolve_voting')).rejects.toThrow('Some players have not voted yet.');
+    await vote(2, 0);
+    expect(await court()).toMatchObject({ stage: 'defence', accused: await idOf(0) });
+    expect(await getEvents()).toContainEqual({ key: 'accused', player: 'P0', players: 'P1, P2' });
+    // 30 seconds to speak, in which nobody judges
+    const { phase_end_time } = await getRoom();
+    expect(new Date(phase_end_time!).getTime()).toBeLessThan(Date.now() + 31_000);
+    await expect(vote(3, 0)).rejects.toThrow('Voting is not open.');
+    expect(await t.select('SELECT 1 FROM votes')).toHaveLength(0);
+    await runOutTheClock();
+    await as(3, 'expire_phase');
+    expect((await court())?.stage).toBe('verdict');
+    expect(new Date((await getRoom()).phase_end_time!).getTime()).toBeGreaterThan(Date.now() + 100_000);
+  });
+
+  it('executes whom more players find guilty than innocent, and the accused has no vote', async () => {
+    await openCourt();
+    await toVerdict(1, [2, 3]);
+    await expect(vote(1, null)).rejects.toThrow('Voting is not open.');
+    await expect(vote(0, 2)).rejects.toThrow('You cannot choose this player.');
+    for (const seat of [0, 2, 3]) await vote(seat, 1);
+    await expect(as(HOST, 'resolve_voting')).rejects.toThrow('Some players have not voted yet.');
+    await vote(4, null);
+    await as(HOST, 'resolve_voting');
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'ended', winner: 'good' });
+    expect(room.settings.court).toBeUndefined();
+  });
+
+  it('acquits on a tie, and leaves time for one more trial of someone else', async () => {
+    await openCourt();
+    await toVerdict(0);
+    for (const [seat, target] of [[1, 0], [2, 0], [3, null], [4, null]]) await vote(seat!, target);
+    await as(HOST, 'resolve_voting');
+    expect(await getEvents()).toContainEqual({ key: 'acquitted', player: 'P0', votes: 2, count: 2 });
+    expect(await court()).toEqual({ stage: 'accusing', acquitted: await idOf(0) });
+    await expect(vote(1, 0)).rejects.toThrow('You cannot choose this player.');
+    await toVerdict(3);
+    for (const seat of [0, 1, 2, 4]) await vote(seat, null);
+    await as(HOST, 'resolve_voting');
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'night', round: 2 });
+    expect(room.settings.court).toBeUndefined();
+    expect(await t.select('SELECT 1 FROM players WHERE NOT is_alive')).toHaveLength(0);
+  });
+
+  it('goes on with the night if no accusation finds a second voice', async () => {
+    await openCourt({ votingDuration: 60 });
+    await vote(1, 0);
+    await runOutTheClock();
+    await as(2, 'expire_phase');
+    expect(await getRoom()).toMatchObject({ status: 'night', round: 2 });
+    expect(await getEvents()).toContainEqual({ key: 'noTrial' });
+  });
+
+  it('gives the convicted a last word if the room plays with it', async () => {
+    await openCourt({ lastWord: true });
+    await toVerdict(0);
+    for (const seat of [1, 2, 3, 4]) await vote(seat, 0);
+    await as(HOST, 'resolve_voting');
+    const { settings } = await getRoom();
+    expect(settings.condemned).toBe(await idOf(0));
+    expect(settings.court).toBeUndefined();
+    await as(HOST, 'resolve_voting');
+    expect(await getPlayer(0)).toMatchObject({ is_alive: false, death_reason: 'lynched' });
+  });
+
+  it('does not wait for an accused who leaves', async () => {
+    await openCourt();
+    for (const seat of [1, 2]) await vote(seat, 3);
+    await as(3, 'leave_room');
+    expect((await court())?.stage).toBe('verdict');
+  });
+
+  it('is judged by bots after the people', async () => {
+    await openCourt();
+    for (const seat of [3, 4]) await as(seat, 'leave_room');
+    await toVerdict(0);
+    expect(await t.select('SELECT 1 FROM votes')).toHaveLength(0);
+    for (const seat of [1, 2]) await vote(seat, 0);
+    expect(await t.select('SELECT 1 FROM votes')).toHaveLength(4);
+  });
+
+  it('follows the rule of the day', async () => {
+    await openCourt();
+    await t.asAdmin(`UPDATE rooms SET settings = settings || '{"dayEvent": "dayMajority"}'`);
+    await toVerdict(0);
+    for (const [seat, target] of [[1, 0], [2, 0], [3, null]]) await vote(seat!, target);
+    await t.asAdmin(`UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second'`);
+    await as(HOST, 'expire_phase');
+    expect((await getPlayer(0)).is_alive).toBe(true);
+  });
+
+  it('leaves the usual vote to One Night, and to a village where nobody has died for three rounds', async () => {
+    await openCourt({ mode: 'one_night' });
+    expect(await court()).toBeUndefined();
+    await openCourt();
+    await t.asAdmin(`UPDATE rooms SET status = 'day', round = 4, settings = settings - 'court'`);
+    await as(HOST, 'advance_phase', 'day');
+    expect(await getRoom()).toMatchObject({ status: 'voting' });
+    expect(await court()).toBeUndefined();
+  });
+
+  it('shows accusations in a secret vote, but not who judged how', async () => {
+    await openCourt({ anonymousVoting: true });
+    await vote(1, 0);
+    const votesSeen = async () => (await as(4, 'get_player_view') as PlayerView).votes.length;
+    expect(await votesSeen()).toBe(1);
+    await vote(2, 0);
+    await as(HOST, 'resolve_voting');
+    await vote(1, 0);
+    expect(await votesSeen()).toBe(0);
+  });
+
+  it('cannot be set up through the settings', async () => {
+    await openLobby(deck);
+    await as(HOST, 'update_settings', JSON.stringify({ trial: true, court: { stage: 'verdict' } }));
+    const { settings } = await getRoom();
+    expect(settings.trial).toBe(true);
+    expect(settings.court).toBeUndefined();
+  });
+});
+
 describe('night events', () => {
   const deck: RoleId[] = ['Doctor', 'Werewolf', 'Witch', 'Villager', 'Villager', 'Bodyguard', 'SerialKiller'];
 
