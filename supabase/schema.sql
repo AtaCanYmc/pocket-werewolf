@@ -1656,17 +1656,19 @@ BEGIN
         RAISE EXCEPTION 'You cannot do this tonight.';
     END IF;
 
+    -- The same choice again, because the answer got lost on its way to the phone.
+    -- Nothing may change, not even the time: the earlier choice decides ties.
+    SELECT result INTO outcome FROM public.night_actions
+    WHERE room_id = p_player.room_id AND round = room.round AND actor_id = p_player.id
+      AND action_type = p_action_type AND target_id IS NOT DISTINCT FROM p_target_id;
+    IF FOUND THEN
+        RETURN outcome;
+    END IF;
+
     IF is_inspection AND EXISTS (
         SELECT 1 FROM public.night_actions
         WHERE room_id = p_player.room_id AND round = room.round AND actor_id = p_player.id
     ) THEN
-        -- The same question again: the answer got lost on its way to the phone
-        SELECT result INTO outcome FROM public.night_actions
-        WHERE room_id = p_player.room_id AND round = room.round AND actor_id = p_player.id
-          AND action_type = p_action_type AND target_id IS NOT DISTINCT FROM p_target_id;
-        IF FOUND THEN
-            RETURN outcome;
-        END IF;
         RAISE EXCEPTION 'You have already used your ability tonight.';
     END IF;
 

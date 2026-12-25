@@ -588,6 +588,20 @@ describe('the Bodyguard', () => {
     expect([(await getPlayer(2)).is_alive, (await getPlayer(4)).is_alive]).toEqual([false, true]);
   });
 
+  it('keeps the order of two Bodyguards when the first one sends the same choice again', async () => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Bodyguard', 'Bodyguard', 'Villager']);
+    const times = () => t.select(`SELECT actor_id, target_id, created_at FROM night_actions
+      WHERE room_id = '${roomId}' AND action_type = 'bodyguard_guard' ORDER BY created_at, actor_id`);
+    await act(3, 'bodyguard_guard', 0);
+    await act(4, 'bodyguard_guard', 0);
+    const before = await times();
+    expect(before).toHaveLength(2);
+    await act(3, 'bodyguard_guard', 0);
+    expect(await times()).toEqual(before);
+    await act(3, 'bodyguard_guard', 2);
+    expect(await times()).not.toEqual(before);
+  });
+
   it('loses only one of two Bodyguards who guard the same player', async () => {
     await startNight(['Villager', 'Werewolf', 'Villager', 'Bodyguard', 'Bodyguard', 'Villager']);
     await act(1, 'werewolf_kill', 2);
