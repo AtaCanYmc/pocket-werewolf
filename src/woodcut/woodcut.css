@@ -704,14 +704,14 @@
 }
 
 /* A screen that the whole room looks at. Everything grows with its width, to be read from the sofa. */
-.woodcut:has(.woodcut-tv) { --tv: clamp(1.125rem, min(1.7vw, 3vh), 4rem); }
+.woodcut:has(.woodcut-tv) { --tv: clamp(1rem, min(1.7vw, 3vh), 4rem); }
 .woodcut:has(.woodcut-tv) > :is(.woodcut-bar, .woodcut-notices, .woodcut-body) { max-width: none; padding-inline: calc(var(--tv) * 1.5); }
 .woodcut:has(.woodcut-tv) > .woodcut-bar { padding-top: calc(var(--tv) * 0.5); font-size: calc(var(--tv) * 1.25); }
 .woodcut-tv { display: grid; gap: 2em; font-size: var(--tv); }
 .woodcut-tv > section { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75em; min-width: 0; font-size: 1.25em; line-height: 1.35; }
 .woodcut-tv > div { min-width: 0; }
 .woodcut-bar ~ .woodcut-body .woodcut-tv .woodcut-title { font-size: 2.4em; }
-.woodcut-tv-code { font-size: 4.5em; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
+.woodcut-tv-code { font-size: 3.5em; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
 .woodcut-tv-qr { width: min(100%, 11em); height: auto; }
 .woodcut-tv-sun { align-self: stretch; height: 8em; overflow: hidden; }
 .woodcut-tv-sun > svg { height: 100%; }
@@ -723,7 +723,8 @@
 .woodcut-tv-name { max-width: 100%; font-size: 1.15em; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
 .woodcut-tv-icon { display: inline-block; width: 1em; height: 1em; margin-left: 0.3em; vertical-align: -0.1em; }
 .woodcut-tv-votes { padding-inline: 0.5em; background: var(--red); color: var(--on-red); }
-.woodcut-tv-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 2em; margin-top: 1.5em; }
+.woodcut-tv-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 2em; margin-top: 0.75em; }
+.woodcut-tv-switches .woodcut-line { min-height: 44px; font-size: max(1rem, 0.9em); }
 /* The settings explain them. Here they would push the players off the screen. */
 .woodcut-tv-switches .woodcut-line span > span + span { display: none; }
 .woodcut-replay { grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)); gap: 0.75rem; margin-block: 1.25rem; font-size: 0.875rem; }
@@ -733,5 +734,14 @@
 .woodcut-replay-signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; min-height: 1.25rem; margin-top: auto; }
 .woodcut-replay-signs .woodcut-sign { width: 1.125rem; height: 1.125rem; }
 @media (min-width: 48em) {
-  .woodcut-tv { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  /* Some TVs cut off the edge of the picture, so text stays 5% away from it */
+  .woodcut:has(.woodcut-tv) > :is(.woodcut-bar, .woodcut-notices, .woodcut-body) { padding-inline: 5vw; }
+  /* The menu button is 44px high, which already keeps smaller text away from the top */
+  .woodcut:has(.woodcut-tv) > .woodcut-bar { padding-top: calc(5vh - max(0px, 22px - var(--tv))); }
+  .woodcut:has(.woodcut-tv) > .woodcut-body { padding-block: calc(var(--tv) * 0.5) 5vh; }
+  .woodcut-tv { grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
+  /* The QR code takes the height that the words leave, so that nobody has to scroll */
+  .woodcut-body:has(> .woodcut-tv) { display: grid; grid-template-rows: minmax(0, 1fr); }
+  .woodcut-tv > section:has(.woodcut-tv-qr) { gap: 0.5em; }
+  .woodcut-tv-qr { flex: 0 1 11em; width: auto; min-height: 6em; aspect-ratio: 1; }
 }
