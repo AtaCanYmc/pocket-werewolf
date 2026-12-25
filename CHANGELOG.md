@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.21.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.20.0...pocket-werewolf-v2.21.0) (2026-12-25)
+
+
+### ✨ Features
+
+* add a guide with pictures for a server of one's own ([#220](https://github.com/AtaCanYmc/pocket-werewolf/issues/220)) ([58e5835](https://github.com/AtaCanYmc/pocket-werewolf/commit/58e5835ce8c3ff69cb2ac6ceada512ca2b8a943d))
+* add cards to print and a server setup in the browser ([#215](https://github.com/AtaCanYmc/pocket-werewolf/issues/215)) ([71198e8](https://github.com/AtaCanYmc/pocket-werewolf/commit/71198e81fad36f0391465ad2719f396bcdcd4006))
+* design a website for the game ([#205](https://github.com/AtaCanYmc/pocket-werewolf/issues/205)) ([1167cf5](https://github.com/AtaCanYmc/pocket-werewolf/commit/1167cf581cabae6d40d5165168fdc5b54eaf1d0b))
+* give each role a page on the website ([#214](https://github.com/AtaCanYmc/pocket-werewolf/issues/214)) ([77f20d4](https://github.com/AtaCanYmc/pocket-werewolf/commit/77f20d4174f6e2750b43e4b62af727d5d9ac2fd7))
+* let the dead guess the next victim and name a suspect ([#217](https://github.com/AtaCanYmc/pocket-werewolf/issues/217)) ([ae0324c](https://github.com/AtaCanYmc/pocket-werewolf/commit/ae0324c155eda47e2ac19ede530e975b2e25faa9))
+* let the deck follow the number of players ([#218](https://github.com/AtaCanYmc/pocket-werewolf/issues/218)) ([d94f1c8](https://github.com/AtaCanYmc/pocket-werewolf/commit/d94f1c8b680e85f892250b9e1051f2299a5ff1af))
+* move the game to its own address ([#206](https://github.com/AtaCanYmc/pocket-werewolf/issues/206)) ([0066439](https://github.com/AtaCanYmc/pocket-werewolf/commit/0066439c31a6501fff0106201275625714debbe9))
+* name what is wrong with a server and link to the fix ([#212](https://github.com/AtaCanYmc/pocket-werewolf/issues/212)) ([9e9fe71](https://github.com/AtaCanYmc/pocket-werewolf/commit/9e9fe71e7ea3c9f726e48e0174adefa92b0102fa))
+* say that playing needs no setup, and make hosting a copy easier ([#213](https://github.com/AtaCanYmc/pocket-werewolf/issues/213)) ([0fd9cbc](https://github.com/AtaCanYmc/pocket-werewolf/commit/0fd9cbc69fbe778bc0faba7e65c8a623c7c304ab))
+* set up a server of one's own with one command ([#211](https://github.com/AtaCanYmc/pocket-werewolf/issues/211)) ([97c48fd](https://github.com/AtaCanYmc/pocket-werewolf/commit/97c48fdc321c7190b50fd8b43de990674731756f))
+* show who voted for whom in earlier rounds ([#219](https://github.com/AtaCanYmc/pocket-werewolf/issues/219)) ([ba7b369](https://github.com/AtaCanYmc/pocket-werewolf/commit/ba7b36910fd44be480ed91a69e558f3c01b9df21))
+* start the whole game locally with one command ([#210](https://github.com/AtaCanYmc/pocket-werewolf/issues/210)) ([5eb88bf](https://github.com/AtaCanYmc/pocket-werewolf/commit/5eb88bf53a03c4f3408d8834f2f1a4e70132029f))
+
+
+### 🐛 Bug Fixes
+
+* fit the TV page on Android TV and show the whole address ([#222](https://github.com/AtaCanYmc/pocket-werewolf/issues/222)) ([a804677](https://github.com/AtaCanYmc/pocket-werewolf/commit/a804677103ec20edd40d4f4814d9f0e593bc2558))
+* keep the title of the website on two lines at every width ([#208](https://github.com/AtaCanYmc/pocket-werewolf/issues/208)) ([bcbe98b](https://github.com/AtaCanYmc/pocket-werewolf/commit/bcbe98bf0d4ce0a14e21d0cb602d09b79ebc6b2a))
+
+
+### 📚 Documentation
+
+* plan new features and an easier setup ([#209](https://github.com/AtaCanYmc/pocket-werewolf/issues/209)) ([924c2e8](https://github.com/AtaCanYmc/pocket-werewolf/commit/924c2e872ddf7bb1b16257ccc2ba1e4e2d57f4bb))
+* prepare v2.21.0 ([#221](https://github.com/AtaCanYmc/pocket-werewolf/issues/221)) ([53667e3](https://github.com/AtaCanYmc/pocket-werewolf/commit/53667e330e4cecf65089c2d351058e06a3c23b15))
+* rewrite the issue forms for players and add discussion forms ([#224](https://github.com/AtaCanYmc/pocket-werewolf/issues/224)) ([835873b](https://github.com/AtaCanYmc/pocket-werewolf/commit/835873b099f50919f307c3417b4128c09734c1cd))
+
+
+### 🧪 Tests
+
+* expect a draw when all wolves lie in the middle ([#207](https://github.com/AtaCanYmc/pocket-werewolf/issues/207)) ([4d292fb](https://github.com/AtaCanYmc/pocket-werewolf/commit/4d292fb79e7cc96f363454097ec55ede5b43345b))
+
+
+### 👷 Continuous Integration
+
+* deploy the game to Cloudflare as well ([#203](https://github.com/AtaCanYmc/pocket-werewolf/issues/203)) ([77f86e4](https://github.com/AtaCanYmc/pocket-werewolf/commit/77f86e42bf7bbb47371909dcac35afe492e353b4))
+* keep the ports of Supabase free ([#216](https://github.com/AtaCanYmc/pocket-werewolf/issues/216)) ([7b35c1c](https://github.com/AtaCanYmc/pocket-werewolf/commit/7b35c1c43e37548ed72f4d455ab464c09456609a))
+
 ## [2.20.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.19.0...pocket-werewolf-v2.20.0) (2026-12-25)
 
 
