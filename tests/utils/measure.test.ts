@@ -37,11 +37,11 @@ afterEach(() => {
 
 describe('what is sent', () => {
   it('names the source only from the list', async () => {
-    for (const address of ['/?utm_source=Instagram', '/?utm_source=<b>', '/?code=WOLF', '/']) {
+    for (const address of ['/?utm_source=Instagram', '/?utm_source=ig', '/?utm_source=<b>', '/?code=WOLF', '/']) {
       await open(address);
       measure.countVisit('tr');
     }
-    expect(sent().map(({ properties }) => properties.source)).toEqual(['instagram', 'other', 'invite', 'other']);
+    expect(sent().map(({ properties }) => properties.source)).toEqual(['instagram', 'instagram', 'other', 'invite', 'other']);
   });
 
   it('remembers an invitation after joining took it out of the address', async () => {

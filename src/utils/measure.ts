@@ -1,10 +1,9 @@
+import { SOURCES } from '@/config/sources';
 import { getSupabaseCredentials } from '@/lib/supabase';
 import { LanguageCode, Player, Room, RoomStatus } from '@/types/game';
 
 /** PostHog's servers in Frankfurt */
 const ADDRESS = 'https://eu.i.posthog.com/i/v0/e/';
-/** The links that carry ?utm_source=. Anything else in an address counts as "other". */
-const SOURCES = ['instagram', 'youtube', 'tiktok', 'site'];
 /** Fewer people than this are trying the game out with bots. */
 const REAL_GAME = 3;
 
@@ -25,8 +24,8 @@ function mayMeasure(): boolean {
 /** Read once when the page opens, because joining a room takes the invitation out of the address. */
 const source = (() => {
   const address = new URLSearchParams(window.location.search);
-  const named = address.get('utm_source')?.toLowerCase() ?? '';
-  return SOURCES.includes(named) ? named : address.has('code') ? 'invite' : 'other';
+  const named = new Map(SOURCES).get(address.get('utm_source')?.toLowerCase() ?? '');
+  return named ?? (address.has('code') ? 'invite' : 'other');
 })();
 
 /** Never with a name, a room, a role or anything that was written. The privacy page lists what is sent. */
