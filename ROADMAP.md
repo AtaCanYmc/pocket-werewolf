@@ -52,10 +52,27 @@ These need the project owner and other people. Each one ends with a list of prob
 - [x] **Scenarios**: Six ready-made evenings for 6 to 12 players, each with a name, a short story, a deck and its rules in one tap. A shared link carries the rules too, not only the deck
 - [x] **Role Figures**: The role guide says how often each role wins, lives to the end and dies in the first night, from more than 10,000 simulated games
 
-## Stage 3: Coming back
+## Stage 3: A better evening
 
+New features for the table itself, in this order. The first three remove something that bothers a group in every game.
+
+- [ ] **Something to Do for the Dead**: Whoever dies early can only watch and chat today. The dead guess each night whom the wolves will take, and name their suspects by day. Nobody alive learns the guesses, not even a Medium. The last page shows the best ghost
+- [ ] **A Deck That Follows the Table**: The deck adjusts itself when someone joins or leaves the lobby, and stays balanced, until the host changes it by hand. Today a wrong number of roles keeps the game from starting
+- [ ] **Votes So Far**: By day, a page shows who voted for whom in earlier rounds, so that people can argue about it. Not with anonymous voting
+- [ ] **The Trial**: A house rule for groups that like speeches. Someone is accused, a second player supports it, the accused has 30 seconds to speak, and the village votes yes or no
+- [ ] **A Turn for Everyone**: A house rule for large or quiet tables. By day, the phones show whose turn it is to speak and for how long, and nobody is left out
+- [ ] **Story of the Evening**: After several games in one room, one page tells the whole evening: the score, the best moments, who fooled whom. It can be shared as a picture, like the result of a single game
+
+## Stage 4: Coming back
+
+- [ ] **Riddle of the Day**: A small puzzle for one player: a finished day in a village, what everyone claimed and how they voted. Who is the wolf? Everyone gets the same one each day, made from the date without a server. The result can be shared without giving the answer away. A reason to open the app without a group
 - [ ] **Lasting Groups**: A group of friends keeps its score, past games and house rules across evenings, not only until the room is deleted. This needs finished games stored apart from rooms, and a decision on how long
 - [x] **Take the Record Along**: A short code copies statistics and badges to a new phone. No accounts, no email address
+
+## The website
+
+- [ ] **A Page for Each Role**: The 21 roles in four languages, each with its picture, its rules, how often it wins and advice on playing it. People search for these rules, and find the game with them
+- [ ] **Cards to Print**: A page with the woodcuts of all roles, ready to print and cut out, for an evening without phones
 
 ## Later, and only with players
 
@@ -65,6 +82,7 @@ Each of these waits for a reason, not for a date.
 | :--- | :--- |
 | Public rooms and Quick Match | Enough strangers are online at the same time. It also needs reporting and moderation |
 | More roles | Players ask for a role that the 21 do not cover |
+| More languages | Players ask for one, and someone who speaks it well reads the texts |
 | Deck gallery | People share decks by link and ask where to find others |
 | Delta updates instead of whole views | The measurement in Stage 1 shows that the plan is too small |
 
