@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev build preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev dev-local build preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -18,6 +18,9 @@ ci: ## Install dependencies from the lockfile
 
 dev: ## Start the Vite development server
 	$(NPM) run dev
+
+dev-local: ## Start the game with a database of its own, without Docker or a Supabase project
+	$(NPM) run dev:local
 
 build: ## Type-check and create the production build
 	$(NPM) run build

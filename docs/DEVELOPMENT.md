@@ -3,11 +3,26 @@
 ## Requirements
 
 - Node.js `^20.19.0` or `>=22.12.0` (CI uses Node 22)
-- A Supabase project, hosted or local
+
+That is all for `npm run dev:local`. Everything else on this page that needs Supabase says so.
 
 ## Setup
 
-`make setup` walks through everything: it installs dependencies, creates `.env` if there is none, and can start a local Supabase. To do it by hand:
+```bash
+npm install
+npm run dev:local
+```
+
+This opens the whole game at <http://localhost:5174>, with its real rules and bots. It needs no Docker, no account and no keys. For a second player, open a private window or another browser.
+
+- [`scripts/localSupabase.ts`](../scripts/localSupabase.ts) runs `supabase/schema.sql` inside Node with PGlite, and answers the requests of the app as Supabase does. It covers only what the game uses. CI and releases are tested against a real Supabase.
+- Rooms are gone when you stop the command.
+- When you save `supabase/schema.sql`, the running database takes the change over and keeps its rooms. A new file in `supabase/migrations/` alone changes nothing here.
+- To play with phones on your Wi-Fi, run `npm run dev:local -- --host` and open the address it shows as "Network". If the phone cannot reach it, the firewall of your computer blocks Node. Do this only in a network you trust.
+
+### With a Supabase project
+
+`npm run dev` uses a hosted or local Supabase. `make setup` walks through everything: it installs dependencies, creates `.env` if there is none, and can start a local Supabase. To do it by hand:
 
 ```bash
 npm install
@@ -72,7 +87,8 @@ FROM private.error_reports ORDER BY last_seen DESC;
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run dev` | Starts the dev server |
+| `npm run dev:local` | Starts the game with a database of its own |
+| `npm run dev` | Starts the dev server for the Supabase project in `.env` |
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |
 | `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |

@@ -61,8 +61,12 @@ You need Node.js `^20.19.0` or `>=22.12.0`, and a free [Supabase](https://supaba
 git clone https://github.com/AtaCanYmc/pocket-werewolf.git
 cd pocket-werewolf
 npm install
-cp .env.example .env
+npm run dev:local
 ```
+
+The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
+
+To use a Supabase project of your own instead, run `cp .env.example .env`, then:
 
 1. In your Supabase project, turn on **anonymous sign-ins** in the Authentication settings. Then run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL Editor.
 2. Put your project's URL and anon key in `.env`:

@@ -81,7 +81,7 @@ Players need none of this: they open the link and play. It is for people who wan
 The goal: a developer plays a local game within 5 minutes with one command, and someone who does not write code has a server of their own within 10 minutes, without opening an SQL editor.
 
 - [ ] **Nothing to Set Up**: The website, the README and "Your own server" in the settings say first that nobody needs a server to play. The settings then explain who would want one, and why
-- [ ] **One Command for Developers**: `npm run dev:local` starts the whole game with its real rules and bots, without Docker, an account or keys. The database runs inside Node with PGlite, as it already does in the tests. For development only: a real Supabase stays the reference in CI
+- [x] **One Command for Developers**: `npm run dev:local` starts the whole game with its real rules and bots, without Docker, an account or keys. The database runs inside Node with PGlite, as it already does in the tests. For development only: a real Supabase stays the reference in CI
 - [ ] **One Command for a Server**: `npm run setup:server` asks for a Supabase login, creates the project, installs the database, turns on anonymous sign-ins, writes `.env`, tests the connection and prints a link that sets up everyone's phone
 - [ ] **A Doctor**: One check that names what is wrong and how to fix it, in the terminal and behind "Test connection" in the settings: a paused project, a missing or old database, sign-ins that are off, a wrong key. Each answer links to the exact page of the dashboard
 - [ ] **Old Database, New App**: The app notices when the database of an own server is older than the app, and tells the host what to run instead of failing in the middle of a game

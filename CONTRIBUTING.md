@@ -57,6 +57,8 @@ npm run dev
 
 The application starts locally at `http://localhost:5173`.
 
+To skip steps 2 and 3, run `npm run dev:local`. It starts the game at `http://localhost:5174` with a database of its own and needs no Supabase project.
+
 ## Architecture Overview
 
 Pocket Werewolf is a serverless Progressive Web Application (PWA).

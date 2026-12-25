@@ -8,7 +8,8 @@ Pocket Werewolf is a serverless, real-time Werewolf/Mafia PWA. The frontend is R
 
 Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Each npm script has a `make` equivalent; run `make help` to list them.
 
-- `npm run dev`: Vite dev server at http://localhost:5173
+- `npm run dev:local`: the whole game at http://localhost:5174 with a database inside Node (`scripts/localSupabase.ts`). Needs no Docker, account or `.env`
+- `npm run dev`: Vite dev server at http://localhost:5173, for the Supabase project in `.env`
 - `npm test`: Vitest single run (jsdom; Web Audio is mocked in `tests/setup.ts`)
 - `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`: one file, or one test with `-t`
 - `npm run lint`: ESLint (typescript-eslint recommended + react-hooks)
