@@ -102,6 +102,13 @@ describe('Realtime', () => {
     expect(spy.heard).toMatchObject({ updates: [], online: expect.not.arrayContaining(['host']) });
   });
 
+  it('lets a TV watch from the lobby without a seat', async () => {
+    // Not the host, who opens almost as many rooms here as the rate limit allows
+    const room = await createRoom(guests[0]);
+    await outsider.rpc('join_room', { p_code: room.code, p_name: 'TV', p_avatar: '🦇', p_watch: true });
+    expect(await outsider.view(room.id)).toMatchObject({ spectating: true, players: [{ name: 'g1' }] });
+  });
+
   it('keeps spectators out of the channel, but tells the players when they come and go', async () => {
     const room = await startNight();
     const { heard } = await host.listen(room.id);

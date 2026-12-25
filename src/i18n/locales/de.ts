@@ -33,6 +33,11 @@ const de: TranslationTree = {
       ended: 'Das war ein ganzes Spiel. Unten siehst du alle Rollen und was jeder nachts getan hat. Spiel noch einmal, um eine andere Rolle zu testen, oder geh zur Startseite und öffne einen Raum für deine Freunde.',
     },
   },
+  tv: {
+    openBtn: 'Auf dem Fernseher zeigen',
+    join: 'Zum Mitspielen scannen oder den Code auf {address} eingeben',
+    ownPhone: 'Alle schauen auf ihr eigenes Handy.',
+  },
   spectator: {
     title: 'Du schaust zu',
     hint: 'Du siehst nur, was das ganze Dorf weiß. Du kannst mitspielen, wenn das Spiel vorbei ist und der Host die Lobby öffnet.',

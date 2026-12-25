@@ -323,6 +323,7 @@ GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO service_role;
 
 -- Earlier versions took the session ID from the client, which allowed impersonation.
 DROP FUNCTION IF EXISTS public.create_room(text, text, text, jsonb, jsonb, text);
+-- The same, or the version before p_watch
 DROP FUNCTION IF EXISTS public.join_room(text, text, text, text);
 -- Before rooms could have a password
 DROP FUNCTION IF EXISTS public.join_room(text, text, text);
@@ -391,7 +392,8 @@ CREATE OR REPLACE FUNCTION public.join_room(
     p_code text,
     p_name text,
     p_avatar text,
-    p_room_password text DEFAULT NULL
+    p_room_password text DEFAULT NULL,
+    p_watch boolean DEFAULT false
 )
 RETURNS jsonb AS $$
 DECLARE
@@ -439,7 +441,8 @@ BEGIN
             END IF;
         END IF;
 
-        IF found_room.status = 'lobby' THEN
+        -- A screen for the whole room watches from the lobby on
+        IF found_room.status = 'lobby' AND p_watch IS NOT TRUE THEN
             DELETE FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id;
             INSERT INTO public.players (room_id, session_id, name, avatar)
             VALUES (found_room.id, caller_id, p_name, p_avatar)
@@ -449,7 +452,7 @@ BEGIN
             VALUES (found_room.id, caller_id, p_name)
             ON CONFLICT (room_id, session_id) DO UPDATE SET name = EXCLUDED.name, seen_at = clock_timestamp();
         END IF;
-    ELSIF found_room.status = 'lobby' THEN
+    ELSIF found_room.status = 'lobby' AND p_watch IS NOT TRUE THEN
         UPDATE public.players SET name = p_name, avatar = p_avatar
         WHERE id = found_player.id
         RETURNING * INTO found_player;
@@ -468,9 +471,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
 REVOKE ALL ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.join_room(text, text, text, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.join_room(text, text, text, text, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text, boolean) TO authenticated;
 
 -- ==============================================================================
 -- 8. Game Rules

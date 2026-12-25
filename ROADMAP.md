@@ -8,7 +8,7 @@ Development follows a three-stage sequence:
 
 1. **Reliable Game (`v2.9.0` to `v3.1.0`)**: Enforce real secret-data isolation, server-authoritative game rules on Supabase RPCs, transactional integrity, reliable reconnects, and multiplayer E2E test coverage.
 2. **Rich Game (`v3.2.0` to `v3.4.0`)**: Expand factions, roles, game modes, balance simulation, rule-based AI bots, persistent match history, replays, and social discovery.
-3. **Extensible Platform (`v4.0.0`)**: Open custom role and rule authoring, TV companion and LAN party experiences, voice channels, and tournament organization.
+3. **Extensible Platform (`v4.0.0`)**: Open custom role and rule authoring, LAN party experiences, voice channels, and tournament organization.
 
 ## Milestone Overview
 
@@ -26,7 +26,7 @@ Approximate effort ranges assume a single developer and depend on test depth and
 | `v3.2.0` | Gameplay Expansion | P1 | More roles, Balance Simulator | 2 to 4 weeks |
 | `v3.3.0` | Solo Experience and AI | P2 | Smarter bots, AI Narrator | 2 to 4 weeks |
 | `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
-| `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, TV Companion, WebRTC voice chat, tournaments | 4 to 8 weeks |
+| `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, LAN play, WebRTC voice chat, tournaments | 4 to 8 weeks |
 
 The presentation has a track of its own, the [Premium Experience Roadmap](docs/design/PREMIUM_EXPERIENCE_ROADMAP.md).
 
@@ -211,7 +211,8 @@ Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensibl
 
 - [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
 - [ ] **Scenario Editor and Community Decks**: Preset story scenarios and shareable community role decks
-- [ ] **TV Companion and LAN Party Modes**: Shared living-room display for village state paired with private phone screens, plus offline local-network play
+- [x] **TV Screen**: A TV or tablet shows the lobby with a QR code, then the phase, the clock, the players and the votes, while secrets stay on the phones (done early, after v2.18.0)
+- [ ] **LAN Party Mode**: Offline play on a local network
 - [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, in v2.17.0)
 - [ ] **WebRTC Voice Chat**: Phase-aware voice channels (public day room, private team night channels, separate ghost channel) with push-to-talk and mute controls
 - [ ] **Competitive Ecosystem**: Multi-match Tournament Manager for friend groups and ranked matchmaking

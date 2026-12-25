@@ -1,27 +1,19 @@
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { DEATH_REASONS, deadAtDawn } from '@/utils/gameEvents';
 import { haptics } from '@/utils/haptics';
 import Faction from '@/woodcut/Faction';
 import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 
-/** What the village is told about a death of the night */
-const REASONS: Record<string, string> = {
-  night_kill: 'dawn.wolfKillReason',
-  witch_poison: 'dawn.witchKillReason',
-  hunter_shot: 'dawn.hunterKillReason',
-  heartbreak: 'dawn.heartbreakReason',
-  serial_kill: 'dawn.serialKillReason'
-};
-
 export default function DawnPhase() {
   const { room, players, isHost, advanceToDay } = useGame();
   const { t } = useTranslation();
   if (!room) return null;
 
-  const dead = players.filter(p => !p.is_alive && p.death_round === (room.round || 1) && p.death_reason && REASONS[p.death_reason]);
+  const dead = deadAtDawn(room, players);
 
   return (
     <PageBody
@@ -58,7 +50,7 @@ export default function DawnPhase() {
                   <Head id={p.id} avatar={p.avatar} isAlive={false} />
                   <div className="min-w-0">
                     <h3 className="break-words">{p.name}</h3>
-                    <p>{t(REASONS[p.death_reason!])}</p>
+                    <p>{t(DEATH_REASONS[p.death_reason!])}</p>
                     <p>
                       {t('dawn.realRole')} <strong>{role ? t(`roles.${role.id}.name`) : t('dawn.hiddenRole')}</strong>
                     </p>

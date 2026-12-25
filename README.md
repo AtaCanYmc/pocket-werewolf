@@ -40,6 +40,7 @@ It runs in the browser, needs no account, and can be installed to a phone's home
 - **Accessible controls.** Buttons have names and say what is selected, and dialogs work with a keyboard and a screen reader.
 - **Private chats.** The wolves plan at night in their own channel, and eliminated players talk in ghost chat.
 - **Four languages.** English, Turkish, French and German.
+- **A TV as the village square.** Open the app on a TV, laptop or tablet, enter the room code and choose "Show on a TV". It takes no seat. The lobby shows a QR code to join, and the game shows the phase, the clock, the living and the dead, and the votes. It never shows a secret.
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
 - **Sound without downloads.** Howls, bells and gongs are synthesized in the browser with the Web Audio API.
 

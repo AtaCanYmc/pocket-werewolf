@@ -7,6 +7,7 @@ import PhaseLoader from '@/components/common/PhaseLoader';
 import ToastContainer from '@/components/common/ToastContainer';
 import { useTabTitle } from '@/hooks/useTabTitle';
 import { followGame } from '@/utils/appUpdate';
+import { tvScreen } from '@/utils/tvScreen';
 import { pagePhase } from '@/woodcut/pagePhase';
 import '@/woodcut/woodcut.css';
 
@@ -22,6 +23,7 @@ const DayPhase = lazy(() => import('@/components/game/DayPhase'));
 const VotingPhase = lazy(() => import('@/components/game/VotingPhase'));
 const GameOverPhase = lazy(() => import('@/components/game/GameOverPhase'));
 const SpectatorView = lazy(() => import('@/components/game/SpectatorView'));
+const TvScreen = lazy(() => import('@/components/game/TvScreen'));
 const SettingsModal = lazy(() => import('@/components/modals/SettingsModal'));
 const RoleGuideModal = lazy(() => import('@/components/modals/RoleGuideModal'));
 const PwaGuideModal = lazy(() => import('@/components/modals/PwaGuideModal'));
@@ -38,6 +40,7 @@ export default function App() {
   const { room, isSpectator, error, resuming, cancelResume } = useGame();
   const { t } = useTranslation();
   const { showError } = useToast();
+  const tvRoomId = tvScreen.use().roomId;
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isGuideOpen, setIsGuideOpen] = useState<boolean>(false);
   const [isPwaGuideOpen, setIsPwaGuideOpen] = useState<boolean>(false);
@@ -90,7 +93,7 @@ export default function App() {
       );
     }
 
-    if (isSpectator) return <SpectatorView />;
+    if (isSpectator) return tvRoomId === room.id ? <TvScreen /> : <SpectatorView />;
 
     switch (room.status) {
       case 'lobby':

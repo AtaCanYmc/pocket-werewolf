@@ -1,0 +1,89 @@
+-- Lets a screen for the whole room watch from the lobby on, without taking a seat.
+DROP FUNCTION IF EXISTS public.join_room(text, text, text, text);
+
+CREATE OR REPLACE FUNCTION public.join_room(
+    p_code text,
+    p_name text,
+    p_avatar text,
+    p_room_password text DEFAULT NULL,
+    p_watch boolean DEFAULT false
+)
+RETURNS jsonb AS $$
+DECLARE
+    caller_id constant text := auth.uid()::text;
+    found_room public.rooms;
+    found_player public.players;
+    password_hash bytea;
+BEGIN
+    IF caller_id IS NULL THEN
+        RAISE EXCEPTION 'You must be signed in to join a room.';
+    END IF;
+
+    -- The row lock serializes joins, so one session cannot join twice at once.
+    SELECT * INTO found_room FROM public.rooms
+    WHERE code = upper(trim(p_code))
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Room not found. Please verify the room code.';
+    END IF;
+
+    SELECT * INTO found_player FROM public.players
+    WHERE room_id = found_room.id AND session_id = caller_id
+    ORDER BY joined_at
+    LIMIT 1;
+
+    IF found_player.id IS NULL THEN
+        IF EXISTS (
+            SELECT 1 FROM private.room_blocks WHERE room_id = found_room.id AND session_id = caller_id
+        ) THEN
+            RAISE EXCEPTION 'The host removed you from this room.';
+        END IF;
+
+        SELECT hash INTO password_hash FROM private.room_passwords WHERE room_id = found_room.id;
+        -- Spectators entered the password when they came in
+        IF password_hash IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id
+        ) THEN
+            IF COALESCE(trim(p_room_password), '') = '' THEN
+                RAISE EXCEPTION 'This room needs a password.';
+            END IF;
+            PERFORM private.limit_rate('room_password', 5, INTERVAL '10 minutes');
+            IF private.hash_room_password(found_room.id, p_room_password) <> password_hash THEN
+                RETURN jsonb_build_object('error', 'The room password is wrong.');
+            END IF;
+        END IF;
+
+        -- A screen for the whole room watches from the lobby on
+        IF found_room.status = 'lobby' AND p_watch IS NOT TRUE THEN
+            DELETE FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id;
+            INSERT INTO public.players (room_id, session_id, name, avatar)
+            VALUES (found_room.id, caller_id, p_name, p_avatar)
+            RETURNING * INTO found_player;
+        ELSE
+            INSERT INTO private.spectators (room_id, session_id, name)
+            VALUES (found_room.id, caller_id, p_name)
+            ON CONFLICT (room_id, session_id) DO UPDATE SET name = EXCLUDED.name, seen_at = clock_timestamp();
+        END IF;
+    ELSIF found_room.status = 'lobby' AND p_watch IS NOT TRUE THEN
+        UPDATE public.players SET name = p_name, avatar = p_avatar
+        WHERE id = found_player.id
+        RETURNING * INTO found_player;
+    END IF;
+
+    UPDATE public.rooms SET updated_at = now() WHERE id = found_room.id;
+
+    RETURN jsonb_build_object(
+        'room', to_jsonb(found_room),
+        -- Null for a spectator
+        'player', CASE WHEN found_player.id IS NOT NULL THEN to_jsonb(found_player) END,
+        'session_id', caller_id
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp;
+
+REVOKE ALL ON FUNCTION public.join_room(text, text, text, text, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text, boolean) TO authenticated;
+
+NOTIFY pgrst, 'reload schema';

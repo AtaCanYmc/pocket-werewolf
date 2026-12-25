@@ -54,12 +54,14 @@ export async function createRoom(
 
 /**
  * Joins an existing room, reconnects a player, or lets someone watch a running game.
+ * With `watch`, the caller takes no seat in the lobby either.
  */
 export async function joinRoom(
   roomCode: string,
   playerName: string,
   playerAvatar: string,
-  roomPassword?: string
+  roomPassword?: string,
+  watch: boolean = false
 ): Promise<JoinResult> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
@@ -68,7 +70,9 @@ export async function joinRoom(
     p_code: roomCode,
     p_name: playerName,
     p_avatar: playerAvatar,
-    p_room_password: roomPassword || null
+    p_room_password: roomPassword || null,
+    // Left out otherwise, so that players can join while the database is being updated
+    ...(watch && { p_watch: true })
   });
   // The database returns a wrong password instead of failing, so that it can count it
   if ('error' in result) throw new Error(result.error);

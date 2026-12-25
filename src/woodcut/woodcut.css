@@ -605,3 +605,30 @@
   .woodcut-secret > .woodcut-role { height: 5rem; }
   .woodcut-chat > div > :first-child p { display: none; }
 }
+
+/* A screen that the whole room looks at. Everything grows with its width, to be read from the sofa. */
+.woodcut:has(.woodcut-tv) { --tv: clamp(1.125rem, min(1.7vw, 3vh), 4rem); }
+.woodcut:has(.woodcut-tv) > :is(.woodcut-bar, .woodcut-notices, .woodcut-body) { max-width: none; padding-inline: calc(var(--tv) * 1.5); }
+.woodcut:has(.woodcut-tv) > .woodcut-bar { padding-top: calc(var(--tv) * 0.5); font-size: calc(var(--tv) * 1.25); }
+.woodcut-tv { display: grid; gap: 2em; font-size: var(--tv); }
+.woodcut-tv > section { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75em; min-width: 0; font-size: 1.25em; line-height: 1.35; }
+.woodcut-tv > div { min-width: 0; }
+.woodcut-bar ~ .woodcut-body .woodcut-tv .woodcut-title { font-size: 2.4em; }
+.woodcut-tv-code { font-size: 4.5em; font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
+.woodcut-tv-qr { width: min(100%, 11em); height: auto; }
+.woodcut-tv-sun { align-self: stretch; height: 8em; overflow: hidden; }
+.woodcut-tv-sun > svg { height: 100%; }
+.woodcut-tv-event { padding-top: 0.75em; border-top: 4px solid var(--ink); }
+.woodcut-tv-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: 1em; text-align: center; }
+.woodcut-tv-people[data-crowd] { font-size: 0.7em; }
+.woodcut-tv-people > li { display: flex; flex-direction: column; align-items: center; min-width: 0; padding-bottom: 0.5em; border-bottom: 4px solid var(--ink); }
+.woodcut-tv-people .woodcut-head { width: 4.75em; height: 4.5em; }
+.woodcut-tv-name { max-width: 100%; font-size: 1.15em; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
+.woodcut-tv-icon { display: inline-block; width: 1em; height: 1em; margin-left: 0.3em; vertical-align: -0.1em; }
+.woodcut-tv-votes { padding-inline: 0.5em; background: var(--red); color: var(--on-red); }
+.woodcut-tv-switches { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 2em; margin-top: 1.5em; }
+/* The settings explain them. Here they would push the players off the screen. */
+.woodcut-tv-switches .woodcut-line span > span + span { display: none; }
+@media (min-width: 48em) {
+  .woodcut-tv { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}

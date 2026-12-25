@@ -6,7 +6,7 @@ import ShareResult from '@/components/game/ShareResult';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { outcomeKey, soloWinner, winningSurvivors } from '@/utils/gameEvents';
+import { outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
 import { haptics } from '@/utils/haptics';
 import Faction from '@/woodcut/Faction';
 import Head from '@/woodcut/Head';
@@ -18,7 +18,7 @@ export default function GameOverPhase() {
   const { room, players, isHost, startGame, resetToLobby, loading } = useGame();
   const { t } = useTranslation();
 
-  const title = t(`gameOver.${{ evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', serial_killer: 'serialKillerWon', draw: 'nobodyWon' }[room?.winner ?? 'draw']}`);
+  const title = t(`gameOver.${winnerKey(room)}`);
   const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) });
   const survivors = winningSurvivors(room, players);
   // The same deck fits only while nobody has left
