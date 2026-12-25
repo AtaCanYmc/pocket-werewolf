@@ -1,6 +1,6 @@
 // Writes the website of the game to dist-site/: plain pages for the game, each role, the cards
 // to print, the setup of a server, the game on a TV and privacy, in each language. Their only script
-// sends old invitations on to the game (site/move.js).
+// sends old invitations on to the game, and tells the game where a visitor came from (site/move.js).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
@@ -12,8 +12,6 @@ const GAME = 'https://pocketwerewolf.com.tr/';
 const OUT = fileURLToPath(new URL('../dist-site/', import.meta.url));
 const alias = { '@': fileURLToPath(new URL('../src', import.meta.url)) };
 const escape = text => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-
-const move = (await readFile('site/move.js', 'utf8')).replace('GAME_URL', JSON.stringify(GAME));
 
 await rm(OUT, { recursive: true, force: true });
 await build({
@@ -30,6 +28,8 @@ try {
     ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/SetupPage.tsx', '/site/setup.ts', '/site/TvPage.tsx', '/site/tv.ts', '/site/PrivacyPage.tsx', '/site/privacy.ts', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
   );
   const languages = Object.keys(TEXTS);
+  const { SOURCES } = await server.ssrLoadModule('/src/config/sources.ts');
+  const move = (await readFile('site/move.js', 'utf8')).replace('(GAME_URL, SOURCES)', `(${JSON.stringify(GAME)}, ${JSON.stringify(SOURCES)})`);
 
   const writePage = async (language, page, title, description, component, props) => {
     const path = pathOf(language, page);
