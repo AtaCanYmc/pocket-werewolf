@@ -8,6 +8,9 @@ export type CompositionId =
   | 'night-math'
   | 'role-spotlight'
   | 'reel-types'
+  | 'reel-lovers'
+  | 'reel-tells'
+  | 'reel-evening'
   | 'reel-narrator'
   | 'reel-story'
   | 'thumbnail';

@@ -56,7 +56,7 @@ YouTube title: `Köy senin masan | Pocket Werewolf`
 
 ## Reels with a voice (tr)
 
-Three more videos for Instagram, with a Turkish voice. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
+Six more videos for Instagram, with a Turkish voice. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
 
 ### Her grupta bu 4 kişi vardır (`reel-types`, 29 s)
 
@@ -88,6 +88,38 @@ Three more videos for Instagram, with a Turkish voice. The spoken words are on t
 > Pocket Werewolf, telefondan oynanan Vampir Köylü. Bağlantı profilde.
 >
 > #vampirköylü #soytarı #oyungecesi
+
+### Sevgilin kurt çıktı (`reel-lovers`, 28 s)
+
+> Söylersen ikiniz de ölürsünüz. Susarsan köy ölür.
+>
+> Sen olsan söyler miydin? Yorumlara yaz.
+>
+> Aşk Tanrısı, Pocket Werewolf'taki 21 rolden biri. Ücretsiz, bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Kurdu ele veren 3 hareket (`reel-tells`, 24 s)
+
+> 1. Sana hemen hak verir
+> 2. Oyunu en son verir
+> 3. Biri ölünce en çok o üzülür
+>
+> Bilimsel değil, ama denemesi bedava. Dördüncüsünü sen yaz.
+>
+> Hep kurt çıkan arkadaşını etiketle. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
+
+### Yine herkes telefonuna bakacak (`reel-evening`, 25 s)
+
+> Bu akşam buluşuyor musunuz? Bari aynı oyuna bakın.
+>
+> En az 3 kişi, herkese bir telefon. Ücretsiz, indirme yok. Bağlantı profilde.
+>
+> Bu akşamki gruba gönder.
+>
+> #vampirköylü #oyungecesi #partioyunu
 
 ## The trailer on YouTube (`launch-trailer`, tr)
 

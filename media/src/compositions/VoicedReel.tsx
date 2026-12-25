@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ROLES } from '@/config/roles';
 import type { RoleId } from '@/types/game';
+import Sign from '@/woodcut/Sign';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 import { CAST } from '../cast';
 import { BigHead, RoleCard, Title } from '../components/Cuts';
@@ -12,7 +13,7 @@ import { getMarketingCopy } from '../copy';
 import { captureUrl, FORMAT_SPECS, FPS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
 
-export type ReelId = 'reel-types' | 'reel-narrator' | 'reel-story';
+export type ReelId = 'reel-types' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story';
 
 interface Scene {
   /** Second in the recording at which its first word is spoken */
@@ -37,7 +38,7 @@ interface Reel {
   cover: number;
 }
 
-const [ADA, , CEM, DENIZ, , FIKRET, GIZEM] = CAST;
+const [ADA, BORA, CEM, DENIZ, ECE, FIKRET, GIZEM, HAKAN] = CAST;
 const TYPES = [DENIZ, CEM, ADA, FIKRET];
 const ALL_ROLES = Object.keys(ROLES) as RoleId[];
 const END_FRAMES = 90;
@@ -65,6 +66,27 @@ const phones = (names: string[], width: number, isTouched: boolean) => (frame: n
   </div>
 );
 
+/** Two people who look at each other, with or without a heart between them */
+const pair = (left: (typeof CAST)[number], right: (typeof CAST)[number], { heart = false, dead = [] as typeof CAST } = {}) => () => (
+  <div style={{ position: 'relative', display: 'flex', gap: '16px' }}>
+    <BigHead who={left} width={420} isAlive={!dead.includes(left)} />
+    <div style={{ transform: 'scaleX(-1)' }}><BigHead who={right} width={420} isAlive={!dead.includes(right)} /></div>
+    {heart && <div className="media-heart"><Sign name="cupid_link" /></div>}
+  </div>
+);
+
+/** Everybody looks at a phone of their own */
+const heldPhones = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 208px)', gap: '56px 8px' }}>
+    {CAST.map(who => (
+      <div key={who.id} style={{ display: 'flex', alignItems: 'center' }}>
+        <BigHead who={who} width={164} />
+        <div style={{ width: '44px', height: '84px', border: '6px solid var(--ink)', background: 'var(--red)', boxSizing: 'border-box', transform: 'rotate(12deg)' }} />
+      </div>
+    ))}
+  </div>
+);
+
 const REELS: Record<ReelId, Reel> = {
   'reel-types': {
     title: 'Reel — Four people in every group',
@@ -83,6 +105,62 @@ const REELS: Record<ReelId, Reel> = {
       { at: 20.24, text: 'O, Soytarı.', picture: role('Jester'), sound: 'page_turn' },
       { at: 21.68, text: 'Senin grubunda kim hangisi?', picture: () => heads(TYPES, 2, 400), sound: 'call' },
       { at: 23.76, text: 'Gönder, kendileri bilsin.', picture: () => heads(TYPES, 2, 400), isSamePage: true, sound: 'tap' },
+    ],
+  },
+  'reel-lovers': {
+    title: 'Reel — The one you love is the wolf',
+    end: 25,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'Sevgilin kurt çıktı.', picture: pair(ECE, HAKAN, { heart: true }), isNight: true, sound: 'drum_pulse' },
+      { at: 1.6, text: 'Ne yaparsın?', picture: pair(ECE, HAKAN, { heart: true }), isNight: true, isSamePage: true },
+      { at: 2.88, text: 'İlk gece Aşk Tanrısı iki kişiyi bağladı:', picture: role('Cupid'), isNight: true, sound: 'night' },
+      { at: 6.08, text: 'Ece ve Hakan.', picture: pair(ECE, HAKAN, { heart: true }), isNight: true, sound: 'call' },
+      { at: 7.68, text: 'Biri ölürse, öbürü de ölür.', picture: pair(ECE, HAKAN, { dead: [ECE, HAKAN] }), isNight: true, isSamePage: true, sound: 'death', gain: 0.7 },
+      { at: 10.16, text: 'Aynı gece Ece, Hakan’a baktı.', picture: head(ECE), isNight: true, sound: 'call' },
+      { at: 12.72, text: 'Çünkü Ece, Gözcüydü.', picture: role('Seer'), isNight: true, sound: 'page_turn' },
+      { at: 14.88, text: 'Hakan…', picture: head(HAKAN), isNight: true, sound: 'drum_pulse' },
+      { at: 16.04, text: 'Hakan kurttu.', picture: role('Werewolf'), isNight: true, isSamePage: true, sound: 'wolves', gain: 0.7 },
+      { at: 16.96, text: 'Söylerse, Hakan’ı asarlar.', picture: head(HAKAN, false), sound: 'dawn', gain: 0.7 },
+      { at: 19.2, text: 'Ece de ölür.', picture: head(ECE, false), isSamePage: true, sound: 'death', gain: 0.7 },
+      { at: 20.32, text: 'Susarsa, köyü kurtlar alır.', picture: () => <div style={{ width: '856px' }}><WolfAndSun /></div>, isNight: true, sound: 'night' },
+      { at: 22.8, text: 'Sen olsan, söyler miydin?', picture: pair(ECE, HAKAN, { heart: true }), sound: 'call' },
+    ],
+  },
+  'reel-tells': {
+    title: 'Reel — Three signs of a wolf',
+    end: 21.4,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'Kurdu ele veren 3 hareket.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 3.6, text: '1. Sana hemen hak verir.', picture: pair(BORA, CEM), sound: 'call' },
+      { at: 6.32, text: '2. Oyunu en son verir.', picture: () => phone('phone-voting'), sound: 'call' },
+      { at: 9.04, text: '3. Biri ölünce en çok o üzülür.', picture: pair(CEM, GIZEM, { dead: [GIZEM] }), sound: 'call' },
+      { at: 12.56, text: 'Masada bunu yapan biri mi var?', picture: () => heads(CAST, 4, 200), sound: 'call' },
+      { at: 14.48, text: 'Asın.', picture: head(CEM, false), sound: 'death' },
+      { at: 15.36, text: 'Yanılırsanız, üzülmeyin.', picture: head(CEM, false), isSamePage: true, sound: 'tap' },
+      { at: 17, text: 'Kurt çok sevinir.', picture: () => <div style={{ width: '856px' }}><WolfAndSun /></div>, isNight: true, sound: 'night' },
+      { at: 18.44, text: 'Hep kurt çıkan arkadaşına gönder.', picture: head(BORA), sound: 'call' },
+    ],
+  },
+  'reel-evening': {
+    title: 'Reel — Everybody on their phones',
+    end: 21.9,
+    cover: 2.5,
+    scenes: [
+      { at: 0, text: 'Akşam buluşuyorsunuz.', picture: () => heads(CAST, 4, 200), sound: 'drum_pulse' },
+      { at: 1.68, text: 'Yine herkes telefonuna bakacak.', picture: heldPhones, isSamePage: true, sound: 'tap' },
+      { at: 3.84, text: 'Bari aynı oyuna baksın.', picture: () => phone('phone-menu'), isNight: true, sound: 'night', gain: 0.8 },
+      { at: 5.84, text: 'Biri odayı açsın.', picture: head(ADA), sound: 'call' },
+      { at: 7.2, text: 'Herkes katılsın.', picture: () => phone('phone-lobby'), sound: 'tap' },
+      { at: 8.48, text: 'Rolleri telefon dağıtsın.', picture: phones(['phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf'], 270, false), isNight: true, sound: 'page_turn' },
+      { at: 10.24, text: 'Biriniz kurt.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 11.84, text: 'Şimdi telefonları bırakın.', picture: () => heads(CAST, 4, 200), sound: 'dawn', gain: 0.8 },
+      { at: 13.68, text: 'Birbirinize bakın.', picture: pair(ADA, FIKRET), sound: 'call' },
+      { at: 15.04, text: 'Kim yalan söylüyor?', picture: pair(ADA, FIKRET), isNight: true, isSamePage: true, sound: 'drum_pulse' },
+      { at: 16.8, text: 'Vampir Köylü.', picture: () => <div style={{ width: '856px' }}><WolfAndSun /></div>, isNight: true, sound: 'night' },
+      { at: 18, text: 'Ücretsiz, indirme yok.', picture: () => <div style={{ width: '856px' }}><WolfAndSun /></div>, isNight: true, isSamePage: true, sound: 'tap' },
+      { at: 19.92, text: 'Bu akşamki gruba gönder.', picture: () => heads(CAST, 4, 200), sound: 'call' },
     ],
   },
   'reel-narrator': {
@@ -184,7 +262,7 @@ export function getVoicedReelMeta(id: ReelId): CompositionMeta {
       ...scenes.map(({ at, text }, i) => ({ startFrame: toFrame(at), endFrame: toFrame(scenes[i + 1]?.at ?? end), text })),
       { startFrame: toFrame(end) + 24, endFrame: totalFrames, text: `pocketwerewolf.com.tr. ${getMarketingCopy('tr').ctaBadge}` },
     ],
-    requiredCaptures: ['phone-menu', 'phone-night-wolf', 'phone-night-villager', 'tv-lobby', 'story-tv-end'],
+    requiredCaptures: ['phone-menu', 'phone-lobby', 'phone-voting', 'phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf', 'phone-night-wolf', 'phone-night-villager', 'tv-lobby', 'story-tv-end'],
   };
 }
 
