@@ -41,3 +41,9 @@ docs/superpowers/
 # Brag launch video outputs
 brag-output/
 brag-output-*/
+
+# Media production caches and rendered video outputs
+media/.cache/
+media/out/
+media/vo/**/*.mp3
+dist-media-app/

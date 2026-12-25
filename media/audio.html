@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Audio Stem Exporter</title>
+  </head>
+  <body>
+    <script type="module">
+      import { SOUNDS, tap } from '@/utils/sounds';
+
+      const SAMPLE_RATE = 48000;
+
+      function encodeWav(audioBuffer) {
+        const numChannels = audioBuffer.numberOfChannels;
+        const length = audioBuffer.length;
+        const dataSize = length * numChannels * 2;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, SAMPLE_RATE, true);
+        view.setUint32(28, SAMPLE_RATE * numChannels * 2, true);
+        view.setUint16(32, numChannels * 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const channels = [];
+        for (let c = 0; c < numChannels; c++) channels.push(audioBuffer.getChannelData(c));
+        let offset = 44;
+        for (let i = 0; i < length; i++) {
+          for (let c = 0; c < numChannels; c++) {
+            const sample = Math.max(-1, Math.min(1, channels[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return Array.from(new Uint8Array(buffer));
+      }
+
+      async function renderStem(durationSec, drawFn) {
+        const ctx = new OfflineAudioContext(2, Math.ceil(SAMPLE_RATE * durationSec), SAMPLE_RATE);
+        const master = ctx.createGain();
+        master.gain.value = 0.85;
+        master.connect(ctx.destination);
+        drawFn(ctx, master, 0.02);
+        const rendered = await ctx.startRendering();
+        return encodeWav(rendered);
+      }
+
+      window.__EXPORT_AUDIO_STEMS__ = async () => {
+        const stems = {};
+        const durations = {
+          night: 0.7,
+          dawn: 0.7,
+          call: 1.0,
+          death: 1.5,
+          village: 1.9,
+          wolves: 2.9,
+          alone: 1.8,
+        };
+        for (const [name, dur] of Object.entries(durations)) {
+          stems[name] = await renderStem(dur, SOUNDS[name]);
+        }
+        stems.tap = await renderStem(0.35, tap);
+        stems.drum_pulse = await renderStem(1.1, (ctx, out, start) => {
+          SOUNDS.death(ctx, out, start);
+        });
+        stems.sonic_logo = await renderStem(2.6, (ctx, out, start) => {
+          tap(ctx, out, start);
+          tap(ctx, out, start + 0.14);
+          SOUNDS.night(ctx, out, start + 0.48);
+          SOUNDS.death(ctx, out, start + 0.48);
+          SOUNDS.wolves(ctx, out, start + 0.72);
+        });
+        return stems;
+      };
+    </script>
+  </body>
+</html>

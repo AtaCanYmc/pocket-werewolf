@@ -1,0 +1,98 @@
+import { chromium } from '@playwright/test';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createServer } from 'vite';
+import { ensureCaptures } from './capture.mjs';
+import { CAPTURES_DIR, getCaptureHash, MEDIA_DIR, REPO_ROOT } from './hash.mjs';
+
+const MATRIX = [
+  { composition: 'launch-trailer', opening: 'mechanic', langs: ['en', 'tr', 'de'] },
+  { composition: 'launch-trailer', opening: 'emotion', langs: ['en', 'tr'] },
+  { composition: 'vertical-trailer-15', langs: ['en', 'tr', 'de'] },
+  { composition: 'night-math', langs: ['en', 'tr', 'de'] },
+  { composition: 'role-spotlight', role: 'Jester', langs: ['en', 'tr', 'de'] },
+  { composition: 'role-spotlight', role: 'WhiteWolf', langs: ['en', 'tr', 'de'] },
+  { composition: 'thumbnail', format: 'thumb-yt', langs: ['en', 'tr', 'de'] },
+];
+
+async function runValidation() {
+  const errors = [];
+
+  // 1. License & font integrity check
+  const requiredLicenses = [
+    'public/licenses/OFL-GrenzeGotisch.txt',
+    'public/licenses/OFL-AtkinsonHyperlegible.txt',
+  ];
+  for (const rel of requiredLicenses) {
+    if (!existsSync(join(REPO_ROOT, rel))) {
+      errors.push(`Missing font license file: ${rel}`);
+    }
+  }
+
+  // 2. Capture freshness check
+  await ensureCaptures({ languages: ['en', 'tr', 'de'] });
+  const manifest = JSON.parse(readFileSync(join(CAPTURES_DIR, 'capture-manifest.json'), 'utf8'));
+  if (manifest.captureHash !== getCaptureHash()) {
+    errors.push('Capture manifest hash does not match current repository UI.');
+  }
+
+  // 3. Overflow & broken image checks across EN, TR, DE
+  const viteServer = await createServer({
+    configFile: join(MEDIA_DIR, 'vite.config.ts'),
+    logLevel: 'silent',
+    server: { host: '127.0.0.1', port: 0, strictPort: false },
+  });
+  await viteServer.listen();
+  const address = viteServer.httpServer.address();
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+    for (const item of MATRIX) {
+      for (const lang of item.langs) {
+        const qs = new URLSearchParams({
+          render: '1',
+          composition: item.composition,
+          lang,
+          ...(item.opening ? { opening: item.opening } : {}),
+          ...(item.role ? { role: item.role } : {}),
+          ...(item.format ? { format: item.format } : {}),
+        });
+        await page.goto(`http://127.0.0.1:${address.port}/?${qs.toString()}`, { waitUntil: 'networkidle' });
+        await page.waitForFunction(() => Boolean(window.__MEDIA_RENDER__));
+        const meta = await page.evaluate(() => window.__MEDIA_RENDER__.getMeta());
+        await page.setViewportSize({ width: meta.width, height: meta.height });
+        await page.evaluate(() => document.fonts.ready);
+
+        const checkFrames = [...new Set([0, 95, Math.floor(meta.totalFrames / 2), meta.thumbnailFrame, meta.totalFrames - 1].filter(f => f < meta.totalFrames))];
+        for (const f of checkFrames) {
+          await page.evaluate(frame => window.__MEDIA_RENDER__.setFrame(frame), f);
+          const result = await page.evaluate(() => window.__MEDIA_RENDER__.checkOverflow());
+          if (!result.ok) {
+            errors.push(`[${item.composition}/${lang}/f${f}] ${result.issues.join('; ')}`);
+          }
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+    await viteServer.close();
+  }
+
+  // 4. Production bundle isolation check (if dist/ exists)
+  const distDir = join(REPO_ROOT, 'dist');
+  if (existsSync(distDir)) {
+    const distEntries = readdirSync(distDir);
+    if (distEntries.some(name => name.includes('media') || name.includes('trailer'))) {
+      errors.push('Production dist/ appears to contain media artifacts.');
+    }
+  }
+
+  if (errors.length > 0) {
+    console.error('[validate] FAILED:\n' + errors.map(e => `  - ${e}`).join('\n'));
+    process.exit(1);
+  }
+  console.log('[validate] PASSED: licenses, capture freshness, EN/TR/DE overflow, and bundle isolation verified.');
+}
+
+await runValidation();
