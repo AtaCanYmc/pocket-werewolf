@@ -268,6 +268,7 @@ const de: TranslationTree = {
     doctorSubtitle: 'Wen möchtest du heute Nacht vor den Werwölfen schützen? (Auch dich selbst)',
     bodyguardSubtitle: 'Vor wen stellst du dich heute Nacht? Greifen die Wölfe diese Person an, stirbst du an ihrer Stelle.',
     serialKillerSubtitle: 'Wen tötest du heute Nacht? Du arbeitest allein, und niemand weiß von dir.',
+    inJail: 'Du sitzt heute Nacht im Gefängnis. Du kannst nichts tun, aber es kann dich auch niemand töten.',
     cupidSubtitle: 'Wer verliebt sich? Beide erfahren es im Morgengrauen. Stirbt einer, stirbt auch der andere. Du darfst dich selbst wählen.',
     cupidLinkBtn: 'Beide verbinden',
     cupidLinked: '{first} und {second} verlieben sich im Morgengrauen.',
@@ -366,6 +367,14 @@ const de: TranslationTree = {
     next: 'Weiter',
     restart: 'Von vorn',
   },
+  jail: {
+    open: 'Gefangenen für heute Nacht wählen',
+    chosen: 'Heute Nacht gefangen: {name}',
+    title: 'Das Gefängnis',
+    ask: 'Wer verbringt die Nacht im Gefängnis? Diese Person kann bis zum Morgengrauen nichts tun, und niemand kann sie töten. Bis zum Ende der Abstimmung kannst du dich umentscheiden.',
+    lastNight: 'Letzte Nacht hier',
+    nobody: 'Niemand'
+  },
   summary: {
     title: 'Was geschah',
     round: 'Runde {round}',
@@ -375,6 +384,7 @@ const de: TranslationTree = {
     bodyguard_guard: '{actor}: Leibwache für {target}',
     cupid_link: '{actor}: Liebespfeil auf {target}',
     serial_kill: '{actor}: Messerstich gegen {target}',
+    jail: '{actor}: {target} eingesperrt',
     alpha_turn: '{actor}: Versuch, {target} in einen Wolf zu verwandeln',
     witch_heal: '{actor}: Heiltrank für {target}',
     witch_kill: '{actor}: Gift für {target}',
@@ -577,7 +587,9 @@ const de: TranslationTree = {
     invalidDeck: 'Das Deck enthält eine ungültige Rolle oder Anzahl.',
     tooFewPlayers: 'Zum Starten werden mindestens 3 Spieler benötigt.',
     deckSize: 'Das Deck muss genau eine Rolle pro Spieler enthalten.',
-    killerOneNight: 'Der Serienmörder braucht mehr als eine Nacht. Nimm die Rolle aus dem Deck oder spiele Klassisch.',
+    moreNights: 'Der Serienmörder und der Kerkermeister brauchen mehr als eine Nacht. Nimm sie aus dem Deck oder spiele Klassisch.',
+    inJail: 'Du sitzt heute Nacht im Gefängnis.',
+    jailerOnly: 'Nur ein lebender Kerkermeister kann jemanden einsperren, und nur am Tag.',
     notNight: 'Es ist nicht Nacht.',
     notTonight: 'Das kannst du heute Nacht nicht tun.',
     abilityUsed: 'Du hast deine Fähigkeit heute Nacht bereits eingesetzt.',
@@ -676,6 +688,11 @@ const de: TranslationTree = {
       name: 'Leibwächter',
       teamName: 'Gut',
       desc: 'Bewacht jede Nacht eine andere Person. Greifen die Wölfe sie an, stirbt der Leibwächter an ihrer Stelle.',
+    },
+    Jailer: {
+      name: 'Kerkermeister',
+      teamName: 'Gut',
+      desc: 'Wählt am Tag eine Person und sperrt sie nachts ein. Sie kann in dieser Nacht nichts tun, aber auch nicht getötet werden.',
     },
     Mayor: {
       name: 'Bürgermeister',

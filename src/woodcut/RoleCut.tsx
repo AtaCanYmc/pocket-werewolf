@@ -356,9 +356,27 @@ const SerialKiller = () => (
   </>
 );
 
+/** Behind bars, with the key out of reach */
+const Jailer = () => (
+  <>
+    <path className="cut-line" d={lines(17, i => `M0 ${i * 28}H330`)} />
+    <path className="cut-ink" d="M52 460V176C52 96 104 44 165 44C226 44 278 96 278 176V460Z" />
+    <Mirrored>
+      <path className="cut-paper" d="M184 210Q206 190 230 208Q206 228 184 210Z" />
+      <circle className="cut-red" cx="206" cy="209" r="8" />
+    </Mirrored>
+    {[78, 130, 182, 234].map(x => <path key={x} className="cut-paper cut-edge" d={`M${x} 40H${x + 18}V460H${x}Z`} />)}
+    <path className="cut-paper cut-edge" d="M36 118H294V140H36ZM36 318H294V340H36Z" />
+    <g transform="translate(165 330) rotate(24)">
+      <path className="cut-red cut-gap" fillRule="evenodd" d="M0 -52A40 40 0 1 1 -1 -52ZM0 -32A20 20 0 1 0 1 -32Z" />
+      <path className="cut-red cut-gap" d="M-9 26H9V112H36V94H22V80H36V62H9V26Z" />
+    </g>
+  </>
+);
+
 const ROLE_CUTS: Record<RoleId, () => ReactNode> = {
   Seer, Werewolf, Doctor, Villager, Witch, Hunter, Sorceress, BlindMinion, KnowingMinion,
-  DreamWolf, ShadowWolf, AlphaWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller
+  DreamWolf, ShadowWolf, AlphaWolf, Jester, Survivor, Bodyguard, Mayor, Medium, Cupid, SerialKiller, Jailer
 };
 
 /** The picture of a role. Secret: render it only for its owner, or once the role is public. */

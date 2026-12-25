@@ -10,7 +10,7 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 const HOST = '00000000-0000-4000-8000-000000000001';
 const GAMES_PER_DECK = 5;
 const EXTRA_EVIL = ['Werewolf', 'Sorceress', 'BlindMinion', 'KnowingMinion', 'DreamWolf', 'ShadowWolf', 'AlphaWolf'];
-const GOOD = ['Seer', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor', 'Cupid'];
+const GOOD = ['Seer', 'Doctor', 'Witch', 'Hunter', 'Bodyguard', 'Mayor', 'Cupid', 'Jailer'];
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
@@ -24,7 +24,7 @@ function randomDeck() {
   if (Math.random() < 0.25) roles.push('Survivor');
   if (workerData.mode === 'classic' && size >= 5 && Math.random() < 0.25) roles.push('SerialKiller');
   const special = Math.random();
-  while (roles.length < size) roles.push(Math.random() < special ? pick(GOOD) : 'Villager');
+  while (roles.length < size) roles.push(Math.random() < special ? pick(GOOD.filter(role => role !== 'Jailer' || workerData.mode === 'classic')) : 'Villager');
   return roles.reduce((deck, role) => ({ ...deck, [role]: (deck[role] ?? 0) + 1 }), {});
 }
 

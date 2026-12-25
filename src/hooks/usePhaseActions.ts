@@ -10,6 +10,7 @@ import {
   resolveNightPhase as engineResolveNight,
   submitVote as engineSubmitVote,
   revealMayor as engineRevealMayor,
+  jailPlayer as engineJailPlayer,
   resolveVotingPhase as engineResolveVoting,
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
@@ -177,6 +178,17 @@ export function usePhaseActions({
     }
   };
 
+  const handleJailPlayer = async (targetId: string | null): Promise<void> => {
+    if (!room) return;
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineJailPlayer(room.id, targetId);
+    } catch (err: unknown) {
+      logger.error('Failed to choose a prisoner:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleResolveVoting = async (): Promise<void> => {
     if (!room || !isHost) return;
     setPhaseLoading(true);
@@ -284,6 +296,7 @@ export function usePhaseActions({
     submitVote: handleVote,
     linkLovers: handleLinkLovers,
     revealMayor: handleRevealMayor,
+    jailPlayer: handleJailPlayer,
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,

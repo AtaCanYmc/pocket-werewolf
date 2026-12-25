@@ -250,6 +250,18 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     actionPrompt: 'Bu gece kimi öldürmek istiyorsun?',
     actionType: 'serial_kill',
     targetScope: 'alive_others',
+  },
+  Jailer: {
+    id: 'Jailer',
+    name: 'Gardiyan',
+    team: 'good',
+    color: 'text-sky-400 border-sky-500/30 bg-sky-950/20',
+    glowColor: 'mystic',
+    description: 'Gündüz bir oyuncu seçer ve onu gece hapseder. Hapisteki oyuncu o gece hiçbir şey yapamaz, ama öldürülemez de.',
+    nightOrder: null,
+    hasNightAction: false,
+    actionPrompt: null,
+    actionType: null,
   }
 };
 

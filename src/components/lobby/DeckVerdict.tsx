@@ -9,7 +9,7 @@ const SIGNS = { wolves: 'evil', balanced: 'scale', village: 'good' } as const;
 export default function DeckVerdict({ deck, mode }: { deck: RoleDeckItem[]; mode?: GameMode }) {
   const { t } = useTranslation();
   if (needsMoreNights(deck, mode)) {
-    return <p role="status" className="mb-3 flex items-center gap-3 font-bold"><Sign name="serial_kill" />{t('errors.killerOneNight')}</p>;
+    return <p role="status" className="mb-3 flex items-center gap-3 font-bold"><Sign name="serial_kill" />{t('errors.moreNights')}</p>;
   }
   const verdict = judgeDeck(deck, mode);
   if (!verdict) return null;

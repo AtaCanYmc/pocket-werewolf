@@ -14,6 +14,10 @@ export const submitVote = (
 export const revealMayor = (roomId: string): Promise<void> =>
   callRpc('reveal_mayor', { p_room_id: roomId }, { isRepeatable: true });
 
+/** The Jailer chooses by day whom to lock up in the coming night; null lets everyone go free. */
+export const jailPlayer = (roomId: string, targetId: string | null): Promise<void> =>
+  callRpc('jail_player', { p_room_id: roomId, p_target_id: targetId }, { isRepeatable: true });
+
 /**
  * Counts the votes, applies the execution and moves on.
  */

@@ -35,7 +35,10 @@ interface FinishedGame {
 /** A finished game in the order it happened, with the secret night actions. Leaves out steps in which nothing happened. */
 export function tellStory({ players, nightActions, votes, logs }: FinishedGame, t: Translate): StoryStep[] {
   const nameOf = (id: string) => players.find(p => p.id === id)?.name ?? '?';
-  const deeds = nightActions.filter(action => action.target_id); // Without passes
+  const deeds = nightActions
+    .filter(action => action.target_id && (action.action_type !== 'jail' || action.result?.jailed)) // Without passes
+    // Chosen by day for the night after it
+    .map(action => action.action_type === 'jail' ? { ...action, round: action.round + 1 } : action);
   const outcomes = logs.filter(log => log.type === 'night_result' || log.type === 'lynch');
   const rounds = [...new Set([...outcomes, ...deeds, ...votes].map(entry => entry.round))].sort((a, b) => a - b);
 

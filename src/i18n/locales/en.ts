@@ -269,6 +269,7 @@ const en: TranslationTree = {
     doctorSubtitle: 'Whom do you wish to shield from werewolves tonight? (You may protect yourself)',
     bodyguardSubtitle: 'Whom will you stand in front of tonight? If the wolves attack that player, you die in their place.',
     serialKillerSubtitle: 'Whom do you kill tonight? You work alone, and nobody knows about you.',
+    inJail: 'You are in jail tonight. You cannot do anything, but nobody can kill you either.',
     cupidSubtitle: 'Who falls in love? The two learn it at dawn. If one of them dies, so does the other. You may choose yourself.',
     cupidLinkBtn: 'Link the two',
     cupidLinked: '{first} and {second} fall in love at dawn.',
@@ -367,6 +368,14 @@ const en: TranslationTree = {
     next: 'Next',
     restart: 'From the start',
   },
+  jail: {
+    open: 'Choose tonight’s prisoner',
+    chosen: 'Tonight’s prisoner: {name}',
+    title: 'The jail',
+    ask: 'Who spends tonight in jail? They can do nothing until dawn, and nobody can kill them. You can change your mind until the vote is over.',
+    lastNight: 'There last night',
+    nobody: 'Nobody'
+  },
   summary: {
     title: 'What Happened',
     round: 'Round {round}',
@@ -376,6 +385,7 @@ const en: TranslationTree = {
     bodyguard_guard: '{actor} stood guard over {target}',
     cupid_link: '{actor} shot an arrow of love at {target}',
     serial_kill: '{actor} stabbed {target}',
+    jail: '{actor} locked up {target}',
     alpha_turn: '{actor} tried to turn {target} into a wolf',
     witch_heal: '{actor} used the save potion on {target}',
     witch_kill: '{actor} poisoned {target}',
@@ -643,6 +653,11 @@ const en: TranslationTree = {
       name: 'Bodyguard',
       teamName: 'Good',
       desc: 'Guards another player each night. If the wolves attack that player, the Bodyguard dies in their place.',
+    },
+    Jailer: {
+      name: 'Jailer',
+      teamName: 'Good',
+      desc: 'Chooses a player by day and locks them up at night. The prisoner cannot do anything that night, and cannot be killed either.',
     },
     Mayor: {
       name: 'Mayor',

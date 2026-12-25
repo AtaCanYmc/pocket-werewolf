@@ -30,7 +30,8 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Cupid: -0.1,
     Jester: 0.4,
     Survivor: 0.03,
-    SerialKiller: -0.54
+    SerialKiller: -0.54,
+    Jailer: 0.39
   },
   // Catching a single evil player is enough here, so more of them help the village
   one_night: {
@@ -53,7 +54,9 @@ const WEIGHTS: Record<GameMode, Weights> = {
     Cupid: 0.65,
     Jester: 0.66,
     Survivor: -0.21,
-    SerialKiller: 0 // Not part of this mode
+    // Not part of this mode
+    SerialKiller: 0,
+    Jailer: 0
   }
 };
 
@@ -69,9 +72,11 @@ const evilIn = (deck: RoleDeckItem[]) => sizeOf(deck.filter(item => ROLES[item.r
 const isTooEvil = (deck: RoleDeckItem[], mode: GameMode) =>
   mode === 'one_night' && evilIn(deck) > Math.max(1, Math.round(sizeOf(deck) * 0.4));
 
-/** The database does not start a One Night game with a Serial Killer. */
+/** The database does not start a One Night game with one of these. */
+const MORE_NIGHTS: RoleId[] = ['SerialKiller', 'Jailer'];
+
 export const needsMoreNights = (deck: RoleDeckItem[], mode: GameMode = 'classic') =>
-  mode === 'one_night' && deck.some(item => item.role === 'SerialKiller' && item.count > 0);
+  mode === 'one_night' && deck.some(item => MORE_NIGHTS.includes(item.role) && item.count > 0);
 
 /** The share of bot games that the village wins against the wolves with this deck. */
 export function villageChance(deck: RoleDeckItem[], mode: GameMode = 'classic'): number {
@@ -103,7 +108,8 @@ const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]
 export function surpriseDeck(size: number, mode: GameMode = 'classic'): RoleDeckItem[] {
   const special = Object.values(ROLES).filter(role => role.id !== 'Villager' && role.id !== 'Werewolf'
     // Two threats at once are too much for a small table
-    && (role.id !== 'SerialKiller' || (mode === 'classic' && size >= 7)));
+    && (role.id !== 'SerialKiller' || size >= 7)
+    && (mode === 'classic' || !MORE_NIGHTS.includes(role.id)));
   let best: RoleDeckItem[] = [];
   let bestDistance = Infinity;
   for (let attempt = 0; attempt < 200 && bestDistance > 0.08; attempt++) {

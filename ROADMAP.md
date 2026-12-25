@@ -158,7 +158,7 @@ Expand strategic depth once the modular Role Engine and security boundaries are 
 - [x] **Bodyguard and Mayor**: The Bodyguard dies in place of the player they guard, and the Mayor can come forward for a double vote (done early, in v2.17.0)
 - [x] **Medium**: Reads the chat of the dead without being able to answer (done early, in v2.17.0)
 - [x] **Cupid**: Links two players in the first night, who then live and die together (done early, in v2.18.0)
-- [ ] **More Villager Roles**: `Jailer` (isolates and role-blocks a target at night)
+- [x] **Jailer**: Locks up one player each night, who can neither act nor be killed (done early, after v2.19.0)
 - [x] **Alpha Wolf**: Hunts with the pack and can turn one victim into a Werewolf (done early, in v2.19.0)
 - [ ] **White Wolf**: Wolf faction with a solo win condition
 - [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)

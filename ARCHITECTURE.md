@@ -83,15 +83,16 @@ A living Survivor shares the win in steps 4 to 6. `rooms.winner` names only the 
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
    - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
-   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`, `Cupid`, `SerialKiller`, `AlphaWolf`).
+   - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`, `Cupid`, `SerialKiller`, `Jailer`, `AlphaWolf`).
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
    - `death_reason (TEXT)`: `night_kill`, `lynched`, `witch_poison`, `hunter_shot`, `heartbreak`, `serial_kill`, or `null`. `death_round (INT)` holds the round.
    - `witch_used_save (BOOLEAN)`, `witch_used_kill (BOOLEAN)`: One-time Witch potion flags.
    - `lover_id (UUID)`: Whom Cupid linked the player to. `get_player_view()` shows it only to the two lovers until the game ends. `private.break_hearts()` applies the shared fate after every death.
    - `turned_from (VARCHAR 50)`: The role before an Alpha Wolf turned the player, whose `role` is then `Werewolf`. `get_player_view()` shows it only to that player until the game ends.
+   - `in_jail (BOOLEAN)`: Whether a Jailer holds the player in the current night, or held them in the last one. `start_night()` sets it from the `jail` rows in `night_actions`, which have the round of the day they were chosen on. Shown like `turned_from`.
 3. `public.night_actions`:
-   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`, `cupid_link`, `serial_kill`, `alpha_turn`). Cupid has one row per lover. An `alpha_turn` that worked has the result `{"turned": true}`, which also uses up the ability.
+   - Stores per-round night submissions (`werewolf_kill`, `seer_inspect`, `doctor_heal`, `witch_heal`, `witch_kill`, `sorceress_inspect`, `bodyguard_guard`, `cupid_link`, `serial_kill`, `alpha_turn`, `jail`). Cupid has one row per lover. An `alpha_turn` that worked has the result `{"turned": true}`, which also uses up the ability.
 4. `public.votes`:
    - Tracks daily execution ballots per round with unique constraint `(room_id, round, voter_id)`. `target_id = NULL` represents a skip/pass vote. `private.vote_weight()` says how much a ballot counts: two for a Mayor who has come forward, otherwise one. `src/utils/votes.ts` does the same for the tally on screen.
 5. `public.game_logs`:
@@ -119,6 +120,7 @@ Clients cannot write to the tables. Every change is a call to a `SECURITY DEFINE
 | `submit_night_action` | Living players whose role has that action, at night |
 | `link_lovers` | A living Cupid, in the first night |
 | `reveal_mayor` | A living Mayor, during the day |
+| `jail_player` | A living Jailer, during the day or the vote |
 | `submit_vote` | Living players, during voting |
 | `resolve_hunter_shot` | The dead Hunter; the host may only hold fire |
 | `set_timer_paused` | The host |

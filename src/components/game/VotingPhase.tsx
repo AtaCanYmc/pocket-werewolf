@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ChatButton from '@/components/game/ChatButton';
+import Jail from '@/components/game/Jail';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
 import VillageEvent from '@/components/game/VillageEvent';
@@ -93,6 +94,7 @@ export default function VotingPhase() {
       </p>
       {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t('voting.oneNightSubtitle')}</p>}
       <VillageEvent />
+      <Jail />
       <Lines count={living.length + 1} label={t('voting.title')}>
         {living.map(choice)}
         {choice(null)}

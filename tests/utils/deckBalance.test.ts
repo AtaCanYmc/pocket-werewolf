@@ -52,6 +52,7 @@ describe.each(['classic', 'one_night'] as const)('surpriseDeck: %s', (mode) => {
         expect(sizeOf(deck)).toBe(size);
         expect(new Set(deck.map(item => item.role)).size).toBe(deck.length);
         expect(judgeDeck(deck, mode)).toBe('balanced');
+        if (mode === 'one_night') expect(deck.map(item => item.role)).not.toContain('Jailer');
         if (mode === 'one_night' || size < 7) expect(deck.map(item => item.role)).not.toContain('SerialKiller');
       }
     }
