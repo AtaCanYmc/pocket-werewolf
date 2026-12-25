@@ -3,6 +3,7 @@ import type { CompositionId, CompositionMeta, RenderOptions } from '../types';
 import { getLaunchTrailerMeta, LaunchTrailer } from './LaunchTrailer';
 import { getNightMathMeta, NightMathShort } from './NightMathShort';
 import { getRoleSpotlightMeta, RoleSpotlight } from './RoleSpotlight';
+import { getSocialStillsMeta, SocialStills } from './SocialStills';
 import { getThumbnailMeta, Thumbnail } from './Thumbnail';
 import { getVerticalTrailerMeta, VerticalTrailer } from './VerticalTrailer';
 import { getVoicedReelMeta, VoicedReel } from './VoicedReel';
@@ -113,6 +114,27 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     defaultFormat: '9:16',
     getMeta: () => getVoicedReelMeta('reel-story'),
     render: (frame, options) => <VoicedReel id="reel-story" frame={frame} options={options} />,
+  },
+  'post-how-to': {
+    id: 'post-how-to',
+    label: 'Post — How to Play (6 slides · TR)',
+    defaultFormat: '4:5',
+    getMeta: () => getSocialStillsMeta('post-how-to'),
+    render: (frame, options) => <SocialStills id="post-how-to" frame={frame} options={options} />,
+  },
+  'post-who': {
+    id: 'post-who',
+    label: 'Post — Who Is Who (TR)',
+    defaultFormat: '4:5',
+    getMeta: () => getSocialStillsMeta('post-who'),
+    render: (frame, options) => <SocialStills id="post-who" frame={frame} options={options} />,
+  },
+  stories: {
+    id: 'stories',
+    label: 'Stories (3 · TR)',
+    defaultFormat: '9:16',
+    getMeta: () => getSocialStillsMeta('stories'),
+    render: (frame, options) => <SocialStills id="stories" frame={frame} options={options} />,
   },
   thumbnail: {
     id: 'thumbnail',

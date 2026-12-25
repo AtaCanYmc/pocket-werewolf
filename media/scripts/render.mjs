@@ -110,6 +110,17 @@ export async function renderComposition(opts) {
       }
     }
 
+    if (meta.isStills) {
+      for (let f = 0; f < meta.totalFrames; f++) {
+        await page.evaluate(frame => window.__MEDIA_RENDER__.setFrame(frame), f);
+        const check = await page.evaluate(() => window.__MEDIA_RENDER__.checkOverflow());
+        if (!check.ok) throw new Error(`Overflow/asset gate failed on ${outName} picture ${f + 1}: ${check.issues.join('; ')}`);
+        await page.screenshot({ path: join(OUT_DIR, `${outName}-${f + 1}.jpg`), type: 'jpeg', quality: 95 });
+      }
+      console.log(`[render] Done: ${outName} (${meta.totalFrames} pictures, ${meta.width}x${meta.height})`);
+      return;
+    }
+
     // Export thumbnail still
     await page.evaluate(frame => window.__MEDIA_RENDER__.setFrame(frame), meta.thumbnailFrame);
     const thumbPath = join(OUT_DIR, `${outName}.thumb.jpg`);

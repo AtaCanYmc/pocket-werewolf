@@ -218,7 +218,7 @@ const tr: TranslationTree = {
     title: 'Köy toplanıyor',
     roomCode: 'Oda Kodu:',
     players: 'oyuncu',
-    readyCount: 'hazır',
+    headcount: '{players} oyuncu, {ready} hazır',
     you: '(Sen)',
     host: 'Oda Kurucusu',
     ready: 'Hazır',

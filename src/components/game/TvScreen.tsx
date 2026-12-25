@@ -83,7 +83,7 @@ function Invitation({ room, players }: TableProps) {
   return (
     <>
       <h2 className="woodcut-tv-code"><span className="sr-only">{t('lobby.roomCode')} </span>{room.code}</h2>
-      <p>{players.length} {t('lobby.players')}, {players.filter(p => p.is_ready).length} {t('lobby.readyCount')}</p>
+      <p>{t('lobby.headcount', { players: players.length, ready: players.filter(p => p.is_ready).length })}</p>
       {/* Always dark on light: many cameras cannot read the reverse */}
       <QRCodeSVG value={joinUrl(room.code)} title={t('modals.scanQr')} level="M" marginSize={4} fgColor="#16211f" bgColor="#cbd8d1" className="woodcut-tv-qr" />
       <p>{t('tv.join', { address: shortAppUrl() })}</p>

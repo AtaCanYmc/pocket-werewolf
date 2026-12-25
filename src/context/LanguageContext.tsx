@@ -45,7 +45,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
 
     // Replace placeholders like {count}, {roles}, {players}, {round}
-    let formatted = current;
+    // {players|player|players} is the word that fits the number of players in this language
+    let formatted = current.replace(/\{(\w+)\|([^|}]+)\|([^}]+)\}/g, (_, param: string, one: string, other: string) =>
+      new Intl.PluralRules(language).select(Number(replacements[param])) === 'one' ? one : other);
     for (const [param, val] of Object.entries(replacements)) {
       formatted = formatted.replaceAll(`{${param}}`, String(val));
     }
