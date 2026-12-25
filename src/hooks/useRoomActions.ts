@@ -3,6 +3,7 @@ import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { tvScreen } from '@/utils/tvScreen';
 import { phoneSeats } from '@/utils/phoneSeats';
+import { roomEdits } from '@/utils/roomEdits';
 import { AVATARS } from '@/utils/session';
 import { errorTexts } from '@/i18n/errorTexts';
 import { formatErrorMessage, needsRoomPassword, isNotInRoom } from '@/utils/errors';
@@ -273,7 +274,7 @@ export function useRoomActions({
 
     setRoom(prev => prev ? { ...prev, deck: newDeck } : null);
     try {
-      await updateDeck(room.id, newDeck);
+      await roomEdits.save(() => updateDeck(room.id, newDeck));
     } catch (err: unknown) {
       logger.error('Failed to update deck:', err);
       setError(formatErrorMessage(err));
@@ -285,7 +286,7 @@ export function useRoomActions({
 
     setRoom(prev => prev ? { ...prev, settings: { ...(prev.settings || {}), ...partial } } : null);
     try {
-      await updateSettings(room.id, partial);
+      await roomEdits.save(() => updateSettings(room.id, partial));
     } catch (err: unknown) {
       logger.error('Failed to update room settings:', err);
       setError(formatErrorMessage(err));

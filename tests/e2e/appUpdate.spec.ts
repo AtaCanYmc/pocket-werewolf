@@ -54,8 +54,12 @@ test('a new version waits for the end of the game', async ({ page }) => {
     await page.evaluate(() => { (window as Marked).oldPage = true; });
 
     await app.publishNewVersion();
-    await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
-    await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.ready).waiting))).toBe(true);
+    // Ask again each time: a request can join a check that began before the new version was there
+    await expect.poll(() => page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.update();
+      return Boolean(registration.waiting);
+    })).toBe(true);
     await page.waitForTimeout(2000); // Long enough for a reload that must not come
     expect(await isOldPage(page)).toBe(true);
 

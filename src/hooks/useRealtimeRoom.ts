@@ -4,6 +4,7 @@ import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService'
 import { sound } from '@/utils/audio';
 import { playsRoomSound } from '@/utils/roomSound';
 import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
+import { roomEdits } from '@/utils/roomEdits';
 import { sessionsOnPhone } from '@/utils/phoneSeats';
 import { logger } from '@/utils/logger';
 import { Room, Player, PlayerView } from '@/types/game';
@@ -13,7 +14,8 @@ interface UseRealtimeRoomProps {
   players: Player[];
   isSpectator: boolean;
   sessionId: string;
-  applyView: (view: PlayerView) => void;
+  /** `keepEdits` if the host has changed the deck or the rules since the view was asked for. */
+  applyView: (view: PlayerView, keepEdits: boolean) => void;
   clearRoom: (wasRemoved: boolean) => void;
   setError: (err: string | null) => void;
   setConnectionLost: (lost: boolean) => void;
@@ -84,6 +86,7 @@ export function useRealtimeRoom({
     try {
       do {
         state.again = false;
+        const mayLackEdits = roomEdits.watch();
         const view = await getPlayerView(roomId);
         if (activeRoomId.current !== roomId) return;
         const isHost = view.players.some(p => p.is_host && sessionsOnPhone(sessionId).some(s => s.sessionId === p.session_id));
@@ -91,7 +94,7 @@ export function useRealtimeRoom({
         lastView.current = view;
         state.failures = 0;
         setConnectionLost(false);
-        applyView(view);
+        applyView(view, mayLackEdits());
       } while (state.again);
     } catch (err: unknown) {
       logger.error('Error refreshing room data:', err);
