@@ -6,6 +6,16 @@ Pocket Werewolf builds to static files, so any static host works. You also need 
 
 ## 1. Set up Supabase
 
+Without installing anything, with a free GitHub account:
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf?devcontainer_path=.devcontainer%2Fsetup%2Fdevcontainer.json)
+
+1. Click the button, then **Create codespace**. It takes a few minutes to get ready.
+2. Answer the questions in the terminal at the bottom. If none appear, type `npm run setup:server` there and press Enter.
+3. Keep the link that it prints. Afterwards you can delete the codespace at [github.com/codespaces](https://github.com/codespaces). To repair or update the server later, click the button again.
+
+Or on your own computer, with Node:
+
 ```bash
 npm install
 npm run setup:server

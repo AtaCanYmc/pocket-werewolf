@@ -1,0 +1,8 @@
+// For people who want a server of their own without installing anything: opens straight into the
+// setup, in GitHub Codespaces. See docs/DEPLOYMENT.md.
+{
+  "name": "Set up a server of your own",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm ci --omit=dev",
+  "postAttachCommand": "npm run setup:server"
+}

@@ -88,7 +88,7 @@ The goal: a developer plays a local game within 5 minutes with one command, and 
 - [x] **Deploy Buttons**: A button in the README for each host that offers one. It copies the repository and asks for the two values it needs
 - [x] **Ready in the Browser**: A dev container, so that GitHub Codespaces opens the project with everything installed
 - [ ] **A Guide with Pictures**: The setup step by step on the website, in four languages, for people who have never seen a dashboard
-- [ ] **Setup Without Installing Anything**: A second button for GitHub Codespaces that opens straight into `npm run setup:server`. The access token stays between the person's own codespace and Supabase. The guide with pictures shows this way first
+- [x] **Setup Without Installing Anything**: A second button for GitHub Codespaces that opens straight into `npm run setup:server`. The access token stays between the person's own codespace and Supabase. The guide with pictures shows this way first
 
 ## Later, and only with players
 
