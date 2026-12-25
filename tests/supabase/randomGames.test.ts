@@ -72,6 +72,8 @@ function checkRules({ room, players, votes }: State, before: State) {
       if (room.winner === 'good') expect(wasHanged).toBe(false);
       if (room.winner === 'draw') expect(wasHanged).toBe(true);
       expect(room.winner).not.toBe('evil');
+    } else if (alive.length > 0) {
+      expect(room.winner, 'someone wins unless all wolves lie in the middle').not.toBe('draw');
     }
   } else if (['night', 'day', 'voting'].includes(room.status)) {
     expect(evil + killers, 'the village has not won yet').toBeGreaterThan(0);
@@ -88,7 +90,7 @@ function checkRules({ room, players, votes }: State, before: State) {
     expect(winners * 2).toBeGreaterThanOrEqual(alive.length);
     expect(others).toBe(0);
   }
-  if (room.winner === 'draw' && alive.length > 0) {
+  if (room.settings.mode !== 'one_night' && room.winner === 'draw' && alive.length > 0) {
     expect([alive.length, killers, whiteWolves], 'only two lovers who both want to be the last').toEqual([2, 1, 1]);
     expect(alive[0].lover_id).toBe(alive[1].id);
   }
