@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from '@/context/LanguageContext';
 import { nightFeedback } from '@/utils/nightFeedback';
 import { Player } from '@/types/game';
@@ -96,12 +96,20 @@ export default function DreamMathMinigame({ sleepers }: { sleepers: Player[] }) 
     setQuestion(generateQuestion(optionCount));
     setSelected(null);
   };
+  // The answer stays marked for a moment, unless the night ends first
+  useEffect(() => {
+    if (selected === null) return;
+    const timer = setTimeout(() => {
+      setQuestion(generateQuestion(optionCount));
+      setSelected(null);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [selected, optionCount]);
   const choose = (option: number) => {
     if (selected !== null) return;
     nightFeedback();
     setSelected(option);
     if (option === question.correctAnswer) setScore(prev => prev + 1);
-    setTimeout(next, 450);
   };
 
   return (
