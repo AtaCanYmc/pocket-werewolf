@@ -88,7 +88,7 @@ The goal: a developer plays a local game within 5 minutes with one command, and 
 - [x] **Deploy Buttons**: A button in the README for each host that offers one. It copies the repository and asks for the two values it needs
 - [x] **Ready in the Browser**: A dev container, so that GitHub Codespaces opens the project with everything installed
 - [ ] **A Guide with Pictures**: The setup step by step on the website, in four languages, for people who have never seen a dashboard
-- [ ] **Setup on the Website**: The same as the command above, but in the browser: sign in to Supabase, press one button, get the link. First find out whether this works without a server of our own that would have to handle other people's access keys. If it does not, the command and the guide are enough
+- [ ] **Setup Without Installing Anything**: A second button for GitHub Codespaces that opens straight into `npm run setup:server`. The access token stays between the person's own codespace and Supabase. The guide with pictures shows this way first
 
 ## Later, and only with players
 
@@ -122,6 +122,7 @@ Done along the way, with the change that needs it, never as a project of its own
 | WebRTC voice chat | Groups sit in one room or are already in a call. It needs paid relay servers and echo handling |
 | LAN mode | The rules run in Postgres. Playing without internet would need a second game server. Look at it again once `npm run dev:local` exists, which runs the same rules on one computer |
 | Role Workshop and custom rules engine | A second product. House rules and scenarios cover what groups ask for |
+| Setup on the website itself | Checked in December 2026: Supabase answers calls to its Management API only from its own pages, and signing in with Supabase needs a client secret, which a page cannot keep. It would take a server of ours that handles other people's access tokens. Look at it again if Supabase allows public clients and other origins |
 | Tournaments, ranked play, seasons and levels | They reward playing a lot, not a good evening, and need many players |
 | Friend lists and push notifications | Groups arrange their evenings elsewhere, and a link is enough to join |
 | Bots with a paid language model, AI-written stories | Running costs per game, and secrets sent to another company. Quick phrases and a recorded narrator do the job |
