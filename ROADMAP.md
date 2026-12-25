@@ -21,7 +21,7 @@ Nothing new for players until this stage is done, apart from fixes.
 
 ### Real evenings
 
-These need the project owner and other people. Each one ends with a list of problems, which come before everything else on this page.
+These need the project owner and other people. The [test evening](docs/launch/PRE_LAUNCH_AUDIT.md#test-evening) says what to try and what counts as passed. Each one ends with a list of problems, which come before everything else on this page.
 
 - [ ] **Evening on Real Phones**: Two games with at least one iPhone and one Android phone, both with the app installed. Lock a phone at night, use flight mode for a moment, let the host leave, and turn on the narrator
 - [ ] **First-Time Players**: Watch three people who do not know the app, without helping. Note where they stop
