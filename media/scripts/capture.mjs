@@ -177,7 +177,7 @@ async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
   }
   if (onTv && scene.status === 'lobby') {
     await page.locator('.woodcut-tv > section > p').last().evaluate((line, host) => {
-      line.textContent = line.textContent.replace(host, 'pocketwerewolf.atacanymc.com.tr');
+      line.textContent = line.textContent.replace(host, 'pocketwerewolf.com.tr');
     }, new URL(baseUrl).host);
   }
   await page.evaluate(() => document.fonts.ready);

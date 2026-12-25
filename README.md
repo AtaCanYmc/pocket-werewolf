@@ -4,7 +4,7 @@
 
 **Werewolf (Mafia) for a group of friends, played on everyone's phone.**
 
-[**Play now**](https://pocketwerewolf.atacanymc.com.tr/) &nbsp;|&nbsp; [Roles](./docs/ROLES.md) &nbsp;|&nbsp; [Host your own](./docs/DEPLOYMENT.md) &nbsp;|&nbsp; [Roadmap](./ROADMAP.md)
+[**Play now**](https://pocketwerewolf.com.tr/) &nbsp;|&nbsp; [Roles](./docs/ROLES.md) &nbsp;|&nbsp; [Host your own](./docs/DEPLOYMENT.md) &nbsp;|&nbsp; [Roadmap](./ROADMAP.md)
 
 [![CI/CD](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml)
 [![Version](https://img.shields.io/github/package-json/v/AtaCanYmc/pocket-werewolf?label=version)](https://github.com/AtaCanYmc/pocket-werewolf/releases)
@@ -12,7 +12,7 @@
 
 </div>
 
-**You do not need to set anything up.** Open [the game](https://pocketwerewolf.atacanymc.com.tr/) and play: it is free, and nobody needs an account, an installation or a server. Everything below about servers is for people who want to run or change the game themselves.
+**You do not need to set anything up.** Open [the game](https://pocketwerewolf.com.tr/) and play: it is free, and nobody needs an account, an installation or a server. Everything below about servers is for people who want to run or change the game themselves.
 
 One person opens a room, everyone else joins with a four-letter code or a QR code. The game deals secret roles, collects the night actions, works out who died, and counts the votes. Nobody has to sit out as moderator.
 

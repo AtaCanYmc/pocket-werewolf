@@ -2,8 +2,6 @@
 
 What to paste on the day of the first Turkish wave. The audience is the person who gathers a group of friends, so every text asks to **send the game to the group**, not to play alone. The plan behind it is in [CONTENT_ROADMAP.md](CONTENT_ROADMAP.md).
 
-`ADRES` stands for the address of the game. It is `pocketwerewolf.atacanymc.com.tr` until the new domain is open.
-
 ## Accounts
 
 Take the same handle on Instagram, YouTube and TikTok (first choice: `pocketwerewolf`). Post on Instagram and YouTube. Only reserve TikTok.
@@ -13,8 +11,8 @@ Take the same handle on Instagram, YouTube and TikTok (first choice: `pocketwere
 | Name | Pocket Werewolf \| Vampir Köylü |
 | Bio | Vampir Köylü, telefonunda. Anlatıcı yok, indirme yok, ücretsiz. Grubuna gönder. |
 | Picture | The wolf and the red sun (`public/icons/`) |
-| Link on Instagram | `https://ADRES/?utm_source=instagram` |
-| Link on YouTube | `https://ADRES/?utm_source=youtube` |
+| Link on Instagram | `https://pocketwerewolf.com.tr/?utm_source=instagram` |
+| Link on YouTube | `https://pocketwerewolf.com.tr/?utm_source=youtube` |
 
 ## Three videos
 

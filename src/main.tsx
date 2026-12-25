@@ -7,6 +7,7 @@ import { GameProvider } from '@/context/GameContext';
 import { detectLanguage, loadTranslations } from '@/i18n/translations';
 import { updateIsReady } from '@/utils/appUpdate';
 import { unpackArrival } from '@/utils/arrival';
+import { newAddress } from '@/utils/departure';
 import { watchForErrors } from '@/utils/errorReports';
 import { countVisit } from '@/utils/measure';
 import { registerSW } from 'virtual:pwa-register';
@@ -23,6 +24,12 @@ const installUpdate = registerSW({
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Root element not found in DOM');
+}
+
+const moveTo = newAddress(window.location);
+if (moveTo) {
+  window.location.replace(moveTo);
+  await new Promise(() => {}); // Nothing more happens on this page
 }
 
 watchForErrors();

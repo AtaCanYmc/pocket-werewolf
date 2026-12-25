@@ -62,7 +62,7 @@ const SCREENS = {
     <Screen address="Terminal" isDark>
       <p>Testing the server as a player.</p>
       <p>Your server is ready. Everyone who plays on it opens this link once:</p>
-      <p><mark>https://pocketwerewolf.atacanymc.com.tr/?sb_url=…</mark></p>
+      <p><mark>https://pocketwerewolf.com.tr/?sb_url=…</mark></p>
     </Screen>
   ),
   tidy: (

@@ -151,7 +151,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CLOUDFLARE_ACCOUNT_ID != ''
     environment:
       name: cloudflare
-      url: https://pocketwerewolf.atacanymc.com.tr
+      url: https://pocketwerewolf.com.tr
     permissions:
       contents: read
     runs-on: ubuntu-latest
