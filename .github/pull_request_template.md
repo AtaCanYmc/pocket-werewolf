@@ -27,6 +27,7 @@ npm run lint
 npm run typecheck:tests
 npm test
 npm run build
+npm run build:site
 ```
 
 ## Checklist

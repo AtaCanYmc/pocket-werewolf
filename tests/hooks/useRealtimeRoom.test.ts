@@ -256,6 +256,21 @@ describe('useRealtimeRoom', () => {
     expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith(null);
   });
 
+  it('says at once that the connection is lost when the browser goes offline', async () => {
+    const { unmount } = await enterRoom();
+    callbacks.setConnectionProblem.mockClear();
+    window.dispatchEvent(new Event('offline'));
+    expect(callbacks.setConnectionProblem).toHaveBeenCalledExactlyOnceWith('lost');
+
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(callbacks.setConnectionProblem).toHaveBeenLastCalledWith(null);
+
+    unmount();
+    callbacks.setConnectionProblem.mockClear();
+    window.dispatchEvent(new Event('offline'));
+    expect(callbacks.setConnectionProblem).not.toHaveBeenCalled();
+  });
+
   it('drops an answer that arrives after leaving', async () => {
     const hook = await enterRoom();
     callbacks.applyView.mockClear();

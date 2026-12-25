@@ -3,11 +3,11 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev dev-local build preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev dev-local build build-site preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
-	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | \
+	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*## "}; {printf "  make %-24s %s\n", $$1, $$2}'
 
 install: ## Install dependencies
@@ -25,6 +25,9 @@ dev-local: ## Start the game with a database of its own, without Docker or a Sup
 build: ## Type-check and create the production build
 	$(NPM) run build
 
+build-site: ## Create the production build of the website in site/
+	$(NPM) run build:site
+
 preview: ## Preview the production build
 	$(NPM) run preview
 
@@ -37,7 +40,7 @@ test-watch: ## Run Vitest in watch mode
 test-stack: ## Test against the running local Supabase
 	SUPABASE="$(SUPABASE)" $(NPM) run test:stack
 
-test-e2e: ## Play a game in two browsers against the running local Supabase
+test-e2e: ## Play whole games in Chromium and WebKit against the running local Supabase
 	SUPABASE="$(SUPABASE)" $(NPM) run test:e2e
 
 lint: ## Run ESLint
@@ -49,10 +52,10 @@ typecheck: ## Type-check application source without building assets
 typecheck-tests: ## Type-check test files
 	$(NPM) run typecheck:tests
 
-verify: lint test typecheck-tests build ## Run all static checks, tests, and production build
+verify: lint typecheck-tests test build build-site ## Run the checks, tests and builds of the CI job "Build & Verify"
 
 clean: ## Remove generated build output
-	rm -rf dist dist-ssr
+	rm -rf dist dist-ssr dist-e2e dist-site
 
 setup: ## Run the interactive project and local Supabase setup wizard
 	NPM="$(NPM)" SUPABASE="$(SUPABASE)" bash scripts/setup.sh

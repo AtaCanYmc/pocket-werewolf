@@ -13,17 +13,20 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run lint` — ESLint (`eslint.config.js`: typescript-eslint recommended + react-hooks). There is no Prettier/format script.
 - `npm run typecheck:tests` — typechecks `tests/` via `tsconfig.test.json`.
 - `npm run build` — `tsc && vite build`; its `tsc` covers `src` only.
-- Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
+- `npm run build:site` — the website in `site/`, built to `dist-site/`.
+- `npm run doctor` — names what is wrong with the server in `.env`; `npm run setup:server` creates one.
+- `make test-stack` and `make test-e2e` — tests against a running local Supabase (`make supabase-start`); the second plays whole games in Chromium and WebKit.
+- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test, build and build-site, as CI does.
 
-CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and `npm run build:site`. On `main` it deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` and `make test-e2e` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and `npm run build:site`. On `main` it waits until the production database has the schema of the app, then deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.
 
 ## Architecture
 
 - `src/main.tsx` nests providers Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
-- `GameContext` composes four hooks: `useRealtimeRoom` (Supabase subscriptions, presence, polling fallback every 3 seconds, or 10 while Realtime works), `useResumeRoom` (return to the room after a reload), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
+- `GameContext` composes four hooks: `useRealtimeRoom` (Supabase subscription, heartbeats, host takeover, polling fallback every 3 seconds, or 10 while Realtime works), `useResumeRoom` (return to the room after a reload), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
-- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase.
+- `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase, and `tests/e2e/` plays whole games there in browsers, with every role.
 - Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
 
 ## Supabase and data
@@ -38,7 +41,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 ## Conventions and gotchas
 
 - `tsconfig.json` has `strict: true` with `noUnused*` off. It only includes `src`; tests are typechecked separately by `npm run typecheck:tests`.
-- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, draw its picture in `src/woodcut/RoleCut.tsx`, add it to `private.roles` and write its logic in the functions of `supabase/schema.sql` and a new migration, and add tests in `tests/supabase/`. Add its name and description to all four locales. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
+- Roles: add the ID to `RoleId` in `src/types/game.ts`, then to `ROLES` in `src/config/roles.ts`, draw its picture in `src/woodcut/RoleCut.tsx`, add it to `private.roles` and write its logic in the functions of `supabase/schema.sql` and a new migration, and add tests in `tests/supabase/`. Add its name and description to all four locales, describe it in `docs/ROLES.md`, write its page in `site/roles/`, and play it in `tests/e2e/everyRole.spec.ts`. Role names/descriptions in `ROLES` are hardcoded Turkish, not i18n.
 - UI strings use `t()` from `LanguageContext`. Add keys to all four locales (`en`, `tr`, `fr`, `de`) in `src/i18n/locales/`, and English error texts in `src/i18n/errorTexts.ts`. Default language is Turkish; tests fail on a missing key.
 - `vite.config.js` sets `base: './'` for GitHub Pages subpaths. Use `getAssetPath()` from `src/config/roles.ts` for `public/` assets in TSX; don't hardcode `/assets/...`.
 - Screens and dialogs are woodcut pages: use the parts in `src/woodcut/` and read `docs/design/DESIGN_SYSTEM.md` first. Colors are the CSS variables `--ink`, `--paper` and `--red`, which follow the phase of the game. There is no theme setting. Parts with older Tailwind colors sit inside `.woodcut-recut`, which overrides them. Keep touch targets at 44px.

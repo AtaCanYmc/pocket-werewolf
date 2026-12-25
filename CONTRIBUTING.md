@@ -23,7 +23,6 @@ All contributors are expected to adhere to our [Code of Conduct](./CODE_OF_CONDU
 
 - Node.js `^20.19.0 || >=22.12.0`
 - npm `10.x` or higher
-- A free Supabase account for backend database and Realtime channel verification
 
 ### 1. Clone and Install
 
@@ -33,9 +32,17 @@ cd pocket-werewolf
 npm install
 ```
 
-### 2. Configure Environment
+### 2. Run the Game
 
-Copy the example configuration:
+```bash
+npm run dev:local
+```
+
+The game starts at `http://localhost:5174` with its real rules and a database of its own. It needs no Supabase account, Docker or keys, and is enough for most changes.
+
+### 3. Optional: Use a Supabase Project
+
+`npm run setup:server` creates a project and writes `.env`. To do it by hand, copy the example configuration:
 
 ```bash
 cp .env.example .env
@@ -43,21 +50,13 @@ cp .env.example .env
 
 Populate `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Credentials can also be configured dynamically at runtime inside the in-app Settings dialog.
 
-### 3. Initialize Database Schema
+Then prepare the database:
 
 1. Open your Supabase Dashboard and navigate to the **SQL Editor**.
 2. Run the SQL statements provided in [`supabase/schema.sql`](./supabase/schema.sql).
 3. Turn on anonymous sign-ins in the project's **Authentication** settings.
 
-### 4. Run Development Server
-
-```bash
-npm run dev
-```
-
-The application starts locally at `http://localhost:5173`.
-
-To skip steps 2 and 3, run `npm run dev:local`. It starts the game at `http://localhost:5174` with a database of its own and needs no Supabase project.
+Start the app with `npm run dev`. It opens at `http://localhost:5173`.
 
 ## Architecture Overview
 
@@ -111,6 +110,7 @@ npm run lint
 npm run typecheck:tests
 npm test
 npm run build
+npm run build:site
 ```
 
 CI also starts a real Supabase, runs `make test-stack` against it and plays whole games in browsers with `make test-e2e`, among them three in which seven phones play every role. Run them yourself after `make supabase-start` if you change access rules, Realtime or the screens of the game. The browser test needs `npx playwright install chromium webkit` once.
@@ -132,6 +132,7 @@ CI also starts a real Supabase, runs `make test-stack` against it and plays whol
 5. Add the role to `private.roles` in [`supabase/schema.sql`](./supabase/schema.sql), implement its night action and win condition in the functions there, and cover them in [`tests/supabase/`](./tests/supabase/). If the role knows other players' roles, add that to `get_player_view()` and `private.bot_knows()`. Put the same change in a [new migration](./docs/DEVELOPMENT.md#schema-changes).
 6. If the role acts at night, add its screen to [`NightPhase.tsx`](./src/components/game/NightPhase.tsx).
 7. Describe the role in [`docs/ROLES.md`](./docs/ROLES.md), and write its page of the website in [`site/roles/`](./site/roles/).
+8. Play the role on its pages in [`everyRole.spec.ts`](./tests/e2e/everyRole.spec.ts), which fails for a role that is in none of its decks.
 
 ## License Terms
 

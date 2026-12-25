@@ -78,8 +78,6 @@ export default defineConfig({
 
           if (
             matchesPackage(normalizedId, 'lucide-react') ||
-            matchesPackage(normalizedId, 'clsx') ||
-            matchesPackage(normalizedId, 'tailwind-merge') ||
             matchesPackage(normalizedId, 'qrcode.react')
           ) {
             return 'vendor-ui';

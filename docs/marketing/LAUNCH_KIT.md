@@ -210,7 +210,7 @@ First comment, to pin: `Kurt aslında 4. saniyede görünüyor. Fark ettin mi?`
 The [go/no-go list](../launch/PRE_LAUNCH_AUDIT.md#gono-go) has the technical side, with the evidence for each point.
 
 - [ ] A whole evening on real phones, and once from a link opened inside Instagram
-- [ ] The new domain is open, and the old address leads to it
+- [x] The new domain is open, and the old address leads to it
 - [ ] A lawyer has read the privacy page
 - [ ] `VITE_POSTHOG_KEY` is set, and a test visit shows up in PostHog
 - [ ] The three videos are rendered again with the new address and the approved sounds

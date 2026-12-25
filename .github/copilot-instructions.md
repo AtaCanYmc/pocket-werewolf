@@ -4,11 +4,11 @@
 
 Pocket Werewolf is a React 19 / Vite 8 / TypeScript PWA for real-time Werewolf/Mafia games. Supabase PostgreSQL and Realtime are the backend; there is no custom application server.
 
-The provider stack is `ThemeProvider -> LanguageProvider -> ToastProvider -> GameProvider -> App`, declared in `src/main.tsx`. `src/App.tsx` chooses the active phase component directly from `room.status`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
+The provider stack is `LanguageProvider -> ToastProvider -> GameProvider -> App`, declared in `src/main.tsx`. `src/App.tsx` chooses the active phase component directly from `room.status`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
 
 `src/context/GameContext.tsx` is the application state facade. It composes:
 
-- `src/hooks/useRealtimeRoom.ts` for Supabase subscriptions, presence, initial refreshes, and polling every 3 seconds (10 while Realtime works), and visibility recovery.
+- `src/hooks/useRealtimeRoom.ts` for the Supabase subscription, polling every 3 seconds (10 while Realtime works), heartbeats, host takeover, and refreshing when the tab becomes visible or the network returns.
 - `src/hooks/useResumeRoom.ts` for returning to the room after a reload.
 - `src/hooks/useRoomActions.ts` for room and lobby lifecycle operations.
 - `src/hooks/usePhaseActions.ts` for phase progression and game actions.
@@ -29,6 +29,7 @@ npm run dev         # uses the Supabase project in .env
 npm test
 npm run test:watch
 npm run build
+npm run build:site  # the website in site/
 ```
 
 - Development server: `http://localhost:5173`, or `http://localhost:5174` for `dev:local`
@@ -38,8 +39,8 @@ npm run build
 - `npm run lint` runs ESLint (typescript-eslint recommended + react-hooks).
 - `npm run typecheck:tests` typechecks `tests/` via `tsconfig.test.json`.
 - `npm run build` runs `tsc && vite build`; its `tsc` covers `src` only.
-- Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
-- CI runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, and `npm run build` with Node 22. Another job runs `make test-stack` against a real Supabase.
+- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test, build and build-site.
+- CI runs `npm ci` and the same five steps with Node 22. Another job runs `make test-stack` and `make test-e2e` against a real Supabase.
 
 Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global setup mocks Web Audio at `tests/setup.ts`. The build's TypeScript check includes `src` only, so test files are typechecked by `npm run typecheck:tests`, not by `npm run build`.
 
@@ -51,7 +52,7 @@ Players sign in with Supabase Anonymous Auth. Player identity is `auth.uid()`, s
 
 The realtime channel is the private `room_realtime:<room-id>` and listens to `postgres_changes` for `rooms` only. Each event makes clients fetch their view again, so every function that changes a game must update its room row; the `private.lock_room_as_*` helpers do this. Preserve the existing Supabase transport rather than introducing another websocket mechanism.
 
-Every schema change goes in two places: a new file in `supabase/migrations/` (create it with `supabase migration new <name>`) and `supabase/schema.sql`, the complete current schema that people paste into the SQL Editor. `tests/supabase/migrations.test.ts` fails when the two differ. Never edit a migration that is on `main`, and write each one so that it can run on a database that already has the change. Apply them locally with `make supabase-start` / `make supabase-migrate` (needs Docker and the Supabase CLI). `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
+Every schema change goes in two places: a new file in `supabase/migrations/` (create it with `supabase migration new <name>`) and `supabase/schema.sql`, the complete current schema that people paste into the SQL Editor. `tests/supabase/migrations.test.ts` fails when the two differ. Every migration also replaces `public.schema_version()` with its own number, here and in `src/config/schemaVersion.ts`. Never edit a migration that is on `main`, and write each one so that it can run on a database that already has the change. Apply them locally with `make supabase-start` / `make supabase-migrate` (needs Docker and the Supabase CLI). `supabase/seed.sql` seeds the room code `TEST` for manual UI testing.
 
 All changes go through RPCs. Clients read the game only through `get_player_view()`, which leaves out what that player may not know. RLS denies everything else, except a member's room and own player row, which Realtime needs. Filter any new secret in `get_player_view()` and test it in `tests/supabase/playerView.test.ts`. Never treat client-side role or host checks as security boundaries.
 
@@ -77,7 +78,8 @@ When adding a role:
 3. Draw its picture in `src/woodcut/RoleCut.tsx`.
 4. Add it to `private.roles` in `supabase/schema.sql` and a new migration, and write its night or win behavior in the functions there.
 5. Add its name and description to all four locales in `src/i18n/locales/`.
-6. Add tests in `tests/supabase/`.
+6. Add tests in `tests/supabase/`, and play the role in `tests/e2e/everyRole.spec.ts`.
+7. Describe it in `docs/ROLES.md` and write its page of the website in `site/roles/`.
 
 Use `getAssetPath()` for public role assets in TSX and TypeScript. Do not hardcode a root `/assets/...` path because `vite.config.js` uses `base: './'` for GitHub Pages subpaths.
 
@@ -87,9 +89,9 @@ Role names and descriptions in `ROLES` are Turkish fallbacks. The interface show
 
 ## Styling and PWA behavior
 
-Styling uses Tailwind 3 custom theme tokens such as `blood`, `mystic`, `village`, `wolf`, and `surface.*`, plus CSS variables in `src/index.css`.
+Screens and dialogs are woodcut pages: use the parts in `src/woodcut/` and read `docs/design/DESIGN_SYSTEM.md` first. Colors are the CSS variables `--ink`, `--paper` and `--red`, which follow the phase of the game. Parts with older Tailwind colors sit inside `.woodcut-recut`, which overrides them.
 
-Dark mode is class-based on `<html>`, and dark is the default theme. Preserve safe-area handling and the `.touch-target` 44px convention for mobile controls.
+There is no theme setting. Preserve safe-area handling and the `.touch-target` 44px convention for mobile controls.
 
 Vite PWA behavior is configured in `vite.config.js` with `vite-plugin-pwa` and Workbox asset caching. `dist/` is generated by the build and should not be treated as source.
 
