@@ -826,8 +826,9 @@ RETURNS uuid AS $$
     LEFT JOIN private.bot_knows(p_bot) k ON k.player_id = p.id
     WHERE p.room_id = p_bot.room_id AND p.is_alive AND p.id <> p_bot.id
       AND p.id IS DISTINCT FROM p_bot.lover_id -- It would die with them
-      -- To save its lover, a bot votes even for a friend. If it passed, the vote could tie forever.
-      AND (k.is_friend IS NOT TRUE OR (p_bot.lover_id IS NOT NULL AND r.status = 'voting'))
+      -- Friends come last, but in a vote a bot chooses one over a pass. The game goes on, so
+      -- someone is lying: a Seer finds nothing about a Serial Killer. Passing could go on forever.
+      AND (k.is_friend IS NOT TRUE OR r.status = 'voting')
     ORDER BY k.is_friend IS FALSE DESC, k.is_friend IS TRUE, random() * 2 + private.claims_about(p_bot, p) + CASE
         -- Stands by what it said today
         WHEN EXISTS (
