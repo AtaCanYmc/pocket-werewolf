@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { tvScreen } from '@/utils/tvScreen';
+import { phoneSeats } from '@/utils/phoneSeats';
+import { AVATARS } from '@/utils/session';
+import { errorTexts } from '@/i18n/errorTexts';
 import { formatErrorMessage, needsRoomPassword } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { PRACTICE_BOTS, PRACTICE_DECK, PRACTICE_SETTINGS } from '@/config/tutorial';
@@ -118,8 +121,43 @@ export function useRoomActions({
     }
   };
 
+  const handleAddGuest = async (name: string, password?: string): Promise<void> => {
+    if (!room) return;
+    const slot = phoneSeats.freeSlot();
+    const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    const { player, session_id: guestId } = await joinRoom(room.code, name, avatar, password, false, slot);
+    if (!player) {
+      // The game has started meanwhile, so they would only watch
+      await leaveRoom(room.id, slot);
+      throw new Error(errorTexts.lobbyOnly);
+    }
+    phoneSeats.add(room.id, { slot, name, sessionId: guestId, addedAt: Date.now() });
+    try {
+      await setReady(room.id, true, slot);
+      applyView(await getPlayerView(room.id));
+    } catch (err: unknown) {
+      // They have their seat, and the next poll shows it
+      logger.error('Failed to show the new guest:', err);
+    }
+  };
+
+  const handleRemoveGuest = async (slot: number): Promise<void> => {
+    if (!room) return;
+    try {
+      await leaveRoom(room.id, slot);
+      phoneSeats.drop([slot]);
+      applyView(await getPlayerView(room.id));
+    } catch (err: unknown) {
+      logger.error('Failed to remove a guest:', err);
+      setError(formatErrorMessage(err));
+    }
+  };
+
   const handleLeaveRoom = async (): Promise<void> => {
     if (room) {
+      // Guests first, or one of them could become the host
+      const { active, guests } = phoneSeats.get();
+      if (active === 0) await Promise.allSettled(guests.map(g => leaveRoom(room.id, g.slot)));
       try {
         await leaveRoom(room.id);
       } catch (err: unknown) {
@@ -233,6 +271,8 @@ export function useRoomActions({
     startPractice: handleStartPractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
+    addGuest: handleAddGuest,
+    removeGuest: handleRemoveGuest,
     toggleReady: handleToggleReady,
     addBots: handleAddBots,
     kickPlayer: handleKickPlayer,

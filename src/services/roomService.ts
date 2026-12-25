@@ -54,14 +54,16 @@ export async function createRoom(
 
 /**
  * Joins an existing room, reconnects a player, or lets someone watch a running game.
- * With `watch`, the caller takes no seat in the lobby either.
+ * With `watch`, the caller takes no seat in the lobby either. A `slot` stands for a
+ * guest on this phone, here and below.
  */
 export async function joinRoom(
   roomCode: string,
   playerName: string,
   playerAvatar: string,
   roomPassword?: string,
-  watch: boolean = false
+  watch: boolean = false,
+  slot?: number
 ): Promise<JoinResult> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms().catch(() => {});
@@ -75,7 +77,8 @@ export async function joinRoom(
     ...(watch && { p_watch: true })
   }, {
     // A wrong password would count as two of the few attempts
-    isRepeatable: !roomPassword
+    isRepeatable: !roomPassword,
+    slot
   });
   // The database returns a wrong password instead of failing, so that it can count it
   if ('error' in result) throw new Error(result.error);
@@ -86,11 +89,11 @@ export async function joinRoom(
  * Removes the player from the room. The database hands a leaving host's role to
  * another player and deletes an empty room.
  */
-export const leaveRoom = (roomId: string): Promise<void> =>
-  callRpc('leave_room', { p_room_id: roomId });
+export const leaveRoom = (roomId: string, slot?: number): Promise<void> =>
+  callRpc('leave_room', { p_room_id: roomId }, { slot });
 
-export const setReady = (roomId: string, ready: boolean): Promise<void> =>
-  callRpc('set_ready', { p_room_id: roomId, p_ready: ready });
+export const setReady = (roomId: string, ready: boolean, slot?: number): Promise<void> =>
+  callRpc('set_ready', { p_room_id: roomId, p_ready: ready }, { slot });
 
 export const kickPlayer = (roomId: string, playerId: string): Promise<void> =>
   callRpc('kick_player', { p_room_id: roomId, p_player_id: playerId });
@@ -119,15 +122,15 @@ export const setRoomPassword = (roomId: string, password: string): Promise<void>
 /**
  * Tells the database this browser is still in the room.
  */
-export const sendHeartbeat = (roomId: string): Promise<void> =>
-  callRpc('heartbeat', { p_room_id: roomId });
+export const sendHeartbeat = (roomId: string, slot?: number): Promise<void> =>
+  callRpc('heartbeat', { p_room_id: roomId }, { slot });
 
 /**
  * Takes over as host. The database refuses while the current host is still
  * sending heartbeats, and resolves to whether the caller is the host now.
  */
-export const claimHost = (roomId: string): Promise<boolean> =>
-  callRpc<boolean>('claim_host', { p_room_id: roomId });
+export const claimHost = (roomId: string, slot?: number): Promise<boolean> =>
+  callRpc<boolean>('claim_host', { p_room_id: roomId }, { slot });
 
 /**
  * Deals the deck in the database and opens the role reveal.

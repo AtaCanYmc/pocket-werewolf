@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { currentGameId } from '@/utils/gameEvents';
+import { phoneSeats } from '@/utils/phoneSeats';
 import { findHighlight } from '@/utils/highlight';
 import { isWinner } from '@/utils/isWinner';
 import { BADGES, playerStats } from '@/utils/playerStats';
@@ -13,7 +14,9 @@ export default function MyRecord() {
   const stats = playerStats.use();
   const id = currentGameId(room, logs);
   const winner = room?.winner ?? null;
-  const counts = Boolean(me?.role) && !room?.settings?.tutorial;
+  // The record is that of the phone's owner
+  const isOwner = phoneSeats.use().active === 0;
+  const counts = isOwner && Boolean(me?.role) && !room?.settings?.tutorial;
 
   useEffect(() => {
     if (!counts || !me) return;

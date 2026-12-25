@@ -4,7 +4,8 @@ import { getPlayerView } from '@/services/roomService';
 import { PlayerView } from '@/types/game';
 import { isNotInRoom } from '@/utils/errors';
 import { logger } from '@/utils/logger';
-import { forgetActiveRoom, getActiveRoom } from '@/utils/session';
+import { giveUpSeat, phoneSeats } from '@/utils/phoneSeats';
+import { getActiveRoom } from '@/utils/session';
 
 const RETRY_MS = 3000;
 
@@ -24,12 +25,13 @@ export function useResumeRoom(onResume: (view: PlayerView, sessionId: string) =>
       try {
         const view = await getPlayerView(saved.id);
         if (cancelled) return;
-        onResume(view, saved.sessionId);
+        const { active, guests } = phoneSeats.get();
+        onResume(view, guests.find(g => g.slot === active)?.sessionId ?? saved.sessionId);
         setSaved(null);
       } catch (err: unknown) {
         if (cancelled) return;
         if (isNotInRoom(err)) {
-          forgetActiveRoom();
+          giveUpSeat();
           setSaved(null);
         } else {
           logger.error('Failed to return to the room:', err);
@@ -46,7 +48,7 @@ export function useResumeRoom(onResume: (view: PlayerView, sessionId: string) =>
   }, [saved, onResume]);
 
   const cancelResume = useCallback(() => {
-    forgetActiveRoom();
+    giveUpSeat();
     setSaved(null);
   }, []);
 

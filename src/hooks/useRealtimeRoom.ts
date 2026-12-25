@@ -4,6 +4,7 @@ import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService'
 import { sound } from '@/utils/audio';
 import { playsRoomSound } from '@/utils/roomSound';
 import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
+import { sessionsOnPhone } from '@/utils/phoneSeats';
 import { logger } from '@/utils/logger';
 import { Room, Player, PlayerView } from '@/types/game';
 
@@ -85,7 +86,7 @@ export function useRealtimeRoom({
         state.again = false;
         const view = await getPlayerView(roomId);
         if (activeRoomId.current !== roomId) return;
-        const isHost = view.players.some(p => p.is_host && p.session_id === sessionId);
+        const isHost = view.players.some(p => p.is_host && sessionsOnPhone(sessionId).some(s => s.sessionId === p.session_id));
         if (lastView.current?.room.id === roomId && playsRoomSound(isHost)) playChanges(lastView.current, view);
         lastView.current = view;
         state.failures = 0;
@@ -195,7 +196,10 @@ export function useRealtimeRoom({
 
     const roomId = room.id;
     const beat = () => {
-      sendHeartbeat(roomId).catch((err: unknown) => logger.debug('Heartbeat failed:', err));
+      // Also for those who wait for the phone, or the room would call them away
+      for (const { slot } of sessionsOnPhone('')) {
+        sendHeartbeat(roomId, slot).catch((err: unknown) => logger.debug('Heartbeat failed:', err));
+      }
     };
 
     beat();
@@ -205,18 +209,18 @@ export function useRealtimeRoom({
 
   // Automatic host migration, 12 seconds after the database has called the host away,
   // so that a phone that was only locked for a moment keeps the role
-  const shouldClaimHost = isNextHost(players, sessionId);
+  const claimant = sessionsOnPhone(sessionId).find(s => isNextHost(players, s.sessionId))?.slot;
   useEffect(() => {
-    if (!room?.id || !shouldClaimHost) return;
+    if (!room?.id || claimant === undefined) return;
 
     const roomId = room.id;
     const claim = () => {
-      claimHost(roomId).catch((err: unknown) => logger.error('Failed to auto-migrate host:', err));
+      claimHost(roomId, claimant).catch((err: unknown) => logger.error('Failed to auto-migrate host:', err));
     };
 
     const interval = setInterval(claim, 12000);
     return () => clearInterval(interval);
-  }, [room?.id, shouldClaimHost]);
+  }, [room?.id, claimant]);
 
   return { refreshRoomData };
 }
