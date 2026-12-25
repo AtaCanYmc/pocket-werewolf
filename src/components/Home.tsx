@@ -5,7 +5,9 @@ import { AVATARS } from '@/utils/session';
 import { checkAdminPasswordRequired } from '@/services/gameEngine';
 import { haptics } from '@/utils/haptics';
 import { formatErrorMessage, needsRoomPassword, translateError } from '@/utils/errors';
+import { deckFromUrl, forgetDeckLink } from '@/utils/deckLink';
 import { playerStats } from '@/utils/playerStats';
+import { sizeOf } from '@/utils/savedDecks';
 import StatsModal from '@/components/modals/StatsModal';
 import Head from '@/woodcut/Head';
 import Page from '@/woodcut/Page';
@@ -29,6 +31,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
   const [roomPassword, setRoomPassword] = useState<string>('');
   const [isJoining, setIsJoining] = useState<boolean>(Boolean(initialJoinCode));
+  const [sharedDeck, setSharedDeck] = useState(deckFromUrl);
   const [showHeads, setShowHeads] = useState<boolean>(false);
   const stats = playerStats.use();
   const [showStats, setShowStats] = useState<boolean>(false);
@@ -81,7 +84,10 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-    openRoom((adminPassword) => createRoom(null, undefined, adminPassword));
+    openRoom(async (adminPassword) => {
+      await createRoom(sharedDeck?.deck, undefined, adminPassword);
+      if (sharedDeck) forgetDeckLink();
+    });
   };
 
   const join = async (asTv: boolean) => {
@@ -203,7 +209,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
             </>
           )}
           <button type="submit" disabled={loading} className="woodcut-button" data-main>
-            {t(loading ? 'home.creatingBtn' : 'home.createBtn')}
+            {t(loading ? 'home.creatingBtn' : sharedDeck ? 'sharedDeck.createBtn' : 'home.createBtn')}
           </button>
           <button
             type="button"
@@ -248,6 +254,24 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           <button type="button" className="woodcut-notice" onClick={onOpenSettings}>
             {error || t('home.supabaseWarning')} <u>{t('home.setupBtn')}</u>
           </button>
+        )}
+
+        {sharedDeck && (
+          <section className="woodcut-notice" aria-label={t('sharedDeck.title')}>
+            <strong className="block break-words">{sharedDeck.name || t('sharedDeck.title')} ({sizeOf(sharedDeck.deck)})</strong>
+            <p>{sharedDeck.deck.map(({ role, count }) => `${count > 1 ? `${count} × ` : ''}${t(`roles.${role}.name`)}`).join(', ')}</p>
+            <button
+              type="button"
+              className="touch-target underline underline-offset-4"
+              onClick={() => {
+                haptics.tap();
+                forgetDeckLink();
+                setSharedDeck(null);
+              }}
+            >
+              {t('sharedDeck.dismiss')}
+            </button>
+          </section>
         )}
 
         <div className="woodcut-me">

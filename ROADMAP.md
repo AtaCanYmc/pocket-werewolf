@@ -213,7 +213,8 @@ Decouple permanent match records from ephemeral rooms and add retention features
 Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensible social deduction platform.
 
 - [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
-- [ ] **Scenario Editor and Community Decks**: Preset story scenarios and shareable community role decks
+- [x] **Shared Decks**: A link carries a deck and its name, and opens a room with it (done early, after v2.19.0)
+- [ ] **Scenario Editor and Community Decks**: Preset story scenarios and a gallery of decks from the community
 - [x] **TV Screen**: A TV or tablet shows the lobby with a QR code, then the phase, the clock, the players and the votes, while secrets stay on the phones (done early, in v2.19.0)
 - [ ] **LAN Party Mode**: Offline play on a local network
 - [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, in v2.17.0)

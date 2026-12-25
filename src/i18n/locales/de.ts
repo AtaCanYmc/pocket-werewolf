@@ -218,6 +218,12 @@ const de: TranslationTree = {
     neutralTeam: 'Unabhängig',
     invite: 'Einladen',
   },
+  sharedDeck: {
+    title: 'Ein geteiltes Deck',
+    shareBtn: 'Dieses Deck teilen',
+    createBtn: 'Raum mit diesem Deck erstellen',
+    dismiss: 'Das übliche Deck verwenden',
+  },
   savedDecks: {
     title: 'Meine Decks',
     name: 'Name des Decks',

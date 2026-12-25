@@ -3,27 +3,14 @@ import { Trash2 } from 'lucide-react';
 import { ROLES } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { RoleDeckItem } from '@/types/game';
 import { haptics } from '@/utils/haptics';
-import { createLocalStore } from '@/utils/localStore';
-
-interface SavedDeck {
-  name: string;
-  deck: RoleDeckItem[];
-}
-
-const MAX_DECKS = 12;
-const store = createLocalStore<{ decks: SavedDeck[] }>('PW_DECKS', { decks: [] });
-
-const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.count, 0);
-const isSameDeck = (a: RoleDeckItem[], b: RoleDeckItem[]) =>
-  sizeOf(a) === sizeOf(b) && a.every(item => b.some(other => other.role === item.role && other.count === item.count));
+import { isSameDeck, MAX_DECK_NAME, MAX_DECKS, savedDecks, sizeOf } from '@/utils/savedDecks';
 
 /** Lets the host keep decks in this browser and use them again in another room. */
 export default function SavedDecks() {
   const { room, isHost, updateDeck } = useGame();
   const { t } = useTranslation();
-  const { decks } = store.use();
+  const { decks } = savedDecks.use();
   const [name, setName] = useState<string>('');
 
   if (!isHost || !room) return null;
@@ -36,7 +23,7 @@ export default function SavedDecks() {
     event.preventDefault();
     haptics.success();
     const next = { name: trimmed, deck: current };
-    store.set({ decks: replaces ? decks.map(saved => saved.name === trimmed ? next : saved) : [...decks, next] });
+    savedDecks.set({ decks: replaces ? decks.map(saved => saved.name === trimmed ? next : saved) : [...decks, next] });
     setName('');
   };
 
@@ -70,7 +57,7 @@ export default function SavedDecks() {
                 aria-label={t('savedDecks.delete', { name: saved.name })}
                 onClick={() => {
                   haptics.tap();
-                  store.set({ decks: decks.filter(other => other !== saved) });
+                  savedDecks.set({ decks: decks.filter(other => other !== saved) });
                 }}
                 className="touch-target flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400"
               >
@@ -87,7 +74,7 @@ export default function SavedDecks() {
             type="text"
             value={name}
             onChange={event => setName(event.target.value)}
-            maxLength={30}
+            maxLength={MAX_DECK_NAME}
             autoComplete="off"
             aria-label={t('savedDecks.name')}
             placeholder={t('savedDecks.name')}
