@@ -528,6 +528,18 @@ describe('bots in love', () => {
 
   // The Seer knows that everyone else is innocent, but will not vote for the one they
   // love. A pass would then tie every vote, forever.
+  it('do not pass forever as a Seer who found nothing about the Serial Killer', async () => {
+    await startNight(['SerialKiller', 'Doctor', 'Villager', 'Seer'], 2);
+    const [killer, doctor, villager, seer] = await players();
+    for (const target of [killer, doctor, villager]) {
+      await t.asAdmin(`INSERT INTO night_actions (room_id, round, actor_id, action_type, target_id, result)
+        VALUES ('${room.id}', 0, '${seer.id}', 'seer_inspect', '${target.id}', '{"isEvil": false}')`);
+    }
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE id = '${villager.id}';
+      UPDATE rooms SET status = 'voting'; SELECT private.cast_bot_votes(r) FROM rooms r`);
+    expect([killer.id, doctor.id]).toContain((await votes()).find((v) => v.voter_id === seer.id)?.target_id);
+  });
+
   it('end a game in which the Seer loves the last evil player', async () => {
     await startNight(['Seer', 'KnowingMinion', 'Villager', 'Werewolf'], 1, { nightDuration: 60, dayDuration: 60, votingDuration: 60 });
     const [seer, minion, villager, wolf] = await players();
