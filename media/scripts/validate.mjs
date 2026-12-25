@@ -11,6 +11,9 @@ const MATRIX = [
   { composition: 'night-math', langs: ['en', 'tr', 'de'] },
   { composition: 'role-spotlight', role: 'Jester', langs: ['en', 'tr', 'de'] },
   { composition: 'role-spotlight', role: 'WhiteWolf', langs: ['en', 'tr', 'de'] },
+  { composition: 'reel-types', langs: ['tr'] },
+  { composition: 'reel-narrator', langs: ['tr'] },
+  { composition: 'reel-story', langs: ['tr'] },
   { composition: 'thumbnail', format: 'thumb-yt', langs: ['en', 'tr', 'de'] },
 ];
 
@@ -62,7 +65,7 @@ async function runValidation() {
         await page.setViewportSize({ width: meta.width, height: meta.height });
         await page.evaluate(() => document.fonts.ready);
 
-        const checkFrames = [...new Set([0, 95, Math.floor(meta.totalFrames / 2), meta.thumbnailFrame, meta.totalFrames - 1].filter(f => f < meta.totalFrames))];
+        const checkFrames = [...new Set([0, 95, Math.floor(meta.totalFrames / 2), meta.thumbnailFrame, meta.totalFrames - 1, ...meta.subtitles.map(s => s.startFrame + 10)].filter(f => f < meta.totalFrames))];
         for (const f of checkFrames) {
           await page.evaluate(frame => window.__MEDIA_RENDER__.setFrame(frame), f);
           const result = await page.evaluate(() => window.__MEDIA_RENDER__.checkOverflow());

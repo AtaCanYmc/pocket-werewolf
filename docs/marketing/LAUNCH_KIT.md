@@ -54,6 +54,41 @@ YouTube title: `Asılırsan kazanırsın: Soytarı | Vampir Köylü`
 
 YouTube title: `Köy senin masan | Pocket Werewolf`
 
+## Reels with a voice (tr)
+
+Three more videos for Instagram, with a Turkish voice. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
+
+### Her grupta bu 4 kişi vardır (`reel-types`, 29 s)
+
+> Senin grubunda kim hangisi?
+>
+> 1. Hiç konuşmayan
+> 2. Herkesi suçlayan
+> 3. "Ben köylüyüm" diye yemin eden
+> 4. "Asın beni" diyen
+>
+> Etiketle, kendileri bilsin. Oyun ücretsiz, bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Vampir Köylü'nün en kötü rolü (`reel-narrator`, 25 s)
+
+> Her oyunda biri anlatıcı olur ve oynayamaz. Bizde olmuyor.
+>
+> Rolleri telefon dağıtıyor, geceyi telefon yönetiyor. En az 3 kişi, ücretsiz, indirme yok.
+>
+> Hep anlatıcı olan arkadaşına gönder. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
+
+### 8 arkadaş, biri kurt (`reel-story`, 26 s)
+
+> Köy yanlış kişiyi astı. Sen olsan kimi asardın?
+>
+> Pocket Werewolf, telefondan oynanan Vampir Köylü. Bağlantı profilde.
+>
+> #vampirköylü #soytarı #oyungecesi
+
 ## The trailer on YouTube (`launch-trailer`, tr)
 
 16:9, 52 seconds, for the channel page and for people who search. Upload `launch-trailer-tr.srt` with it as the Turkish subtitles, and `launch-trailer-tr.thumb.jpg` as the thumbnail.
