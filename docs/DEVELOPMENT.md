@@ -56,7 +56,7 @@ The schema lives in two places, and every change goes in both:
 
 To change the schema:
 
-1. Run `supabase migration new <name>` and write the change in the file it creates. For a function, include the whole `CREATE OR REPLACE FUNCTION` statement.
+1. Run `supabase migration new <name>` and write the change in the file it creates. For a function, include the whole `CREATE OR REPLACE FUNCTION` statement. Also replace `public.schema_version()` with the number of the new file, and set the same number in [`src/config/schemaVersion.ts`](../src/config/schemaVersion.ts). The app and `npm run doctor` tell an outdated database by it.
 2. Make the same change in `supabase/schema.sql`.
 3. Run `npm test`. [`migrations.test.ts`](../tests/supabase/migrations.test.ts) builds one database from each and lists what differs.
 
@@ -89,6 +89,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | :--- | :--- |
 | `npm run dev:local` | Starts the game with a database of its own |
 | `npm run setup:server` | Creates and sets up a Supabase project of your own. See the [deployment guide](DEPLOYMENT.md#1-set-up-supabase). |
+| `npm run doctor` | Says what is wrong with the server in `.env` and how to fix it |
 | `npm run dev` | Starts the dev server for the Supabase project in `.env` |
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |

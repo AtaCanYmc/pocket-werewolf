@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { SCHEMA_VERSION } from '@/config/schemaVersion';
 import { createEmptyProject } from './testDb';
 
 const FOLDER = 'supabase/migrations';
@@ -77,6 +78,13 @@ describe('migrations', { timeout: TIMEOUT }, () => {
     for (const file of files) expect(file).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);
     const versions = files.map((file) => file.slice(0, 14));
     expect(new Set(versions).size).toBe(versions.length);
+  });
+
+  // Raise all three together: the new migration, schema.sql and src/config/schemaVersion.ts
+  it('say which version they lead to', async () => {
+    const newest = Number(files.at(-1)!.slice(0, 14));
+    expect(SCHEMA_VERSION).toBe(newest);
+    expect(expected.find((line) => line.includes('FUNCTION public.schema_version'))).toContain(`SELECT ${newest} `);
   });
 
   it('build the same database as schema.sql', async () => {
