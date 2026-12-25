@@ -108,6 +108,19 @@ describe('callRpc', () => {
       expect(rpc).toHaveBeenCalledTimes(2);
     });
 
+    it('sends a newer choice after the repeated older one, also when that one fails', async () => {
+      const sent: unknown[] = [];
+      rpc.mockImplementation(async (_name: string, { target }: { target: string }) => {
+        sent.push(target);
+        return target === 'old' ? lost : { data: target, error: null, status: 200 };
+      });
+      const old = callRpc('submit_vote', { target: 'old' }, { isRepeatable: true }).catch(() => 'failed');
+      const newer = callRpc('submit_vote', { target: 'new' }, { isRepeatable: true });
+      await vi.runAllTimersAsync();
+      expect([await old, await newer]).toEqual(['failed', 'new']);
+      expect(sent).toEqual(['old', 'old', 'old', 'new']);
+    });
+
     it('does not keep the player waiting when requests hang', async () => {
       rpc.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve(lost), 10_000)));
       await call(true);

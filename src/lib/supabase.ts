@@ -165,13 +165,24 @@ const isLost = (status: number) => [0, 502, 503, 504].includes(status);
  * Database errors are rethrown as Error instances with the message intact.
  *
  * Pass `isRepeatable` if running the function twice in a row does the same as running
- * it once. A call that got lost on a weak connection is then sent again.
+ * it once. A call that got lost on a weak connection is then sent again. The next
+ * call of that function waits for it, or an old choice could replace a newer one.
  */
-export async function callRpc<T = void>(
+export function callRpc<T = void>(
   name: string,
   params: Record<string, unknown>,
   { isRepeatable = false }: { isRepeatable?: boolean } = {}
 ): Promise<T> {
+  if (!isRepeatable) return send<T>(name, params, false);
+  const call = (lastCalls.get(name) ?? Promise.resolve()).then(() => send<T>(name, params, true));
+  lastCalls.set(name, call.catch(() => {}));
+  return call;
+}
+
+/** The last repeatable call of each function, settled or not. Never rejects. */
+const lastCalls = new Map<string, Promise<unknown>>();
+
+async function send<T>(name: string, params: Record<string, unknown>, isRepeatable: boolean): Promise<T> {
   const supabase = getSupabase();
   if (!supabase) throw new Error('Supabase is not configured!');
   await ensureSignedIn(supabase);
