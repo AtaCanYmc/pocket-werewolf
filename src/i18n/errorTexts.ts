@@ -8,6 +8,7 @@ export const errorTexts = {
   adminPassword: 'Incorrect admin password. Room creation is restricted.',
   roomCode: 'Could not generate a unique room code. Please try again.',
   signInToJoin: 'You must be signed in to join a room.',
+  phoneSharedElsewhere: 'This phone is already shared in another room. Leave that room first.',
   roomNotFound: 'Room not found. Please verify the room code.',
   roomPasswordNeeded: 'This room needs a password.',
   roomPasswordWrong: 'The room password is wrong.',

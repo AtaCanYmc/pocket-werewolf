@@ -606,6 +606,7 @@ const tr: TranslationTree = {
     adminPassword: 'Yönetici şifresi yanlış. Oda kurma kısıtlı.',
     roomCode: 'Oda kodu oluşturulamadı. Lütfen tekrar dene.',
     signInToJoin: 'Odaya katılmak için oturum açılmalı.',
+    phoneSharedElsewhere: 'Bu telefon zaten başka bir odada paylaşılıyor. Önce o odadan ayrıl.',
     roomNotFound: 'Oda bulunamadı. Oda kodunu kontrol et.',
     roomPasswordNeeded: 'Bu oda şifre istiyor.',
     roomPasswordWrong: 'Oda şifresi yanlış.',

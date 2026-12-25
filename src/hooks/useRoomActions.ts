@@ -5,7 +5,7 @@ import { tvScreen } from '@/utils/tvScreen';
 import { phoneSeats } from '@/utils/phoneSeats';
 import { AVATARS } from '@/utils/session';
 import { errorTexts } from '@/i18n/errorTexts';
-import { formatErrorMessage, needsRoomPassword } from '@/utils/errors';
+import { formatErrorMessage, needsRoomPassword, isNotInRoom } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { PRACTICE_BOTS, PRACTICE_DECK, PRACTICE_SETTINGS } from '@/config/tutorial';
 import { addBots, createRoom, getPlayerView, joinRoom, kickPlayer, unblockPlayer, leaveRoom, setReady, setRoomPassword, startGame, updateDeck, updateSettings } from '@/services/roomService';
@@ -126,6 +126,15 @@ export function useRoomActions({
 
   const joinAsGuest = async (name: string, password?: string): Promise<void> => {
     if (!room || !me) return;
+    // A second tab can still be playing with its own guests
+    const { room: sharedRoom, guests } = phoneSeats.get();
+    if (sharedRoom && sharedRoom.id !== room.id && guests.length > 0) {
+      const isOver = await getPlayerView(sharedRoom.id).then(() => false, (err: unknown) => {
+        if (isNotInRoom(err)) return true;
+        throw err;
+      });
+      if (!isOver) throw new Error(errorTexts.phoneSharedElsewhere);
+    }
     let slot = phoneSeats.freeSlot();
     const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
     const join = () => joinRoom(room.code, name, avatar, password, false, slot);
@@ -170,6 +179,8 @@ export function useRoomActions({
 
   const handleLeaveRoom = async (): Promise<void> => {
     if (room) {
+      // Someone who is still joining would be left behind
+      await lastGuest;
       // Guests first, or one of them could become the host
       const { room: sharedRoom, active, guests } = phoneSeats.get();
       if (active === 0 && sharedRoom?.id === room.id) await Promise.allSettled(guests.map(g => leaveRoom(room.id, g.slot)));

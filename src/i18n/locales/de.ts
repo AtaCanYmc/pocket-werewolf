@@ -606,6 +606,7 @@ const de: TranslationTree = {
     adminPassword: 'Falsches Admin-Passwort. Das Erstellen von Räumen ist eingeschränkt.',
     roomCode: 'Es konnte kein eindeutiger Raumcode erzeugt werden. Bitte versuche es erneut.',
     signInToJoin: 'Du musst angemeldet sein, um einem Raum beizutreten.',
+    phoneSharedElsewhere: 'Dieses Telefon wird schon in einem anderen Raum geteilt. Verlasse zuerst jenen Raum.',
     roomNotFound: 'Raum nicht gefunden. Bitte prüfe den Raumcode.',
     roomPasswordNeeded: 'Dieser Raum braucht ein Passwort.',
     roomPasswordWrong: 'Das Raumpasswort ist falsch.',
