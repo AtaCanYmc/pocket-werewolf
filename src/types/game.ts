@@ -96,6 +96,8 @@ export interface RoomSettings {
   runoffVote?: boolean;
   /** Whom the village condemns may say one sentence before the execution */
   lastWord?: boolean;
+  /** One Night only: three more roles than players, which nobody gets */
+  middleCards?: boolean;
   /** Who may say it now, by ID */
   condemned?: string;
   /** Who is in the second vote that is going on, by ID */
@@ -278,6 +280,8 @@ export interface PlayerView {
   votes: Vote[];
   votes_cast: number;
   logs: GameLog[];
+  /** The roles that nobody got, once the game is over */
+  middle_cards: RoleId[] | null;
   can_hunt: boolean;
   /** For a Witch who can still save: whom the pack is attacking tonight */
   pack_target_id: string | null;

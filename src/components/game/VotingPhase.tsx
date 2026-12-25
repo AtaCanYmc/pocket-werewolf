@@ -5,6 +5,7 @@ import LastWord from '@/components/game/LastWord';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
 import VillageEvent from '@/components/game/VillageEvent';
+import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { usePlayerNotes } from '@/hooks/usePlayerNotes';
@@ -97,7 +98,7 @@ export default function VotingPhase() {
         {t('voting.voted', { count: votesCast, total: living.length })}
         {isAnonymous && ` ${t('voting.anonymousNotice')}.`}
       </p>
-      {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t('voting.oneNightSubtitle')}</p>}
+      {room.settings?.mode === 'one_night' && <p className="woodcut-ask">{t(middleCount(room.settings) > 0 ? 'voting.middleSubtitle' : 'voting.oneNightSubtitle')}</p>}
       <VillageEvent />
       <Jail />
       <Lines count={suspects.length + 1} label={t('voting.title')}>

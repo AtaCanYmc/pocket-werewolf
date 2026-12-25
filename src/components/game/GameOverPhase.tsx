@@ -5,6 +5,7 @@ import MyRecord from '@/components/game/MyRecord';
 import RoomScore from '@/components/game/RoomScore';
 import ShareResult from '@/components/game/ShareResult';
 import { ROLES } from '@/config/roles';
+import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { isWolfVictory, outcomeKey, soloWinner, winnerKey, winningSurvivors } from '@/utils/gameEvents';
@@ -16,14 +17,14 @@ import WolfAndSun from '@/woodcut/WolfAndSun';
 
 /** The last page: who won, who was who, and what happened. The next game is one tap away. */
 export default function GameOverPhase() {
-  const { room, players, isHost, startGame, resetToLobby, loading } = useGame();
+  const { room, players, middleCards, isHost, startGame, resetToLobby, loading } = useGame();
   const { t } = useTranslation();
 
   const title = t(`gameOver.${winnerKey(room)}`);
-  const subtitle = t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) });
+  const subtitle = t(`gameOver.${outcomeKey(room, players)}`, { name: soloWinner(room, players) });
   const survivors = winningSurvivors(room, players);
   // The same deck fits only while nobody has left
-  const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length;
+  const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length + middleCount(room?.settings);
 
   useEffect(() => haptics.impact(), []);
 
@@ -70,6 +71,9 @@ export default function GameOverPhase() {
           );
         })}
       </ul>
+      {middleCards.length > 0 && (
+        <p className="woodcut-ask"><strong>{t('gameOver.middle')}</strong> {middleCards.map(role => t(`roles.${role}.name`)).join(', ')}</p>
+      )}
       <RoomScore />
       <MyRecord />
       <Awards />

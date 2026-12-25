@@ -5,6 +5,7 @@ import AddGuest from '@/components/lobby/AddGuest';
 import BlockedPlayers from '@/components/lobby/BlockedPlayers';
 import DeckSheet from '@/components/lobby/DeckSheet';
 import RulesSheet from '@/components/lobby/RulesSheet';
+import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
@@ -30,8 +31,9 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
   if (!room) return null;
 
   const roleCount = (room.deck ?? []).reduce((sum, item) => sum + (item.count || 0), 0);
-  const fits = roleCount === players.length;
-  const emptySeats = roleCount - players.length;
+  const middle = middleCount(room.settings);
+  const emptySeats = roleCount - middle - players.length;
+  const fits = emptySeats === 0;
   const open = (next: 'deck' | 'rules' | 'guest') => {
     haptics.tap();
     setSheet(next);
@@ -59,7 +61,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
 
   // What still keeps the game from starting
   const obstacle = players.length < 3 ? t('lobby.minPlayersError')
-    : !fits ? t('lobby.deckError', { roles: roleCount, players: players.length })
+    : !fits ? t(middle > 0 ? 'lobby.deckErrorMiddle' : 'lobby.deckError', { roles: roleCount, players: players.length })
     : null;
 
   return (
@@ -160,7 +162,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
             )}
             <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('deck')}>
               {t('lobby.deckTitle')} ({roleCount})
-              <span className="woodcut-tag">{fits ? t('lobby.deckBalanced') : t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</span>
+              <span className="woodcut-tag">{fits ? t(middle > 0 ? 'lobby.deckFitsMiddle' : 'lobby.deckBalanced') : t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</span>
             </button>
             <button type="button" className="woodcut-line" aria-haspopup="dialog" onClick={() => open('rules')}>
               {t('lobby.settingsTitle')}

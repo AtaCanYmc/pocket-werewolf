@@ -97,7 +97,7 @@ function News({ room, players }: TableProps) {
       <>
         <Sunrise hasWolf={isWolfVictory(room)} />
         <h2 className="woodcut-title">{t(`gameOver.${winnerKey(room)}`)}</h2>
-        <p>{t(`gameOver.${outcomeKey(room)}`, { name: soloWinner(room, players) })}</p>
+        <p>{t(`gameOver.${outcomeKey(room, players)}`, { name: soloWinner(room, players) })}</p>
         {survivors && <p>{t('gameOver.survivorWon', { names: survivors })}</p>}
         <RoomScore isShort />
       </>

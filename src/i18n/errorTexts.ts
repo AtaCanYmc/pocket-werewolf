@@ -20,6 +20,7 @@ export const errorTexts = {
   invalidDeck: 'The deck contains an invalid role or count.',
   tooFewPlayers: 'At least 3 players are needed to start.',
   deckSize: 'The deck must have exactly one role per player.',
+  deckSizeMiddle: 'The deck must have one role per player and three more for the middle.',
   moreNights: 'The Serial Killer, the Jailer and the White Wolf need more than one night. Take them out of the deck, or play Classic.',
   notNight: 'It is not night.',
   inJail: 'You are in jail tonight.',

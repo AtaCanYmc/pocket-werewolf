@@ -550,6 +550,13 @@ CREATE TABLE IF NOT EXISTS private.room_scores (
     PRIMARY KEY (room_id, session_id)
 );
 
+-- The three roles that nobody got in a One Night game with cards in the middle.
+-- Secret until the game is over.
+CREATE TABLE IF NOT EXISTS private.middle_cards (
+    room_id UUID PRIMARY KEY REFERENCES public.rooms(id) ON DELETE CASCADE,
+    roles TEXT[] NOT NULL
+);
+
 -- How often each user did something lately. See private.limit_rate().
 CREATE TABLE IF NOT EXISTS private.rate_limits (
     user_id UUID NOT NULL,
@@ -1219,6 +1226,8 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 -- Ends the game if a side has won; otherwise moves on to 'dawn' or the next 'night'.
 -- A one-night game never gets to a second night: the village wins if an evil player
 -- has died, other than by the pack's own hand, and the evil team wins if not.
+-- With cards in the middle, there may be no evil player at all. Then the village wins if
+-- it executes nobody, and otherwise nobody wins.
 -- Neither side wins while a Serial Killer lives, who needs to be half of the living.
 -- start_game() keeps that role out of one-night games.
 CREATE OR REPLACE FUNCTION private.continue_game(p_room_id uuid, p_next text)
@@ -1230,14 +1239,18 @@ DECLARE
     white_wolves int;
     evil_caught boolean;
     one_night boolean;
+    no_evil_dealt boolean;
+    executed boolean;
     won_by text;
     current_round int;
 BEGIN
     SELECT count(*) FILTER (WHERE is_alive), count(*) FILTER (WHERE is_alive AND team = 'evil'),
         count(*) FILTER (WHERE is_alive AND role = 'SerialKiller'),
         count(*) FILTER (WHERE is_alive AND role = 'WhiteWolf'),
-        COALESCE(bool_or(NOT is_alive AND team = 'evil' AND death_reason <> 'night_kill'), false)
-    INTO alive, evil, killers, white_wolves, evil_caught
+        COALESCE(bool_or(NOT is_alive AND team = 'evil' AND death_reason <> 'night_kill'), false),
+        NOT COALESCE(bool_or(team = 'evil'), false),
+        COALESCE(bool_or(death_reason = 'lynched'), false)
+    INTO alive, evil, killers, white_wolves, evil_caught, no_evil_dealt, executed
     FROM public.players
     WHERE room_id = p_room_id;
 
@@ -1257,6 +1270,11 @@ BEGIN
         WHEN killers >= alive - killers THEN 'serial_killer'
         WHEN white_wolves >= alive - white_wolves THEN 'white_wolf'
         WHEN killers > 0 OR white_wolves > 0 THEN NULL
+        WHEN no_evil_dealt AND EXISTS (SELECT 1 FROM private.middle_cards WHERE room_id = p_room_id) THEN CASE
+            WHEN p_next = 'dawn' THEN NULL -- The village has to find out by itself
+            WHEN executed THEN 'draw'
+            ELSE 'good'
+        END
         WHEN evil = 0 THEN 'good'
         WHEN one_night AND evil_caught THEN 'good'
         WHEN one_night AND p_next = 'dawn' AND evil < alive THEN NULL -- The vote decides
@@ -1622,6 +1640,8 @@ DECLARE
     room public.rooms := private.lock_room_as_host(p_room_id);
     dealt text[];
     player_count int;
+    middle int := CASE WHEN room.settings->>'mode' = 'one_night'
+        AND (room.settings->>'middleCards')::boolean THEN 3 ELSE 0 END;
 BEGIN
     IF room.status <> 'ended' THEN
         PERFORM private.require_lobby(room);
@@ -1644,7 +1664,10 @@ BEGIN
     IF player_count < 3 THEN
         RAISE EXCEPTION 'At least 3 players are needed to start.';
     END IF;
-    IF COALESCE(cardinality(dealt), 0) <> player_count THEN
+    IF COALESCE(cardinality(dealt), 0) <> player_count + middle THEN
+        IF middle > 0 THEN
+            RAISE EXCEPTION 'The deck must have one role per player and three more for the middle.';
+        END IF;
         RAISE EXCEPTION 'The deck must have exactly one role per player.';
     END IF;
     IF room.settings->>'mode' = 'one_night' AND dealt && ARRAY['SerialKiller', 'Jailer', 'WhiteWolf'] THEN
@@ -1661,6 +1684,11 @@ BEGIN
     ) AS seats
     JOIN private.roles r ON r.id = dealt[seats.seat]
     WHERE p.id = seats.id;
+
+    DELETE FROM private.middle_cards WHERE room_id = p_room_id;
+    IF middle > 0 THEN
+        INSERT INTO private.middle_cards (room_id, roles) VALUES (p_room_id, dealt[player_count + 1:]);
+    END IF;
 
     DELETE FROM public.night_actions WHERE room_id = p_room_id;
     DELETE FROM public.votes WHERE room_id = p_room_id;
@@ -2603,6 +2631,10 @@ BEGIN
                 OR (l.target_role = 'Ghost' AND (NOT caller.is_alive OR caller.role = 'Medium'))
             )
         ),
+
+        'middle_cards', CASE
+            WHEN room.status = 'ended' THEN (SELECT to_jsonb(roles) FROM private.middle_cards WHERE room_id = p_room_id)
+        END,
 
         'can_hunt', hunts,
 

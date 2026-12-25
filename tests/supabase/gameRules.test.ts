@@ -889,6 +889,58 @@ describe('One Night mode', () => {
     expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
   });
 
+  describe('with cards in the middle', () => {
+    /** Who got what is random, so the seats and the middle are dealt again. */
+    async function middleNight(roles: RoleId[], middle: RoleId[]) {
+      await firstNight(roles);
+      await t.asAdmin(`INSERT INTO private.middle_cards SELECT id, ARRAY['${middle.join("','")}'] FROM rooms`);
+      await as(HOST, 'resolve_night');
+      expect(await getRoom()).toMatchObject({ status: 'dawn', winner: null });
+    }
+    const honest: RoleId[] = ['Villager', 'Mayor', 'Villager', 'Villager'];
+    const middle: RoleId[] = ['Werewolf', 'BlindMinion', 'Villager'];
+
+    it.each([
+      ['the village wins if it executes nobody', null, 'good'],
+      ['nobody wins if it executes someone', 0, 'draw']
+    ])('without a wolf at the table, %s', async (_, target, winner) => {
+      await middleNight(honest, middle);
+      await voteAll([0, 1, 2, 3], target);
+      expect(await getRoom()).toMatchObject({ status: 'ended', winner });
+    });
+
+    it('keeps the usual rules when an evil player was dealt', async () => {
+      await middleNight(['Villager', 'BlindMinion', 'Mayor', 'Villager'], ['Werewolf', 'Seer', 'Villager']);
+      await voteAll([0, 1, 2, 3], null);
+      expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'evil' });
+    });
+
+    it('deals three roles to the middle, and shows them only at the end', async () => {
+      await openLobby(['Villager', 'Seer', 'Werewolf'], { mode: 'one_night', middleCards: true });
+      await as(HOST, 'update_deck', JSON.stringify([{ role: 'Villager', count: 4 }, { role: 'Werewolf', count: 1 }, { role: 'Seer', count: 1 }]));
+      await as(HOST, 'start_game');
+      const [{ roles }] = await t.select<{ roles: RoleId[] }>('SELECT roles FROM private.middle_cards');
+      const dealt = (await t.select<Player>('SELECT * FROM players')).map(p => p.role);
+      expect(dealt).toHaveLength(3);
+      expect([...dealt, ...roles].sort()).toEqual(['Seer', 'Villager', 'Villager', 'Villager', 'Villager', 'Werewolf']);
+      const view = async () => (await as(HOST, 'get_player_view') as PlayerView).middle_cards;
+      expect(await view()).toBeNull();
+      await t.asAdmin("UPDATE rooms SET status = 'ended'");
+      expect(await view()).toEqual(roles);
+    });
+
+    it('needs three more roles than players', async () => {
+      await openLobby(['Villager', 'Seer', 'Werewolf'], { mode: 'one_night', middleCards: true });
+      await expect(as(HOST, 'start_game')).rejects.toThrow('three more for the middle');
+    });
+
+    it('changes nothing in a Classic game', async () => {
+      await openLobby(['Villager', 'Seer', 'Werewolf'], { middleCards: true });
+      await as(HOST, 'start_game');
+      expect(await t.select('SELECT * FROM private.middle_cards')).toEqual([]);
+    });
+  });
+
   it('lets an executed Hunter save the village', async () => {
     await firstNight(['Villager', 'Werewolf', 'Hunter', 'Villager', 'Villager']);
     await as(HOST, 'resolve_night');

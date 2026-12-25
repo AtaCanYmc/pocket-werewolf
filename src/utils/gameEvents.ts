@@ -1,3 +1,4 @@
+import { middleCount } from '@/config/houseRules';
 import { GameLog, Player, Room } from '@/types/game';
 import { isWinner } from '@/utils/isWinner';
 
@@ -47,8 +48,13 @@ export const winnerKey = (room: Room | null): string => ({
 })[room?.winner ?? 'draw'];
 
 /** The key under `gameOver` for the sentence that says why the game ended. */
-export function outcomeKey(room: Room | null): string {
+export function outcomeKey(room: Room | null, players: Player[]): string {
   const oneNight = room?.settings?.mode === 'one_night';
+  // With cards in the middle, there may have been no wolf to catch
+  if (middleCount(room?.settings) > 0 && players.some(p => p.is_alive) && !players.some(p => p.team === 'evil')) {
+    if (room?.winner === 'good') return 'villagersWonNoWolf';
+    if (room?.winner === 'draw') return 'nobodyWonNoWolf';
+  }
   switch (room?.winner) {
     case 'evil': return oneNight ? 'werewolvesWonOneNight' : 'werewolvesWonSub';
     case 'good': return oneNight ? 'villagersWonOneNight' : 'villagersWonSub';

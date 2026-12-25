@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GameMode, NightAction, Player, PlayerView, Room, Vote } from '@/types/game';
+import { middleCount } from '@/config/houseRules';
 import { surpriseDeck } from '@/utils/deckBalance';
 import { isWinner } from '@/utils/isWinner';
 import { createTestDb, TestDb, userId } from './testDb';
@@ -66,6 +67,12 @@ function checkRules({ room, players, votes }: State, before: State) {
 
   if (room.settings.mode === 'one_night') {
     expect(room.round).toBe(1);
+    const wasHanged = players.some(p => p.death_reason === 'lynched');
+    if (room.settings.middleCards && !players.some(p => p.team === 'evil') && alive.length > 0) {
+      if (room.winner === 'good') expect(wasHanged).toBe(false);
+      if (room.winner === 'draw') expect(wasHanged).toBe(true);
+      expect(room.winner).not.toBe('evil');
+    }
   } else if (['night', 'day', 'voting'].includes(room.status)) {
     expect(evil + killers, 'the village has not won yet').toBeGreaterThan(0);
     if (killers && whiteWolves) expect(alive.length).toBeGreaterThan(1);
@@ -95,6 +102,7 @@ async function checkSecrets({ room, players }: State) {
   if (room.status === 'ended') return;
   for (const viewer of players.filter(p => !p.is_bot)) {
     const view = await t.rpc<PlayerView>(viewer.session_id, 'get_player_view', room.id);
+    expect(view.middle_cards).toBeNull();
     const me = players.find(p => p.id === viewer.id)!;
     for (const seen of view.players) {
       const real = players.find(p => p.id === seen.id)!;
@@ -115,6 +123,7 @@ async function playGame() {
   await t.asAdmin('DELETE FROM rooms; DELETE FROM private.rate_limits');
   const settings = {
     mode: (chance(0.25) ? 'one_night' : 'classic') as GameMode,
+    middleCards: chance(0.5),
     anonymousVoting: chance(0.3),
     revealRoleOnDeath: chance(0.7),
     villageEvents: chance(0.5),
@@ -122,10 +131,10 @@ async function playGame() {
     calmFirstNight: chance(0.3),
     runoffVote: chance(0.5),
     lastWord: chance(0.5),
-    botLevel: pick(['easy', 'normal', 'hard'])
+    botLevel: pick(['easy', 'normal', 'hard'] as const)
   };
   const size = PEOPLE + Math.floor(Math.random() * 6);
-  const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P1', '🐺', JSON.stringify(surpriseDeck(size, settings.mode)), JSON.stringify(settings));
+  const { room } = await t.rpc<{ room: Room }>(userId(1), 'create_room', 'P1', '🐺', JSON.stringify(surpriseDeck(size + middleCount(settings), settings.mode)), JSON.stringify(settings));
   for (let n = 2; n <= PEOPLE; n++) await t.rpc(userId(n), 'join_room', room.code, `P${n}`, '🦇');
   if (size > PEOPLE) await t.rpc(userId(1), 'add_bots', room.id, size - PEOPLE);
   await t.rpc(userId(1), 'start_game', room.id);

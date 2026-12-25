@@ -19,7 +19,7 @@ const game = (status: string) => ({
     { id: '2', name: 'Leo', is_alive: false, is_revealed: true, role: 'Seer' }
   ],
   votes: [{ round: 1, target_id: '1' }, { round: 2, target_id: '1' }],
-  logs: [{ id: 'l', type: 'chat', message: 'It was not me', sender_name: 'Ada', round: 2 }]
+  logs: [{ id: 'l', type: 'chat', message: 'It was not me', sender_name: 'Ada', round: 2 }], middleCards: []
 });
 
 describe('watching a game', () => {

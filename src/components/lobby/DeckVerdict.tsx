@@ -1,17 +1,20 @@
+import { middleCount } from '@/config/houseRules';
 import { useTranslation } from '@/context/LanguageContext';
-import { GameMode, RoleDeckItem } from '@/types/game';
+import { RoleDeckItem, RoomSettings } from '@/types/game';
 import { judgeDeck, needsMoreNights } from '@/utils/deckBalance';
 import Sign from '@/woodcut/Sign';
 
 const SIGNS = { wolves: 'evil', balanced: 'scale', village: 'good' } as const;
 
 /** Says which side a deck favors, judged from simulated games. */
-export default function DeckVerdict({ deck, mode }: { deck: RoleDeckItem[]; mode?: GameMode }) {
+export default function DeckVerdict({ deck, settings }: { deck: RoleDeckItem[]; settings?: RoomSettings }) {
   const { t } = useTranslation();
+  const mode = settings?.mode;
   if (needsMoreNights(deck, mode)) {
     return <p role="status" className="mb-3 flex items-center gap-3 font-bold"><Sign name="serial_kill" />{t('errors.moreNights')}</p>;
   }
-  const verdict = judgeDeck(deck, mode);
+  // Those games had nothing in the middle
+  const verdict = middleCount(settings) > 0 ? null : judgeDeck(deck, mode);
   if (!verdict) return null;
 
   return (

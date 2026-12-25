@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import DeckVerdict from '@/components/lobby/DeckVerdict';
 import SavedDecks from '@/components/lobby/SavedDecks';
 import Scenarios from '@/components/lobby/Scenarios';
+import { middleCount } from '@/config/houseRules';
 import { DEFAULT_PRESETS, ROLES } from '@/config/roles';
 import { scenarioOf } from '@/config/scenarios';
 import { useGame } from '@/context/GameContext';
@@ -29,6 +30,7 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
   if (!room) return null;
 
   const roleCount = deck.reduce((sum, item) => sum + (item.count || 0), 0);
+  const middle = middleCount(room.settings);
   const countOf = (role: RoleId) => deck.find(item => item.role === role)?.count ?? 0;
   const isPreset = (preset: typeof DEFAULT_PRESETS[number]) =>
     roleCount === preset.minPlayers && preset.deck.every(item => countOf(item.role) === item.count);
@@ -53,8 +55,12 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
           {scenario && (
             <p className="my-3"><strong>{t(`scenarios.${scenario.id}`)}.</strong> {t(`scenarios.${scenario.id}Story`)}</p>
           )}
-          {roleCount !== players.length && <p className="woodcut-ask">{t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</p>}
-          <DeckVerdict deck={deck} mode={room.settings?.mode} />
+          {roleCount !== players.length + middle && (
+            <p className="woodcut-ask">
+              {t(middle > 0 ? 'lobby.deckErrorMiddle' : 'lobby.deckMismatch', { players: players.length, roles: roleCount })}
+            </p>
+          )}
+          <DeckVerdict deck={deck} settings={room.settings} />
           {isHost && (
             <>
               <Scenarios chosen={scenario} />
@@ -78,7 +84,7 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
                   onClick={() => {
                     haptics.selection();
                     // For the people in the room, or for the planned size while they are still arriving
-                    updateDeck(surpriseDeck(players.length >= 4 ? players.length : Math.max(4, roleCount), room.settings?.mode));
+                    updateDeck(surpriseDeck(players.length >= 4 ? players.length + middle : Math.max(4, roleCount), room.settings?.mode));
                   }}
                 >
                   {t('deckBalance.surprise')}
