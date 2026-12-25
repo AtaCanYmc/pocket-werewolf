@@ -12,7 +12,9 @@ The handle is `pocketwerewolfs`, with an s at the end. [Instagram](https://www.i
 | Bio | Vampir Köylü, telefonunda. Anlatıcı yok, indirme yok, ücretsiz. Grubuna gönder. |
 | Picture | The wolf and the red sun (`public/icons/`) |
 | Link on Instagram | `https://pocketwerewolf.com.tr/ig` |
-| Link on YouTube | `https://pocketwerewolf.com.tr/?utm_source=youtube` |
+| Link on YouTube | `https://pocketwerewolf.com.tr/yt` |
+| Link on TikTok, X and LinkedIn | `https://pocketwerewolf.com.tr/tt`, `/x` and `/ln` |
+| Links to the website | The same endings, such as `https://about.pocketwerewolf.com.tr/ig` |
 
 ## Three videos
 
@@ -187,7 +189,7 @@ Title: `Sekiz arkadaş. Biri kurt. | Vampir Köylü, telefonunda`
 >
 > Pocket Werewolf, telefondan oynanan Vampir Köylü. Anlatıcı yok, indirme yok, ücretsiz ve açık kaynak. En az 3 kişi.
 >
-> Oyna: https://pocketwerewolf.com.tr/?utm_source=youtube
+> Oyna: https://pocketwerewolf.com.tr/yt
 >
 > #vampirköylü #kurtadam #partioyunu
 

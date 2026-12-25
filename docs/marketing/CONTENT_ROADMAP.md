@@ -54,4 +54,4 @@ Automated UI videos explain the game; real friend reactions sell the emotion.
 Evaluate every Short/Reel after 72 hours and 14 days:
 - **3-second retention and average percentage viewed:** Compare the videos with each other. There is no target yet, because there is no earlier video to base one on.
 - **Share & save rate:** Primary signal for party games (friends sending to group chats).
-- **Visits and finished games:** Count per platform, not per video, because links in the captions of Reels and Shorts cannot be tapped. Put `?utm_source=instagram`, `youtube` or `tiktok` in the profile link; see [Measure visits and games](../DEPLOYMENT.md#3-measure-visits-and-games).
+- **Visits and finished games:** Count per platform, not per video, because links in the captions of Reels and Shorts cannot be tapped. Use the short links `/ig`, `/yt`, `/tt`, `/x` and `/ln` in the profiles; see [Measure visits and games](../DEPLOYMENT.md#3-measure-visits-and-games).

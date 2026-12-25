@@ -22,13 +22,15 @@ await build({
 
 /** Every address of the website, for the sitemap */
 const paths = [];
+let shortLinks;
 const server = await createServer({ configFile: false, logLevel: 'warn', appType: 'custom', server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, resolve: { alias } });
 try {
   const [{ default: Site }, { default: RolePage }, { default: CardsPage }, { default: SetupPage }, { SETUP }, { default: TvPage }, { TV }, { default: PrivacyPage }, { PRIVACY }, { TEXTS }, { ROLE_PAGES }, { pathOf }, { ROLES }] = await Promise.all(
     ['/site/Site.tsx', '/site/RolePage.tsx', '/site/CardsPage.tsx', '/site/SetupPage.tsx', '/site/setup.ts', '/site/TvPage.tsx', '/site/tv.ts', '/site/PrivacyPage.tsx', '/site/privacy.ts', '/site/texts.ts', '/site/roles/index.ts', '/site/parts.tsx', '/src/config/roles.ts'].map(file => server.ssrLoadModule(file))
   );
   const languages = Object.keys(TEXTS);
-  const { SOURCES } = await server.ssrLoadModule('/src/config/sources.ts');
+  const { SOURCES, SHORT_LINKS } = await server.ssrLoadModule('/src/config/sources.ts');
+  shortLinks = SHORT_LINKS;
   const move = (await readFile('site/move.js', 'utf8')).replace('(GAME_URL, SOURCES)', `(${JSON.stringify(GAME)}, ${JSON.stringify(SOURCES)})`);
 
   const writePage = async (language, page, title, description, component, props) => {
@@ -82,6 +84,22 @@ ${body}
   }
 } finally {
   await server.close();
+}
+// Short links such as /ig. GitHub Pages has no redirects, so a page sends visitors on.
+for (const [path, source] of shortLinks) {
+  await mkdir(OUT + path);
+  await writeFile(`${OUT}${path}/index.html`, `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=../?utm_source=${source}">
+<meta name="robots" content="noindex">
+<title>Pocket Werewolf</title>
+</head>
+<body><a href="../?utm_source=${source}">Pocket Werewolf</a></body>
+</html>
+`);
 }
 await writeFile(`${OUT}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
