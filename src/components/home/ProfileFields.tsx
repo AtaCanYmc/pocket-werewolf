@@ -21,7 +21,7 @@ export default function ProfileFields({ profile, onChange, onSave, question }: P
 
   return (
     <>
-      <label htmlFor="player-name" className={question ? 'woodcut-ask' : 'sr-only'}>{question ?? t('home.playerName')}</label>
+      {question && <label htmlFor="player-name" className="woodcut-ask">{question}</label>}
       <div className="woodcut-me">
         <button
           type="button"
@@ -35,6 +35,7 @@ export default function ProfileFields({ profile, onChange, onSave, question }: P
         >
           <Head id="" avatar={profile.avatar} isAlive />
         </button>
+        {!question && <label htmlFor="player-name" className="sr-only">{t('home.playerName')}</label>}
         <input
           id="player-name"
           type="text"
