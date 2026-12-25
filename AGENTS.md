@@ -14,7 +14,7 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run build` — `tsc && vite build`; its `tsc` covers `src` only.
 - Every script has a `make` target (`make help`); `make verify` runs lint, test, typecheck-tests and build.
 
-CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and deploys `dist` to GitHub Pages on `main`. `dist/` is generated.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and `npm run build:site`. On `main` it deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.
 
 ## Architecture
 

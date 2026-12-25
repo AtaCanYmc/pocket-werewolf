@@ -106,4 +106,4 @@ Role pictures are SVG, drawn in `src/woodcut/RoleCut.tsx` on a block of 330 x 46
 
 ## The website
 
-`site/` is the page that shows what the game is. `npm run build:site` writes it to `dist-site/`, one plain page for each language and no script. It draws with the parts in `src/woodcut/` and takes the names and descriptions of the roles from `src/i18n/locales/`; its own texts are in `site/texts.ts`. It is not deployed yet: that comes with the move of the game to its own address (see `ROADMAP.md`).
+`site/` is the page that shows what the game is. `npm run build:site` writes it to `dist-site/`, one plain page for each language. It draws with the parts in `src/woodcut/` and takes the names and descriptions of the roles from `src/i18n/locales/`; its own texts are in `site/texts.ts`. GitHub Pages serves it at https://atacanymc.com.tr/pocket-werewolf/, where the game used to be. `site/move.js` therefore sends old invitations and deck links on to the game and hands over the name, the record and the saved decks of this browser, which `src/utils/arrival.ts` unpacks. `site/sw.js` retires the service worker of the old app.

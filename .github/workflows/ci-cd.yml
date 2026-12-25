@@ -60,7 +60,8 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: './dist'
+          # The website, once the game has an address of its own on Cloudflare
+          path: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' && './dist-site' || './dist' }}
 
       - name: Upload Build for Cloudflare
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CLOUDFLARE_ACCOUNT_ID != ''
@@ -138,7 +139,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  # The same build on Cloudflare. Runs once the repository has the variable CLOUDFLARE_ACCOUNT_ID.
+  # The game on Cloudflare. Runs once the repository has the variable CLOUDFLARE_ACCOUNT_ID.
   deploy-cloudflare:
     name: Deploy to Cloudflare
     needs: ci

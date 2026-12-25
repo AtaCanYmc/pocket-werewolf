@@ -97,6 +97,7 @@ const store = createLocalStore<PlayerStats>('PW_STATS', EMPTY);
 
 export const playerStats = {
   use: store.use,
+  get: store.get,
   record: (game: FinishedGame) => {
     const next = addGame(store.get(), game);
     if (next !== store.get()) store.set(next);
