@@ -213,10 +213,12 @@ export function useRealtimeRoom({
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') void poll();
     };
+    const handleOffline = () => setConnectionProblem('lost');
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('focus', handleVisibilityChange);
     window.addEventListener('online', handleVisibilityChange);
+    window.addEventListener('offline', handleOffline);
 
     return () => {
       stopped = true;
@@ -224,8 +226,9 @@ export function useRealtimeRoom({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('focus', handleVisibilityChange);
       window.removeEventListener('online', handleVisibilityChange);
+      window.removeEventListener('offline', handleOffline);
     };
-  }, [room?.id, refreshRoomData]);
+  }, [room?.id, refreshRoomData, setConnectionProblem]);
 
   // Report in, so the database can tell whether the host is still here
   useEffect(() => {
