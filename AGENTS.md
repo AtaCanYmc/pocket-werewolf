@@ -20,7 +20,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 ## Architecture
 
 - `src/main.tsx` nests providers Language → Toast → Game. `src/App.tsx` renders solely from `room.status` (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`).
-- `GameContext` composes four hooks: `useRealtimeRoom` (Supabase subscriptions, presence, 3-second polling fallback), `useResumeRoom` (return to the room after a reload), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
+- `GameContext` composes four hooks: `useRealtimeRoom` (Supabase subscriptions, presence, polling fallback every 3 seconds, or 10 while Realtime works), `useResumeRoom` (return to the room after a reload), `useRoomActions` (room lifecycle/lobby), and `usePhaseActions` (phase transitions and in-game actions).
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly.
 - `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase.

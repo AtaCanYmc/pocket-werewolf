@@ -27,6 +27,11 @@ describe('ServerNotice', () => {
     expect(openSettings).toHaveBeenCalled();
   });
 
+  it('tells everyone when the server has used up its plan', async () => {
+    await show('quotaUsed');
+    expect(screen.getByRole('status')).toHaveTextContent('try again later');
+  });
+
   it('asks a guest to pass it on', async () => {
     await show('oldDatabase', true);
     expect(screen.getByRole('status')).toHaveTextContent('Tell whoever invited you.');

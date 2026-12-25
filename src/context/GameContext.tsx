@@ -8,7 +8,7 @@ import { notePhase } from '@/utils/errorReports';
 import { useTranslation } from '@/context/LanguageContext';
 import type { Phrase } from '@/services/chatService';
 import { ROLES } from '@/config/roles';
-import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
+import { ConnectionProblem, useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { useResumeRoom } from '@/hooks/useResumeRoom';
 import { useRoomActions } from '@/hooks/useRoomActions';
 import { usePhaseActions } from '@/hooks/usePhaseActions';
@@ -55,8 +55,8 @@ interface GameContextValue {
   logs: GameLog[];
   loading: boolean;
   error: string | null;
-  /** The last requests failed, so the screen may be out of date */
-  connectionLost: boolean;
+  /** Why the last requests failed, so the screen may be out of date */
+  connectionProblem: ConnectionProblem | null;
   /** Returning to the room from before a reload */
   resuming: boolean;
   cancelResume: () => void;
@@ -133,7 +133,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
   const [votes, setVotes] = useState<Vote[]>([]);
   const [logs, setLogs] = useState<GameLog[]>([]);
   const [facts, setFacts] = useState(NO_FACTS);
-  const [connectionLost, setConnectionLost] = useState<boolean>(false);
+  const [connectionProblem, setConnectionProblem] = useState<ConnectionProblem | null>(null);
   const [clockOffset, setClockOffset] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const { t } = useTranslation();
@@ -235,7 +235,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     applyView,
     clearRoom,
     setError,
-    setConnectionLost
+    setConnectionProblem
   });
 
   // Hook 2: Room Lifecycle Actions
@@ -316,7 +316,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     clockOffset,
     logs,
     loading: roomLoading || phaseLoading,
-    connectionLost,
+    connectionProblem,
     resuming,
     cancelResume,
     error: error && translateError(error, t),

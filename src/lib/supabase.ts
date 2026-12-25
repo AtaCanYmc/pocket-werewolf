@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SupabaseCredentials } from '@/types/game';
+import { errorTexts } from '@/i18n/errorTexts';
 import { phoneSeats } from '@/utils/phoneSeats';
 
 /**
@@ -82,6 +83,9 @@ export function saveSupabaseCredentials(url: string, key: string): void {
   window.location.reload();
 }
 
+/** Supabase answers every request with this once a project has used more than its plan allows. */
+const QUOTA_EXCEEDED = 402;
+
 /** Gives up on a request that hangs, as they do when a phone sleeps or changes networks. */
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -139,6 +143,7 @@ export async function ensureSignedIn(supabase: SupabaseClient): Promise<void> {
 
   const { error } = await supabase.auth.signInAnonymously();
   if (!error) return;
+  if (error.status === QUOTA_EXCEEDED) throw new Error(errorTexts.serverFull);
   if (error.code === 'anonymous_provider_disabled') {
     throw new Error('Anonymous sign-ins are off in your Supabase project. Turn them on in the Authentication settings.');
   }
@@ -194,6 +199,7 @@ async function send<T>(slot: number, name: string, params: Record<string, unknow
     ({ data, error, status } = await supabase.rpc(name, params));
   }
   if (error) {
+    if (status === QUOTA_EXCEEDED) throw new Error(errorTexts.serverFull);
     // PGRST202: the function does not exist, so the project runs an older schema
     if (error.code === 'PGRST202') {
       throw new Error('Your Supabase schema is out of date. Run supabase/schema.sql again in the SQL Editor.');

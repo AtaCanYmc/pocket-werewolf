@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseClient } from '@supabase/supabase-js';
+import { errorTexts } from '@/i18n/errorTexts';
 import { callRpc, ensureSignedIn, fetchWithTimeout, getSupabase } from '@/lib/supabase';
 
 function clientWith(session: object | null, error: object | null = null) {
@@ -25,6 +26,11 @@ describe('ensureSignedIn', () => {
     const { client } = clientWith(null, { code: 'anonymous_provider_disabled', message: 'disabled' });
     await expect(ensureSignedIn(client)).rejects.toThrow(/Anonymous sign-ins are off/);
   });
+});
+
+it('says that the server is full when nobody can sign in for that reason', async () => {
+  const { client } = clientWith(null, { status: 402, message: 'Service restricted' });
+  await expect(ensureSignedIn(client)).rejects.toThrow(errorTexts.serverFull);
 });
 
 describe('fetchWithTimeout', () => {
@@ -126,6 +132,11 @@ describe('callRpc', () => {
       await call(true);
       expect(rpc).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('says that the server is full once the plan is used up', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Service restricted' }, status: 402 });
+    await expect(callRpc('get_player_view', {}, { isRepeatable: true })).rejects.toThrow(errorTexts.serverFull);
   });
 
   it('asks for a schema update when the function is missing', async () => {

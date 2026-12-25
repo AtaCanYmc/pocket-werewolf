@@ -593,6 +593,7 @@ const en: TranslationTree = {
     secretKey: 'This is a secret key. It opens your whole database, so never put it on a phone or in a link. Use the publishable key.',
     unreachable: 'No answer. The project may be paused or deleted, the address may be wrong, or this device is offline.',
     paused: 'The project is paused, as Supabase does after about a week without use. Resume it in the dashboard.',
+    quotaUsed: 'The server has used up its plan for now, so nobody can play. Please try again later. If it is your server, choose a larger plan in the dashboard.',
     wrongKey: 'The key does not belong to this project. Copy the publishable key again.',
     noDatabase: 'The project answers, but the database of the game is missing. Copy the SQL schema and run it in the SQL Editor.',
     oldDatabase: 'The database is older than this app. Copy the SQL schema and run it in the SQL Editor. Do it while nobody is playing.',

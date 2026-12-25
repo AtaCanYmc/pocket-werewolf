@@ -25,7 +25,7 @@ interface GameFrameProps {
 
 /** What stays around the pages of a game: the time, the own role and the menu. */
 export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, children }: GameFrameProps) {
-  const { room, isSpectator, connectionLost, soundEnabled, toggleSound, leaveRoom } = useGame();
+  const { room, isSpectator, connectionProblem, soundEnabled, toggleSound, leaveRoom } = useGame();
   const { t } = useTranslation();
   const [sheet, setSheet] = useState<'menu' | 'role' | null>(null);
   if (!room) return null;
@@ -61,7 +61,11 @@ export default function GameFrame({ onOpenSettings, onOpenGuide, onOpenShare, ch
         </span>
       </div>
       <PassPhone />
-      {connectionLost && <p role="status" className="woodcut-notice mx-5">{t('connection.lost')}</p>}
+      {connectionProblem && (
+        <p role="status" className="woodcut-notice mx-5">
+          {t(connectionProblem === 'full' ? 'errors.serverFull' : 'connection.lost')}
+        </p>
+      )}
       <div className="woodcut-notices woodcut-recut">
         <TutorialTip />
         {isPlaying && <LoverNote />}

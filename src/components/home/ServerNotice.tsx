@@ -4,7 +4,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { checkServer, ServerCheck, ServerProblem } from '@/lib/serverCheck';
 
 /** Problems that stay until someone fixes them. A phone without a connection is not one. */
-const LASTING: ServerProblem[] = ['paused', 'wrongKey', 'secretKey', 'noDatabase', 'oldDatabase', 'signInsOff'];
+const LASTING: ServerProblem[] = ['paused', 'quotaUsed', 'wrongKey', 'secretKey', 'noDatabase', 'oldDatabase', 'signInsOff'];
 
 /**
  * Says before a game what would break in the middle of it, for whoever runs the server:
