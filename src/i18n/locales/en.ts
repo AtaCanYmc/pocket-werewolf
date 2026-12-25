@@ -91,6 +91,13 @@ const en: TranslationTree = {
     confirm: 'Replace {player} with a bot? They cannot return to this game.',
     manage: 'Someone not responding?',
   },
+  crash: {
+    title: 'The page tore',
+    explain: 'Something in the app went wrong. It is not your fault.',
+    inRoom: 'Something in the app went wrong. The game goes on, and your seat is still yours.',
+    reload: 'Load again',
+    backToRoom: 'Back to the game',
+  },
   connection: {
     loading: 'Loading...',
     lost: 'Connection lost. Reconnecting...',

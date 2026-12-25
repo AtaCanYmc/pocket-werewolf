@@ -4,6 +4,7 @@ import { getStoredProfile, saveActiveRoom, saveStoredProfile } from '@/utils/ses
 import { giveUpSeat, phoneSeats } from '@/utils/phoneSeats';
 import { sound } from '@/utils/audio';
 import { translateError } from '@/utils/errors';
+import { notePhase } from '@/utils/errorReports';
 import { useTranslation } from '@/context/LanguageContext';
 import { ROLES } from '@/config/roles';
 import { useRealtimeRoom } from '@/hooks/useRealtimeRoom';
@@ -159,6 +160,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     // so the countdown does not jump back and forth
     const offset = Date.parse(view.server_time) - Date.now();
     setClockOffset(current => Math.abs(offset - current) > 1000 ? offset : current);
+    notePhase(view.room.status);
     setRoom(view.room);
     setPlayers(view.players);
     setNightActions(view.night_actions);
@@ -177,6 +179,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
   }, []);
 
   const clearRoom = useCallback((wasRemoved = false) => {
+    notePhase(undefined);
     setRoom(null);
     setPlayers([]);
     setNightActions([]);

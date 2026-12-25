@@ -21,6 +21,8 @@ These are known, so they do not need a report:
 - Anyone with the room code, and the password if there is one, can watch a running game, or the lobby as a TV screen. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.
 - Other rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
 
+When the app fails, it sends the error message, the line of code, the app version, the phase of the game and the kind of browser to the Supabase project it plays on. The report holds no name, user, room or chat, and is deleted 30 days after the error was last seen.
+
 Secret roles, night actions, anonymous votes and private chat reach only the players who may see them. Whoever runs the Supabase project can still read everything. Do not store anything sensitive in the same Supabase project.
 
 ## Reporting a Vulnerability

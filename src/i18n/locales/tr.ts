@@ -90,6 +90,13 @@ const tr: TranslationTree = {
     confirm: '{player} yerine bot geçsin mi? Bu oyuna geri dönemez.',
     manage: 'Yanıt vermeyen biri mi var?',
   },
+  crash: {
+    title: 'Sayfa yırtıldı',
+    explain: 'Uygulamada bir hata oldu. Senin suçun değil.',
+    inRoom: 'Uygulamada bir hata oldu. Oyun sürüyor, yerin duruyor.',
+    reload: 'Yeniden yükle',
+    backToRoom: 'Oyuna dön',
+  },
   connection: {
     loading: 'Yükleniyor...',
     lost: 'Bağlantı koptu. Yeniden bağlanılıyor...',

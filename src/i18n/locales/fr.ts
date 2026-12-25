@@ -90,6 +90,13 @@ const fr: TranslationTree = {
     confirm: 'Remplacer {player} par un bot ? Il sera impossible de revenir dans cette partie.',
     manage: 'Quelqu’un ne répond pas ?',
   },
+  crash: {
+    title: 'La page s’est déchirée',
+    explain: 'Une erreur est survenue dans l’application. Ce n’est pas ta faute.',
+    inRoom: 'Une erreur est survenue dans l’application. La partie continue et ta place est toujours à toi.',
+    reload: 'Recharger',
+    backToRoom: 'Retour à la partie',
+  },
   connection: {
     loading: 'Chargement...',
     lost: 'Connexion perdue. Reconnexion...',
