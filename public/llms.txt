@@ -73,9 +73,9 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 ## Developer Links & Resources
 
 - [Play the game](https://pocketwerewolf.com.tr/)
-- [Website, with a page for each role](https://atacanymc.com.tr/pocket-werewolf/en/)
-- [Cards to print](https://atacanymc.com.tr/pocket-werewolf/en/cards/)
-- [Set up a server of your own](https://atacanymc.com.tr/pocket-werewolf/en/setup/)
+- [Website, with a page for each role](https://about.pocketwerewolf.com.tr/en/)
+- [Cards to print](https://about.pocketwerewolf.com.tr/en/cards/)
+- [Set up a server of your own](https://about.pocketwerewolf.com.tr/en/setup/)
 - [GitHub Repository](https://github.com/AtaCanYmc/pocket-werewolf)
 - [Developer Guide & Seeding](https://github.com/AtaCanYmc/pocket-werewolf/blob/main/docs/DEVELOPMENT.md)
 - [Database SQL Schema](https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql)

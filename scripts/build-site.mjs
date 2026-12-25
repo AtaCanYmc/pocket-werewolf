@@ -1,13 +1,13 @@
 // Writes the website of the game to dist-site/: plain pages for the game, each role, the cards
 // to print, the setup of a server, the game on a TV and privacy, in each language. Their only script
-// takes along what players of the old address had there (site/move.js).
+// sends old invitations on to the game (site/move.js).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build, createServer } from 'vite';
 
-const SITE = 'https://atacanymc.com.tr/pocket-werewolf/';
+const SITE = 'https://about.pocketwerewolf.com.tr/';
 const GAME = 'https://pocketwerewolf.com.tr/';
 const OUT = fileURLToPath(new URL('../dist-site/', import.meta.url));
 const alias = { '@': fileURLToPath(new URL('../src', import.meta.url)) };
@@ -83,7 +83,6 @@ ${body}
 } finally {
   await server.close();
 }
-await cp('site/sw.js', `${OUT}sw.js`);
 await writeFile(`${OUT}sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map(path => `  <url><loc>${SITE}${path}</loc></url>`).join('\n')}

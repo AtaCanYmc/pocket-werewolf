@@ -20,7 +20,7 @@ Pocket Werewolf's visual identity is **The Woodcut Almanac** (see `docs/design/C
 5. **Truthful product representation.**
    - Every UI screen is captured deterministically from the current build.
    - Never claim features that do not exist in the game.
-   - Never use the phrase "no cards": printable physical cards (`atacanymc.com.tr/pocket-werewolf/en/cards/`) are part of the product ecosystem.
+   - Never use the phrase "no cards": printable physical cards (`about.pocketwerewolf.com.tr/en/cards/`) are part of the product ecosystem.
 
 ## Sonic Identity & Sonic Logo (2.5 s)
 
