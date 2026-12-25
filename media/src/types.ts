@@ -10,9 +10,12 @@ export type CompositionId =
   | 'reel-types'
   | 'reel-narrator'
   | 'reel-story'
+  | 'post-how-to'
+  | 'post-who'
+  | 'stories'
   | 'thumbnail';
 
-export type FormatId = '16:9' | '9:16' | '1:1' | 'thumb-yt' | 'thumb-short';
+export type FormatId = '16:9' | '9:16' | '4:5' | '1:1' | 'thumb-yt' | 'thumb-short';
 
 export type MediaSoundName = SoundName | 'tap' | 'page_turn' | 'sonic_logo' | 'drum_pulse';
 
@@ -50,6 +53,8 @@ export interface CompositionMeta {
   requiredCaptures: string[];
   /** A recording in `media/vo/` that the scenes are timed to */
   voiceover?: string;
+  /** Every frame is a picture of its own, and there is no video */
+  isStills?: boolean;
 }
 
 export interface MediaRenderHandle {
