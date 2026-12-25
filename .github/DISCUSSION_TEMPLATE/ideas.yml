@@ -1,0 +1,33 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [roadmap](https://github.com/AtaCanYmc/pocket-werewolf/blob/main/ROADMAP.md) lists what is planned, and what was left out and why.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - A role
+        - A house rule
+        - The game on the phone
+        - The game on a TV
+        - The website
+        - A server of one's own
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: moment
+    attributes:
+      label: Which moment of an evening would it make better?
+      description: For example, when somebody waits, is confused or stops playing.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How would it work?
+      description: For a role, say which side it is on, what it does and how it wins.
+    validations:
+      required: true

@@ -1,0 +1,60 @@
+name: Something went wrong
+description: The game did something it should not, or did not do something it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. You do not need to know anything about code, and you can write in English or Turkish.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: The Doctor saved me, but the morning page said that I had died.
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: When did it happen?
+      options:
+        - Opening the game or joining a room
+        - In the lobby
+        - While roles were shown
+        - At night
+        - In the morning
+        - By day
+        - During the vote
+        - On the last page
+        - Setting up a server
+        - Somewhere else
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: What did you play on?
+      multiple: true
+      options:
+        - iPhone or iPad
+        - Android phone or tablet
+        - Computer
+        - TV or TV box
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Which browser?
+      description: Say so if you installed the game to your home screen.
+      placeholder: Safari, installed
+  - type: textarea
+    id: steps
+    attributes:
+      label: Can you make it happen again?
+      description: If so, what do you do? The number of players, the roles and the house rules often matter.
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures
+      description: Drag a screenshot into this field. Check first that it shows nothing private, such as real names.

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/AtaCanYmc/pocket-werewolf/discussions/categories/q-a
+    about: How something works, or help with a server of your own. The wiki may already have the answer.
+  - name: Suggest a role, a rule or a feature
+    url: https://github.com/AtaCanYmc/pocket-werewolf/discussions/categories/ideas
+    about: Ideas start as a discussion. What gets built moves to the roadmap.
+  - name: Report a security problem in private
+    url: https://github.com/AtaCanYmc/pocket-werewolf/security/advisories/new
+    about: For example, a way to see other players' roles. Please do not write about it in public.
