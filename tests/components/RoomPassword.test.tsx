@@ -34,7 +34,7 @@ describe('joining a room with a password', () => {
     expect(screen.getByRole('alert').textContent).toBe('This room needs a password.');
     fireEvent.submit(form);
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('The room password is wrong.'));
-    expect(joinRoom.mock.calls).toEqual([['ABCD', ''], ['ABCD', 'sun']]);
+    expect(joinRoom.mock.calls).toEqual([['ABCD', '', false], ['ABCD', 'sun', false]]);
   });
 });
 

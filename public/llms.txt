@@ -17,6 +17,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Player Record:** Games, wins, roles and badges, kept in the player's own browser.
 - **Private Notes:** Suspect and trust marks and a notebook for each player, kept in their own browser.
 - **Result Card:** A picture of the winner, the roles and the best moment, to share after a game. It is drawn on the phone.
+- **TV screen:** A TV or tablet can show a room to everyone without taking a seat: a QR code in the lobby, then the phase, clock, players and votes.
 - **Narrator:** A phone can read the public events aloud with its own voice, for people playing in one room.
 - **Room Passwords:** The host can require a password from new players, and block players they remove.
 - **Phase Timers:** One countdown for the whole room, with four presets or a time for each phase.

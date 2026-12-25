@@ -24,6 +24,24 @@ export function currentGameId(room: Room | null, logs: GameLog[] | undefined): s
   return logs?.find(log => log.event?.key === 'gameStarted')?.id ?? room?.id ?? '';
 }
 
+/** What the village is told about a death of the night */
+export const DEATH_REASONS: Record<string, string> = {
+  night_kill: 'dawn.wolfKillReason',
+  witch_poison: 'dawn.witchKillReason',
+  hunter_shot: 'dawn.hunterKillReason',
+  heartbreak: 'dawn.heartbreakReason',
+  serial_kill: 'dawn.serialKillReason'
+};
+
+/** Whom the village finds dead in the morning. */
+export const deadAtDawn = (room: Room, players: Player[]): Player[] =>
+  players.filter(p => !p.is_alive && p.death_round === (room.round || 1) && p.death_reason && DEATH_REASONS[p.death_reason]);
+
+/** The key under `gameOver` for the winner. */
+export const winnerKey = (room: Room | null): string => ({
+  evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', serial_killer: 'serialKillerWon', draw: 'nobodyWon'
+})[room?.winner ?? 'draw'];
+
 /** The key under `gameOver` for the sentence that says why the game ended. */
 export function outcomeKey(room: Room | null): string {
   const oneNight = room?.settings?.mode === 'one_night';

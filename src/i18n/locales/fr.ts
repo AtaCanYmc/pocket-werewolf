@@ -33,6 +33,11 @@ const fr: TranslationTree = {
       ended: 'C’était une partie entière. Vous voyez plus bas tous les rôles et ce que chacun a fait la nuit. Rejouez pour essayer un autre rôle, ou revenez à l’accueil et créez une salle pour vos amis.',
     },
   },
+  tv: {
+    openBtn: 'Afficher sur une télé',
+    join: 'Scannez pour jouer, ou entrez le code sur {address}',
+    ownPhone: 'Chacun regarde son propre téléphone.',
+  },
   spectator: {
     title: 'Vous regardez la partie',
     hint: 'Vous voyez seulement ce que tout le village sait. Vous pourrez jouer quand la partie sera finie et que l’hôte ouvrira le salon.',

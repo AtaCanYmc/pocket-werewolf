@@ -73,30 +73,45 @@ function viewOf(scene: Exclude<Scene, 'menu'>): PlayerView {
   };
 }
 
-/** Opens a page as Ada sees it. Nothing leaves the browser: the database's answers are written here. */
-export async function openScene(page: Page, scene: Scene, language: LanguageCode) {
+/** The same moment on the TV: a spectator, who gets no player's secrets. */
+function tvViewOf(scene: Exclude<Scene, 'menu'>, extraPlayers: number): PlayerView {
+  const view = viewOf(scene);
+  const last = view.players[view.players.length - 1];
+  for (let n = 1; n <= extraPlayers; n++) view.players.push({ ...last, id: `extra-${n}`, session_id: `extra-${n}`, name: `Maximilian ${n}` });
+  const isOver = view.room.status === 'ended';
+  return {
+    ...view,
+    players: view.players.map(p => isOver || p.is_revealed ? p : { ...p, role: null, team: null }),
+    night_actions: isOver ? view.night_actions : [],
+    night_progress: null, spectating: true, spectators: [{ id: 'tv', name: 'TV' }]
+  };
+}
+
+/** Opens a page as Ada sees it, or as the TV shows it. Nothing leaves the browser: the database's answers are written here. */
+export async function openScene(page: Page, scene: Scene, language: LanguageCode, onTv = false, extraPlayers = 0) {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const expires = Math.floor(Date.now() / 1000) + 36_000;
   const user = { id: id(0), aud: 'authenticated', is_anonymous: true, app_metadata: {}, user_metadata: {}, created_at: TIME };
   const token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: id(0), role: 'authenticated', exp: expires })}.c2ln`;
   const answer = (url: string) => {
     if (url.includes('/auth/v1/')) return { access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 36_000, user };
-    return scene !== 'menu' && url.endsWith('/get_player_view') ? viewOf(scene) : null;
+    return scene !== 'menu' && url.endsWith('/get_player_view') ? onTv ? tvViewOf(scene, extraPlayers) : viewOf(scene) : null;
   };
   await page.route(/\/(auth|rest)\/v1\//, route => route.fulfill({
     json: answer(route.request().url()), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
   }));
   await page.routeWebSocket(/\/realtime\/v1\//, () => {});
-  await page.addInitScript(([lang, room]) => {
+  await page.addInitScript(([lang, room, tv]) => {
     localStorage.setItem('PW_LANGUAGE', lang);
     localStorage.setItem('PW_PLAYER_NAME', 'Ada');
     localStorage.setItem('PW_PLAYER_AVATAR', '🐺'); // Otherwise a random one
+    if (tv) localStorage.setItem('PW_TV', tv);
     if (room) localStorage.setItem('PW_ACTIVE_ROOM', JSON.stringify({ ...JSON.parse(room), savedAt: Date.now() }));
-  }, [language, scene === 'menu' ? '' : JSON.stringify({ id: ROOM, code: 'WOLF', sessionId: id(0) })]);
+  }, [language, scene === 'menu' ? '' : JSON.stringify({ id: ROOM, code: 'WOLF', sessionId: onTv ? 'tv' : id(0) }), onTv ? JSON.stringify({ roomId: ROOM }) : '']);
 
   await page.goto('/');
   // The page itself, not the notice that it is loading
-  await page.locator(scene === 'menu' ? '.woodcut-form' : '.woodcut-body .woodcut-title').first().waitFor();
-  if (scene === 'role') await page.locator('.woodcut-secret').click();
+  await page.locator(scene === 'menu' ? '.woodcut-form' : '.woodcut-body :is(.woodcut-title, .woodcut-tv-code)').first().waitFor();
+  if (scene === 'role' && !onTv) await page.locator('.woodcut-secret').click();
   await page.evaluate(() => document.fonts.ready);
 }

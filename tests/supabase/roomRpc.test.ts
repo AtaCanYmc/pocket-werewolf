@@ -258,6 +258,34 @@ describe('a spectator', () => {
     return room;
   }
 
+  it('can watch from the lobby without a seat, as a TV does', async () => {
+    const { room } = await createRoom();
+    const watch = (user: string, password: string | null = null) =>
+      t.rpc<Membership>(user, 'join_room', room.code, 'TV', '🦇', password, true);
+
+    expect((await watch(WATCHER)).player).toBeNull();
+    expect(await view(WATCHER, room.id)).toMatchObject({ spectating: true, players: [{ name: 'Host' }] });
+    expect(await names(room.id)).toEqual(['TV']);
+
+    // A player who asks for it keeps the seat
+    expect((await watch(HOST)).player).toMatchObject({ name: 'Host' });
+    expect((await view(HOST, room.id)).spectating).toBe(false);
+
+    // It can still take a seat
+    expect((await joinRoom(room.code, WATCHER, 'Mia')).player).toMatchObject({ name: 'Mia' });
+    expect(await names(room.id)).toEqual([]);
+  });
+
+  it('needs the password and is kept out by a block when it watches from the lobby', async () => {
+    const { room } = await createRoom();
+    await t.rpc(HOST, 'set_room_password', room.id, 'moon');
+    const watch = (password: string | null) => t.rpc(WATCHER, 'join_room', room.code, 'TV', '🦇', password, true);
+    await expect(watch(null)).rejects.toThrow('This room needs a password.');
+    await watch('moon');
+    await t.rpc(HOST, 'kick_player', room.id, (await view(HOST, room.id)).spectators[0].id);
+    await expect(watch('moon')).rejects.toThrow('The host removed you from this room.');
+  });
+
   it('learns nothing the village does not know', async () => {
     const room = await watchedNight();
     const target = (await view(HOST, room.id)).players.find(p => p.name === 'P3')!.id;

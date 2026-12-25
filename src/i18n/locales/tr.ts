@@ -33,6 +33,11 @@ const tr: TranslationTree = {
       ended: 'Bütün bir oyunu bitirdin. Aşağıda herkesin rolünü ve geceleri ne yaptığını görebilirsin. Başka bir rol denemek için yeniden oyna veya ana ekrana dönüp arkadaşların için oda kur.',
     },
   },
+  tv: {
+    openBtn: 'TV ekranı olarak aç',
+    join: 'Katılmak için okut veya {address} adresinde kodu gir',
+    ownPhone: 'Herkes kendi telefonuna baksın.',
+  },
   spectator: {
     title: 'Oyunu izliyorsun',
     hint: 'Yalnız bütün köyün bildiklerini görürsün. Oyun bitip host lobiyi açınca katılabilirsin.',

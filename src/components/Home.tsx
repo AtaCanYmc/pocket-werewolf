@@ -84,8 +84,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
     openRoom((adminPassword) => createRoom(null, undefined, adminPassword));
   };
 
-  const handleJoin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const join = async (asTv: boolean) => {
     if (!joinCode.trim()) return;
     haptics.tap();
     if (!credentials.isConfigured) {
@@ -94,8 +93,10 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
     }
     updateProfile(name, avatar);
     try {
-      await joinRoom(joinCode, roomPassword);
+      await joinRoom(joinCode, roomPassword, asTv);
       haptics.success();
+      // Not every TV allows it, and the page works without
+      if (asTv) document.documentElement.requestFullscreen?.().catch(() => {});
     } catch (err: unknown) {
       if (needsRoomPassword(err)) {
         setPasswordNotice(translateError(formatErrorMessage(err), t));
@@ -103,6 +104,8 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
       }
     }
   };
+
+  const canJoin = !loading && joinCode.trim() !== '' && (passwordNotice === null || roomPassword.trim() !== '');
 
   const links = [
     { label: t('home.guideLink'), open: onOpenGuide },
@@ -114,7 +117,13 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const actions = (
     <>
       {isJoining ? (
-        <form onSubmit={handleJoin} className="woodcut-form">
+        <form
+          className="woodcut-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            join(false);
+          }}
+        >
           <label htmlFor="room-code">{t('home.joinSubtitle')}</label>
           <input
             id="room-code"
@@ -152,11 +161,14 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           )}
           <button
             type="submit"
-            disabled={loading || !joinCode.trim() || (passwordNotice !== null && !roomPassword.trim())}
+            disabled={!canJoin}
             className="woodcut-button"
             data-main
           >
             {t(loading ? 'home.joiningBtn' : 'home.joinBtn')}
+          </button>
+          <button type="button" disabled={!canJoin} className="woodcut-button" onClick={() => join(true)}>
+            {t('tv.openBtn')}
           </button>
           <button
             type="button"

@@ -138,6 +138,8 @@ Whoever calls `join_room()` after the game has begun, and has no seat, gets a ro
 
 `get_player_view()` serves them too, with `spectating` set. Its `caller` is then a row of NULLs, so every condition on the caller is not true and hides what it guards. Keep to that form when you add a secret: write `caller.x = ...`, never a negated test that NULL would pass. `tests/supabase/roomRpc.test.ts` checks what a spectator gets.
 
+A TV screen is a spectator too. It calls `join_room()` with `p_watch`, which gives it no seat in the lobby either, and the browser remembers in `PW_TV` which room to show as `TvScreen`. A player who calls it that way keeps their seat.
+
 The Realtime channel is for players only, so spectators follow the game with the 3-second poll. In the lobby they call `join_room()` again to take a seat, without the password. Every view lists the spectators who reported in within the last 25 seconds, and `kick_player` removes and blocks one by ID.
 
 ### Phase timers

@@ -58,7 +58,7 @@ interface GameContextValue {
   toggleSound: () => void;
   createRoom: (customDeck?: RoleDeckItem[] | null, settings?: RoomSettings, adminPassword?: string) => Promise<Room>;
   startPractice: (adminPassword?: string) => Promise<void>;
-  joinRoom: (code: string, password?: string) => Promise<Room>;
+  joinRoom: (code: string, password?: string, asTv?: boolean) => Promise<Room>;
   leaveRoom: () => Promise<void>;
   toggleReady: () => Promise<void>;
   addBots: (count: number) => Promise<void>;

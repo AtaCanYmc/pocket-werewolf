@@ -34,6 +34,11 @@ const en: TranslationTree = {
       ended: 'That was a whole game. Below you can see every role and what each player did at night. Play again to try another role, or go to the home screen and open a room for your friends.',
     },
   },
+  tv: {
+    openBtn: 'Show on a TV',
+    join: 'Scan to join, or enter the code at {address}',
+    ownPhone: 'Everyone looks at their own phone.',
+  },
   spectator: {
     title: 'You are watching',
     hint: 'You see only what the whole village knows. You can join when this game is over and the host opens the lobby.',
