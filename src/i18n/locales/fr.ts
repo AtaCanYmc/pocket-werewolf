@@ -207,9 +207,9 @@ const fr: TranslationTree = {
     botLevel_easy: 'Facile',
     botLevelDesc_easy: 'Devinent le plus souvent',
     botLevel_normal: 'Normal',
-    botLevelDesc_normal: 'Tirent des leçons des votes passés',
+    botLevelDesc_normal: 'Tirent des leçons des votes passés et des phrases rapides',
     botLevel_hard: 'Difficile',
-    botLevelDesc_hard: 'Tiennent aussi compte de qui se dit Voyante',
+    botLevelDesc_hard: 'Écoutent aussi ce que disent les autres bots',
     readyBtn: 'Je suis prêt',
     cancelReadyBtn: 'Finalement pas prêt',
     addRole: 'Ajouter : {role}',
@@ -355,6 +355,9 @@ const fr: TranslationTree = {
     waitingHost: 'L’hôte lance le vote quand vous avez assez parlé.',
   },
   chat: {
+    phrases: 'Phrases rapides',
+    phraseAbout: 'À propos de qui ?',
+    phraseHint: 'Chacun les lit dans sa langue. Les bots les comprennent aussi, sauf au niveau Facile.',
     send: 'Envoyer',
     wolfTitle: 'Chat des Loups-Garous',
     wolfSubtitle: 'Coordination nocturne privée des loups-garous.',
@@ -609,6 +612,10 @@ const fr: TranslationTree = {
     botHunch: 'Mon instinct me dit que c’est {player}.',
     botMourns: 'Pauvre {player}. Le coupable est parmi nous !',
     botWatches: 'Je n’ai encore aucune idée. Qu’en pensez-vous ?',
+    suspects: 'Je soupçonne {player}.',
+    trusts: 'Je fais confiance à {player}.',
+    seerClears: 'Je suis la Voyante. {player} n’est pas du côté des loups.',
+    asks: '{player}, que savez-vous ?',
   },
   // translateError() finds the key by the English text, so it must match what the database throws
   errors: {

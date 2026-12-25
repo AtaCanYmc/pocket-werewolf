@@ -926,6 +926,24 @@ describe('the score of a room', () => {
   });
 });
 
+describe('say_phrase', () => {
+  it('says a sentence about another living player, by day', async () => {
+    await startNight(['Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);
+    const [p0, p1, p2] = await t.select<{ id: string }>('SELECT id FROM players ORDER BY name');
+    await expect(as(1, 'say_phrase', 'suspects', p0.id)).rejects.toThrow('You cannot write to this channel.');
+    await t.asAdmin(`UPDATE rooms SET status = 'day'`);
+    await as(1, 'say_phrase', 'suspects', p0.id);
+    expect(await t.select(`SELECT sender_name, message, event, target_role FROM game_logs WHERE type = 'chat'`)).toEqual([
+      { sender_name: 'P1', message: 'I suspect P0.', event: { key: 'suspects', player: 'P0', accused: p0.id }, target_role: null }
+    ]);
+    await expect(as(1, 'say_phrase', 'suspects', p1.id)).rejects.toThrow('You cannot choose this player.');
+    await expect(as(1, 'say_phrase', 'executed', p0.id)).rejects.toThrow('You cannot choose this player.');
+    await t.asAdmin(`UPDATE players SET is_alive = false WHERE id = '${p2.id}'`);
+    await expect(as(1, 'say_phrase', 'suspects', p2.id)).rejects.toThrow('You cannot choose this player.');
+    await expect(as(2, 'say_phrase', 'suspects', p0.id)).rejects.toThrow('You cannot write to this channel.');
+  });
+});
+
 describe('send_chat_message', () => {
   it('fills in the sender and keeps the ghost and wolf channels apart', async () => {
     await startNight(['Werewolf', 'Villager', 'Villager', 'Villager', 'Villager']);

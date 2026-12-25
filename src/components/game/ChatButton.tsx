@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import QuickPhrases from '@/components/game/QuickPhrases';
 import TownChat from '@/components/game/TownChat';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -35,6 +36,7 @@ export default function ChatButton() {
           }}
         >
           <div className="woodcut-recut woodcut-chat"><TownChat /></div>
+          <QuickPhrases />
         </Sheet>
       )}
     </>

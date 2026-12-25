@@ -14,10 +14,12 @@ import {
   resolveVotingPhase as engineResolveVoting,
   resolveHunterShot as engineResolveHunterShot,
   sendChatMessage as engineSendChatMessage,
+  sayPhrase as engineSayPhrase,
   resetToLobby as engineResetToLobby,
   expirePhase as engineExpirePhase,
   setTimerPaused as engineSetTimerPaused
 } from '@/services/gameEngine';
+import type { Phrase } from '@/services/chatService';
 import { Room, Player, NightAction, Vote, GameLog, NightActionType } from '@/types/game';
 
 interface UsePhaseActionsProps {
@@ -254,6 +256,20 @@ export function usePhaseActions({
     }
   };
 
+  const handleSayPhrase = async (phrase: Phrase, playerId: string): Promise<boolean> => {
+    if (!room || !me) return false;
+    sound.playClick();
+    setError(null); // So the same refusal is shown again
+    try {
+      await engineSayPhrase(room.id, phrase, playerId);
+      return true;
+    } catch (err: unknown) {
+      logger.error('Failed to say a phrase:', err);
+      setError(formatErrorMessage(err));
+      return false;
+    }
+  };
+
   const handleResetToLobby = async (): Promise<void> => {
     if (!room || !isHost) return;
     try {
@@ -300,6 +316,7 @@ export function usePhaseActions({
     resolveVoting: handleResolveVoting,
     submitHunterShot: handleHunterShot,
     sendChatMessage: handleSendChatMessage,
+    sayPhrase: handleSayPhrase,
     resetToLobby: handleResetToLobby,
     expirePhase: handleExpirePhase,
     setTimerPaused: handleSetTimerPaused
