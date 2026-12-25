@@ -46,6 +46,15 @@ describe('phoneSeats', () => {
     expect(getActiveRoom()).toBeNull();
   });
 
+  it('keeps the guests when another tab opens an invite', async () => {
+    phoneSeats.add('room', guest(1));
+    window.history.replaceState({}, '', '/?code=WXYZ');
+    vi.resetModules();
+    const { phoneSeats: other } = await import('@/utils/phoneSeats');
+    expect(other.get().guests).toHaveLength(1);
+    window.history.replaceState({}, '', '/');
+  });
+
   it('forgets guests of a room that this browser is no longer in', async () => {
     phoneSeats.add('another room', guest(1));
     vi.resetModules();

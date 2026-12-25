@@ -1,5 +1,5 @@
 import { createLocalStore } from '@/utils/localStore';
-import { forgetActiveRoom, getActiveRoom } from '@/utils/session';
+import { forgetActiveRoom, getSavedRoom } from '@/utils/session';
 
 /** Someone without a phone, who plays on this one. */
 export interface Guest {
@@ -22,8 +22,8 @@ interface PhoneSeats {
 const NONE: PhoneSeats = { roomId: null, active: 0, guests: [] };
 const store = createLocalStore<PhoneSeats>('PW_PHONE_SEATS', NONE);
 
-// Left over from a room that this browser does not return to
-if (store.get().roomId !== null && store.get().roomId !== getActiveRoom()?.id) store.set(NONE);
+// Left over from an earlier room. An invite in a second tab does not end the game in the first.
+if (store.get().roomId !== null && store.get().roomId !== getSavedRoom()?.id) store.set(NONE);
 
 export const phoneSeats = {
   get: store.get,
@@ -56,7 +56,7 @@ export const phoneSeats = {
 /** Everyone who plays on this phone, with their user IDs. */
 export function sessionsOnPhone(currentSessionId: string): { slot: number; sessionId: string }[] {
   const { active, guests } = store.get();
-  const owner = active === 0 ? currentSessionId : getActiveRoom()?.sessionId ?? '';
+  const owner = active === 0 ? currentSessionId : getSavedRoom()?.sessionId ?? '';
   return [{ slot: 0, sessionId: owner }, ...guests];
 }
 
