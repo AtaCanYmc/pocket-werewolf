@@ -102,7 +102,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
         <div>
           <h2 className="woodcut-title">{t('lobby.title')}</h2>
           <div className="woodcut-ask flex items-center justify-between gap-3">
-            <p>{players.length} {t('lobby.players')}, {players.filter(p => p.is_ready).length} {t('lobby.readyCount')}</p>
+            <p>{t('lobby.headcount', { players: players.length, ready: players.filter(p => p.is_ready).length })}</p>
             <button
               type="button"
               className="woodcut-button woodcut-small"
