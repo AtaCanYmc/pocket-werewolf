@@ -31,6 +31,7 @@ function parseArgs(argv) {
     opening: map.opening || 'mechanic',
     role: map.role || 'Jester',
     vo: map.vo || 'none',
+    audioMode: map['audio-mode'] || 'organic',
     out: map.out || '',
     stillOnly: Boolean(map['still-only']),
   };
@@ -134,6 +135,7 @@ export async function renderComposition(opts) {
         audioCues: meta.audioCues,
         voFile,
         outWavPath: wavPath,
+        audioMode: opts.audioMode,
       });
 
       const ffmpeg = spawn('ffmpeg', [
