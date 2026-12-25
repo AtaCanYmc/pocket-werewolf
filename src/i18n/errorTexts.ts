@@ -33,6 +33,7 @@ export const errorTexts = {
   deadCannotVote: 'Dead players cannot vote.',
   votesMissing: 'Some players have not voted yet.',
   lastWordOnly: 'Only the condemned can have a last word, and only one.',
+  turnOnly: 'Only the speaker or the host can end this turn.',
   ghostOnly: 'Only the dead can guess, and only before the answer is known.',
   hunterOnly: 'Only the Hunter can take this shot.',
   mayorOnly: 'Only a living Mayor can come forward, and only during the day.',

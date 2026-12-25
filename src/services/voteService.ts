@@ -22,6 +22,10 @@ export const guessAsGhost = (roomId: string, guess: GhostGuessType, targetId: st
 export const jailPlayer = (roomId: string, targetId: string | null): Promise<void> =>
   callRpc('jail_player', { p_room_id: roomId, p_target_id: targetId }, { isRepeatable: true });
 
+/** Passes the word on. Changes nothing if this player has already finished. */
+export const endTurn = (roomId: string, speakerId: string): Promise<void> =>
+  callRpc('end_turn', { p_room_id: roomId, p_speaker_id: speakerId });
+
 /** One sentence from the player whom the village is about to execute. */
 export const sayLastWord = (roomId: string, words: string): Promise<void> =>
   callRpc('say_last_word', { p_room_id: roomId, p_words: words });

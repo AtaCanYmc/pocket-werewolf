@@ -3,6 +3,7 @@ import { GhostSuspect } from '@/components/game/GhostGuess';
 import Jail from '@/components/game/Jail';
 import { MayorBadge, MayorReveal } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
+import SpeakingTurn from '@/components/game/SpeakingTurn';
 import VillageEvent from '@/components/game/VillageEvent';
 import VotesSoFar from '@/components/game/VotesSoFar';
 import { middleCount } from '@/config/houseRules';
@@ -50,6 +51,7 @@ export default function DayPhase() {
     >
       <h2 className="woodcut-title">{t('day.title')}</h2>
       <p className="woodcut-ask">{t(middleCount(room.settings) > 0 ? 'voting.middleSubtitle' : room.settings?.mode === 'one_night' ? 'voting.oneNightSubtitle' : 'day.aliveSubtitle')}</p>
+      <SpeakingTurn />
       <VillageEvent />
       <Jail />
       <GhostSuspect />

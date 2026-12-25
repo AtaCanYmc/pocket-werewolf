@@ -111,7 +111,11 @@ export interface RoomSettings {
   trial?: boolean;
   /** The trial that is going on. The status of the room stays `voting`. */
   court?: Court;
-  /** Who may say it now, by ID */
+  /** By day the living speak one by one before everybody may talk */
+  speakingTurns?: boolean;
+  /** Who has yet to speak today, by ID. The first one has the word. */
+  speakers?: string[];
+  /** Who may say the last word now, by ID */
   condemned?: string;
   /** Who is in the second vote that is going on, by ID */
   runoff?: string[];

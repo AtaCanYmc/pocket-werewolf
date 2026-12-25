@@ -44,6 +44,33 @@ test('the deck follows the table until the host changes it', async ({ browser })
   await roles(7);
 });
 
+test('everyone gets a turn to speak before the discussion', async ({ browser }) => {
+  const { host, guest } = await openRoom(browser);
+  await button(host.page, /^House rules/).click();
+  // Nobody dies, so both can speak
+  await host.page.getByRole('switch', { name: /^Quiet First Night/ }).click();
+  await host.page.getByRole('switch', { name: /^A Turn for Everyone/ }).click();
+  await button(host.page, 'Close').click();
+  await button(guest.page, 'I am ready').click();
+  await button(host.page, /^Fill \d+ seats with bots$/).click();
+  await button(host.page, 'Start game').click();
+  await button(host.page, 'Start night').click();
+  for (const { page } of [host, guest]) await expect(page.getByRole('heading', { name: 'The village sleeps' })).toBeVisible();
+  await passIfAsked(host.page);
+  await passIfAsked(guest.page);
+  await button(host.page, 'Bring dawn').click();
+  await button(host.page, 'Start day discussion').click();
+
+  await expect(host.page.getByText('It is your turn to speak.')).toBeVisible();
+  await expect(guest.page.getByText('Ada is speaking.')).toBeVisible();
+  await expect(button(guest.page, 'I am done')).toBeHidden();
+  await button(host.page, 'I am done').click();
+  await expect(host.page.getByText('Bora is speaking.')).toBeVisible();
+  await button(guest.page, 'I am done').click();
+  for (const { page } of [host, guest]) await expect(page.getByText(/ speak(ing)?\.$/)).toBeHidden();
+  await expect(button(host.page, 'Start the vote')).toBeVisible();
+});
+
 test('two phones and four bots play a game to the end', async ({ browser }) => {
   const { host, guest } = await openRoom(browser);
   await button(host.page, /^House rules/).click();

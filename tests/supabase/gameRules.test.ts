@@ -62,6 +62,103 @@ const runOutTheClock = () =>
   t.asAdmin(`UPDATE rooms SET phase_end_time = clock_timestamp() - interval '1 second' WHERE id = '${roomId}'`);
 const LIMITS = { nightDuration: 45, dayDuration: 90, votingDuration: 30 };
 
+describe('speaking turns', () => {
+  const villagers: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'];
+  const speakers = async () => (await getRoom()).settings.speakers;
+  const ids = (...seats: number[]) => Promise.all(seats.map(idOf));
+  const secondsLeft = async () => (new Date((await getRoom()).phase_end_time!).getTime() - Date.now()) / 1000;
+
+  /** Dawn of the first day. The wolf takes P4. */
+  async function reachDay(settings: object = {}, prepare = async () => {}) {
+    await startNight(villagers, { speakingTurns: true, dayDuration: 90, ...settings });
+    // In this database several players can join in the same millisecond
+    for (const seat of villagers.keys()) {
+      await t.asAdmin(`UPDATE players SET joined_at = now() + interval '${seat} seconds' WHERE session_id = '${userId(seat + 1)}'`);
+    }
+    await act(1, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    await prepare();
+    await as(HOST, 'advance_phase', 'dawn');
+  }
+
+  it('give each of the living 45 seconds, then the day its usual time', async () => {
+    await reachDay();
+    expect(await speakers()).toEqual(await ids(0, 1, 2, 3));
+    expect(await secondsLeft()).toBeLessThanOrEqual(45);
+    await as(0, 'end_turn', await idOf(0));
+    await as(0, 'end_turn', await idOf(0)); // Sent twice
+    expect(await speakers()).toEqual(await ids(1, 2, 3));
+    await expect(as(2, 'end_turn', await idOf(1))).rejects.toThrow('Only the speaker or the host');
+    await as(HOST, 'end_turn', await idOf(1));
+    for (const phone of [3, 2]) {
+      await runOutTheClock();
+      await as(phone, 'expire_phase');
+      await as(HOST, 'expire_phase'); // Every phone calls it
+    }
+    expect(await getRoom()).toMatchObject({ status: 'day', phase_timer_seconds: 90 });
+    expect(await speakers()).toBeUndefined();
+    await runOutTheClock();
+    await as(2, 'expire_phase');
+    expect((await getRoom()).status).toBe('voting');
+  });
+
+  it('have a clock in a game without time limits, but the day after them has none', async () => {
+    await reachDay({ dayDuration: 0 });
+    for (const seat of [0, 1, 2, 3]) {
+      expect(await secondsLeft()).toBeGreaterThan(40);
+      await as(seat, 'end_turn', await idOf(seat));
+    }
+    expect(await getRoom()).toMatchObject({ status: 'day', phase_end_time: null });
+  });
+
+  it('begin with another player the next day, and end when the host opens the vote', async () => {
+    await reachDay();
+    await as(HOST, 'advance_phase', 'day');
+    expect((await getRoom()).status).toBe('voting');
+    expect(await speakers()).toBeUndefined();
+    for (const seat of [0, 1, 2, 3]) await vote(seat, null);
+    await as(HOST, 'resolve_voting');
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await as(HOST, 'advance_phase', 'dawn');
+    expect(await speakers()).toEqual(await ids(1, 2, 3, 0));
+  });
+
+  it('pass over someone who left, and bots', async () => {
+    await reachDay({}, () => t.asAdmin(`UPDATE players SET is_bot = true WHERE session_id = '${userId(3)}'`));
+    expect(await speakers()).toEqual(await ids(0, 1, 3));
+    await t.asAdmin(`UPDATE players SET is_bot = true WHERE session_id = '${userId(2)}'`);
+    await as(HOST, 'end_turn', await idOf(0));
+    expect(await speakers()).toEqual(await ids(3));
+  });
+
+  it('go on when the speaker leaves', async () => {
+    await reachDay();
+    await as(HOST, 'end_turn', await idOf(0));
+    const next = await ids(2, 3);
+    await as(1, 'leave_room');
+    expect(await speakers()).toEqual(next);
+    expect(await secondsLeft()).toBeGreaterThan(40);
+  });
+
+  it('come before a trial, and cannot be set up through the settings', async () => {
+    await reachDay({ trial: true });
+    await as(HOST, 'advance_phase', 'day');
+    const { settings } = await getRoom();
+    expect(settings.court).toEqual({ stage: 'accusing' });
+    expect(settings.speakers).toBeUndefined();
+    await openLobby(villagers);
+    await as(HOST, 'update_settings', JSON.stringify({ speakers: ['x'] }));
+    expect(await speakers()).toBeUndefined();
+  });
+
+  it('are only there with the house rule', async () => {
+    await reachDay({ speakingTurns: false });
+    expect(await getRoom()).toMatchObject({ status: 'day', phase_timer_seconds: 90 });
+    expect(await speakers()).toBeUndefined();
+  });
+});
+
 describe('phase timers', () => {
   const secondsLeft = async () => {
     const { phase_end_time } = await getRoom();
