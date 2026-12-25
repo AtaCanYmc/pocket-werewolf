@@ -52,10 +52,43 @@ These need the project owner and other people. Each one ends with a list of prob
 - [x] **Scenarios**: Six ready-made evenings for 6 to 12 players, each with a name, a short story, a deck and its rules in one tap. A shared link carries the rules too, not only the deck
 - [x] **Role Figures**: The role guide says how often each role wins, lives to the end and dies in the first night, from more than 10,000 simulated games
 
-## Stage 3: Coming back
+## Stage 3: A better evening
 
+New features for the table itself, in this order. The first three remove something that bothers a group in every game.
+
+- [ ] **Something to Do for the Dead**: Whoever dies early can only watch and chat today. The dead guess each night whom the wolves will take, and name their suspects by day. Nobody alive learns the guesses, not even a Medium. The last page shows the best ghost
+- [ ] **A Deck That Follows the Table**: The deck adjusts itself when someone joins or leaves the lobby, and stays balanced, until the host changes it by hand. Today a wrong number of roles keeps the game from starting
+- [ ] **Votes So Far**: By day, a page shows who voted for whom in earlier rounds, so that people can argue about it. Not with anonymous voting
+- [ ] **The Trial**: A house rule for groups that like speeches. Someone is accused, a second player supports it, the accused has 30 seconds to speak, and the village votes yes or no
+- [ ] **A Turn for Everyone**: A house rule for large or quiet tables. By day, the phones show whose turn it is to speak and for how long, and nobody is left out
+- [ ] **Story of the Evening**: After several games in one room, one page tells the whole evening: the score, the best moments, who fooled whom. It can be shared as a picture, like the result of a single game
+
+## Stage 4: Coming back
+
+- [ ] **Riddle of the Day**: A small puzzle for one player: a finished day in a village, what everyone claimed and how they voted. Who is the wolf? Everyone gets the same one each day, made from the date without a server. The result can be shared without giving the answer away. A reason to open the app without a group
 - [ ] **Lasting Groups**: A group of friends keeps its score, past games and house rules across evenings, not only until the room is deleted. This needs finished games stored apart from rooms, and a decision on how long
 - [x] **Take the Record Along**: A short code copies statistics and badges to a new phone. No accounts, no email address
+
+## The website
+
+- [ ] **A Page for Each Role**: The 21 roles in four languages, each with its picture, its rules, how often it wins and advice on playing it. People search for these rules, and find the game with them
+- [ ] **Cards to Print**: A page with the woodcuts of all roles, ready to print and cut out, for an evening without phones
+
+## A server of your own, without the pain
+
+Players need none of this: they open the link and play. It is for people who want to run their own copy, and for developers. Today the first group has to find its way through the Supabase dashboard, and the second needs Docker, the Supabase CLI and two keys before the first room opens.
+
+The goal: a developer plays a local game within 5 minutes with one command, and someone who does not write code has a server of their own within 10 minutes, without opening an SQL editor.
+
+- [ ] **Nothing to Set Up**: The website, the README and "Your own server" in the settings say first that nobody needs a server to play. The settings then explain who would want one, and why
+- [ ] **One Command for Developers**: `npm run dev:local` starts the whole game with its real rules and bots, without Docker, an account or keys. The database runs inside Node with PGlite, as it already does in the tests. For development only: a real Supabase stays the reference in CI
+- [ ] **One Command for a Server**: `npm run setup:server` asks for a Supabase login, creates the project, installs the database, turns on anonymous sign-ins, writes `.env`, tests the connection and prints a link that sets up everyone's phone
+- [ ] **A Doctor**: One check that names what is wrong and how to fix it, in the terminal and behind "Test connection" in the settings: a paused project, a missing or old database, sign-ins that are off, a wrong key. Each answer links to the exact page of the dashboard
+- [ ] **Old Database, New App**: The app notices when the database of an own server is older than the app, and tells the host what to run instead of failing in the middle of a game
+- [ ] **Deploy Buttons**: A button in the README for each host that offers one. It copies the repository and asks for the two values it needs
+- [ ] **Ready in the Browser**: A dev container, so that GitHub Codespaces opens the project with everything installed
+- [ ] **A Guide with Pictures**: The setup step by step on the website, in four languages, for people who have never seen a dashboard
+- [ ] **Setup on the Website**: The same as the command above, but in the browser: sign in to Supabase, press one button, get the link. First find out whether this works without a server of our own that would have to handle other people's access keys. If it does not, the command and the guide are enough
 
 ## Later, and only with players
 
@@ -65,6 +98,7 @@ Each of these waits for a reason, not for a date.
 | :--- | :--- |
 | Public rooms and Quick Match | Enough strangers are online at the same time. It also needs reporting and moderation |
 | More roles | Players ask for a role that the 21 do not cover |
+| More languages | Players ask for one, and someone who speaks it well reads the texts |
 | Deck gallery | People share decks by link and ask where to find others |
 | Delta updates instead of whole views | The measurement in Stage 1 shows that the plan is too small |
 
@@ -86,7 +120,7 @@ Done along the way, with the change that needs it, never as a project of its own
 | Runtime validation (Zod) and selector subscriptions | The database is the only source of data and has its own tests, and taps are within the limit |
 | Separate staging project | CI starts a whole Supabase for every pull request and plays games on it |
 | WebRTC voice chat | Groups sit in one room or are already in a call. It needs paid relay servers and echo handling |
-| LAN mode | The rules run in Postgres. Playing without internet would need a second game server |
+| LAN mode | The rules run in Postgres. Playing without internet would need a second game server. Look at it again once `npm run dev:local` exists, which runs the same rules on one computer |
 | Role Workshop and custom rules engine | A second product. House rules and scenarios cover what groups ask for |
 | Tournaments, ranked play, seasons and levels | They reward playing a lot, not a good evening, and need many players |
 | Friend lists and push notifications | Groups arrange their evenings elsewhere, and a link is enough to join |
