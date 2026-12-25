@@ -11,9 +11,7 @@ export type CompositionId =
 
 export type FormatId = '16:9' | '9:16' | '1:1' | 'thumb-yt' | 'thumb-short';
 
-export type TrailerOpening = 'mechanic' | 'emotion';
-
-export type MediaSoundName = SoundName | 'tap' | 'sonic_logo' | 'drum_pulse';
+export type MediaSoundName = SoundName | 'tap' | 'page_turn' | 'sonic_logo' | 'drum_pulse';
 
 export interface AudioCue {
   frame: number;
@@ -32,7 +30,6 @@ export interface RenderOptions {
   composition: CompositionId;
   format: FormatId;
   lang: LanguageCode;
-  opening: TrailerOpening;
   role: RoleId;
   showSafeZones: boolean;
 }

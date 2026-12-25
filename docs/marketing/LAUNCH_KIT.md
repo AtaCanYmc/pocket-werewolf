@@ -54,6 +54,22 @@ YouTube title: `Asılırsan kazanırsın: Soytarı | Vampir Köylü`
 
 YouTube title: `Köy senin masan | Pocket Werewolf`
 
+## The trailer on YouTube (`launch-trailer`, tr)
+
+16:9, 52 seconds, for the channel page and for people who search. Upload `launch-trailer-tr.srt` with it as the Turkish subtitles, and `launch-trailer-tr.thumb.jpg` as the thumbnail.
+
+Title: `Sekiz arkadaş. Biri kurt. | Vampir Köylü, telefonunda`
+
+> Sekiz arkadaş, bir masa, bir kurt. Köy kimi asacak?
+>
+> Pocket Werewolf, telefondan oynanan Vampir Köylü. Anlatıcı yok, indirme yok, ücretsiz ve açık kaynak. En az 3 kişi.
+>
+> Oyna: https://pocketwerewolf.com.tr/?utm_source=youtube
+>
+> #vampirköylü #kurtadam #partioyunu
+
+First comment, to pin: `Kurt aslında 4. saniyede görünüyor. Fark ettin mi?`
+
 ## Answers to expected comments
 
 | Question | Answer |

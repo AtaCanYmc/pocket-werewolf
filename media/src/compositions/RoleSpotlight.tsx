@@ -90,7 +90,6 @@ export function RoleSpotlight({ frame, options }: { frame: number; options: Rend
           <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '72px', fontWeight: 800, textAlign: 'center', lineHeight: 0.98 }}>
             {info.hook}
           </h1>
-          <KnifeWipe localFrame={frame} durationFrames={10} />
         </div>
       )}
 
@@ -120,7 +119,6 @@ export function RoleSpotlight({ frame, options }: { frame: number; options: Rend
             </svg>
             <span>{info.teamLabel}</span>
           </div>
-          <KnifeWipe localFrame={frame - 75} durationFrames={12} />
         </div>
       )}
 
@@ -142,7 +140,6 @@ export function RoleSpotlight({ frame, options }: { frame: number; options: Rend
             {info.name}
           </h1>
           <PhoneFrame src={captureUrl(options.lang, gameplayCapture)} alt={`${options.role} gameplay`} width={440} height={800} accentRed />
-          <KnifeWipe localFrame={frame - 255} durationFrames={10} />
         </div>
       )}
 
@@ -166,12 +163,15 @@ export function RoleSpotlight({ frame, options }: { frame: number; options: Rend
           <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '76px', fontWeight: 800, textAlign: 'center', lineHeight: 0.98, color: 'var(--red)' }}>
             {info.tactic}
           </h1>
-          <KnifeWipe localFrame={frame - 390} durationFrames={8} />
         </div>
       )}
 
       {isEnd && <SonicLogoEndcard localFrame={frame - 525} badgeText={copy.ctaBadge} isVertical />}
       {!isEnd && <SubtitleBar frame={frame} subtitles={meta.subtitles} isVertical />}
+      {/* Beside the scenes and not in them, so that a wipe covers the whole page. The first frame has none: a feed shows it still. */}
+      <KnifeWipe localFrame={frame - 75} durationFrames={12} />
+      <KnifeWipe localFrame={frame - 255} durationFrames={10} />
+      <KnifeWipe localFrame={frame - 390} durationFrames={8} />
     </WoodcutStage>
   );
 }

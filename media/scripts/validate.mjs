@@ -6,8 +6,7 @@ import { ensureCaptures } from './capture.mjs';
 import { CAPTURES_DIR, getCaptureHash, MEDIA_DIR, REPO_ROOT } from './hash.mjs';
 
 const MATRIX = [
-  { composition: 'launch-trailer', opening: 'mechanic', langs: ['en', 'tr', 'de'] },
-  { composition: 'launch-trailer', opening: 'emotion', langs: ['en', 'tr'] },
+  { composition: 'launch-trailer', langs: ['en', 'tr', 'de'] },
   { composition: 'vertical-trailer-15', langs: ['en', 'tr', 'de'] },
   { composition: 'night-math', langs: ['en', 'tr', 'de'] },
   { composition: 'role-spotlight', role: 'Jester', langs: ['en', 'tr', 'de'] },
@@ -54,7 +53,6 @@ async function runValidation() {
           render: '1',
           composition: item.composition,
           lang,
-          ...(item.opening ? { opening: item.opening } : {}),
           ...(item.role ? { role: item.role } : {}),
           ...(item.format ? { format: item.format } : {}),
         });

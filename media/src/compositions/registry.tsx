@@ -17,7 +17,7 @@ export interface RegisteredComposition {
 export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
   'launch-trailer': {
     id: 'launch-trailer',
-    label: 'Official Launch Trailer (48s · 16:9)',
+    label: 'Launch Trailer (52s · 16:9)',
     defaultFormat: '16:9',
     getMeta: getLaunchTrailerMeta,
     render: (frame, options) => <LaunchTrailer frame={frame} options={options} />,

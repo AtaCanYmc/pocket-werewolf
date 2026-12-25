@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { COMPOSITIONS } from './compositions/registry';
 import './studio.css';
 import { FPS } from './tokens';
-import type { CompositionId, FormatId, MediaSoundName, RenderOptions, TrailerOpening } from './types';
+import type { CompositionId, FormatId, MediaSoundName, RenderOptions } from './types';
 
 function parseOptions(): { isRender: boolean; initial: RenderOptions } {
   const params = new URLSearchParams(window.location.search);
@@ -18,14 +18,13 @@ function parseOptions(): { isRender: boolean; initial: RenderOptions } {
   const format: FormatId = formatParam || COMPOSITIONS[composition].defaultFormat;
   const langParam = params.get('lang') as LanguageCode | null;
   const lang: LanguageCode = langParam && ['en', 'tr', 'de', 'fr'].includes(langParam) ? langParam : 'en';
-  const opening: TrailerOpening = params.get('opening') === 'emotion' ? 'emotion' : 'mechanic';
   const roleParam = params.get('role') as RoleId | null;
   const role: RoleId = roleParam && roleParam in ROLES ? roleParam : 'Jester';
   const isRender = params.get('render') === '1';
 
   return {
     isRender,
-    initial: { composition, format, lang, opening, role, showSafeZones: !isRender },
+    initial: { composition, format, lang, role, showSafeZones: !isRender },
   };
 }
 
@@ -62,7 +61,7 @@ function checkStageOverflow(): { ok: boolean; issues: string[] } {
 
 function playPreviewSound(ctx: AudioContext, sound: MediaSoundName) {
   const now = ctx.currentTime;
-  if (sound === 'tap') {
+  if (sound === 'tap' || sound === 'page_turn') {
     tap(ctx, ctx.destination, now);
   } else if (sound === 'drum_pulse') {
     SOUNDS.death(ctx, ctx.destination, now);
@@ -86,6 +85,8 @@ function HeadlessRenderer({ options }: { options: RenderOptions }) {
     window.__MEDIA_RENDER__ = {
       setFrame: async (nextFrame: number) => {
         flushSync(() => setFrame(nextFrame));
+        // A picture that a new scene brings in must be there before the frame is taken
+        await Promise.all([...document.images].map(image => image.decode().catch(() => undefined)));
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       },
       getMeta: () => meta,
@@ -209,19 +210,6 @@ function StudioApp({ initial }: { initial: RenderOptions }) {
             <option value="fr">FR</option>
           </select>
         </label>
-
-        {options.composition === 'launch-trailer' && (
-          <label>
-            Opening
-            <select
-              value={options.opening}
-              onChange={e => setOptions(prev => ({ ...prev, opening: e.target.value as TrailerOpening }))}
-            >
-              <option value="mechanic">Mechanic-First (Night Math)</option>
-              <option value="emotion">Emotion-First (Trust)</option>
-            </select>
-          </label>
-        )}
 
         {options.composition === 'role-spotlight' && (
           <label>

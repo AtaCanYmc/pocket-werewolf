@@ -113,7 +113,6 @@ export function VerticalTrailer({ frame, options, seconds }: { frame: number; op
             <PhoneFrame src={captureUrl(lang, 'phone-night-wolf')} alt="Wolf phone" width={400} height={740} label={copy.wolfPhoneLabel} />
             <PhoneFrame src={captureUrl(lang, 'phone-night-villager')} alt="Villager phone" width={400} height={740} label={copy.villagerPhoneLabel} />
           </div>
-          <KnifeWipe localFrame={frame} durationFrames={10} />
         </div>
       )}
 
@@ -135,7 +134,6 @@ export function VerticalTrailer({ frame, options, seconds }: { frame: number; op
             {copy.tvTitle}
           </h1>
           <TvFrame src={captureUrl(lang, 'tv-lobby')} alt="TV lobby" width={820} height={462} />
-          <KnifeWipe localFrame={frame - (seconds === 15 ? 90 : 180)} durationFrames={10} />
         </div>
       )}
 
@@ -159,7 +157,6 @@ export function VerticalTrailer({ frame, options, seconds }: { frame: number; op
           <div style={{ width: '520px', height: '720px' }}>
             <RoleCut role={ROLES_BURST[Math.floor(frame / 20) % ROLES_BURST.length]} />
           </div>
-          <KnifeWipe localFrame={frame - (seconds === 15 ? 180 : 330)} durationFrames={10} />
         </div>
       )}
 
@@ -187,7 +184,6 @@ export function VerticalTrailer({ frame, options, seconds }: { frame: number; op
             height={820}
             accentRed
           />
-          <KnifeWipe localFrame={frame - (seconds === 15 ? 300 : 510)} durationFrames={10} />
         </div>
       )}
 
@@ -209,12 +205,16 @@ export function VerticalTrailer({ frame, options, seconds }: { frame: number; op
             {copy.voteTitle}
           </h1>
           <PhoneFrame src={captureUrl(lang, 'phone-voting')} alt="Voting screen" width={440} height={820} accentRed />
-          <KnifeWipe localFrame={frame - 660} durationFrames={10} />
         </div>
       )}
 
       {isEnd && <SonicLogoEndcard localFrame={frame - endStart} badgeText={copy.ctaBadge} isVertical />}
       {!isEnd && <SubtitleBar frame={frame} subtitles={meta.subtitles} isVertical />}
+      {/* Beside the scenes and not in them, so that a wipe covers the whole page. The first frame has none: a feed shows it still. */}
+      <KnifeWipe localFrame={frame - (seconds === 15 ? 90 : 180)} durationFrames={10} />
+      <KnifeWipe localFrame={frame - (seconds === 15 ? 180 : 330)} durationFrames={10} />
+      <KnifeWipe localFrame={frame - (seconds === 15 ? 300 : 510)} durationFrames={10} />
+      <KnifeWipe localFrame={frame - 660} durationFrames={10} />
     </WoodcutStage>
   );
 }
