@@ -120,7 +120,8 @@ const tr: TranslationTree = {
     leaveConfirm: 'Odadan ayrılmak istediğinize emin misiniz? Oyun sürüyorsa yerinize bot geçer.',
   },
   landing: {
-    heroLead: 'Herkese bir telefon yeter; kart da yok, moderatör de. Rolleri oyun dağıtır, geceyi oyun yönetir, herkes oynar.',
+    heroLead: 'Herkese bir telefon yeter, moderatöre gerek yok. Rolleri oyun dağıtır, geceyi oyun yönetir, herkes oynar.',
+    privacyLink: 'Gizlilik',
     sourceLink: 'Kaynak kod',
     issueLink: 'Hata bildir',
     videoLink: 'Fragmanı izle',

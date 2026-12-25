@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
+import { websiteUrl } from '@/config/website';
 import { useToast } from '@/context/ToastContext';
 import Narrator from '@/components/common/Narrator';
 import PhaseLoader from '@/components/common/PhaseLoader';
@@ -42,7 +43,7 @@ const FOOTER_LINKS = [
 
 export default function App() {
   const { room, isSpectator, error, resuming, cancelResume } = useGame();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { showError } = useToast();
   const tvRoomId = tvScreen.use().roomId;
   // Starts anew with everyone who gets the phone, and with a reload
@@ -154,7 +155,7 @@ export default function App() {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-x-6">
           <p className="text-center">{t('app.footer')}</p>
           <nav className="flex flex-wrap justify-center gap-x-5">
-            {FOOTER_LINKS.map(({ href, label }) => (
+            {[...FOOTER_LINKS, { href: websiteUrl(language, 'privacy'), label: 'landing.privacyLink' }].map(({ href, label }) => (
               <a
                 key={href}
                 href={href}
