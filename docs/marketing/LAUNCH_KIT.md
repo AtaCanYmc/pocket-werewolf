@@ -56,7 +56,7 @@ YouTube title: `Köy senin masan | Pocket Werewolf`
 
 ## Reels with a voice (tr)
 
-Three more videos for Instagram, with a Turkish voice. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
+Nine more videos for Instagram, with a Turkish voice: a man's in the first six, a woman's in the last three. The spoken words are on the screen too, so they also work without sound. Use the `.thumb.jpg` next to each video as its cover. The voice comes from ElevenLabs: before posting, read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr).
 
 ### Her grupta bu 4 kişi vardır (`reel-types`, 29 s)
 
@@ -88,6 +88,62 @@ Three more videos for Instagram, with a Turkish voice. The spoken words are on t
 > Pocket Werewolf, telefondan oynanan Vampir Köylü. Bağlantı profilde.
 >
 > #vampirköylü #soytarı #oyungecesi
+
+### Sevgilin kurt çıktı (`reel-lovers`, 28 s)
+
+> Söylersen ikiniz de ölürsünüz. Susarsan köy ölür.
+>
+> Sen olsan söyler miydin? Yorumlara yaz.
+>
+> Aşk Tanrısı, Pocket Werewolf'taki 21 rolden biri. Ücretsiz, bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Kurdu ele veren 3 hareket (`reel-tells`, 24 s)
+
+> 1. Sana hemen hak verir
+> 2. Oyunu en son verir
+> 3. Biri ölünce en çok o üzülür
+>
+> Bilimsel değil, ama denemesi bedava. Dördüncüsünü sen yaz.
+>
+> Hep kurt çıkan arkadaşını etiketle. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
+
+### Yine herkes telefonuna bakacak (`reel-evening`, 25 s)
+
+> Bu akşam buluşuyor musunuz? Bari aynı oyuna bakın.
+>
+> En az 3 kişi, herkese bir telefon. Ücretsiz, indirme yok. Bağlantı profilde.
+>
+> Bu akşamki gruba gönder.
+>
+> #vampirköylü #oyungecesi #partioyunu
+
+### Dün gece en yakın arkadaşımı yedim (`reel-confession`, 21 s)
+
+> Sabah en çok ağlayan kimdi, hatırlıyor musun?
+>
+> Pocket Werewolf, telefondan oynanan Vampir Köylü. Ücretsiz, bağlantı profilde.
+>
+> #vampirköylü #kurtadam #oyungecesi
+
+### Avcı'nın son atışı (`reel-hunter`, 22 s)
+
+> Avcı'yı asarsan yanında birini götürür. Sen kimi götürürdün? Etiketle.
+>
+> Ücretsiz, indirme yok. Bağlantı profilde.
+>
+> #vampirköylü #avcı #oyungecesi
+
+### İlk gece öldün (`reel-ghost`, 23 s)
+
+> Bizde ölenler de oynuyor: kendi sohbetleri var ve kurdu tahmin ediyorlar.
+>
+> Hep ilk ölen arkadaşına gönder. Bağlantı profilde.
+>
+> #vampirköylü #kurtadam #partioyunu
 
 ## Posts and stories (tr)
 
