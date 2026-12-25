@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.22.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.21.0...pocket-werewolf-v2.22.0) (2026-12-25)
+
+
+### ✨ Features
+
+* add a house rule that gives everyone a turn to speak ([#244](https://github.com/AtaCanYmc/pocket-werewolf/issues/244)) ([01bb037](https://github.com/AtaCanYmc/pocket-werewolf/commit/01bb03718463c840867df0401c1c9f769eca869b))
+* add a privacy page and show shared links in Turkish ([#231](https://github.com/AtaCanYmc/pocket-werewolf/issues/231)) ([660fa9a](https://github.com/AtaCanYmc/pocket-werewolf/commit/660fa9a17b6be3fa0e8331725f1b28e5f9b19304))
+* add the trial as a house rule ([#243](https://github.com/AtaCanYmc/pocket-werewolf/issues/243)) ([9d80bbe](https://github.com/AtaCanYmc/pocket-werewolf/commit/9d80bbeddd2bd7f5449907721557989f3a49310e))
+* count errors in PostHog without their text ([#248](https://github.com/AtaCanYmc/pocket-werewolf/issues/248)) ([1b70757](https://github.com/AtaCanYmc/pocket-werewolf/commit/1b70757bb7b3c431fcd7745729f4844a68134f28))
+* count visits and games with PostHog ([#232](https://github.com/AtaCanYmc/pocket-werewolf/issues/232)) ([6d9cd45](https://github.com/AtaCanYmc/pocket-werewolf/commit/6d9cd453f25b0461a99d56953efa26eb89089f7a))
+* fetch less often and say when the server is full ([#230](https://github.com/AtaCanYmc/pocket-werewolf/issues/230)) ([9f131ab](https://github.com/AtaCanYmc/pocket-werewolf/commit/9f131abc678bf37f3e6b4fc4dd5fcf797ff7aacd))
+* give the start page a carved cover ([#240](https://github.com/AtaCanYmc/pocket-werewolf/issues/240)) ([6d007a9](https://github.com/AtaCanYmc/pocket-werewolf/commit/6d007a9d122d08be5074f7b9afe35213109b1d48))
+* give the start page a desktop layout ([#236](https://github.com/AtaCanYmc/pocket-werewolf/issues/236)) ([daa6822](https://github.com/AtaCanYmc/pocket-werewolf/commit/daa6822d702dc6dcacab1a5bd30d2166a476f1c4))
+* link to the privacy page where people type their name ([#249](https://github.com/AtaCanYmc/pocket-werewolf/issues/249)) ([6ed6ec5](https://github.com/AtaCanYmc/pocket-werewolf/commit/6ed6ec5f2abde74929882bcec29449511fa14b38))
+* **media:** tell one game as a whodunit in the launch trailer ([#250](https://github.com/AtaCanYmc/pocket-werewolf/issues/250)) ([195965a](https://github.com/AtaCanYmc/pocket-werewolf/commit/195965adfdaaf3d5120d1611e25f5375e3530b8b))
+* move the game to pocketwerewolf.com.tr ([#239](https://github.com/AtaCanYmc/pocket-werewolf/issues/239)) ([033b114](https://github.com/AtaCanYmc/pocket-werewolf/commit/033b1142ab05cffe69f2a085548e6776c4c8b9e3))
+* open the game at pocketwerewolf.com.tr ([#238](https://github.com/AtaCanYmc/pocket-werewolf/issues/238)) ([481ff93](https://github.com/AtaCanYmc/pocket-werewolf/commit/481ff93a951f3feda7872080474b6a78c7829600))
+* play real recordings instead of drawn sounds ([#229](https://github.com/AtaCanYmc/pocket-werewolf/issues/229)) ([1e06c4b](https://github.com/AtaCanYmc/pocket-werewolf/commit/1e06c4b16f028e5acd326ab7d8e48a693988d281))
+* put a room on a TV by scanning a code ([#225](https://github.com/AtaCanYmc/pocket-werewolf/issues/225)) ([99515aa](https://github.com/AtaCanYmc/pocket-werewolf/commit/99515aabd6e4426c218ec8fa338d56ae5f013107))
+* **site:** explain how to show the game on a TV ([#242](https://github.com/AtaCanYmc/pocket-werewolf/issues/242)) ([037a8ad](https://github.com/AtaCanYmc/pocket-werewolf/commit/037a8adb9185f22526b5ffcf096f0ac052113a43))
+* **site:** link to the game's Instagram account ([#245](https://github.com/AtaCanYmc/pocket-werewolf/issues/245)) ([06db47c](https://github.com/AtaCanYmc/pocket-werewolf/commit/06db47c80412ceb3fe7203c4c902f41553f2e253))
+* **site:** move the website to about.pocketwerewolf.com.tr ([#246](https://github.com/AtaCanYmc/pocket-werewolf/issues/246)) ([a682161](https://github.com/AtaCanYmc/pocket-werewolf/commit/a682161f17133d0f09a37f99697ef51b71310d36))
+
+
+### 🐛 Bug Fixes
+
+* copy invitations inside apps such as Instagram ([#233](https://github.com/AtaCanYmc/pocket-werewolf/issues/233)) ([41b5ca3](https://github.com/AtaCanYmc/pocket-werewolf/commit/41b5ca31335af72f5193335b0af771aa9dd4902d))
+* count visits only in production builds ([#251](https://github.com/AtaCanYmc/pocket-werewolf/issues/251)) ([eb85561](https://github.com/AtaCanYmc/pocket-werewolf/commit/eb8556151e8c3794cd8504f9d1eaf3111783925b))
+* deploy only when the database is ready, and count invitations ([#247](https://github.com/AtaCanYmc/pocket-werewolf/issues/247)) ([779cedd](https://github.com/AtaCanYmc/pocket-werewolf/commit/779ceddb21573448c18ac509cfb6c1779c949c71))
+* keep Cloudflare from adding its analytics to the game ([#235](https://github.com/AtaCanYmc/pocket-werewolf/issues/235)) ([8848b9c](https://github.com/AtaCanYmc/pocket-werewolf/commit/8848b9cf63faca3e1961269ac179b402decf3f9b))
+* stop stray timers, and keep removed players out of the lobby ([#237](https://github.com/AtaCanYmc/pocket-werewolf/issues/237)) ([1ada30c](https://github.com/AtaCanYmc/pocket-werewolf/commit/1ada30c8fd0568afc15a27802b343b04f9df2253))
+
+
+### 📚 Documentation
+
+* add a launch kit and correct a claim in the videos ([#234](https://github.com/AtaCanYmc/pocket-werewolf/issues/234)) ([2e2870c](https://github.com/AtaCanYmc/pocket-werewolf/commit/2e2870c18bc7decf3c261a4671bdc16cf70ccc5d))
+* add product strategy document and link from roadmap ([#227](https://github.com/AtaCanYmc/pocket-werewolf/issues/227)) ([e09d841](https://github.com/AtaCanYmc/pocket-werewolf/commit/e09d841d325e8c3b8fba8fddf4c08bc62d5acd79))
+* use the project's own contact addresses ([#241](https://github.com/AtaCanYmc/pocket-werewolf/issues/241)) ([edec85e](https://github.com/AtaCanYmc/pocket-werewolf/commit/edec85ef909dacf0f54f06fa1234d66e506d1bfb))
+
+
+### 🧹 Miscellaneous Chores
+
+* **media:** add woodcut video studio pipeline and marketing docs ([#228](https://github.com/AtaCanYmc/pocket-werewolf/issues/228)) ([3513820](https://github.com/AtaCanYmc/pocket-werewolf/commit/35138205b91fb1f6723e7786fb3d665e258b9082))
+
 ## [2.21.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.20.0...pocket-werewolf-v2.21.0) (2026-12-25)
 
 
