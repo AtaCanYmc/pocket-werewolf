@@ -77,7 +77,6 @@ export function NightMathShort({ frame, options }: { frame: number; options: Ren
             <PhoneFrame src={captureUrl(lang, 'phone-night-wolf')} alt="Player A night screen" width={400} height={740} />
             <PhoneFrame src={captureUrl(lang, 'phone-night-villager')} alt="Player B night screen" width={400} height={740} />
           </div>
-          <KnifeWipe localFrame={frame} durationFrames={10} />
         </div>
       )}
 
@@ -98,7 +97,6 @@ export function NightMathShort({ frame, options }: { frame: number; options: Ren
           <h1 style={{ margin: 0, fontFamily: FONTS.display, fontSize: '124px', fontWeight: 800, textAlign: 'center', color: 'var(--red)', lineHeight: 0.95 }}>
             {copy.nightMathReveal}
           </h1>
-          <KnifeWipe localFrame={frame - 150} durationFrames={8} />
         </div>
       )}
 
@@ -123,7 +121,6 @@ export function NightMathShort({ frame, options }: { frame: number; options: Ren
             <PhoneFrame src={captureUrl(lang, 'phone-night-wolf')} alt="Werewolf" width={400} height={720} label={copy.wolfPhoneLabel} accentRed />
             <PhoneFrame src={captureUrl(lang, 'phone-night-villager')} alt="Villager" width={400} height={720} label={copy.villagerPhoneLabel} />
           </div>
-          <KnifeWipe localFrame={frame - 240} durationFrames={10} />
         </div>
       )}
 
@@ -147,12 +144,15 @@ export function NightMathShort({ frame, options }: { frame: number; options: Ren
           <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '36px', fontWeight: 700, textAlign: 'center' }}>
             {copy.nightMathClose}
           </p>
-          <KnifeWipe localFrame={frame - 465} durationFrames={8} />
         </div>
       )}
 
       {isEnd && <SonicLogoEndcard localFrame={frame - 585} badgeText={copy.ctaBadge} isVertical />}
       {!isEnd && <SubtitleBar frame={frame} subtitles={meta.subtitles} isVertical />}
+      {/* Beside the scenes and not in them, so that a wipe covers the whole page. The first frame has none: a feed shows it still. */}
+      <KnifeWipe localFrame={frame - 150} durationFrames={8} />
+      <KnifeWipe localFrame={frame - 240} durationFrames={10} />
+      <KnifeWipe localFrame={frame - 465} durationFrames={8} />
     </WoodcutStage>
   );
 }
