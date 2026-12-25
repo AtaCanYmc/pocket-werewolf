@@ -43,7 +43,7 @@ Sizes are in `rem`, so they follow the text size of the browser. From about 150%
 
 ## Wide screens
 
-A page is a column of at most 40 rem, because most pages are one list of names. The TV page, the lobby, the role guide, the record, the settings and the install guide are wider. From 60 rem, the lobby has the players on the left, and the deck with its pictures, the rules and the bots on the right. The role guide shows its roles in one to three columns, with the filters and the search beside them. The record has the roles beside the badges, the settings have the sound beside the language and the server, and the install guide has a column for each device.
+A page is a column of at most 40 rem, because most pages are one list of names. The TV page, the lobby with its deck and house rules, the role guide, the record, the settings and the install guide are wider. From 60 rem, the lobby has the players on the left, and the deck with its pictures, the rules and the bots on the right. The role guide shows its roles in one to three columns, with the filters and the search beside them. The deck has its roles in one or two columns beside the ready-made decks, and the house rules stand beside the pace and the password. The record has the roles beside the badges, the settings have the sound beside the language and the server, and the install guide has a column for each device.
 
 ## Rules that protect the secret
 
