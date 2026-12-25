@@ -22,6 +22,12 @@
     "test:stack": "vitest run --config vitest.stack.config.ts",
     "test:e2e": "playwright test",
     "typecheck:tests": "tsc --noEmit -p tsconfig.test.json",
+    "typecheck:media": "tsc --noEmit -p media/tsconfig.json",
+    "media:preview": "vite --config media/vite.config.ts",
+    "media:capture": "node media/scripts/capture.mjs",
+    "media:audio": "node media/scripts/audio.mjs",
+    "media:render": "node media/scripts/render.mjs",
+    "media:validate": "node media/scripts/validate.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
