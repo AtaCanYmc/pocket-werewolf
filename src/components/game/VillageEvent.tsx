@@ -2,7 +2,7 @@ import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { describeLog } from '@/utils/gameEvents';
 
-/** The special rule of this night or day, and what the snow showed in the morning. */
+/** The special rule of this night or day, what the snow showed in the morning, and who is in a second vote. */
 export default function VillageEvent() {
   const { room, logs } = useGame();
   const { t } = useTranslation();
@@ -13,10 +13,13 @@ export default function VillageEvent() {
   const rule = isDay ? settings?.dayEvent : status === 'night' ? settings?.nightEvent : undefined;
   const tracks = isDay && logs?.find(l => l.event?.key === 'snowTracks' && l.round === round);
 
+  const runoff = status === 'voting' && settings?.runoff && logs?.find(l => l.event?.key === 'runoff' && l.round === round);
+
   return (
     <>
       {tracks && <p className="woodcut-ask">{describeLog(tracks, t)}</p>}
       {rule && <p className="woodcut-ask"><strong>{t(`events.${rule}`)}</strong></p>}
+      {runoff && <p className="woodcut-ask" role="status"><strong>{describeLog(runoff, t)}</strong></p>}
     </>
   );
 }

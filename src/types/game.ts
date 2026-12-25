@@ -90,6 +90,12 @@ export interface RoomSettings {
   nightEvents?: boolean;
   /** Tonight's rule, or last night's by day: a key under `events` */
   nightEvent?: string;
+  /** Neither the wolves nor a Serial Killer can kill in the first night. Not in One Night. */
+  calmFirstNight?: boolean;
+  /** A tie leads to a second vote, between those who were tied */
+  runoffVote?: boolean;
+  /** Who is in the second vote that is going on, by ID */
+  runoff?: string[];
   /** Normal if absent */
   botLevel?: 'easy' | 'normal' | 'hard';
   /** A practice game that explains itself */
@@ -230,6 +236,8 @@ export interface GameLog {
 export interface GameEvent {
   key: string;
   player?: string;
+  /** The names of those who are in a second vote */
+  players?: string;
   /** Two players can share a name. Only for the shot of a Hunter and a broken heart. */
   playerId?: string;
   /** Null when the room hides roles on death */

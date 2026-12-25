@@ -874,6 +874,7 @@ RETURNS uuid AS $$
       -- Friends come last, but in a vote a bot chooses one over a pass. The game goes on, so
       -- someone is lying: a Seer finds nothing about a Serial Killer. Passing could go on forever.
       AND (k.is_friend IS NOT TRUE OR r.status = 'voting')
+      AND (r.status <> 'voting' OR NOT r.settings ? 'runoff' OR r.settings->'runoff' ? p.id::text)
     ORDER BY k.is_friend IS FALSE DESC, k.is_friend IS TRUE, random() * 2 + private.claims_about(p_bot, p) + CASE
         -- Stands by what it said today
         WHEN EXISTS (
@@ -1185,6 +1186,8 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 CREATE OR REPLACE FUNCTION private.start_night(p_room_id uuid, p_round int)
 RETURNS void AS $$
+DECLARE
+    rules jsonb;
 BEGIN
     PERFORM private.add_log(p_room_id, p_round,
         format('Night %s falls. The entire village falls into deep sleep...', p_round), 'info',
@@ -1192,9 +1195,17 @@ BEGIN
     UPDATE public.rooms SET status = 'night', round = p_round, updated_at = now()
     WHERE id = p_room_id;
     PERFORM private.lock_up(p_room_id, p_round - 1);
-    -- The first night is hard enough to follow without a special rule
-    IF p_round > 1 AND (SELECT (settings->>'nightEvents')::boolean FROM public.rooms WHERE id = p_room_id) THEN
+    SELECT settings INTO rules FROM public.rooms WHERE id = p_room_id;
+    IF p_round = 1 AND (rules->>'calmFirstNight')::boolean AND rules->>'mode' IS DISTINCT FROM 'one_night' THEN
+        UPDATE public.rooms SET settings = settings || '{"nightEvent": "nightTruce"}' WHERE id = p_room_id;
+        PERFORM private.add_log(p_room_id, p_round,
+            '🕯️ Holy night: neither the wolves nor a Serial Killer can kill tonight.', 'info',
+            jsonb_build_object('key', 'nightTruce'));
+    -- The first night is hard enough to follow without a random rule
+    ELSIF p_round > 1 AND (rules->>'nightEvents')::boolean THEN
         PERFORM private.pick_event(p_room_id, 'night');
+    ELSE
+        UPDATE public.rooms SET settings = settings - 'nightEvent' WHERE id = p_room_id AND settings ? 'nightEvent';
     END IF;
     PERFORM private.play_bots(p_room_id);
 END;
@@ -1373,6 +1384,8 @@ CREATE TRIGGER start_phase_timer BEFORE UPDATE ON public.rooms
         OLD.status IS DISTINCT FROM NEW.status
         -- A shot can break the heart of another Hunter, who then gets the full time
         OR (NEW.status = 'hunter_shot' AND OLD.settings->'pendingHunter' IS DISTINCT FROM NEW.settings->'pendingHunter')
+        -- So does the second vote after a tie
+        OR (NEW.status = 'voting' AND NEW.settings ? 'runoff' AND NOT OLD.settings ? 'runoff')
     )
     EXECUTE FUNCTION private.start_phase_timer();
 
@@ -1428,7 +1441,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent'), updated_at = now()
+    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff'), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -1647,7 +1660,7 @@ BEGIN
 
     UPDATE public.rooms
     SET status = 'role_reveal', round = 1, winner = NULL,
-        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent', updated_at = now()
+        settings = settings - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff', updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -2095,6 +2108,8 @@ BEGIN
 
     IF p_target_id IS NOT NULL AND NOT EXISTS (
         SELECT 1 FROM public.players WHERE id = p_target_id AND room_id = p_room_id AND is_alive
+          -- After a tie, only between those who were tied
+          AND (NOT room.settings ? 'runoff' OR room.settings->'runoff' ? id::text)
     ) THEN
         RAISE EXCEPTION 'You cannot choose this player.';
     END IF;
@@ -2143,6 +2158,24 @@ BEGIN
     ) THEN
         top_targets := NULL;
     END IF;
+
+    -- The house rule of a second vote, once a day, between those who were tied
+    IF cardinality(top_targets) > 1 AND top_votes > skips
+        AND (p_room.settings->>'runoffVote')::boolean AND NOT p_room.settings ? 'runoff' THEN
+        DELETE FROM public.votes WHERE room_id = p_room.id AND round = p_room.round;
+        PERFORM private.add_log(p_room.id, p_room.round,
+            format('⚖️ A tie! The village votes again, only between %s.', names), 'lynch',
+            jsonb_build_object('key', 'runoff', 'players', names))
+        FROM (
+            SELECT string_agg(name, ', ' ORDER BY name) AS names FROM public.players WHERE id = ANY(top_targets)
+        ) AS tied;
+        UPDATE public.rooms
+        SET settings = settings || jsonb_build_object('runoff', to_jsonb(top_targets)), updated_at = now()
+        WHERE id = p_room.id;
+        PERFORM private.play_bots(p_room.id);
+        RETURN;
+    END IF;
+    UPDATE public.rooms SET settings = settings - 'runoff' WHERE id = p_room.id AND settings ? 'runoff';
 
     -- With nobody left who kills at night, the same tie could come back forever. Two
     -- lovers against the Mayor are enough. After three rounds without a death, fate decides.

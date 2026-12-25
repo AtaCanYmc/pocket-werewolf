@@ -62,6 +62,13 @@ The host can pick One Night in the lobby. The night works as usual, then the vil
 
 A Dream Wolf sleeps through the only night. The Serial Killer, the Jailer and the White Wolf need more than one, so the game does not start with any of them in the deck.
 
+### House rules
+
+Two switches in the lobby, both off at first:
+
+- **Quiet first night:** Neither the wolves nor a Serial Killer can kill in the first night. The Witch's poison still works. It changes nothing in One Night.
+- **Second vote:** After a tie between suspects, everyone votes once more, only between those who were tied, with the full time. If that is a tie too, nobody is executed.
+
 ### Village events
 
 The host can turn on village events. Every day then begins with one of these rules, never the same one twice in a row:
@@ -80,7 +87,7 @@ A second option changes the nights, from the second one on. Everyone sees the ru
 
 In about 20,000 bot games these rules helped the village by 2 to 5 percentage points. One Night has no second night, so they change nothing there.
 
-The win rates below and the lobby's verdict on a deck were measured without village or night events.
+The win rates below and the lobby's verdict on a deck were measured without house rules, village events or night events.
 
 ## Ready-made decks
 

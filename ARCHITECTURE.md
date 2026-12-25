@@ -85,7 +85,7 @@ A living Survivor shares the win in steps 4 to 6. `rooms.winner` names only the 
    - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
-   - `settings (JSONB)`: `mode`, `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `villageEvents`, `dayEvent` (today's rule), `nightEvents`, `nightEvent` (tonight's rule), `botLevel`, phase durations, and `pendingHunter`.
+   - `settings (JSONB)`: `mode`, `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `villageEvents`, `dayEvent` (today's rule), `nightEvents`, `nightEvent` (tonight's rule), `calmFirstNight`, `runoffVote`, `runoff` (the IDs of the players in a second vote after a tie), `botLevel`, phase durations, and `pendingHunter`.
    - `phase_end_time (TIMESTAMPTZ)`, `is_timer_paused (BOOLEAN)`, `timer_remaining_ms (INT)`: The [phase timer](#phase-timers).
    - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `serial_killer`, `white_wolf`, `draw`, or `null`.
 2. `public.players`:

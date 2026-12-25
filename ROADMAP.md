@@ -48,7 +48,7 @@ These need the project owner and other people. Each one ends with a list of prob
 - [ ] **Sound Design**: One set of sounds that belongs to the woodcuts, for nightfall, dawn, the vote and the end, with quiet in between. All sounds are generated in code today
 - [ ] **Recorded Narrator**: A real storyteller's voice in four languages for the fixed sentences, with several versions of each. Recorded once and shipped as files, so a game costs nothing. The phone's own voice still reads names
 - [x] **Quick Phrases**: Five sentences in the chat, such as "I suspect Bora" or "I'm the Seer, Bora is on the side of the wolves". Everyone reads them in their own language, and normal and hard bots act on them
-- [ ] **House Rules**: A few rules that groups really use, each as a switch: a quiet first night, a second vote after a tie, a last word for the condemned, and extra cards in the middle for One Night
+- [ ] **House Rules**: A few rules that groups really use, each as a switch. A quiet first night and a second vote after a tie are there. Still open: a last word for the condemned, which needs a phase of its own, and extra cards in the middle for One Night
 - [ ] **Scenarios**: Ready-made evenings with a name and a short story, each a deck, a mode, events and house rules in one tap. A shared link then carries the rules too, not only the deck
 - [ ] **Role Figures**: How often a role survives, dies in the first night and wins, from the simulation, on the page of each role. The simulation already plays the games
 

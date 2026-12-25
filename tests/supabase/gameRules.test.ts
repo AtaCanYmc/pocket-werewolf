@@ -403,6 +403,66 @@ describe('voting', () => {
   });
 });
 
+describe('house rules', () => {
+  const deck: RoleId[] = ['Villager', 'Werewolf', 'Villager', 'Villager', 'Villager'];
+
+  it('keep everyone alive in a quiet first night, but not in the second', async () => {
+    await startNight(deck, { calmFirstNight: true });
+    expect((await getRoom()).settings.nightEvent).toBe('nightTruce');
+    await act(1, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    expect(await t.select('SELECT 1 FROM players WHERE NOT is_alive')).toHaveLength(0);
+    await t.asAdmin(`SELECT private.start_night('${roomId}', 2)`);
+    expect((await getRoom()).settings.nightEvent).toBeUndefined();
+    await act(1, 'werewolf_kill', 4);
+    await as(HOST, 'resolve_night');
+    expect((await getPlayer(4)).is_alive).toBe(false);
+  });
+
+  it('have no quiet first night in One Night, which has no other', async () => {
+    await startNight(deck, { calmFirstNight: true, mode: 'one_night' });
+    expect((await getRoom()).settings.nightEvent).toBeUndefined();
+  });
+
+  /** Two votes each for P0 and P1, and one for P2. */
+  async function tie(settings: object = {}) {
+    await startNight(deck, { runoffVote: true, ...settings });
+    await act(1, 'werewolf_kill', null);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const [voter, target] of [[0, 1], [1, 0], [2, 1], [3, 0], [4, 2]]) await vote(voter, target);
+    if (Object.keys(settings).length) await runOutTheClock();
+    await as(HOST, 'resolve_voting');
+  }
+
+  it('vote again after a tie, with the full time and only between the tied', async () => {
+    await tie({ votingDuration: 60 });
+    const { status, settings, phase_end_time } = await getRoom();
+    expect(status).toBe('voting');
+    expect(new Set(settings.runoff)).toEqual(new Set([await idOf(0), await idOf(1)]));
+    expect(new Date(phase_end_time!).getTime()).toBeGreaterThan(Date.now() + 50_000);
+    expect(await getEvents()).toContainEqual({ key: 'runoff', players: 'P0, P1' });
+    expect(await t.select('SELECT 1 FROM votes')).toHaveLength(0);
+    await expect(vote(3, 2)).rejects.toThrow('You cannot choose this player.');
+    for (const voter of [0, 2, 3, 4]) await vote(voter, 1);
+    await vote(1, null);
+    await as(HOST, 'resolve_voting');
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'ended', winner: 'good' });
+    expect(room.settings.runoff).toBeUndefined();
+  });
+
+  it('execute nobody if the second vote is a tie too', async () => {
+    await tie();
+    for (const [voter, target] of [[0, 1], [1, 0], [2, 1], [3, 0], [4, null]]) await vote(voter!, target);
+    await as(HOST, 'resolve_voting');
+    const room = await getRoom();
+    expect(room).toMatchObject({ status: 'night', round: 2 });
+    expect(room.settings.runoff).toBeUndefined();
+    expect(await getEvents()).toContainEqual({ key: 'voteTied' });
+  });
+});
+
 describe('night events', () => {
   const deck: RoleId[] = ['Doctor', 'Werewolf', 'Witch', 'Villager', 'Villager', 'Bodyguard', 'SerialKiller'];
 
