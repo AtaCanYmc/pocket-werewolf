@@ -381,6 +381,7 @@ const en: TranslationTree = {
     resume: 'Resume the timer',
   },
   day: {
+    votesSoFar: 'Votes so far',
     title: 'Who is lying?',
     aliveTitle: 'The living ({count})',
     aliveSubtitle: 'Tap a name to mark it for yourself: suspect, trust, no mark.',

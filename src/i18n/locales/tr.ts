@@ -380,6 +380,7 @@ const tr: TranslationTree = {
     resume: 'Süreyi devam ettir',
   },
   day: {
+    votesSoFar: 'Önceki oylar',
     title: 'Kim yalan söylüyor?',
     aliveTitle: 'Yaşayanlar ({count})',
     aliveSubtitle: 'Kendin için işaretlemek istediğin isme dokun: şüpheli, güveniyorum, işaretsiz.',

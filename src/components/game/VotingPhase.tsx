@@ -6,6 +6,7 @@ import LastWord from '@/components/game/LastWord';
 import { MayorBadge } from '@/components/game/Mayor';
 import { MarkBadge } from '@/components/game/PlayerNotes';
 import VillageEvent from '@/components/game/VillageEvent';
+import VotesSoFar from '@/components/game/VotesSoFar';
 import { middleCount } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -103,6 +104,7 @@ export default function VotingPhase() {
       <VillageEvent />
       <Jail />
       <GhostSuspect />
+      <VotesSoFar />
       <Lines count={suspects.length + 1} label={t('voting.title')}>
         {suspects.map(choice)}
         {choice(null)}
