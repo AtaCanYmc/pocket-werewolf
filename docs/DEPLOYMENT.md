@@ -55,6 +55,7 @@ Supabase limits anonymous sign-ins per IP address and hour. A browser signs in o
 
 ### Keep it running
 
+- **When something is wrong**: `npm run doctor` checks the server in `.env`, and "Test connection" in the app's settings does the same. Both name the problem, such as a paused project, an old database or a wrong key, and link to the page of the dashboard that fixes it. The start page of the app shows the same notice by itself, so a database that you forgot to update is noticed before a game.
 - **Cleanup**: Every night at 02:00 UTC the database deletes old rooms, logs and error reports, and anonymous users who have not been seen for 90 days. This uses the `pg_cron` extension, which the schema turns on. To see whether it ran:
 
   ```sql

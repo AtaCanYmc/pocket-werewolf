@@ -3,19 +3,6 @@ import { SupabaseCredentials } from '@/types/game';
 import { phoneSeats } from '@/utils/phoneSeats';
 
 /**
- * Extracts the Supabase project ref from a URL like https://<ref>.supabase.co.
- */
-export function parseProjectRef(url: string): string | null {
-  try {
-    const host = new URL(url.trim()).hostname;
-    const match = host.match(/^([a-z0-9-]+)\.supabase\.co$/i);
-    return match ? match[1] : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * Builds a shareable 1-click setup URL that auto-configures Supabase credentials for friends.
  */
 export function buildSetupShareUrl(url: string, key: string, roomCode?: string): string {
@@ -214,81 +201,4 @@ async function send<T>(slot: number, name: string, params: Record<string, unknow
     throw new Error(error.message);
   }
   return data as T;
-}
-
-/**
- * Reads the project's public auth settings. Unknown counts as enabled, so a
- * failed lookup never blocks an otherwise working connection.
- */
-async function isAnonymousSignInEnabled(url: string, key: string): Promise<boolean> {
-  try {
-    const res = await fetch(`${url.replace(/\/+$/, '')}/auth/v1/settings`, { headers: { apikey: key } });
-    if (!res.ok) return true;
-    const settings = await res.json() as { external?: { anonymous_users?: boolean } };
-    return settings.external?.anonymous_users !== false;
-  } catch {
-    return true;
-  }
-}
-
-export interface SupabaseTestResult {
-  ok: boolean;
-  latencyMs: number;
-  schemaMissing?: boolean;
-  anonymousSignInOff?: boolean;
-  error?: string;
-}
-
-/**
- * Tests connectivity against a Supabase project URL and anon key without mutating saved state.
- */
-export async function testSupabaseConnection(url: string, key: string): Promise<SupabaseTestResult> {
-  const cleanUrl = url.trim();
-  const cleanKey = key.trim();
-
-  let isUrlValid = false;
-  if (cleanUrl) {
-    try {
-      const parsed = new URL(cleanUrl);
-      isUrlValid = parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-      isUrlValid = false;
-    }
-  }
-
-  if (!isUrlValid || !cleanKey) {
-    return { ok: false, latencyMs: 0, error: 'Invalid URL or API key' };
-  }
-
-  const start = performance.now();
-  try {
-    const client = createClient(cleanUrl, cleanKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    });
-    const { error } = await client.from('rooms').select('id', { head: true }).limit(1);
-    const latencyMs = Math.round(performance.now() - start);
-    if (error) {
-      const msg = error.message || '';
-      const schemaMissing =
-        error.code === '42P01' ||
-        error.code === 'PGRST205' ||
-        msg.includes('does not exist') ||
-        msg.includes('Could not find the table');
-      return { ok: false, latencyMs, schemaMissing, error: msg };
-    }
-    if (!(await isAnonymousSignInEnabled(cleanUrl, cleanKey))) {
-      return { ok: false, latencyMs, anonymousSignInOff: true };
-    }
-    return { ok: true, latencyMs };
-  } catch (err: unknown) {
-    const latencyMs = Math.round(performance.now() - start);
-    return {
-      ok: false,
-      latencyMs,
-      error: err instanceof Error ? err.message : 'Connection failed',
-    };
-  }
 }

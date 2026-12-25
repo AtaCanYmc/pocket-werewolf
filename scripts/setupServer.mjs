@@ -35,7 +35,7 @@ export function withServer(env, url, key) {
 
 /** The server that .env names now, or null for none and for the placeholder of .env.example. */
 function serverIn(env) {
-  const url = env.match(/^VITE_SUPABASE_URL=(.+)$/m)?.[1].trim();
+  const url = env.match(/^VITE_SUPABASE_URL=["']?([^"'\s]+)/m)?.[1];
   return url && !url.includes('your-project-id') ? url : null;
 }
 

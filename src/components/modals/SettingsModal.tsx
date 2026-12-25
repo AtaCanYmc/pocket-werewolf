@@ -3,7 +3,8 @@ import NarratorSwitch from '@/components/common/NarratorSwitch';
 import RoomSoundSwitch from '@/components/common/RoomSoundSwitch';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
-import { buildSetupShareUrl, getSupabaseCredentials, parseProjectRef, saveSupabaseCredentials, SupabaseTestResult, testSupabaseConnection } from '@/lib/supabase';
+import { checkServer, parseProjectRef, ServerCheck } from '@/lib/serverCheck';
+import { buildSetupShareUrl, getSupabaseCredentials, saveSupabaseCredentials } from '@/lib/supabase';
 import { sound } from '@/utils/audio';
 import { copySchema } from '@/utils/copySchema';
 import { haptics } from '@/utils/haptics';
@@ -69,13 +70,13 @@ function Server() {
   const [url, setUrl] = useState<string>(saved.url);
   const [key, setKey] = useState<string>(saved.key);
   const [testing, setTesting] = useState<boolean>(false);
-  const [result, setResult] = useState<SupabaseTestResult | null>(null);
+  const [result, setResult] = useState<ServerCheck | null>(null);
   const [copied, setCopied] = useState<'schema' | 'link' | null>(null);
 
   const projectRef = parseProjectRef(url);
   const fields = [
     { id: 'project-url', label: 'modals.projectUrl', value: url, set: setUrl, placeholder: 'https://xyzcompany.supabase.co' },
-    { id: 'anon-key', label: 'modals.anonKey', value: key, set: setKey, placeholder: 'eyJhbGciOiJIUzI1NiIsInR5cCI6...' }
+    { id: 'anon-key', label: 'modals.anonKey', value: key, set: setKey, placeholder: 'sb_publishable_...' }
   ];
 
   const copy = async (what: 'schema' | 'link') => {
@@ -99,19 +100,12 @@ function Server() {
     setTesting(true);
     setResult(null);
     try {
-      const answer = await testSupabaseConnection(url, key);
+      const answer = await checkServer(url, key);
       setResult(answer);
-      if (answer.ok) haptics.success();
+      if (!answer.problem) haptics.success();
     } finally {
       setTesting(false);
     }
-  };
-
-  const describe = (answer: SupabaseTestResult) => {
-    if (answer.ok) return t('modals.testSuccess', { ms: answer.latencyMs });
-    if (answer.schemaMissing) return t('modals.testSchemaMissing');
-    if (answer.anonymousSignInOff) return t('modals.testAnonymousOff');
-    return answer.error || t('modals.testFailed');
   };
 
   return (
@@ -147,7 +141,20 @@ function Server() {
         <button type="button" className="woodcut-button" disabled={testing} onClick={test}>
           {t(testing ? 'modals.testingConnection' : 'modals.testConnection')}
         </button>
-        {result && <p role="status" className={result.ok ? 'font-bold' : 'woodcut-notice break-words'}>{describe(result)}</p>}
+        {result && (
+          <div role="status">
+            {result.problem ? (
+              <p className="woodcut-notice break-words">{t(`serverProblems.${result.problem}`)} {result.detail}</p>
+            ) : (
+              <p className="font-bold">{t('modals.testSuccess', { ms: result.latencyMs })}</p>
+            )}
+            {result.fixUrl && (
+              <p className="woodcut-links">
+                <a href={result.fixUrl} target="_blank" rel="noopener noreferrer">{t('modals.fixInDashboard')}</a>
+              </p>
+            )}
+          </div>
+        )}
         <button type="submit" className="woodcut-button" data-main>{t('modals.saveAndReload')}</button>
         {url.trim() && key.trim() && (
           <button type="button" className="woodcut-button" onClick={() => copy('link')}>

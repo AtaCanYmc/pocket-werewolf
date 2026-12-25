@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev dev-local build preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev dev-local build preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -59,6 +59,9 @@ setup: ## Run the interactive project and local Supabase setup wizard
 
 setup-server: ## Create a Supabase project of your own for the game
 	$(NPM) run setup:server
+
+doctor: ## Say what is wrong with the Supabase project in .env
+	$(NPM) run doctor
 
 supabase-init: ## Initialize local Supabase CLI configuration
 	$(SUPABASE) init

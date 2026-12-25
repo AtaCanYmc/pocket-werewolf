@@ -112,9 +112,6 @@ export async function createLocalSupabase() {
     const user = userOf(req.headers.authorization?.replace(/^Bearer /, ''));
 
     if (pathname.startsWith('/rest/v1/rpc/')) return callFunction(user, pathname.slice('/rest/v1/rpc/'.length), await readBody(req));
-    // All that "Test connection" in the settings asks for
-    if (pathname === '/rest/v1/rooms' && req.method === 'HEAD') return { status: 200 };
-
     if (pathname === '/auth/v1/settings') return { status: 200, body: { external: { anonymous_users: true } } };
     if (pathname === '/auth/v1/signup') return { status: 200, body: sessionFor(randomUUID()) };
     if (pathname === '/auth/v1/logout') return { status: 204 };

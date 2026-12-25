@@ -11,6 +11,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Each npm script has a `make` equ
 - `npm run dev:local`: the whole game at http://localhost:5174 with a database inside Node (`scripts/localSupabase.ts`). Needs no Docker, account or `.env`
 - `npm run dev`: Vite dev server at http://localhost:5173, for the Supabase project in `.env`
 - `npm run setup:server`: creates a Supabase project of one's own with the Management API (`scripts/setupServer.mjs`)
+- `npm run doctor`: names what is wrong with the server in `.env` (`src/lib/serverCheck.ts`, also behind "Test connection" in the settings)
 - `npm test`: Vitest single run (jsdom; Web Audio is mocked in `tests/setup.ts`)
 - `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`: one file, or one test with `-t`
 - `npm run lint`: ESLint (typescript-eslint recommended + react-hooks)
@@ -35,7 +36,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
 
 ## Supabase and data
 
-- Every schema change goes in two places: a new file in `supabase/migrations/` (create it with `supabase migration new <name>`) and `supabase/schema.sql`, the complete current schema that people paste into the SQL Editor. `tests/supabase/migrations.test.ts` fails when the two differ. Never edit a migration that is on `main`, and write each one so that it can run on a database that already has the change. Apply them locally with `make supabase-start` / `make supabase-migrate` (needs Docker and the Supabase CLI).
+- Every schema change goes in two places: a new file in `supabase/migrations/` (create it with `supabase migration new <name>`) and `supabase/schema.sql`, the complete current schema that people paste into the SQL Editor. `tests/supabase/migrations.test.ts` fails when the two differ. Every migration also replaces `public.schema_version()` with its own number, here and in `src/config/schemaVersion.ts`. Never edit a migration that is on `main`, and write each one so that it can run on a database that already has the change. Apply them locally with `make supabase-start` / `make supabase-migrate` (needs Docker and the Supabase CLI).
 - `supabase/seed.sql` adds room code `TEST` (6 players, day phase) for manual UI testing.
 - Credentials come from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (copy `.env.example` to `.env`). The Settings modal can override them through localStorage keys `PW_SUPABASE_URL` and `PW_SUPABASE_KEY`, then reloads the page.
 - Players sign in with Supabase Anonymous Auth. All changes go through the RPCs. Clients read the game only through `get_player_view()`, which leaves out what that player may not know. RLS denies everything else, except a member's room and own player row, which Realtime needs. Filter any new secret in `get_player_view()` and test it in `tests/supabase/playerView.test.ts`.
