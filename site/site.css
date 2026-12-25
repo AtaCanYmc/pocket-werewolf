@@ -111,6 +111,30 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 .others a { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; font-weight: 700; }
 .others .woodcut-role { flex: none; width: 3.5rem; }
 
+/* Cards to print. Sizes are in millimeters, on the screen too. */
+.cards-intro { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.5rem; max-width: 76rem; margin-inline: auto; padding: 1.5rem 1.25rem 5.5rem; overflow-wrap: break-word; }
+.cards-intro h1 { font-size: min(13vw, 6.5rem); line-height: 0.9; }
+.cards-intro .tips { max-width: 44rem; }
+.cards-intro .button { border: 0; font-family: inherit; cursor: pointer; }
+.sheet { --ink: #000; --paper: #fff; display: grid; grid-template-columns: repeat(auto-fill, 63mm); justify-content: center; color: var(--ink); }
+.sheet > * { display: grid; grid-template-rows: 52mm auto 1fr; justify-items: center; width: 63mm; height: 88mm; padding: 4mm 3.5mm 3mm; overflow: hidden; outline: 0.25mm dashed #888; outline-offset: -0.125mm; background: var(--paper); text-align: center; }
+.sheet .woodcut-role { height: 52mm; }
+.sheet h2 { display: flex; align-items: center; justify-content: center; gap: 1.5mm; margin-block: 2mm 1mm; font-size: 17pt; line-height: 1; }
+.sheet h2 svg { flex: none; width: 4mm; height: 4mm; }
+.sheet p { font-size: 8.5pt; line-height: 1.25; text-wrap: balance; }
+.backs > * { --ink: #cbd8d1; --paper: #0f1a1b; --red: #e2574c; display: block; padding: 0; }
+.backs svg { width: 100%; height: 100%; }
+@media screen { .backs > :nth-child(n + 2) { display: none; } }
+@media print {
+  @page { margin: 6mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body, .print { background: none; }
+  .role-top, .end, .print .ridge { display: none; }
+  .print .page-body { max-width: none; padding: 0; }
+  .sheet { grid-template-columns: repeat(3, 63mm); break-inside: avoid; }
+  .sheet + .sheet { break-before: page; }
+}
+
 @media (min-width: 40rem) {
   .cards { grid-template-columns: 1fr 1fr; }
   .role-intro { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem; }

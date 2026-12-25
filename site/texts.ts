@@ -16,6 +16,7 @@ export interface SiteText {
   roles: { title: string; text: string; good: string; evil: string; neutral: string };
   table: { title: string; rows: [string, string][] };
   end: { title: string; text: string };
+  cards: { tabTitle: string; link: string; title: string; lede: string; print: string; notes: string[]; phones: string };
   footer: { source: string; roles: string; author: string };
 }
 
@@ -63,6 +64,20 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ]
     },
     end: { title: 'Köy toplanıyor', text: 'Odayı kur, kodu arkadaşlarına söyle. Üç kişiyle başlar.' },
+    cards: {
+      tabTitle: 'Yazdırılabilir Kurtadam (Vampir Köylü) kartları, ücretsiz',
+      link: 'Kartları yazdır',
+      title: 'Kartları yazdır',
+      lede: 'Telefonsuz bir akşam için 27 rol kartı. Yazdır, kes, dağıt.',
+      print: 'Yazdır',
+      notes: [
+        'Üç sayfa kart ve bir sayfa arka yüz çıkar. A4 ve Letter kâğıda sığar. Yazdırırken ölçeği %100 bırak, kalın kâğıt kullan.',
+        'Arka yüz istersen son sayfayı kartların arkasına bas. Yoksa ışığa tutunca rol görünebilir.',
+        '21 rolün hepsinden bir kart var, Kurtadam’dan üç, Köylü’den beş. Oyuncu sayısı kadar kart seç.',
+        'Telefonsuz oyunda bir kişi oynamaz, geceyi yönetir. Medyum’un kartını ayır: ölülerin sohbeti yalnız oyunda var.'
+      ],
+      phones: 'Geceyi oyun yönetsin, sen de oyna. Odayı kur, kodu arkadaşlarına söyle.'
+    },
     footer: { source: 'Açık kaynak, GPL-3.0', roles: 'Rollerin bütün kuralları', author: 'Yapan: Ata Can Yaymacı' }
   },
   en: {
@@ -108,6 +123,20 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ]
     },
     end: { title: 'The village gathers', text: 'Open a room and tell your friends the code. Three players are enough.' },
+    cards: {
+      tabTitle: 'Werewolf (Mafia) cards to print, free',
+      link: 'Cards to print',
+      title: 'Cards to print',
+      lede: '27 role cards for an evening without phones. Print, cut, deal.',
+      print: 'Print',
+      notes: [
+        'You get three pages of cards and one of backs. They fit on A4 and Letter. Keep the scale at 100% and use thick paper.',
+        'For backs, print the last page on the other side of the cards. Otherwise a role may show through against the light.',
+        'There is one card for each of the 21 roles, three in all for the Werewolf and five for the Villager. Pick as many as you have players.',
+        'Without phones, one person does not play and runs the night. Leave out the Medium: the chat of the dead exists only in the game.'
+      ],
+      phones: 'Let the game run the night, and play along yourself. Open a room and tell your friends the code.'
+    },
     footer: { source: 'Open source, GPL-3.0', roles: 'Every rule of every role', author: 'Made by Ata Can Yaymacı' }
   },
   de: {
@@ -153,6 +182,20 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ]
     },
     end: { title: 'Das Dorf versammelt sich', text: 'Öffne einen Raum und sag den anderen den Code. Zu dritt geht es los.' },
+    cards: {
+      tabTitle: 'Werwolf-Karten zum Ausdrucken, kostenlos',
+      link: 'Karten zum Ausdrucken',
+      title: 'Karten zum Ausdrucken',
+      lede: '27 Rollenkarten für einen Abend ohne Handys. Drucken, ausschneiden, austeilen.',
+      print: 'Drucken',
+      notes: [
+        'Du bekommst drei Seiten Karten und eine mit Rückseiten. Sie passen auf A4 und Letter. Lass die Skalierung bei 100 % und nimm dickes Papier.',
+        'Für Rückseiten druckst du die letzte Seite auf die andere Seite der Karten. Sonst scheint die Rolle im Licht vielleicht durch.',
+        'Jede der 21 Rollen hat eine Karte, der Werwolf insgesamt drei, das einfache Dorf fünf. Nimm so viele, wie ihr Leute seid.',
+        'Ohne Handys spielt eine Person nicht mit und leitet die Nacht. Lass das Medium weg: Den Chat der Toten gibt es nur im Spiel.'
+      ],
+      phones: 'Lass das Spiel die Nacht leiten und spiel selbst mit. Öffne einen Raum und sag den anderen den Code.'
+    },
     footer: { source: 'Open Source, GPL-3.0', roles: 'Alle Regeln aller Rollen', author: 'Von Ata Can Yaymacı' }
   },
   fr: {
@@ -198,6 +241,20 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       ]
     },
     end: { title: 'Le village se rassemble', text: 'Ouvrez une salle et donnez le code à vos amis. On commence à trois.' },
+    cards: {
+      tabTitle: 'Cartes Loup-Garou à imprimer, gratuites',
+      link: 'Cartes à imprimer',
+      title: 'Cartes à imprimer',
+      lede: '27 cartes de rôle pour une soirée sans téléphone. Imprimez, découpez, distribuez.',
+      print: 'Imprimer',
+      notes: [
+        'Vous obtenez trois pages de cartes et une page de dos. Elles tiennent sur du papier A4 ou Letter. Gardez l’échelle à 100 % et choisissez un papier épais.',
+        'Pour les dos, imprimez la dernière page au verso des cartes. Sinon, un rôle pourrait se voir à la lumière.',
+        'Chacun des 21 rôles a une carte, le Loup-Garou en a trois en tout et le Villageois cinq. Prenez autant de cartes que de personnes.',
+        'Sans téléphone, une personne ne joue pas et dirige la nuit. Laissez le Médium de côté : la discussion des morts n’existe que dans le jeu.'
+      ],
+      phones: 'Laissez le jeu diriger la nuit et jouez aussi. Ouvrez une salle et donnez le code aux autres.'
+    },
     footer: { source: 'Open source, GPL-3.0', roles: 'Toutes les règles des rôles', author: 'Créé par Ata Can Yaymacı' }
   }
 };

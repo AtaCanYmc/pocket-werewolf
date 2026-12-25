@@ -34,7 +34,7 @@ export default function RolePage({ role, language, playUrl, root, roles, guide }
       <header className="woodcut-root role-top" data-phase="night">
         <div className="role-bar">
           <a href={`${root}${pathOf(language)}#roles`}>{t.back}</a>
-          <LanguageNav language={language} root={root} role={role} />
+          <LanguageNav language={language} root={root} page={role} />
         </div>
         <div className="role-intro">
           <RoleCut role={role} />
