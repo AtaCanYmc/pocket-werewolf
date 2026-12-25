@@ -53,7 +53,7 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 .phones > p { grid-column: 1 / -1; font-weight: 700; }
 .phone { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(5.5rem, auto) auto; min-width: 0; }
 .phone figcaption { margin-bottom: 0.5rem; font-size: 1rem; }
-.phone-title { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; padding: 0.75rem 0.5rem 0.5rem; border: solid var(--ink); border-width: 4px 4px 0; font-size: 1.625rem; hyphens: auto; }
+.phone-title { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; padding: 0.75rem 0.5rem 0.5rem; border: solid var(--ink); border-width: 4px 4px 0; font-size: min(1.625rem, 6.5vw); hyphens: auto; }
 .phone ul { padding: 0 0.5rem 1.25rem; border: solid var(--ink); border-width: 0 4px 4px; }
 .phone li, .vote li { display: flex; align-items: center; gap: 0.375rem; min-height: 60px; border-top: 4px solid var(--ink); font-weight: 700; }
 .phone li[data-marked]::after, .vote li[data-marked]::after { content: '✕'; margin-left: auto; }
@@ -95,10 +95,10 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 }
 
 @media (min-width: 60rem) {
-  h1 { font-size: min(9.5rem, 10vw); }
+  h1 { font-size: min(9rem, 10vw); }
   .hero nav { align-self: flex-end; }
   .hero-art { position: absolute; inset: 0 0 0 50%; overflow: clip; }
-  .hero-text { flex: 1; align-content: center; width: 48%; padding: 1rem 1.5rem 6rem max(1.25rem, calc((100vw - 76rem) / 2 + 1.25rem)); }
+  .hero-text { flex: 1; align-content: center; width: 50%; padding: 1rem 1.5rem 6rem max(1.25rem, calc((100vw - 76rem) / 2 + 1.25rem)); }
   .page-body { padding-block: 6rem 9rem; }
   .night .page-body, .day .page-body { display: grid; grid-template-columns: 5fr 7fr; gap: 5rem; align-items: center; }
   .day .page-body { grid-template-columns: 1fr 1fr; padding-top: 4rem; }
