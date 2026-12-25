@@ -1,7 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
+
+// main is deployed more often than it is released, so error reports need the commit too
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const appVersion = [version, process.env.GITHUB_SHA?.slice(0, 7)].filter(Boolean).join('+');
 
 const matchesPackage = (id, packageName) =>
   id === packageName ||
@@ -11,6 +16,7 @@ const matchesPackage = (id, packageName) =>
 
 export default defineConfig({
   base: './',
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion) },
   plugins: [
     react(),
     VitePWA({

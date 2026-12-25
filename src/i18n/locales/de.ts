@@ -90,6 +90,13 @@ const de: TranslationTree = {
     confirm: '{player} durch einen Bot ersetzen? Eine Rückkehr in dieses Spiel ist nicht möglich.',
     manage: 'Jemand reagiert nicht?',
   },
+  crash: {
+    title: 'Die Seite ist gerissen',
+    explain: 'In der App ist etwas schiefgegangen. Es liegt nicht an dir.',
+    inRoom: 'In der App ist etwas schiefgegangen. Das Spiel läuft weiter, und dein Platz gehört noch dir.',
+    reload: 'Neu laden',
+    backToRoom: 'Zurück ins Spiel',
+  },
   connection: {
     loading: 'Wird geladen ...',
     lost: 'Verbindung unterbrochen. Neuer Versuch ...',

@@ -1,234 +1,109 @@
 # Pocket Werewolf Roadmap
 
-Completed milestones and planned releases for Pocket Werewolf. The current release is in [package.json](./package.json). Work from later milestones that shipped early is marked below.
+What makes Pocket Werewolf a premium game, what is still missing, and in which order it comes. The current release is in [package.json](./package.json), and [CHANGELOG.md](./CHANGELOG.md) lists everything that shipped.
 
-## Strategic Direction
+The next step for this game is quality, not quantity. It has 21 roles, two modes, bots on three levels and a design of its own. What it does not have yet is proof: no whole evening on real phones has been played and written down, and no player outside the project has been watched while playing.
 
-Development follows a three-stage sequence:
+## When the game is premium
 
-1. **Reliable Game (`v2.9.0` to `v3.1.0`)**: Enforce real secret-data isolation, server-authoritative game rules on Supabase RPCs, transactional integrity, reliable reconnects, and multiplayer E2E test coverage.
-2. **Rich Game (`v3.2.0` to `v3.4.0`)**: Expand factions, roles, game modes, balance simulation, rule-based AI bots, persistent match history, replays, and social discovery.
-3. **Extensible Platform (`v4.0.0`)**: Open custom role and rule authoring, LAN party experiences, voice channels, and tournament organization.
+All of these are true:
 
-## Milestone Overview
+1. Six people on their own phones, both iPhone and Android, play three games in a row. Nobody reloads the page, explains the app or asks what to do.
+2. Someone who has never played opens an invitation and sits in the lobby within 30 seconds.
+3. A mistake in the code never leaves a white page. The player gets back into the game, and the project learns about the error.
+4. It sounds as deliberate as it looks.
+5. The group wants another game, and finds its score, its rules and its deck where it left them.
+6. It keeps the measured limits: main content within 2.5 s, taps answered within 200 ms, text at 200%, and a screen reader for a whole game.
 
-Approximate effort ranges assume a single developer and depend on test depth and scope changes.
+## Now: ready to release
 
-| Version | Milestone | Priority | Target Scope | Est. Effort |
-| :--- | :--- | :--- | :--- | :--- |
-| `v2.8.0` | Foundation | Shipped | 8-phase loop, 10 roles, Presence host migration, quick Supabase setup | Completed |
-| `v2.9.0` | Security and Integrity | Shipped | Anonymous Auth, deny-by-default RLS, secret isolation, atomic RPCs, migrations | Completed |
-| `v2.10.0` to `v2.16.0` | Bots, the Jester and One Night | Shipped | Easy and normal bots, balanced decks, first independent role, One Night mode, bots that take over from missing players, room passwords, practice game | Completed |
-| `v2.17.0` | More Roles and Smarter Bots | Shipped | Bodyguard, Mayor, Survivor, Shadow Wolf, Medium, village events, hard bots that talk, deck balance, spectators, narrator, result card, player record, accessibility, browser tests | Completed |
-| `v2.18.0` | Woodcut Design | Shipped | Every page, role picture and dialog redesigned as a woodcut, Cupid, Serial Killer, an end to games that tied forever, large text | Completed |
-| `v2.19.0` | Evenings Together | Shipped | TV screen, night events, Alpha Wolf, match replay, a score for the room, lost votes and night actions sent again | Completed |
-| `v3.0.0` | Game Engine V2 | P1 | Modular Role Registry, deterministic core, Realtime optimization | 2 to 4 weeks |
-| `v3.1.0` | Multiplayer Reliability and Testing | P1 | Reconnect hardening, phase timers, AFK, E2E and DevOps | 1 to 3 weeks |
-| `v3.2.0` | Gameplay Expansion | P1 | More roles, Balance Simulator | 2 to 4 weeks |
-| `v3.3.0` | Solo Experience and AI | P2 | Smarter bots, AI Narrator | 2 to 4 weeks |
-| `v3.4.0` | Social and Progression | P2 | Persistent matches, post-game analysis, replays, profiles, public lobby, Quick Match | 3 to 5 weeks |
-| `v4.0.0` | Pocket Werewolf Platform | P3 | Role Workshop, Community Decks, LAN play, WebRTC voice chat, tournaments | 4 to 8 weeks |
+- [x] **Jailer and White Wolf**: Two more roles, which makes 21
+- [x] **Shared Decks**: A link carries a deck and its name, and opens a room with it
+- [x] **Shared Phone**: People without a phone play on someone else's, which they pass around
 
-The presentation has a track of its own, the [Premium Experience Roadmap](docs/design/PREMIUM_EXPERIENCE_ROADMAP.md).
+## Stage 1: Proven
 
-## Completed (v2.8.0)
+Nothing new for players until this stage is done, apart from fixes.
 
-- [x] Core 8-phase game loop (`lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, `ended`)
-- [x] Supabase Realtime synchronization with 3-second polling fallback and Presence tracking
-- [x] 10 playable roles (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`)
-- [x] Hunter last-breath shot (`hunter_shot`) on night death or lynch with host AFK skip fallback
-- [x] Lobby room settings (`revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`) wired to engine and UI
-- [x] Host-authoritative phase transition guards (`advanceToNight`, `advanceToDay`, `advanceToVoting`) and client-side Presence host migration on disconnect
-- [x] Ghost chat (`target_role: 'Ghost'`) and private Werewolf night chat (`target_role: 'Werewolf'`) client filtering
-- [x] Witch one-time potion persistence (`witch_used_save`, `witch_used_kill`), DreamWolf awakening, and KnowingMinion wolf list reveal
-- [x] QR code room join, PWA offline shell, procedural Web Audio synthesis, and haptic feedback
-- [x] Editorial landing page, 1-click Supabase quick setup with connection latency test, schema detection, and shareable setup links
-- [x] 4-locale i18n (`en`, `tr`, `fr`, `de`) for UI, roles, and modals
-- [x] Architecture and state machine diagrams ([docs/diagrams/](./docs/diagrams/))
-- [x] Service unit tests (`vitest`) and automated CI/CD with `release-please`
+### Real evenings
 
-## Milestone 1: v2.9.0 Security and Integrity (P0)
+These need the project owner and other people. Each one ends with a list of problems, which come before everything else on this page.
 
-Move authorization and secret data from the client to Supabase PostgreSQL, without adding a separate game server. Game rules and reads now run in [supabase/schema.sql](./supabase/schema.sql).
+- [ ] **Evening on Real Phones**: Two games with at least one iPhone and one Android phone, both with the app installed. Lock a phone at night, use flight mode for a moment, let the host leave, and turn on the narrator
+- [ ] **First-Time Players**: Watch three people who do not know the app, without helping. Note where they stop
+- [ ] **TV and Screen Reader**: One game with a real TV, and one with VoiceOver or TalkBack
 
-### Data Isolation Model
+### Nothing breaks an evening
 
-Clients read a game only through `get_player_view()`. [ARCHITECTURE.md](./ARCHITECTURE.md#reading-a-game) lists who sees what.
+- [x] **Crash Page**: An error while drawing or loading a page no longer leaves it white. The app says so in the player's language and returns to the room with one tap
+- [x] **Error Reports**: Errors on players' phones reach the project's own database, with the version and the phase, without names, chat or room codes
+- [ ] **Safari in CI**: The browser tests run in Chromium only, but every iPhone uses WebKit. Run the two-phone game and the page checks there too
+- [x] **Protected Main Branch**: `main` deploys to players, and now takes a pull request only when "Build & Verify" and "Test on Supabase" have passed. Administrators can still override this
+- [ ] **Database Upkeep**: Clean up on a schedule instead of when someone opens a room, delete anonymous users who have not been seen for a long time, and write down how to restore a backup. Check what the hosting plan does with a project that nobody uses for a week
+- [ ] **How Many Rooms Fit**: Measure once how many rooms the hosting plan carries when every player fetches the game every 3 seconds. The answer decides whether syncing needs work at all
 
-| Table | Contents | Who sees it |
+## Stage 2: Polished
+
+- [ ] **The First Minute**: `Home.tsx` is the largest page and carries the menu, the profile, passwords, decks from links and the practice game. Someone who comes by invitation should see one question, their name
+- [ ] **Sound Design**: One set of sounds that belongs to the woodcuts, for nightfall, dawn, the vote and the end, with quiet in between. All sounds are generated in code today
+- [ ] **Recorded Narrator**: A real storyteller's voice in four languages for the fixed sentences, with several versions of each. Recorded once and shipped as files, so a game costs nothing. The phone's own voice still reads names
+- [ ] **Quick Phrases**: Buttons in the chat such as "I suspect Bora" or "I am the Seer, Bora is evil". Everyone reads them in their own language, and the bots understand them, which free text does not allow
+- [ ] **House Rules**: A few rules that groups really use, each as a switch: a quiet first night, a second vote after a tie, a last word for the condemned, and extra cards in the middle for One Night
+- [ ] **Scenarios**: Ready-made evenings with a name and a short story, each a deck, a mode, events and house rules in one tap. A shared link then carries the rules too, not only the deck
+- [ ] **Role Figures**: How often a role survives, dies in the first night and wins, from the simulation, on the page of each role. The simulation already plays the games
+
+## Stage 3: Coming back
+
+- [ ] **Lasting Groups**: A group of friends keeps its score, past games and house rules across evenings, not only until the room is deleted. This needs finished games stored apart from rooms, and a decision on how long
+- [ ] **Take the Record Along**: Move statistics and badges to a new phone with a code. No accounts, no email address
+
+## Later, and only with players
+
+Each of these waits for a reason, not for a date.
+
+| Item | Starts when |
+| :--- | :--- |
+| Public rooms and Quick Match | Enough strangers are online at the same time. It also needs reporting and moderation |
+| More roles | Players ask for a role that the 21 do not cover |
+| Deck gallery | People share decks by link and ask where to find others |
+| Delta updates instead of whole views | The measurement in Stage 1 shows that the plan is too small |
+
+## Code health
+
+Done along the way, with the change that needs it, never as a project of its own:
+
+- A new role touches many functions in `supabase/schema.sql`. Move what a role is into columns of `private.roles` (hunts, needs more than one night, counts for the pack) whenever a function with such a list changes anyway.
+- `Home.tsx` and `GameContext.tsx` are the largest files in the client. Split the first with "The First Minute".
+- Every bug that a real evening finds gets a test.
+
+## Taken off this roadmap
+
+| Item | Why |
+| :--- | :--- |
+| Modular Role Engine with state machine, dispatcher and registry | It was meant to make new roles possible. Eleven roles came without it, and random games and simulations check the rules |
+| Deterministic core with a seeded random generator | Its uses are covered: replays come from stored actions, and random games are tested after every move |
+| Component Decomposition | Done with the redesign. The night, the lobby and the settings have fewer than 200 lines each |
+| Runtime validation (Zod) and selector subscriptions | The database is the only source of data and has its own tests, and taps are within the limit |
+| Separate staging project | CI starts a whole Supabase for every pull request and plays games on it |
+| WebRTC voice chat | Groups sit in one room or are already in a call. It needs paid relay servers and echo handling |
+| LAN mode | The rules run in Postgres. Playing without internet would need a second game server |
+| Role Workshop and custom rules engine | A second product. House rules and scenarios cover what groups ask for |
+| Tournaments, ranked play, seasons and levels | They reward playing a lot, not a good evening, and need many players |
+| Friend lists and push notifications | Groups arrange their evenings elsewhere, and a link is enough to join |
+| Bots with a paid language model, AI-written stories | Running costs per game, and secrets sent to another company. Quick phrases and a recorded narrator do the job |
+| Reading free text with the rule-based bots | Unreliable in four languages. Replaced by quick phrases |
+
+Two older decisions still hold: no separate game server next to Supabase, and no native app before the web app has proven itself on real phones.
+
+## Shipped
+
+| Version | Name | What came |
 | :--- | :--- | :--- |
-| `rooms` | Public match state, phase, settings | Room members |
-| `players` | Display name, avatar, ready state, alive status | Room members |
-| `players` (secret columns) | Secret role, faction, remaining abilities | Owning player, plus the roles that may know |
-| `night_actions` | Secret night targets and action results | The player who acted; everyone once the game is over |
-| `votes` | Ballot selections | Set by the room's anonymous voting option |
-| `game_logs` | Public events, Werewolf and Ghost chat | Room members; private channels only for their faction or the dead |
+| `v2.8.0` | Foundation | Eight phases, 10 roles, four languages, QR code invitations, installable app |
+| `v2.9.0` | Security and Integrity | Rules and secrets in the database, anonymous sign-in, migrations, shared countdown, reconnect, rematch, tests on a real Supabase |
+| `v2.10.0` to `v2.16.0` | Bots and One Night | Easy and normal bots, the Jester, One Night, bots for missing players, room passwords, practice game |
+| `v2.17.0` | More Roles | Bodyguard, Mayor, Survivor, Shadow Wolf and Medium, village events, hard bots and bots that talk, spectators, narrator, result card, record and badges, accessibility and browser tests |
+| `v2.18.0` | Woodcut Design | Every page redesigned, Cupid, Serial Killer, text at 200%, page pictures in CI |
+| `v2.19.0` | Evenings Together | TV screen, night events, Alpha Wolf, match replay, score of the room, lost votes sent again |
 
-### PostgreSQL RPCs
-
-All of these identify the caller with `auth.uid()`. The ones that change a game also check membership, phase, alive status and role where they apply:
-
-- `create_room()`, `join_room()`, `leave_room()`, `heartbeat()`, `claim_host()`
-- `set_ready()`, `update_deck()`, `update_settings()`, `set_room_password()`, `kick_player()`, `unblock_player()`, `add_bots()`
-- `start_game()`, `advance_phase()`, `resolve_night()`, `resolve_voting()`, `resolve_hunter_shot()`, `reset_to_lobby()`, `expire_phase()`, `set_timer_paused()`
-- `submit_night_action()`, `submit_vote()`, `send_chat_message()`, `get_player_view()`
-
-### Concurrency and Consistency Safeguards
-
-- [x] Single transactions for room creation, role assignment, and host migration
-- [x] Row-level locks and phase checks, so a repeated or late click cannot start a game or advance a phase twice
-- [x] Unique room code retry on collision
-- [x] Show an error when a vote, night action or chat message is refused
-
-### First Sprint Checklist (v2.9.0 Security Hardening)
-
-- [x] `SEC-001`: Enable Supabase Anonymous Authentication (`auth.uid()` identity preserving zero-signup join flow)
-- [x] `SEC-002`: Remove permissive public `USING (true)` RLS policies and enforce deny-by-default rules
-- [x] `SEC-003`: Isolate secret role fields from other players (done by closing the tables and filtering reads in `get_player_view()`, so no separate `player_secrets` table is needed)
-- [x] `SEC-004`: Enforce private Realtime channel authorization
-- [x] `SEC-005`: Implement atomic `create_room` RPC
-- [x] `SEC-006`: Implement atomic `join_room` RPC
-- [x] `SEC-007`: Move role shuffling and assignment to server-side cryptographic randomness
-- [x] `SEC-008`: Enforce server-side authorization and phase/alive checks for night actions
-- [x] `SEC-009`: Enforce server-side authorization and duplicate/dead-voter checks for voting
-- [x] `SEC-010`: Enforce backend host authorization for phase control and room management
-- [x] `SEC-011`: Limit how often one user may create rooms (10 in 10 minutes), act (60 in 10 seconds) and chat (10 in 10 seconds)
-- [x] `SEC-012`: Move admin password verification from client code to the `create_room` RPC (room passwords arrive with private rooms in v3.1.0)
-- [x] `SEC-013`: Introduce versioned SQL database migrations (`supabase/migrations/`), kept equal to `supabase/schema.sql` by a test
-- [x] `SEC-014`: Run security tests against a real Supabase stack in CI, including private Realtime channels and concurrent calls
-- [x] `SEC-015`: Add a version badge and measured latency to [README.md](./README.md)
-
-## Milestone 2: v3.0.0 Game Engine V2
-
-Decouple game rules from UI components and monolithic role conditionals so new roles and modes can be added without modifying core resolution logic.
-
-### Modular and Deterministic Engine
-
-- [x] **Server-Authoritative Engine**: Execute phase resolution, win evaluation, and state transitions inside backend RPCs (done early, in v2.9.0)
-- [ ] **Modular Role Engine**: Introduce `GameStateMachine`, `ActionResolver`, `EventDispatcher`, `WinConditionEvaluator`, and `RoleRegistry` with a shared `RoleDefinition` contract (`id`, `team`, `priority`, `abilities`, `winCondition`, lifecycle hooks)
-- [ ] **Deterministic Core**: Ensure identical initial state and action logs produce identical outcomes for seeded tests, bug reproduction, replays, and balance simulations (using cryptographic randomness in production and seeded PRNG in tests)
-
-### Realtime Performance
-
-- [x] **Single-RPC Snapshot**: Replace five-table full refreshes in `useRealtimeRoom.ts` with one authorized `get_player_view()` snapshot (done early, in v2.9.0)
-- [ ] **Incremental Sync**: Sync delta events with event deduplication and chat pagination
-- [x] **Updates Between Games**: A new version is installed on the home screen, in the lobby or after the game, never in the middle of one (done early, in v2.17.0)
-- [x] **Adaptive Connection Handling**: Exponential backoff on disconnect and lower-frequency polling for background tabs (done early, in v2.17.0)
-
-### Frontend Architecture and Code Quality
-
-- [ ] **Component Decomposition**: Replace role conditionals in `NightPhase.tsx` with a role-specific component registry; split `LobbyView.tsx` (`PlayerList`, `DeckBuilder`, `RoomControls`) and `SettingsModal.tsx` by category
-- [ ] **State and Validation**: Measure and adopt selector-based subscriptions for `GameContext`, generate typed Supabase database models, add runtime schema validation (Zod), and standardize typed domain errors
-
-## Milestone 3: v3.1.0 Multiplayer Reliability, Testing, and DevOps
-
-Harden live session stability, automate phase progression, and expand testing beyond service unit tests.
-
-### Multiplayer Features
-
-- [x] **Reliable Auto-Reconnect (P0)**: Return to the same room after a reload, give up on requests that hang, and say when the connection is lost (done early, in v2.9.0; not yet tested on real phones)
-- [x] **Atomic Host Migration (P0)**: Hand over through the `claim_host()` RPC, once the host has been silent for 25 seconds (done early, in v2.9.0)
-- [x] **Phase Timers and Auto-Advance (P1)**: One countdown for the whole room, host pause, four pace presets, and phases that end by themselves (done early, in v2.9.0)
-- [x] **AFK Player Management (P1)**: Everyone sees who is not connected, and the host can put a bot in their seat. A bot also takes over from anyone who leaves a running game (done early, in v2.14.0; not yet tested on real phones)
-- [x] **Room Passwords (P1)**: The host can set a password that the database checks for new players (done early, in v2.15.0)
-- [x] **Room Moderation (P1)**: A player the host removes from the lobby cannot come back until the host allows it (done early, in v2.17.0)
-- [x] **Rematch and Match Summary (P1)**: Deal the same deck again from the end screen, and show what everyone did each night (done early, in v2.9.0) and who voted for whom (in v2.17.0)
-- [x] **Spectator Mode (P1)**: Whoever joins after the game has begun watches it, sees only what the whole village knows, and can take a seat in the next lobby (done early, in v2.17.0)
-- [x] **Localized System Logs (P1)**: Game events are stored as data and shown in each player's language, and so are database errors (done early, in v2.9.0)
-
-### Testing Pyramid and Production Readiness
-
-- [x] **Concurrency Tests**: Cover concurrent phase advances, joins, votes and host claims with several database connections (done early, in v2.9.0)
-- [x] **Random Game Tests**: `tests/supabase/randomGames.test.ts` plays whole games with random moves, allowed or not, and checks the rules and the secrets after every move (done early, in v2.17.0)
-- [x] **Two-Browser Test**: CI plays a whole One Night game in two mobile browsers on a real Supabase, with an invitation link, a reload at night and the chat (done early, in v2.17.0)
-- [x] **Lost Connections**: Two-browser tests for a phone that goes offline and for a host whose phone is gone. Host takeover no longer needs Realtime (done early, in v2.17.0)
-- [x] **App Update Test**: A browser test that a new version waits for the end of a running game (done early, in v2.17.0)
-- [x] **Accessibility Checks**: `axe-core` checks the main screens and every dialog in the tests (done early, in v2.17.0), and eight pages with their colors in a real browser (in v2.18.0)
-- [x] **Page Pictures and Large Text**: CI compares eight pages in three sizes with stored pictures, and opens every page and eight dialogs with text at 200% (done early, in v2.18.0)
-- [ ] **Load Checks**: Run `k6` concurrency benchmarks
-- [ ] **DevOps Hardening**: Separate development, staging, and production Supabase projects; add automated migration checks, dependency and secret scanning, error tracking, Realtime connection metrics, and backup/restore procedures
-
-## Milestone 4: v3.2.0 Gameplay Expansion
-
-Expand strategic depth once the modular Role Engine and security boundaries are in place.
-
-### Faction Model and New Roles
-
-- [x] **Extended Team Model**: Expand `good` / `evil` team typing to support Independent (Neutral) win conditions (done early, in v2.12.0)
-- [x] **Bodyguard and Mayor**: The Bodyguard dies in place of the player they guard, and the Mayor can come forward for a double vote (done early, in v2.17.0)
-- [x] **Medium**: Reads the chat of the dead without being able to answer (done early, in v2.17.0)
-- [x] **Cupid**: Links two players in the first night, who then live and die together (done early, in v2.18.0)
-- [x] **Jailer**: Locks up one player each night, who can neither act nor be killed (done early, after v2.19.0)
-- [x] **Alpha Wolf**: Hunts with the pack and can turn one victim into a Werewolf (done early, in v2.19.0)
-- [x] **White Wolf**: Hunts with the pack, kills other wolves every second night, and wins only alone (done early, after v2.19.0)
-- [x] **Shadow Wolf**: Hunts with the pack and looks harmless to a Seer (done early, in v2.17.0)
-- [x] **Jester**: Independent role that wins alone when lynched during day voting (done early, in v2.12.0)
-- [x] **Survivor**: Independent role that shares the win if alive when either side wins (done early, in v2.17.0)
-- [x] **Serial Killer**: Independent role that kills every night and wins alone as one of the last two (done early, in v2.18.0)
-
-### New Game Modes and Balance Tooling
-
-- [x] **One Night Mode**: Single night and single vote for 5 to 10 minute sessions (done early, after v2.12.0)
-- [x] **Surprise Deck**: One tap builds a random, balanced deck for the people in the room (done early, in v2.17.0)
-- [x] **Saved Decks**: The host names a deck and uses it again in the next room; kept in the browser (done early, in v2.17.0)
-- [x] **Village Events**: An option that changes the vote with a new rule every day (done early, in v2.17.0)
-- [x] **Night Events**: An option that changes how the nights end, next to the village events of the day (done early, in v2.19.0)
-- [x] **Local Party Mode**: People without a phone play on someone else’s, which they pass around. A page between two people keeps their roles apart (done early, after v2.19.0)
-- [x] **Custom Times**: The host sets the length of the night, the day and the vote (done early, in v2.17.0)
-- [ ] **Custom Sandbox**: Configurable win conditions and voting rules
-- [x] **Lobby Deck Analyzer**: The lobby says whether a deck favors one side, in both modes. `scripts/simulate-decks.mjs` measures it with tens of thousands of bot games and reports games that never end (done early, in v2.17.0)
-- [ ] **Role Balance Simulator**: Role survival rates, first-night elimination rates and average round counts from the same simulation
-
-## Milestone 5: v3.3.0 Solo Experience and AI
-
-Enable solo play and fill under-populated lobbies without requiring paid LLM APIs in the initial release.
-
-- [x] **Easy Bots**: Fill empty seats from the lobby with bots that act at night, vote and follow the lead of others (done early, in v2.10.0)
-- [x] **Normal Bots**: Suspect players from the vote history and the roles that deaths reveal (done early, in v2.11.0)
-- [x] **Talking Bots**: Bots name suspects, claim to be the Seer and bluff in the town chat, in each player's language (done early, in v2.17.0)
-- [x] **Hard Bots**: A level that acts on Seer claims in the chat: the village follows and protects, the pack hunts (done early, in v2.17.0)
-- [ ] **Smarter Bots**: Role deduction from what people write, and alliances
-- [x] **Fair Information Boundary**: Bots know only what their own player view shows, checked by a test (done early, in v2.10.0)
-- [x] **Tutorial and Practice Mode**: One tap opens a game with five bots, no time limits and a tip for every step (done early, in v2.16.0)
-- [x] **Narrator**: Reads the public events of the game aloud with the phone's own voice, in all four languages (done early, in v2.17.0)
-- [x] **Phase in the Tab Title**: Players who talk in another browser tab see when the vote begins (done early, in v2.17.0)
-- [ ] **AI Narrator**: Generated stories and voices that adapt to what happens in the game
-- [ ] **Optional AI Personality Layer**: Opt-in LLM-backed bot dialogue layered on top of the rule-based engine
-
-## Milestone 6: v3.4.0 Social and Progression
-
-Decouple permanent match records from ephemeral rooms and add retention features after security hardening is complete.
-
-- [ ] **Match Persistence**: Separate `matches` records from `rooms` so `resetToLobby()` preserves historical game data
-- [x] **Result Card**: A picture with the winner, all roles and the best moment of the game, to share or save (done early, in v2.17.0)
-- [x] **Post-Game Awards**: Titles such as Sharp eye and Perfect mask for the players who stood out, next to the timeline of nights and votes (done early, in v2.17.0)
-- [x] **Match Replay**: Goes through a finished game step by step, with all roles and secret actions (done early, in v2.19.0)
-- [x] **Score of the Room**: Who won how often over all games in a room, from the second game on, in the lobby, on the end page and on the TV (done early, in v2.19.0)
-- [x] **Personal Statistics and Badges**: Games, wins, streaks, roles played and ten badges, kept on the device (done early, in v2.17.0)
-- [ ] **Player Profiles and Progression**: Statistics that follow a player across devices, role mastery, profile levels, and seasonal stats
-- [ ] **Discovery and Social**: Public room browser, Quick Match, friend lists, and push notifications
-
-## Milestone 7: v4.0.0 Pocket Werewolf Platform
-
-Evolve Pocket Werewolf from a standalone Werewolf PWA into a community-extensible social deduction platform.
-
-- [ ] **Role Workshop and Custom Rules Engine**: Visual authoring for custom roles, win conditions, and rule modifiers without writing code
-- [x] **Shared Decks**: A link carries a deck and its name, and opens a room with it (done early, after v2.19.0)
-- [ ] **Scenario Editor and Community Decks**: Preset story scenarios and a gallery of decks from the community
-- [x] **TV Screen**: A TV or tablet shows the lobby with a QR code, then the phase, the clock, the players and the votes, while secrets stay on the phones (done early, in v2.19.0)
-- [ ] **LAN Party Mode**: Offline play on a local network
-- [x] **Player Deduction Tools**: Private suspect and trust marks and a notebook, kept in the player's browser (done early, in v2.17.0)
-- [ ] **WebRTC Voice Chat**: Phase-aware voice channels (public day room, private team night channels, separate ghost channel) with push-to-talk and mute controls
-- [ ] **Competitive Ecosystem**: Multi-match Tournament Manager for friend groups and ranked matchmaking
-
-## Non-Goals (Current Phase)
-
-These items are explicitly deferred until prerequisite milestones are complete:
-
-- Migrating to Kubernetes or a microservices architecture
-- Replacing Supabase with a custom standalone game backend
-- Adding dozens of new roles before the modular Role Engine exists
-- Building ranked matchmaking before an active player base exists
-- Depending on paid LLM APIs for bots
-- Rewriting into native mobile apps before validating the PWA experience
-- Opening public matchmaking before `v2.9.0` security hardening is shipped
+The redesign has its own plan, the [Premium Experience Roadmap](docs/design/PREMIUM_EXPERIENCE_ROADMAP.md). [ARCHITECTURE.md](./ARCHITECTURE.md) describes how the game works and who may see what.
