@@ -103,3 +103,7 @@ When you change a page on purpose:
 ## Images
 
 Role pictures are SVG, drawn in `src/woodcut/RoleCut.tsx` on a block of 330 x 460 with the `cut-*` classes of `woodcut.css`. Each one needs a shape with `cut-red`: a picture without red would tell a neighbor something about the role. `tests/components/RoleCut.test.tsx` checks it.
+
+## The website
+
+`site/` is the page that shows what the game is. `npm run build:site` writes it to `dist-site/`, one plain page for each language and no script. It draws with the parts in `src/woodcut/` and takes the names and descriptions of the roles from `src/i18n/locales/`; its own texts are in `site/texts.ts`. It is not deployed yet: that comes with the move of the game to its own address (see `ROADMAP.md`).
