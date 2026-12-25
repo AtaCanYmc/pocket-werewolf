@@ -68,6 +68,8 @@ YouTube title: `Köy senin masan | Pocket Werewolf`
 
 ## Before the first video
 
+The [go/no-go list](../launch/PRE_LAUNCH_AUDIT.md#gono-go) has the technical side, with the evidence for each point.
+
 - [ ] A whole evening on real phones, and once from a link opened inside Instagram
 - [ ] The new domain is open, and the old address leads to it
 - [ ] A lawyer has read the privacy page

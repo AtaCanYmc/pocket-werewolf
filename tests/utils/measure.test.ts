@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ROLES } from '@/config/roles';
+import { saveActiveRoom } from '@/utils/session';
 import type { Player, Room, RoomStatus } from '@/types/game';
 
 const SERVER = 'https://game.supabase.co';
@@ -12,15 +14,19 @@ const table = (people: number, bots = 0, games?: number) => Array.from({ length:
 
 // The state of the last game counts, so each test starts with a fresh copy
 let measure: typeof import('@/utils/measure');
+/** Opens the page at an address, as the source is read at that moment. */
+async function open(address: string) {
+  window.history.replaceState({}, '', address);
+  vi.resetModules();
+  measure = await import('@/utils/measure');
+}
 beforeEach(async () => {
   request.mockClear();
   vi.stubGlobal('fetch', request);
   vi.stubEnv('VITE_POSTHOG_KEY', 'phc_test');
   vi.stubEnv('VITE_SUPABASE_URL', SERVER);
   localStorage.clear();
-  window.history.replaceState({}, '', '/');
-  vi.resetModules();
-  measure = await import('@/utils/measure');
+  await open('/');
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -29,16 +35,25 @@ afterEach(() => {
 });
 
 describe('what is sent', () => {
-  it('names the source only from the list', () => {
+  it('names the source only from the list', async () => {
     for (const address of ['/?utm_source=Instagram', '/?utm_source=<b>', '/?code=WOLF', '/']) {
-      window.history.replaceState({}, '', address);
+      await open(address);
       measure.countVisit('tr');
     }
     expect(sent().map(({ properties }) => properties.source)).toEqual(['instagram', 'other', 'invite', 'other']);
   });
 
-  it('holds no name, room or role, and stores nothing', () => {
-    window.history.replaceState({}, '', '/?code=WOLF');
+  it('remembers an invitation after joining took it out of the address', async () => {
+    await open('/?code=WOLF');
+    measure.countVisit('tr');
+    saveActiveRoom({ id: 'r1', code: 'WOLF', sessionId: 's1' });
+    expect(window.location.search).toBe('');
+    measure.countRoom();
+    expect(sent().map(({ properties }) => properties.source)).toEqual(['invite', 'invite']);
+  });
+
+  it('holds no name, room or role, and stores nothing', async () => {
+    await open('/?code=WOLF');
     measure.countVisit('tr');
     measure.countRoom();
     measure.followGame(room('lobby'), table(4));
@@ -48,6 +63,73 @@ describe('what is sent', () => {
     expect(JSON.stringify(sent())).not.toMatch(/Ada|WOLF|r1|Seer|p0/);
     expect(sent()[2].properties).toEqual({ people: 4, game: 1, source: 'invite', $process_person_profile: false, $geoip_disable: true });
     expect(localStorage.length + sessionStorage.length).toBe(0);
+  });
+});
+
+/** Everything that may leave the phone. The privacy page in site/privacy.ts names the same facts. */
+const ALLOWED: Record<string, string[]> = {
+  visit: ['language'],
+  'room created': [],
+  'game started': ['people', 'game'],
+  'game finished': ['people']
+};
+const ALWAYS = ['source', '$process_person_profile', '$geoip_disable'];
+
+describe('what must never be sent', () => {
+  const SECRETS = {
+    name: 'Zeynep', code: 'QX7K', room: '5f0c1d2e-room', player: '9a8b7c6d-player', session: '3e4f5a6b-session',
+    chat: 'bora is the wolf', token: 'eyJhbGciOi.access.token', refresh: 'refresh-token-1', key: 'sb_publishable_other', campaign: 'zeynep@example.com'
+  };
+
+  it.each(Object.keys(ROLES))('keeps the secrets of a game with a %s', async role => {
+    localStorage.setItem('sb-game-auth-token', JSON.stringify({ access_token: SECRETS.token, refresh_token: SECRETS.refresh }));
+    localStorage.setItem('PW_PLAYER_NAME', SECRETS.name);
+    await open(`/?code=${SECRETS.code}&name=${SECRETS.name}&sb_key=${SECRETS.key}&utm_campaign=${SECRETS.campaign}&utm_content=${role}#access_token=${SECRETS.token}`);
+    const secretRoom = (status: RoomStatus) => ({
+      ...room(status, SECRETS.room), code: SECRETS.code, host_session_id: SECRETS.session, winner: 'evil', deck: [{ role, count: 1 }]
+    }) as Room;
+    const people = table(4).map(player => ({
+      ...player, id: SECRETS.player, session_id: SECRETS.session, name: SECRETS.name, role, last_word: SECRETS.chat
+    }) as Player);
+
+    measure.countVisit('tr');
+    measure.countRoom();
+    for (const status of ['lobby', 'role_reveal', 'night', 'dawn', 'day', 'voting', 'hunter_shot', 'ended'] as const) {
+      measure.followGame(secretRoom(status), people);
+    }
+
+    expect(events()).toEqual(Object.keys(ALLOWED));
+    for (const [url, init] of request.mock.calls) {
+      // The address, the headers and the page it came from could carry something too
+      expect(url).toBe('https://eu.i.posthog.com/i/v0/e/');
+      expect(init).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' } });
+      expect(Object.keys(init.headers as object)).toEqual(['Content-Type']);
+      for (const secret of [...Object.values(SECRETS), role]) expect(init.body).not.toContain(secret);
+    }
+  });
+
+  it('sends only the facts on the list', () => {
+    measure.countVisit('tr');
+    measure.countRoom();
+    for (const status of ['lobby', 'night', 'ended'] as const) measure.followGame(room(status), table(4));
+    for (const { event, properties, ...rest } of sent()) {
+      expect(Object.keys(rest).sort()).toEqual(['api_key', 'distinct_id']);
+      expect(Object.keys(properties).sort()).toEqual([...ALLOWED[event], ...ALWAYS].sort());
+    }
+  });
+
+  it('gives each opened page a number of its own', async () => {
+    measure.countVisit('tr');
+    vi.resetModules();
+    (await import('@/utils/measure')).countVisit('tr');
+    const [first, second] = sent().map(({ distinct_id }) => distinct_id);
+    expect(first).not.toBe(second);
+  });
+
+  it('is the only file that knows the address of PostHog', () => {
+    const files = import.meta.glob('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(50);
+    expect(Object.keys(files).filter(path => /posthog\.com/i.test(files[path]))).toEqual(['/src/utils/measure.ts']);
   });
 });
 

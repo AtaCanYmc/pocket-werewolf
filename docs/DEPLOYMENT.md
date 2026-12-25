@@ -62,7 +62,7 @@ Update the database before you deploy a new version of the app. The app reads an
 
   These flags are from version 3 of the CLI. You can also start with the CLI on a project that was set up in the SQL Editor. The first push then runs every migration, which is safe to do.
 
-Supabase can also apply new migrations by itself when you push to `main`: connect your repository in the project's integration settings and turn on **Deploy to production**. The app may then go live shortly before the database is ready.
+Supabase can also apply new migrations by itself when you push to `main`: connect your repository in the project's integration settings and turn on **Deploy to production**. [`ci-cd.yml`](../.github/workflows/ci-cd.yml) waits up to 5 minutes for the database before it deploys, and otherwise leaves the old version online. Other hosts do not wait, so there the app may go live shortly before the database is ready.
 
 Update while no game is running, because browsers that still have the old app open stop working until they reload. Players in a running game lose their place when you update from a version without anonymous sign-ins.
 
@@ -111,7 +111,7 @@ Too much traffic stops the game for everyone. Supabase first sends an email and 
 1. Fork the repository.
 2. In **Settings > Pages**, set the source to **GitHub Actions**.
 3. In **Settings > Secrets and variables > Actions**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-4. Push to `main`. [`ci-cd.yml`](../.github/workflows/ci-cd.yml) lints, typechecks, tests and builds the app, then publishes `dist/`.
+4. Push to `main`. [`ci-cd.yml`](../.github/workflows/ci-cd.yml) lints, typechecks, tests and builds the app, checks that the database is ready for it, then publishes `dist/`.
 
 ### Cloudflare
 

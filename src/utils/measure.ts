@@ -22,11 +22,12 @@ function mayMeasure(): boolean {
     && getSupabaseCredentials().url === import.meta.env.VITE_SUPABASE_URL?.trim();
 }
 
-function source(): string {
+/** Read once when the page opens, because joining a room takes the invitation out of the address. */
+const source = (() => {
   const address = new URLSearchParams(window.location.search);
   const named = address.get('utm_source')?.toLowerCase() ?? '';
   return SOURCES.includes(named) ? named : address.has('code') ? 'invite' : 'other';
-}
+})();
 
 /** Never with a name, a room, a role or anything that was written. The privacy page lists what is sent. */
 function send(event: string, facts: Record<string, string | number> = {}): void {
@@ -41,7 +42,7 @@ function send(event: string, facts: Record<string, string | number> = {}): void 
       api_key: import.meta.env.VITE_POSTHOG_KEY,
       event,
       distinct_id: visitor,
-      properties: { ...facts, source: source(), $process_person_profile: false, $geoip_disable: true }
+      properties: { ...facts, source, $process_person_profile: false, $geoip_disable: true }
     })
   }).catch(() => {
     // Blocked or offline. The game does not need it.
