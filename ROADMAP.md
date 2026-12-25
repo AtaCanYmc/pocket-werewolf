@@ -39,7 +39,7 @@ These need the project owner and other people. Each one ends with a list of prob
 ## Stage 2: Polished
 
 - [x] **The First Minute**: Someone who comes by invitation sees one question, their name. The start page is split into parts
-- [x] **Sound Design**: One set of sounds that belongs to the woodcuts, all struck from wood or skin, with quiet in between. A death, the call to the vote and each kind of ending have their own. Generated in code, so there is nothing to download
+- [x] **Sound Design**: One set of sounds that belongs to the woodcuts, with quiet in between. A death, the call to the vote and each kind of ending have their own. They are CC0 recordings of wood, paper, iron, bells and a wolf, with sounds generated in code as the fallback
 - [ ] **Recorded Narrator**: A real storyteller's voice in four languages for the fixed sentences, with several versions of each. Recorded once and shipped as files, so a game costs nothing. The phone's own voice still reads names. On hold: the game may be used commercially one day, so the recordings need a license that allows it. [The script](./docs/NARRATOR_SCRIPT.md) is ready
 - [x] **Quick Phrases**: Five sentences in the chat, such as "I suspect Bora" or "I'm the Seer, Bora is on the side of the wolves". Everyone reads them in their own language, and normal and hard bots act on them
 - [x] **House Rules**: A few rules that groups really use, each as a switch: a quiet first night, a second vote after a tie, a last word for the condemned, and three extra cards in the middle for One Night

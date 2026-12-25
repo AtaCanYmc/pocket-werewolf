@@ -3,9 +3,50 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createServer } from 'vite';
-import { AUDIO_SFX_DIR, getAudioHash, MEDIA_DIR } from './hash.mjs';
+import { AUDIO_SFX_DIR, CACHE_DIR, getAudioHash, MEDIA_DIR, REPO_ROOT } from './hash.mjs';
+import { MAX_PEAK_DB, measureLevels } from './measure.mjs';
 
 const REQUIRED_STEMS = ['night', 'dawn', 'call', 'death', 'village', 'wolves', 'alone', 'tap', 'drum_pulse', 'sonic_logo'];
+const PROTO_CAND_DIR = join(CACHE_DIR, 'audio', 'prototype', 'candidates');
+const APPROVED_AUDIO_PATH = join(REPO_ROOT, 'docs', 'audio', 'approved-audio.json');
+
+function loadOrganicMap() {
+  const fallback = {
+    tap: 'ui_wood_tap_a.wav',
+    page_turn: 'role_page_turn_b.wav',
+    night: 'night_transition_b.wav',
+    dawn: 'dawn_transition_b.wav',
+    call: 'woodcut_transition_c.wav',
+    death: 'execution_impact_c.wav',
+    drum_pulse: 'execution_impact_c.wav',
+    village: 'village_victory_c.wav',
+    wolves: 'wolf_victory_a.wav',
+    alone: 'solo_toll_c.wav',
+    sonic_logo: 'sonic_logo_a.wav',
+  };
+  if (!existsSync(APPROVED_AUDIO_PATH)) return fallback;
+  try {
+    const approved = JSON.parse(readFileSync(APPROVED_AUDIO_PATH, 'utf8')).approved || {};
+    const pick = (cat, fb) => (approved[cat]?.candidateId ? `${approved[cat].candidateId}.wav` : fb);
+    return {
+      tap: pick('ui_wood_tap', fallback.tap),
+      page_turn: pick('role_page_turn', fallback.page_turn),
+      night: pick('night_transition', fallback.night),
+      dawn: pick('dawn_transition', fallback.dawn),
+      call: pick('woodcut_transition', fallback.call),
+      death: pick('execution_impact', fallback.death),
+      drum_pulse: pick('execution_impact', fallback.drum_pulse),
+      village: pick('village_victory', fallback.village),
+      wolves: pick('wolf_victory', fallback.wolves),
+      alone: pick('solo_toll', fallback.alone),
+      sonic_logo: pick('sonic_logo', fallback.sonic_logo),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+const ORGANIC_MAP = loadOrganicMap();
 
 export async function ensureAudioStems({ force = false } = {}) {
   const audioHash = getAudioHash();
@@ -48,7 +89,7 @@ export async function ensureAudioStems({ force = false } = {}) {
   return manifest;
 }
 
-export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPath }) {
+export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPath, audioMode = 'procedural' }) {
   const durationSec = (totalFrames / fps).toFixed(3);
   const rawPath = outWavPath.replace(/\.wav$/, '.raw.wav');
 
@@ -57,7 +98,10 @@ export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPat
   const mixLabels = ['[0:a]'];
 
   audioCues.forEach((cue, i) => {
-    const stemPath = join(AUDIO_SFX_DIR, `${cue.sound}.wav`);
+    const organicFile = audioMode === 'organic' ? ORGANIC_MAP[cue.sound] : null;
+    const stemPath = organicFile && existsSync(join(PROTO_CAND_DIR, organicFile))
+      ? join(PROTO_CAND_DIR, organicFile)
+      : join(AUDIO_SFX_DIR, `${cue.sound}.wav`);
     if (!existsSync(stemPath)) throw new Error(`Missing audio stem: ${stemPath}`);
     inputs.push('-i', stemPath);
     const delayMs = Math.round((cue.frame / fps) * 1000);
@@ -92,27 +136,9 @@ export function mixTrack({ totalFrames, fps, audioCues, voFile = null, outWavPat
     { stdio: 'pipe' }
   );
 
-  // Verify zero clipping with volumedetect
-  const probe = execFileSync(
-    'ffmpeg',
-    ['-i', outWavPath, '-af', 'volumedetect', '-f', 'null', '-'],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-  ).toString();
-  // ffmpeg writes volumedetect to stderr; re-run capturing stderr cleanly
-  let stderr = '';
-  try {
-    execFileSync('ffmpeg', ['-i', outWavPath, '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  } catch (err) {
-    stderr = err.stderr || '';
-  }
-  const combined = probe + stderr;
-  const maxMatch = combined.match(/max_volume:\s*([-\d.]+)\s*dB/);
-  const meanMatch = combined.match(/mean_volume:\s*([-\d.]+)\s*dB/);
-  const maxVolumeDb = maxMatch ? Number(maxMatch[1]) : -1.5;
-  const meanVolumeDb = meanMatch ? Number(meanMatch[1]) : -18.0;
-
-  if (maxVolumeDb > -0.5) {
-    throw new Error(`Audio clipping detected (${maxVolumeDb} dB > -0.5 dB) in ${outWavPath}`);
+  const { peakDb: maxVolumeDb, meanDb: meanVolumeDb } = measureLevels(outWavPath);
+  if (maxVolumeDb > MAX_PEAK_DB) {
+    throw new Error(`Audio clipping detected (${maxVolumeDb} dB > ${MAX_PEAK_DB} dB) in ${outWavPath}`);
   }
 
   return { maxVolumeDb, meanVolumeDb, targetLufs: -14 };

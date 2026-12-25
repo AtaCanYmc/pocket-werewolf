@@ -244,6 +244,20 @@ function StudioApp({ initial }: { initial: RenderOptions }) {
         >
           Safe Zones
         </button>
+
+        <a
+          href="/audio-studio.html"
+          style={{
+            marginLeft: 'auto',
+            padding: '6px 12px',
+            border: '2px solid #e2574c',
+            color: '#e2574c',
+            textDecoration: 'none',
+            fontWeight: 700,
+          }}
+        >
+          Audio Studio
+        </a>
       </header>
 
       <main className="studio-viewport" ref={viewportRef}>

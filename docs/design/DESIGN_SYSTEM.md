@@ -56,20 +56,21 @@ A page is a column of at most 40 rem, because most pages are one list of names. 
 
 ## Sound
 
-Everything is struck from wood or skin, and only the wolf has a voice. `src/utils/sounds.ts` generates all of it:
+Everything is wood, paper, skin, iron or a bell, and only the wolf has a voice. The game plays CC0 recordings from `public/sounds/` (see `docs/audio/AUDIO_DIRECTION.md`). `src/utils/sounds.ts` draws a simpler version of each when a recording has not loaded:
 
 | Moment | Sound |
 | :--- | :--- |
-| Night falls | One low knock |
-| Morning | Two high knocks |
-| The game starts, the vote opens | The watchman's clapper |
-| Someone dies | One beat of a drum |
-| The village wins | A wooden chime that climbs |
+| Night falls | A low knock and an iron bolt |
+| Morning | A latch opens and a small bell rings |
+| The game starts, the vote opens | An iron latch and a wooden stop |
+| Someone dies | A block of wood and a dark bell |
+| The village wins | A cathedral bell and a bright hand bell |
 | The wolves win | A howl |
-| Someone wins alone, or nobody | A chime that falls |
-| A tap | A small, quiet tick of the same wood |
+| Someone wins alone, or nobody | Two hand bells, the second one lower |
+| The page with the own role turns | Paper, and at night the same tick as any tap |
+| A tap | A small, quiet tick of wood |
 
-Between these moments it is quiet. Two sounds at the same moment follow each other: the morning first and then the drum, but the drum before the night or the end. These sounds, except for the tap, belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap sounds on the player's own phone.
+Between these moments it is quiet. Two sounds at the same moment follow each other: the morning first and then the death, but the death before the night or the end. These sounds, except for the tap and the page, belong to the room, so one phone plays them: the host's, unless a player changes "Sound for the room" in the settings. The narrator has its own switch. A tap and a page sound on the player's own phone.
 
 ## Icon
 

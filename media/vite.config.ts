@@ -7,6 +7,7 @@ import { defineConfig, Plugin } from 'vite';
 const MEDIA_DIR = fileURLToPath(new URL('.', import.meta.url));
 const REPO_ROOT = resolve(MEDIA_DIR, '..');
 const CAPTURES_DIR = resolve(MEDIA_DIR, '.cache/captures');
+const AUDIO_PROTO_DIR = resolve(MEDIA_DIR, '.cache/audio/prototype');
 
 const MIME: Record<string, string> = {
   '.png': 'image/png',
@@ -26,6 +27,17 @@ function serveCaptures(): Plugin {
         const cleanUrl = (req.url || '/').split('?')[0].replace(/^\/+/, '');
         const fullPath = resolve(CAPTURES_DIR, cleanUrl);
         if (!fullPath.startsWith(CAPTURES_DIR) || !existsSync(fullPath) || !statSync(fullPath).isFile()) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', MIME[extname(fullPath)] || 'application/octet-stream');
+        res.setHeader('Cache-Control', 'no-store');
+        createReadStream(fullPath).pipe(res);
+      });
+      server.middlewares.use('/audio-proto', (req, res, next) => {
+        const cleanUrl = (req.url || '/').split('?')[0].replace(/^\/+/, '');
+        const fullPath = resolve(AUDIO_PROTO_DIR, cleanUrl);
+        if (!fullPath.startsWith(AUDIO_PROTO_DIR) || !existsSync(fullPath) || !statSync(fullPath).isFile()) {
           next();
           return;
         }

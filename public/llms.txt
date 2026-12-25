@@ -30,7 +30,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Room Passwords:** The host can require a password from new players, and block players they remove.
 - **Phase Timers:** One countdown for the whole room, with four presets or a time for each phase.
 - **Secret Roles Stay Secret:** Each player receives only what they may know.
-- **PWA & Mobile-First:** Installable on iOS/Android with haptic vibration feedback, procedural Web Audio sound synthesis, and responsive card layouts.
+- **PWA & Mobile-First:** Installable on iOS/Android with haptic vibration feedback, recorded sounds that also work offline, and responsive card layouts.
 - **No Game Server:** A static site plus Supabase. The game rules run in PostgreSQL functions.
 - **Multi-Language Support:** English, Turkish, French, German.
 
@@ -67,7 +67,7 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 3.4, a woodcut design with day and night colors, Lucide Icons.
 - **Database & Realtime:** Supabase (PostgreSQL functions, Row Level Security, anonymous sign-in, private Realtime channels).
-- **Audio & Haptics:** Procedural Web Audio API sound synthesis, Web Speech API narrator and Navigator Vibration API.
+- **Audio & Haptics:** Web Audio API with CC0 recordings and a generated fallback, Web Speech API narrator and Navigator Vibration API.
 - **Testing:** Vitest, React Testing Library, PGlite for the database rules, a real local Supabase in CI, and Playwright for whole games in two browsers.
 
 ## Developer Links & Resources

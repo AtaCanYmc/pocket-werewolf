@@ -1,0 +1,55 @@
+{
+  "exportedAt": "2026-12-25T16:44:41.336Z",
+  "approved": {
+    "ui_wood_tap": {
+      "candidateId": "ui_wood_tap_a",
+      "rating": null,
+      "note": ""
+    },
+    "role_page_turn": {
+      "candidateId": "role_page_turn_b",
+      "rating": null,
+      "note": ""
+    },
+    "night_transition": {
+      "candidateId": "night_transition_b",
+      "rating": null,
+      "note": ""
+    },
+    "dawn_transition": {
+      "candidateId": "dawn_transition_b",
+      "rating": null,
+      "note": ""
+    },
+    "execution_impact": {
+      "candidateId": "execution_impact_c",
+      "rating": null,
+      "note": ""
+    },
+    "wolf_victory": {
+      "candidateId": "wolf_victory_a",
+      "rating": null,
+      "note": ""
+    },
+    "village_victory": {
+      "candidateId": "village_victory_c",
+      "rating": null,
+      "note": ""
+    },
+    "solo_toll": {
+      "candidateId": "solo_toll_c",
+      "rating": null,
+      "note": ""
+    },
+    "woodcut_transition": {
+      "candidateId": "woodcut_transition_c",
+      "rating": null,
+      "note": ""
+    },
+    "sonic_logo": {
+      "candidateId": "sonic_logo_a",
+      "rating": null,
+      "note": ""
+    }
+  }
+}

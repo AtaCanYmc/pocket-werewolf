@@ -1,0 +1,1226 @@
+{
+  "generatedAt": "2026-12-25T16:38:12.307Z",
+  "licensePolicy": "CC0 1.0 / Public Domain only for in-game assets",
+  "rawSources": {
+    "wood_click": {
+      "fsId": "321083",
+      "prefix": "fs_321083_",
+      "title": "Wooden Click",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/321083/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "c7d729b995f891f342fdaf5dd4a81c2927cd89a0604565a2636ee3e16f67009e"
+    },
+    "door_unlock": {
+      "fsId": "422852",
+      "prefix": "fs_422852_",
+      "title": "Door_Unlocking.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/422852/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "c79fb3c6efc3533a6a01a9870718e8f195b3b00361180c2223304e5ca096e8c9"
+    },
+    "metal_gate": {
+      "fsId": "106116",
+      "prefix": "fs_106116_",
+      "title": "metalgate.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/106116/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "9668085e6e48f40ffddbd61cd0c8e1418301dbbbe7cde4861b09a19a527f099a"
+    },
+    "page_turn": {
+      "fsId": "136778",
+      "prefix": "fs_136778_",
+      "title": "Page Turn",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/136778/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "bc0ff6820f91f8f161f6be5532c21377b54ddc07d5a8eb1eb3db5ef0055eb417"
+    },
+    "sketchbook_flip": {
+      "fsId": "320148",
+      "prefix": "fs_320148_",
+      "title": "Paper Sketchbook Page Flips 1",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/320148/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "03c5586cd740a8165329e310f89660bdd73a7c9a1170ad6a0b380b0742b8cddb"
+    },
+    "paper_tear": {
+      "fsId": "181773",
+      "prefix": "fs_181773_",
+      "title": "tearing paper4.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/181773/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "75a666618b45e881ea0757145871b54008210d35a5aec573fb68a163ded3e9ae"
+    },
+    "paper_rip": {
+      "fsId": "535361",
+      "prefix": "fs_535361_",
+      "title": "Paper Ripping",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/535361/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "59e65afccd47c65f8f52c77eaf55b960f17b8e83a23bd44a911dcda6f9452f56"
+    },
+    "door_knock": {
+      "fsId": "268500",
+      "prefix": "fs_268500_",
+      "title": "door_knock.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/268500/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "ea024bbe1e698e8ec98bbcdba8306abfa10e388bda1aed7b85ced5bcc940e48a"
+    },
+    "door_knock2": {
+      "fsId": "244325",
+      "prefix": "fs_244325_",
+      "title": "Knock_on_door.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/244325/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "06edf35e85ab5c1676a48f086ee774ba3bfcaa2a6461d2cafdb429df8054d61b"
+    },
+    "wood_thud": {
+      "fsId": "447922",
+      "prefix": "fs_447922_",
+      "title": "Thud on wooden floor",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/447922/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "6331fd16f24655b2ab232a1f2d17808098e0b967277b138026439e6ee54b3c44"
+    },
+    "door_rattle": {
+      "fsId": "347142",
+      "prefix": "fs_347142_",
+      "title": "Knocking_on_Door_Rattle_knob.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/347142/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "9c8cb6ad02e6557c11d8b241652b4383857af66d58a85f80fa94734a64443181"
+    },
+    "frame_drum": {
+      "fsId": "345636",
+      "prefix": "fs_345636_",
+      "title": "Frame drum_oneshot_RAW_13.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/345636/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "6d5b12440f9b1ad28eb23de65734d7d4856c5ac69ed742089fd3dea1ff68f92b"
+    },
+    "bass_boom": {
+      "fsId": "268084",
+      "prefix": "fs_268084_",
+      "title": "Bass Boom",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/268084/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "043b597fdbf08289286da227db601896a107cd79ebfd5fa0011b3bbd4f7fe0b8"
+    },
+    "solitary_wolf": {
+      "fsId": "500646",
+      "prefix": "fs_500646_",
+      "title": "Cooper Creek solitary wolf howl very clear.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/500646/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "e2d2eb3f8d16d2b34b8beb8a66ca14bdd5cde9c4fa039d0924578346fddd0c19"
+    },
+    "distant_wolves": {
+      "fsId": "753896",
+      "prefix": "fs_753896_",
+      "title": "Adult and young wolves howling far away",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/753896/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "94faa0696728b4f511cf5d38c0ef1216b8200ff14b0c04a4c4910d2799a045e3"
+    },
+    "hand_bell": {
+      "fsId": "200318",
+      "prefix": "fs_200318_",
+      "title": "Hand Bell.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/200318/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "e28414dbd6cc5425b4deb36723d3d28bfce4ddabedf7b7a516008ce9b4a852d3"
+    },
+    "small_bell": {
+      "fsId": "503134",
+      "prefix": "fs_503134_",
+      "title": "Small Bell Ringing.wav",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/503134/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "3c1b10864639850d5cd74300bfd2aa9d39e7115df09c9f526a537f1ba6c12ba0"
+    },
+    "cathedral_bell": {
+      "fsId": "139110",
+      "prefix": "fs_139110_",
+      "title": "Largest bell ringing at Notre Dame",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/139110/",
+      "tier": "game_cc0",
+      "downloadedAt": "2026-12-25T16:12:47.889Z",
+      "sha256": "334375f2faf83f5df1dd60c10a479956553dede25b960c9b7adab67db8443043"
+    }
+  },
+  "prototypeCategories": [
+    {
+      "id": "ui_wood_tap",
+      "name": "Wooden UI Click",
+      "currentSound": "tap",
+      "currentLevels": {
+        "peakDb": -13.8,
+        "meanDb": -33.4,
+        "lufs": null
+      },
+      "previewCapture": "phone-night-wolf",
+      "privacyCritical": true,
+      "candidates": [
+        {
+          "id": "ui_wood_tap_a",
+          "label": "A · Dry Hardwood Click",
+          "file": "/audio-proto/candidates/ui_wood_tap_a.wav",
+          "recipeNote": "Single clean hardwood click trimmed tight (95 ms, HPF 160 Hz)",
+          "durationSec": 0.12,
+          "peakDb": -1.5,
+          "meanDb": -18.9,
+          "lufs": null,
+          "wavBytes": 34662,
+          "estimatedM4aBytes": 2470,
+          "sha256": "54bb705fc04e91099275ff49ca1daf6b4d70e5efc59ec7791d744b259872a061",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "wood_click",
+              "title": "Wooden Click",
+              "url": "https://freesound.org/s/321083/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "ui_wood_tap_b",
+          "label": "B · Printing Block Tap",
+          "file": "/audio-proto/candidates/ui_wood_tap_b.wav",
+          "recipeNote": "Short oak door knock transient pitched up slightly (130 ms)",
+          "durationSec": 0.14,
+          "peakDb": -1.5,
+          "meanDb": -15.8,
+          "lufs": null,
+          "wavBytes": 40422,
+          "estimatedM4aBytes": 2487,
+          "sha256": "9dd47da6a9595dc6a484d77df065c48ee365bfece8e9e4037038da49e983128a",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_knock2",
+              "title": "Knock_on_door.wav",
+              "url": "https://freesound.org/s/244325/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "ui_wood_tap_c",
+          "label": "C · Muted Wood Thock",
+          "file": "/audio-proto/candidates/ui_wood_tap_c.wav",
+          "recipeNote": "Warm low-key wood thud trimmed short for discreet night tapping (120 ms)",
+          "durationSec": 0.13,
+          "peakDb": -1.5,
+          "meanDb": -17.5,
+          "lufs": null,
+          "wavBytes": 37542,
+          "estimatedM4aBytes": 2065,
+          "sha256": "4f9b09d98d4424ba6165b32c2f48ee639e6cb82e244aa550b93732174e2ff43a",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "wood_thud",
+              "title": "Thud on wooden floor",
+              "url": "https://freesound.org/s/447922/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "role_page_turn",
+      "name": "Parchment Role Reveal",
+      "currentSound": "tap",
+      "currentLevels": {
+        "peakDb": -13.8,
+        "meanDb": -33.4,
+        "lufs": null
+      },
+      "previewCapture": "phone-role-seer",
+      "privacyCritical": true,
+      "candidates": [
+        {
+          "id": "role_page_turn_a",
+          "label": "A · Heavy Rag Page Turn",
+          "file": "/audio-proto/candidates/role_page_turn_a.wav",
+          "recipeNote": "Crisp single thick almanac page turn (420 ms, HPF 180 Hz)",
+          "durationSec": 0.45,
+          "peakDb": -6.7,
+          "meanDb": -22.4,
+          "lufs": -16,
+          "wavBytes": 129702,
+          "estimatedM4aBytes": 6549,
+          "sha256": "cd1ed778518b30995944368f30a7c99535853b8f95c624c1db9f18db8480e763",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "page_turn",
+              "title": "Page Turn",
+              "url": "https://freesound.org/s/136778/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "role_page_turn_b",
+          "label": "B · Almanac Flip + Soft Wood Settle",
+          "file": "/audio-proto/candidates/role_page_turn_b.wav",
+          "recipeNote": "Sketchbook page flip layered with quiet hardwood settle at 240 ms",
+          "durationSec": 0.48,
+          "peakDb": -1.5,
+          "meanDb": -24.7,
+          "lufs": -20.3,
+          "wavBytes": 138342,
+          "estimatedM4aBytes": 6911,
+          "sha256": "277ecdd5697c488e09302029cddb5075792aa4f300b9bad9ba8703f2f88b0b40",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "sketchbook_flip",
+              "title": "Paper Sketchbook Page Flips 1",
+              "url": "https://freesound.org/s/320148/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "wood_click",
+              "title": "Wooden Click",
+              "url": "https://freesound.org/s/321083/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "role_page_turn_c",
+          "label": "C · Dry Parchment Slide",
+          "file": "/audio-proto/candidates/role_page_turn_c.wav",
+          "recipeNote": "Subtle crisp paper turn with warmer low-pass for quiet table play",
+          "durationSec": 0.42,
+          "peakDb": -6.5,
+          "meanDb": -21.8,
+          "lufs": -16,
+          "wavBytes": 121062,
+          "estimatedM4aBytes": 6356,
+          "sha256": "14bf81213df001341a844c39e789c849c2e554ce597d3fceef4618d4443a43b2",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "page_turn",
+              "title": "Page Turn",
+              "url": "https://freesound.org/s/136778/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night_transition",
+      "name": "Night Transition",
+      "currentSound": "night",
+      "currentLevels": {
+        "peakDb": -4.1,
+        "meanDb": -25.5,
+        "lufs": -21
+      },
+      "previewCapture": "phone-night-wolf",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "night_transition_a",
+          "label": "A · Oak Door + Iron Latch + Frame Drum",
+          "file": "/audio-proto/candidates/night_transition_a.wav",
+          "recipeNote": "3-layer Foley: heavy wood knock (0s), iron door unlock/bolt (0.14s), muted frame drum tail (0.06s)",
+          "durationSec": 1.1,
+          "peakDb": -1.5,
+          "meanDb": -24.6,
+          "lufs": -21.7,
+          "wavBytes": 316902,
+          "estimatedM4aBytes": 14453,
+          "sha256": "609e9e3bbb0ee5b4212122ee45c78d9634027cbaefbe1099a7e2a31b69f995d9",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_knock",
+              "title": "door_knock.wav",
+              "url": "https://freesound.org/s/268500/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "door_unlock",
+              "title": "Door_Unlocking.wav",
+              "url": "https://freesound.org/s/422852/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "night_transition_b",
+          "label": "B · Heavy Knock + Iron Gate Bolt",
+          "file": "/audio-proto/candidates/night_transition_b.wav",
+          "recipeNote": "Minimal eerie 2-layer: deep oak knock + dry metal gate latch",
+          "durationSec": 0.95,
+          "peakDb": -1.5,
+          "meanDb": -26.3,
+          "lufs": -21.1,
+          "wavBytes": 273702,
+          "estimatedM4aBytes": 11378,
+          "sha256": "746c9c45ff06dc391ad0865d4bdc445a16bcbb8c5ad8d6ad8cced08b769ee784",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_knock2",
+              "title": "Knock_on_door.wav",
+              "url": "https://freesound.org/s/244325/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "metal_gate",
+              "title": "metalgate.wav",
+              "url": "https://freesound.org/s/106116/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "night_transition_c",
+          "label": "C · Door Rattle & Deep Wood Shut",
+          "file": "/audio-proto/candidates/night_transition_c.wav",
+          "recipeNote": "Wood thud + subtle doorknob rattle resonance (1.0s)",
+          "durationSec": 1.05,
+          "peakDb": -1.5,
+          "meanDb": -24,
+          "lufs": -21.5,
+          "wavBytes": 302502,
+          "estimatedM4aBytes": 12643,
+          "sha256": "6fdd2f44c31e203516219d87aea847dee3dd45ad314d852629af567941a64cc8",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "wood_thud",
+              "title": "Thud on wooden floor",
+              "url": "https://freesound.org/s/447922/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "door_rattle",
+              "title": "Knocking_on_Door_Rattle_knob.wav",
+              "url": "https://freesound.org/s/347142/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dawn_transition",
+      "name": "Dawn Transition",
+      "currentSound": "dawn",
+      "currentLevels": {
+        "peakDb": -3.3,
+        "meanDb": -23.7,
+        "lufs": -20.5
+      },
+      "previewCapture": "phone-dawn",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "dawn_transition_a",
+          "label": "A · Watchman Double Hardwood Knock",
+          "file": "/audio-proto/candidates/dawn_transition_a.wav",
+          "recipeNote": "Two crisp rising hardwood knocks (0s, 0.21s) echoing the original dawn rhythm",
+          "durationSec": 0.9,
+          "peakDb": -1.5,
+          "meanDb": -26.7,
+          "lufs": -19.6,
+          "wavBytes": 259302,
+          "estimatedM4aBytes": 7882,
+          "sha256": "7ee21f048fea04ff8d038c6c2d65179e75b6a7202500bf2f0a185652e6179e2f",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_knock2",
+              "title": "Knock_on_door.wav",
+              "url": "https://freesound.org/s/244325/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "dawn_transition_b",
+          "label": "B · Latch Open + Soft Antique Bell",
+          "file": "/audio-proto/candidates/dawn_transition_b.wav",
+          "recipeNote": "Morning iron latch release (0s) into single gentle small bell chime (0.18s)",
+          "durationSec": 1.2,
+          "peakDb": -1.5,
+          "meanDb": -29.8,
+          "lufs": -23.3,
+          "wavBytes": 345702,
+          "estimatedM4aBytes": 15021,
+          "sha256": "7cdafe18c822aa26253a72b0ff222636e6198f1fd5b13cae7bd367502c11c002",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_unlock",
+              "title": "Door_Unlocking.wav",
+              "url": "https://freesound.org/s/422852/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "small_bell",
+              "title": "Small Bell Ringing.wav",
+              "url": "https://freesound.org/s/503134/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "dawn_transition_c",
+          "label": "C · Three-Tap Watchman Clapper",
+          "file": "/audio-proto/candidates/dawn_transition_c.wav",
+          "recipeNote": "Three dry wood clicks brightening slightly on the final strike",
+          "durationSec": 0.95,
+          "peakDb": -1.5,
+          "meanDb": -29.9,
+          "lufs": -22.4,
+          "wavBytes": 273702,
+          "estimatedM4aBytes": 8130,
+          "sha256": "04dd3676f5d77490400bfc6b9a833b503724cdc34452785059ac4ac2af6832b9",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "wood_click",
+              "title": "Wooden Click",
+              "url": "https://freesound.org/s/321083/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "door_knock2",
+              "title": "Knock_on_door.wav",
+              "url": "https://freesound.org/s/244325/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "execution_impact",
+      "name": "Execution / Death Impact",
+      "currentSound": "death",
+      "currentLevels": {
+        "peakDb": -4.5,
+        "meanDb": -24.5,
+        "lufs": -21.6
+      },
+      "previewCapture": "phone-voting",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "execution_impact_a",
+          "label": "A · Frame Drum + Hardwood Stamp + Iron",
+          "file": "/audio-proto/candidates/execution_impact_a.wav",
+          "recipeNote": "3-layer Foley: taut frame drum body + sharp wood snap (phone clarity) + subtle iron latch ring",
+          "durationSec": 1.6,
+          "peakDb": -1.5,
+          "meanDb": -22.6,
+          "lufs": -21.1,
+          "wavBytes": 460902,
+          "estimatedM4aBytes": 19975,
+          "sha256": "6c1ea3d957879dab2b802e337629385fe0030c1be19a40fbd9d461e7538ba092",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "wood_thud",
+              "title": "Thud on wooden floor",
+              "url": "https://freesound.org/s/447922/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "metal_gate",
+              "title": "metalgate.wav",
+              "url": "https://freesound.org/s/106116/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "execution_impact_b",
+          "label": "B · Pure Deep Frame Drum Toll",
+          "file": "/audio-proto/candidates/execution_impact_b.wav",
+          "recipeNote": "Unadulterated single raw frame drum strike with natural skin decay",
+          "durationSec": 1.65,
+          "peakDb": -1.5,
+          "meanDb": -19.6,
+          "lufs": -20,
+          "wavBytes": 475302,
+          "estimatedM4aBytes": 21128,
+          "sha256": "8b43f76aab32d1645b93c52488cf6092c08b46372c40f0e10f2a8c52e800aa0e",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "execution_impact_c",
+          "label": "C · Wood Block + Cathedral Bell Toll",
+          "file": "/audio-proto/candidates/execution_impact_c.wav",
+          "recipeNote": "Heavy wood block strike layered with dark distant Notre Dame bell overtone",
+          "durationSec": 1.8,
+          "peakDb": -1.5,
+          "meanDb": -22.6,
+          "lufs": -19.8,
+          "wavBytes": 518502,
+          "estimatedM4aBytes": 22421,
+          "sha256": "24d66c7d86e9bd88398df14a18167a696e9043651500c6bfba5008642436508b",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "wood_thud",
+              "title": "Thud on wooden floor",
+              "url": "https://freesound.org/s/447922/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "cathedral_bell",
+              "title": "Largest bell ringing at Notre Dame",
+              "url": "https://freesound.org/s/139110/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wolf_victory",
+      "name": "Wolf Victory",
+      "currentSound": "wolves",
+      "currentLevels": {
+        "peakDb": -11.6,
+        "meanDb": -21.8,
+        "lufs": -16.8
+      },
+      "previewCapture": "phone-end",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "wolf_victory_a",
+          "label": "A · Solitary Wild Wolf (Cooper Creek)",
+          "file": "/audio-proto/candidates/wolf_victory_a.wav",
+          "recipeNote": "Clean field recording of solitary wild wolf howl + subtle low frame drum bed",
+          "durationSec": 2.8,
+          "peakDb": -1.5,
+          "meanDb": -19.9,
+          "lufs": -21,
+          "wavBytes": 806502,
+          "estimatedM4aBytes": 34181,
+          "sha256": "ee121bf17cd35e4e115835ab8d2a355710144721b39006626e1157aacbde4175",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "solitary_wolf",
+              "title": "Cooper Creek solitary wolf howl very clear.wav",
+              "url": "https://freesound.org/s/500646/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "wolf_victory_b",
+          "label": "B · Distant Pack Howl",
+          "file": "/audio-proto/candidates/wolf_victory_b.wav",
+          "recipeNote": "Real distant wolves howling in chorus (3.0s, natural outdoor air)",
+          "durationSec": 3,
+          "peakDb": -5.6,
+          "meanDb": -18.8,
+          "lufs": -15.1,
+          "wavBytes": 864102,
+          "estimatedM4aBytes": 37207,
+          "sha256": "57c56da813d64f97d81d954b7f1cef9a066ed2dcbbd565536b654a203dae8a6b",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "distant_wolves",
+              "title": "Adult and young wolves howling far away",
+              "url": "https://freesound.org/s/753896/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "wolf_victory_c",
+          "label": "C · Oak Door Slam into Solitary Wolf",
+          "file": "/audio-proto/candidates/wolf_victory_c.wav",
+          "recipeNote": "Heavy oak door/drum hit (0s) opening into solitary wild wolf howl (0.35s)",
+          "durationSec": 3,
+          "peakDb": -1.5,
+          "meanDb": -17.6,
+          "lufs": -19.2,
+          "wavBytes": 864102,
+          "estimatedM4aBytes": 37058,
+          "sha256": "1ae436752302c54aa373c030dd37dcf2ab43b5f6e910f14be36d0547402aaaa9",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "solitary_wolf",
+              "title": "Cooper Creek solitary wolf howl very clear.wav",
+              "url": "https://freesound.org/s/500646/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "village_victory",
+      "name": "Village Victory",
+      "currentSound": "village",
+      "currentLevels": {
+        "peakDb": -4.2,
+        "meanDb": -19.8,
+        "lufs": -14.6
+      },
+      "previewCapture": "phone-end",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "village_victory_a",
+          "label": "A · Antique Hand Bell Rising Triad",
+          "file": "/audio-proto/candidates/village_victory_a.wav",
+          "recipeNote": "Real antique hand bell resampled into warm ascending 3-note triad (root, M3, P5)",
+          "durationSec": 2.2,
+          "peakDb": -6.1,
+          "meanDb": -24.6,
+          "lufs": -16,
+          "wavBytes": 633702,
+          "estimatedM4aBytes": 18455,
+          "sha256": "db5320b603fdcfc010b03b81208b56b1aeede05813d5bb77274dc5bf10eb4b0a",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "hand_bell",
+              "title": "Hand Bell.wav",
+              "url": "https://freesound.org/s/200318/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "village_victory_b",
+          "label": "B · Dawn Knocks + Small Bell Relief",
+          "file": "/audio-proto/candidates/village_victory_b.wav",
+          "recipeNote": "Two warm wood knocks opening into a bright small brass bell shimmer",
+          "durationSec": 2.1,
+          "peakDb": -1.5,
+          "meanDb": -30.9,
+          "lufs": -25.2,
+          "wavBytes": 604902,
+          "estimatedM4aBytes": 24443,
+          "sha256": "22b640ce078efcf5907a35e6e1b7e90f324a99bda8b30529c23ff63b467a56a6",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_knock2",
+              "title": "Knock_on_door.wav",
+              "url": "https://freesound.org/s/244325/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "small_bell",
+              "title": "Small Bell Ringing.wav",
+              "url": "https://freesound.org/s/503134/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "village_victory_c",
+          "label": "C · Warm Cathedral Dawn Chord",
+          "file": "/audio-proto/candidates/village_victory_c.wav",
+          "recipeNote": "Distant cathedral bell + bright hand bell octave overtone",
+          "durationSec": 2.3,
+          "peakDb": -3.6,
+          "meanDb": -22.6,
+          "lufs": -16,
+          "wavBytes": 662502,
+          "estimatedM4aBytes": 22761,
+          "sha256": "3bcb5aa0d93585a0426efcef12f1dd29152242cc3d8b9e88a3199d37914e45dc",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "cathedral_bell",
+              "title": "Largest bell ringing at Notre Dame",
+              "url": "https://freesound.org/s/139110/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "hand_bell",
+              "title": "Hand Bell.wav",
+              "url": "https://freesound.org/s/200318/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solo_toll",
+      "name": "Solo Victory / Draw",
+      "currentSound": "alone",
+      "currentLevels": {
+        "peakDb": -5.2,
+        "meanDb": -20.9,
+        "lufs": -16.2
+      },
+      "previewCapture": "phone-end",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "solo_toll_a",
+          "label": "A · Single Cathedral Bell",
+          "file": "/audio-proto/candidates/solo_toll_a.wav",
+          "recipeNote": "One distant Notre Dame toll that nobody answers (2.0s)",
+          "durationSec": 2,
+          "peakDb": -4.5,
+          "meanDb": -19.7,
+          "lufs": -16,
+          "wavBytes": 576102,
+          "estimatedM4aBytes": 25565,
+          "sha256": "1db49c9440c51e1b3dbb49a901478b968e70df5105a13215106145e9d49546ca",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "cathedral_bell",
+              "title": "Largest bell ringing at Notre Dame",
+              "url": "https://freesound.org/s/139110/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "solo_toll_b",
+          "label": "B · Frame Drum under a Dark Bell",
+          "file": "/audio-proto/candidates/solo_toll_b.wav",
+          "recipeNote": "Muted frame drum beat (0s) under a slowed, darker cathedral toll (0.12s)",
+          "durationSec": 2.4,
+          "peakDb": -3.8,
+          "meanDb": -18.4,
+          "lufs": -16,
+          "wavBytes": 691302,
+          "estimatedM4aBytes": 29381,
+          "sha256": "1cd3810a43879972775bcd5c2ee7801010672bd631801562935ca02e4d822041",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "cathedral_bell",
+              "title": "Largest bell ringing at Notre Dame",
+              "url": "https://freesound.org/s/139110/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "solo_toll_c",
+          "label": "C · Falling Hand Bells",
+          "file": "/audio-proto/candidates/solo_toll_c.wav",
+          "recipeNote": "Two antique hand bell strikes, the second one lower (0s, 0.42s), like the falling chime of the original",
+          "durationSec": 2.3,
+          "peakDb": -6,
+          "meanDb": -23,
+          "lufs": -16,
+          "wavBytes": 662502,
+          "estimatedM4aBytes": 28344,
+          "sha256": "7e0bea46371280ea2b0d3a6be4f58c815bdf46610ce36b90d864a4b162b8ab79",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "hand_bell",
+              "title": "Hand Bell.wav",
+              "url": "https://freesound.org/s/200318/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "woodcut_transition",
+      "name": "Cinematic Woodcut Transition",
+      "currentSound": "call",
+      "currentLevels": {
+        "peakDb": -3.3,
+        "meanDb": -22.1,
+        "lufs": -19.2
+      },
+      "previewCapture": "tv-lobby",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "woodcut_transition_a",
+          "label": "A · Knife on Rag Paper + Press Stamp",
+          "file": "/audio-proto/candidates/woodcut_transition_a.wav",
+          "recipeNote": "2-layer Foley synced to 4-step KnifeWipe: crisp paper tear (0s) + wood stamp (0.16s)",
+          "durationSec": 0.45,
+          "peakDb": -1.5,
+          "meanDb": -24.6,
+          "lufs": -20.7,
+          "wavBytes": 129702,
+          "estimatedM4aBytes": 5763,
+          "sha256": "b10a5c7d76c1c32d0962d3f77caa28fc654b3f6b55ddd5a05bfb7a5ef09da23f",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "paper_tear",
+              "title": "tearing paper4.wav",
+              "url": "https://freesound.org/s/181773/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "wood_thud",
+              "title": "Thud on wooden floor",
+              "url": "https://freesound.org/s/447922/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "woodcut_transition_b",
+          "label": "B · Fast Almanac Page Whip + Desk Hit",
+          "file": "/audio-proto/candidates/woodcut_transition_b.wav",
+          "recipeNote": "Snappy page rip + crisp hardwood click stop (0.40s)",
+          "durationSec": 0.42,
+          "peakDb": -2.6,
+          "meanDb": -21.7,
+          "lufs": -16,
+          "wavBytes": 121062,
+          "estimatedM4aBytes": 5094,
+          "sha256": "7c57868db8832f851057dcfc0c1853a60ff82cdda154b40d71e91c6439807faf",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "paper_rip",
+              "title": "Paper Ripping",
+              "url": "https://freesound.org/s/535361/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "door_knock2",
+              "title": "Knock_on_door.wav",
+              "url": "https://freesound.org/s/244325/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "woodcut_transition_c",
+          "label": "C · Iron Latch Scrape + Wood Stop",
+          "file": "/audio-proto/candidates/woodcut_transition_c.wav",
+          "recipeNote": "Metallic press latch snap into low wood thud (0.45s)",
+          "durationSec": 0.45,
+          "peakDb": -1.5,
+          "meanDb": -22.8,
+          "lufs": -19.1,
+          "wavBytes": 129702,
+          "estimatedM4aBytes": 6190,
+          "sha256": "c721cfa07ea7434f5b65b22611bec846c62326f0e641a5e09f86f8944c016e72",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "door_unlock",
+              "title": "Door_Unlocking.wav",
+              "url": "https://freesound.org/s/422852/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "wood_thud",
+              "title": "Thud on wooden floor",
+              "url": "https://freesound.org/s/447922/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sonic_logo",
+      "name": "Pocket Werewolf Sonic Logo",
+      "currentSound": "wolves",
+      "currentLevels": {
+        "peakDb": -11.6,
+        "meanDb": -21.8,
+        "lufs": -16.8
+      },
+      "previewCapture": "phone-menu",
+      "privacyCritical": false,
+      "candidates": [
+        {
+          "id": "sonic_logo_a",
+          "label": "A · Almanac Page, Drum & Solitary Wolf",
+          "file": "/audio-proto/candidates/sonic_logo_a.wav",
+          "recipeNote": "Rag page turn (0s) -> 0.22s silence -> oak knock + frame drum (0.48s) -> wild solitary wolf howl (0.72s–2.65s)",
+          "durationSec": 2.7,
+          "peakDb": -1.5,
+          "meanDb": -24,
+          "lufs": -22.5,
+          "wavBytes": 777702,
+          "estimatedM4aBytes": 31570,
+          "sha256": "2da41e91a8931d63b5bf6a8d27c86e7c7f30bfab23a49d9a89fb1d44bd898155",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "page_turn",
+              "title": "Page Turn",
+              "url": "https://freesound.org/s/136778/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "door_knock",
+              "title": "door_knock.wav",
+              "url": "https://freesound.org/s/268500/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "solitary_wolf",
+              "title": "Cooper Creek solitary wolf howl very clear.wav",
+              "url": "https://freesound.org/s/500646/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "sonic_logo_b",
+          "label": "B · Watchman Stamp & Distant Pack",
+          "file": "/audio-proto/candidates/sonic_logo_b.wav",
+          "recipeNote": "Two hardwood knocks (0s, 0.14s) -> iron latch lock (0.42s) -> distant pack howl + drum tail (0.58s–2.65s)",
+          "durationSec": 2.7,
+          "peakDb": -1.5,
+          "meanDb": -23.7,
+          "lufs": -21.2,
+          "wavBytes": 777702,
+          "estimatedM4aBytes": 31100,
+          "sha256": "8af0dd8134648360488553a17b1f4a137c3e2f0f803b9a5200fde3a1fc436903",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "wood_click",
+              "title": "Wooden Click",
+              "url": "https://freesound.org/s/321083/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "door_unlock",
+              "title": "Door_Unlocking.wav",
+              "url": "https://freesound.org/s/422852/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "distant_wolves",
+              "title": "Adult and young wolves howling far away",
+              "url": "https://freesound.org/s/753896/",
+              "license": "CC0 1.0"
+            }
+          ]
+        },
+        {
+          "id": "sonic_logo_c",
+          "label": "C · Woodcut Blade, Drum & Dark Bell",
+          "file": "/audio-proto/candidates/sonic_logo_c.wav",
+          "recipeNote": "Paper/blade slice (0s) -> deep frame drum toll (0.34s) -> cathedral bell overtone + faint wolf trail (0.56s–2.7s)",
+          "durationSec": 2.75,
+          "peakDb": -1.5,
+          "meanDb": -18.5,
+          "lufs": -16.5,
+          "wavBytes": 792102,
+          "estimatedM4aBytes": 32400,
+          "sha256": "362c8e631389c62d953eab7925968bfd177a17194cc8b25089dc04fbd5f0001c",
+          "license": "CC0 1.0",
+          "sources": [
+            {
+              "key": "paper_tear",
+              "title": "tearing paper4.wav",
+              "url": "https://freesound.org/s/181773/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "frame_drum",
+              "title": "Frame drum_oneshot_RAW_13.wav",
+              "url": "https://freesound.org/s/345636/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "cathedral_bell",
+              "title": "Largest bell ringing at Notre Dame",
+              "url": "https://freesound.org/s/139110/",
+              "license": "CC0 1.0"
+            },
+            {
+              "key": "solitary_wolf",
+              "title": "Cooper Creek solitary wolf howl very clear.wav",
+              "url": "https://freesound.org/s/500646/",
+              "license": "CC0 1.0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gameAssets": {
+    "tap": {
+      "file": "public/sounds/tap.m4a",
+      "approvedCandidateId": "ui_wood_tap_a",
+      "license": "CC0 1.0",
+      "bytes": 2446,
+      "maxDb": -1,
+      "sha256": "bd2445f81e549dc9ea4decd06edde7057a70e9b23e8a9ed43b1a14d100e5b8e7"
+    },
+    "page_turn": {
+      "file": "public/sounds/page_turn.m4a",
+      "approvedCandidateId": "role_page_turn_b",
+      "license": "CC0 1.0",
+      "bytes": 6911,
+      "maxDb": -1.1,
+      "sha256": "e680e5daf3e0434c4ef5ce8aa7f5fc63de626c9776d29e8cc1160fd996470e3d"
+    },
+    "night": {
+      "file": "public/sounds/night.m4a",
+      "approvedCandidateId": "night_transition_b",
+      "license": "CC0 1.0",
+      "bytes": 11350,
+      "maxDb": -1,
+      "sha256": "a6bf27af1daedd282b4994152eeff45410b334bfaf561bc81087a8cf4632a7e3"
+    },
+    "dawn": {
+      "file": "public/sounds/dawn.m4a",
+      "approvedCandidateId": "dawn_transition_b",
+      "license": "CC0 1.0",
+      "bytes": 15017,
+      "maxDb": -0.8,
+      "sha256": "481fe029f33ac58af0e3e1cef99f1c8bc39c41adad081c28b6a32a0171ad85fc"
+    },
+    "call": {
+      "file": "public/sounds/call.m4a",
+      "approvedCandidateId": "woodcut_transition_c",
+      "license": "CC0 1.0",
+      "bytes": 6163,
+      "maxDb": -1,
+      "sha256": "b39b918a7439e3a10beef23ba66e65aa59c330a5290b789fda759812eccf4dbf"
+    },
+    "death": {
+      "file": "public/sounds/death.m4a",
+      "approvedCandidateId": "execution_impact_c",
+      "license": "CC0 1.0",
+      "bytes": 22402,
+      "maxDb": -1,
+      "sha256": "f88ffda963f10396d2b3dbf7356ce9fe16fb08a3b44018ef9b088e3838a0def3"
+    },
+    "wolves": {
+      "file": "public/sounds/wolves.m4a",
+      "approvedCandidateId": "wolf_victory_a",
+      "license": "CC0 1.0",
+      "bytes": 34174,
+      "maxDb": -1,
+      "sha256": "32b23b021f3fdf369eaffd6d2688c50183d9f62d9a360398f89f297453e11e51"
+    },
+    "village": {
+      "file": "public/sounds/village.m4a",
+      "approvedCandidateId": "village_victory_c",
+      "license": "CC0 1.0",
+      "bytes": 22766,
+      "maxDb": -1.1,
+      "sha256": "aafdf48f2e254e39c80b74c3f95c17f97f94ac3cae0e8589a82e6319dbbf28ac"
+    },
+    "alone": {
+      "file": "public/sounds/alone.m4a",
+      "approvedCandidateId": "solo_toll_c",
+      "license": "CC0 1.0",
+      "bytes": 28334,
+      "maxDb": -2.3,
+      "sha256": "f8da3bedb4824785773bd623c65460fd8359a24f3770ec91e0b25f7c2b7c0d3e"
+    }
+  },
+  "gameAssetsTotalBytes": 149563,
+  "gameAssetsExportedAt": "2026-12-25T16:45:00.999Z"
+}

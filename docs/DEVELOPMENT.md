@@ -130,6 +130,19 @@ When you change a page on purpose:
 
 Role pictures are SVG, drawn in `src/woodcut/RoleCut.tsx` on a block of 330 x 460 with the `cut-*` classes of `woodcut.css`. Each one needs a shape with `cut-red`: a picture without red would tell a neighbor something about the role. `tests/components/RoleCut.test.tsx` checks it.
 
+## Sounds
+
+The game plays the recordings in `public/sounds/` through `src/utils/audio.ts`. Until one has loaded, `src/utils/sounds.ts` draws a simpler version. What they should sound like, and the rules that keep roles secret, are in [Audio direction](./audio/AUDIO_DIRECTION.md).
+
+To pick another recording (needs FFmpeg):
+
+1. Put the CC0 recordings in `media/.cache/audio/raw/`. They are not in the repository: `RAW_SOURCES` in `media/scripts/build-audio-prototypes.mjs` has their addresses and the start of each file name.
+2. Run `npm run media:audio-prototypes`. It builds the candidates from the recipes in the same file.
+3. Run `npm run media:audio-studio`, compare the candidates, pick one of each and choose "Export Approved JSON". It copies only the sounds you picked, so pick one for every sound.
+4. Save the copied text as `docs/audio/approved-audio.json` and run `npm run media:export-game-audio`. It writes `public/sounds/` and the manifest, and fails when a sound clips.
+
+Only CC0 or public domain recordings may go into the game.
+
 ## The website
 
 `site/` is the page that shows what the game is. `npm run build:site` writes it to `dist-site/`, plain pages in each language: one for the game, one with cards to print and one for each role, whose texts are in `site/roles/`. It draws with the parts in `src/woodcut/` and takes the names and descriptions of the roles from `src/i18n/locales/`; its own texts are in `site/texts.ts`. GitHub Pages serves it at https://atacanymc.com.tr/pocket-werewolf/, where the game used to be. `site/move.js` therefore sends old invitations and deck links on to the game and hands over the name, the record and the saved decks of this browser, which `src/utils/arrival.ts` unpacks. `site/sw.js` retires the service worker of the old app.

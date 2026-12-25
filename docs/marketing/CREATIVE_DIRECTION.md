@@ -24,13 +24,13 @@ Pocket Werewolf's visual identity is **The Woodcut Almanac** (see `docs/design/C
 
 ## Sonic Identity & Sonic Logo (2.5 s)
 
-All sound effects come directly from `src/utils/sounds.ts`, rendered deterministically through `OfflineAudioContext` at 48 kHz. No orchestral scores, no stock horror risers, no external MP3 packs. Silence is used deliberately to build table tension.
+Sound effects are the CC0 recordings picked in the Audio Studio (`docs/audio/approved-audio.json`), the same ones as in the game. `--audio-mode=procedural` renders with the generated sounds of `src/utils/sounds.ts` instead, and so does a sound whose recording is not in `media/.cache/`. No orchestral scores, no stock horror risers. Silence is used deliberately to build table tension.
 
 **Pocket Werewolf Sonic Logo (75 frames / 2.50 s at 30 fps):**
-- `0.00 s` & `0.14 s`: Two crisp wood ticks (`tap`) — a page turning in the almanac.
-- `0.14 s` to `0.48 s`: Deliberate silence beat.
-- `0.48 s`: Heavy door knock (`night`) layered with one low skin drum beat (`death`).
-- `0.72 s` to `2.45 s`: The procedural wolf howl (`wolves`) rising over the `WolfAndSun` lockup and resolving into clean silence.
+- `0.00 s`: A page of the almanac turns.
+- Until `0.48 s`: Deliberate silence beat.
+- `0.48 s`: Heavy door knock layered with one low frame drum beat.
+- `0.72 s` to `2.45 s`: The howl of a single wild wolf rising over the `WolfAndSun` lockup and resolving into clean silence.
 
 Loudness target for all exports: `-14 LUFS` integrated, true peak `<= -1.5 dBTP`, verified zero clipping (`max_volume <= -0.5 dB`).
 
@@ -56,5 +56,6 @@ All vertical compositions keep critical typography, subtitles, and interactive U
 ## Asset & License Policy
 
 - **Fonts:** `Grenze Gotisch` and `Atkinson Hyperlegible` under SIL OFL (`public/licenses/`).
-- **Artwork & Audio:** In-repo SVG components (`src/woodcut/`) and Web Audio synthesis (`src/utils/sounds.ts`), GPL-3.0.
+- **Artwork:** In-repo SVG components (`src/woodcut/`), GPL-3.0.
+- **Audio:** CC0 recordings from Freesound, listed in `docs/audio/AUDIO_MANIFEST.json`, and generated sounds (`src/utils/sounds.ts`), GPL-3.0.
 - **Voiceover:** Default renders use zero-cost SFX + typography (`--vo none`). Local timing previews use macOS `say` (`--vo local`). Paid commercial voiceover (`--vo elevenlabs`) requires ElevenLabs Starter tier or higher and is cached by SHA-256 text hash so re-renders never incur repeat API costs.

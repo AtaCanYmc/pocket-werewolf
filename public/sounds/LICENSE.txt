@@ -1,0 +1,8 @@
+Pocket Werewolf — In-Game Audio Assets License
+
+All .m4a audio files in this directory are derived exclusively from
+CC0 1.0 Universal (Public Domain Dedication) recordings sourced from Freesound.
+They may be freely used, modified, and redistributed under GPL-3.0 or CC0 1.0.
+
+Full provenance, source URLs, and SHA-256 hashes are tracked in:
+docs/audio/AUDIO_MANIFEST.json
