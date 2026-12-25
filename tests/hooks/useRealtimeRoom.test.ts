@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { pollDelay, useRealtimeRoom } from '@/hooks/useRealtimeRoom';
 import { getPlayerView } from '@/services/roomService';
 import { Player, PlayerView, Room, RoomStatus } from '@/types/game';
+import { roomEdits } from '@/utils/roomEdits';
 import { sound } from '@/utils/audio';
 import { setPlaysRoomSound } from '@/utils/roomSound';
 
@@ -63,6 +64,17 @@ describe('useRealtimeRoom', () => {
     expect(supabase.channel).toHaveBeenCalledWith('room_realtime:room-1', { config: { private: true } });
     expect(supabase.realtime.setAuth.mock.invocationCallOrder[0])
       .toBeLessThan(channel.subscribe.mock.invocationCallOrder[0]);
+  });
+
+  it('says when an answer may lack what the host has just changed', async () => {
+    let answer: (view: PlayerView) => void = () => {};
+    vi.mocked(getPlayerView).mockReturnValueOnce(new Promise(resolve => { answer = resolve; }));
+    await enterRoom();
+    await roomEdits.save(async () => {});
+    await act(async () => answer(viewOf('lobby')));
+    expect(callbacks.applyView).toHaveBeenLastCalledWith(expect.anything(), true);
+    await act(async () => { window.dispatchEvent(new Event('online')); });
+    expect(callbacks.applyView).toHaveBeenLastCalledWith(expect.anything(), false);
   });
 
   it('only polls for a spectator, whom the channel would refuse', async () => {

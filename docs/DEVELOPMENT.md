@@ -76,7 +76,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `npm test` | Runs the unit tests once |
 | `npm run test:watch` | Reruns tests as files change |
 | `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |
-| `make test-e2e` | Plays whole games and checks the pages in browsers. Needs the running local Supabase and `npx playwright install chromium`. |
+| `make test-e2e` | Plays whole games and checks the pages in browsers. Needs the running local Supabase and `npx playwright install chromium webkit`. |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
 | `npm run build` | Typechecks `src/` and builds `dist/` |

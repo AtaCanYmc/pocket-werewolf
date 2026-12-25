@@ -27,11 +27,12 @@ beforeEach(() => {
   phoneSeats.clear();
 });
 
-it('gives a new person another user when the host removed the last one', async () => {
-  vi.mocked(joinRoom).mockRejectedValueOnce(new Error('The host removed you from this room.')).mockResolvedValueOnce(joined);
+it('gives a new person another user when the host removed the last ones', async () => {
+  const removed = new Error('The host removed you from this room.');
+  vi.mocked(joinRoom).mockRejectedValueOnce(removed).mockRejectedValueOnce(removed).mockResolvedValueOnce(joined);
   await addGuest();
-  expect(slots()).toEqual([1, 2]);
-  expect(phoneSeats.get().guests).toMatchObject([{ slot: 2, name: 'Bora', sessionId: 'guest' }]);
+  expect(slots()).toEqual([1, 2, 3]);
+  expect(phoneSeats.get().guests).toMatchObject([{ slot: 3, name: 'Bora', sessionId: 'guest' }]);
 });
 
 it('does not leave someone watching when the game has started meanwhile', async () => {

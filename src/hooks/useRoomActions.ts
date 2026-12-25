@@ -3,6 +3,7 @@ import { sound } from '@/utils/audio';
 import { logger } from '@/utils/logger';
 import { tvScreen } from '@/utils/tvScreen';
 import { phoneSeats } from '@/utils/phoneSeats';
+import { roomEdits } from '@/utils/roomEdits';
 import { AVATARS } from '@/utils/session';
 import { errorTexts } from '@/i18n/errorTexts';
 import { formatErrorMessage, needsRoomPassword, isNotInRoom } from '@/utils/errors';
@@ -138,12 +139,13 @@ export function useRoomActions({
     let slot = phoneSeats.freeSlot();
     const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
     const join = () => joinRoom(room.code, name, avatar, password, false, slot);
-    const { player, session_id: guestId } = await join().catch((err: unknown) => {
-      // The host removed an earlier guest who had this slot. The next person is someone else.
+    // The host removed an earlier guest who had this slot. The next person is someone else.
+    const tryNextSlot = (err: unknown): ReturnType<typeof join> => {
       if (!(err instanceof Error) || err.message !== errorTexts.removedFromRoom) throw err;
       slot = phoneSeats.freeSlot(slot + 1);
-      return join();
-    });
+      return join().catch(tryNextSlot);
+    };
+    const { player, session_id: guestId } = await join().catch(tryNextSlot);
     if (!player) {
       // The game has started meanwhile, so they would only watch
       await leaveRoom(room.id, slot);
@@ -272,7 +274,7 @@ export function useRoomActions({
 
     setRoom(prev => prev ? { ...prev, deck: newDeck } : null);
     try {
-      await updateDeck(room.id, newDeck);
+      await roomEdits.save(() => updateDeck(room.id, newDeck));
     } catch (err: unknown) {
       logger.error('Failed to update deck:', err);
       setError(formatErrorMessage(err));
@@ -284,7 +286,7 @@ export function useRoomActions({
 
     setRoom(prev => prev ? { ...prev, settings: { ...(prev.settings || {}), ...partial } } : null);
     try {
-      await updateSettings(room.id, partial);
+      await roomEdits.save(() => updateSettings(room.id, partial));
     } catch (err: unknown) {
       logger.error('Failed to update room settings:', err);
       setError(formatErrorMessage(err));

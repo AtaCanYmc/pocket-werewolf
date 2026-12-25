@@ -155,13 +155,14 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     return ROLES[me.role] || null;
   }, [me]);
 
-  const applyView = useCallback((view: PlayerView) => {
+  const applyView = useCallback((view: PlayerView, keepEdits = false) => {
     // Each answer is late by its own travel time; follow only a real difference,
     // so the countdown does not jump back and forth
     const offset = Date.parse(view.server_time) - Date.now();
     setClockOffset(current => Math.abs(offset - current) > 1000 ? offset : current);
     notePhase(view.room.status);
-    setRoom(view.room);
+    setRoom(prev => keepEdits && prev?.id === view.room.id && view.room.status === 'lobby'
+      ? { ...view.room, deck: prev.deck, settings: prev.settings } : view.room);
     setPlayers(view.players);
     setNightActions(view.night_actions);
     setVotes(view.votes);

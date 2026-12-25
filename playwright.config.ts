@@ -17,11 +17,21 @@ export default defineConfig({
   workers: 3,
   forbidOnly: Boolean(process.env.CI),
   use: {
-    ...devices['Pixel 7'],
     baseURL: 'http://localhost:4173',
     actionTimeout: 15_000,
     trace: 'retain-on-failure'
   },
+  projects: [
+    { name: 'chromium', use: { ...devices['Pixel 7'] } },
+    {
+      // Browsers on an iPhone have the engine of Safari. The pictures were made in Chromium,
+      // and the tests left out here control Chromium in ways that WebKit does not offer.
+      name: 'safari',
+      testMatch: /(twoPhones|sharedPhone|weakConnection|crashPage|pages)\.spec\.ts/,
+      grepInvert: /looks as before/,
+      use: { ...devices['iPhone 15'] }
+    }
+  ],
   webServer: {
     // The production build, so that code splitting and the service worker are tested too
     command: 'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4173 --strictPort',
