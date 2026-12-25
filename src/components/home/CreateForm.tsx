@@ -5,11 +5,11 @@ import { useTranslation } from '@/context/LanguageContext';
 import { UserProfile } from '@/types/game';
 import { forgetDeckLink } from '@/utils/deckLink';
 import { haptics } from '@/utils/haptics';
-import { NamedDeck } from '@/utils/savedDecks';
+import { SharedDeck } from '@/utils/savedDecks';
 
 interface CreateFormProps {
   profile: UserProfile;
-  sharedDeck: NamedDeck | null;
+  sharedDeck: SharedDeck | null;
   onOpenSettings: () => void;
   onJoin: () => void;
 }
@@ -63,7 +63,7 @@ export default function CreateForm({ profile, sharedDeck, onOpenSettings, onJoin
   const handleCreate = (e: FormEvent) => {
     e.preventDefault();
     openRoom(async (adminPassword) => {
-      await createRoom(sharedDeck?.deck, undefined, adminPassword);
+      await createRoom(sharedDeck?.deck, sharedDeck?.rules, adminPassword);
       if (sharedDeck) forgetDeckLink();
     });
   };

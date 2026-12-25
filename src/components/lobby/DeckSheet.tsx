@@ -1,7 +1,9 @@
 import { Minus, Plus } from 'lucide-react';
 import DeckVerdict from '@/components/lobby/DeckVerdict';
 import SavedDecks from '@/components/lobby/SavedDecks';
+import Scenarios from '@/components/lobby/Scenarios';
 import { DEFAULT_PRESETS, ROLES } from '@/config/roles';
+import { scenarioOf } from '@/config/scenarios';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { useShareLink } from '@/hooks/useShareLink';
@@ -19,9 +21,10 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const { decks } = savedDecks.use();
   const deck = room?.deck ?? [];
-  const name = decks.find(saved => isSameDeck(saved.deck, deck))?.name ?? '';
+  const scenario = scenarioOf(deck, room?.settings);
+  const name = decks.find(saved => isSameDeck(saved.deck, deck))?.name ?? (scenario ? t(`scenarios.${scenario.id}`) : '');
   const link = useShareLink({
-    title: t('sharedDeck.title'), text: `${t('app.title')} - ${name || t('sharedDeck.title')}`, url: deckUrl({ name, deck })
+    title: t('sharedDeck.title'), text: `${t('app.title')} - ${name || t('sharedDeck.title')}`, url: deckUrl({ name, deck, rules: room?.settings })
   });
   if (!room) return null;
 
@@ -45,10 +48,14 @@ export default function DeckSheet({ onClose }: { onClose: () => void }) {
         {t(link.copied ? 'modals.copied' : 'sharedDeck.shareBtn')}
       </button>
     )}>
+      {scenario && (
+        <p className="my-3"><strong>{t(`scenarios.${scenario.id}`)}.</strong> {t(`scenarios.${scenario.id}Story`)}</p>
+      )}
       {roleCount !== players.length && <p className="woodcut-ask">{t('lobby.deckMismatch', { players: players.length, roles: roleCount })}</p>}
       <DeckVerdict deck={deck} mode={room.settings?.mode} />
       {isHost && (
         <>
+          <Scenarios chosen={scenario} />
           <fieldset className="woodcut-choices">
             <legend>{t('lobby.presetLabel')}</legend>
             {DEFAULT_PRESETS.map(preset => (

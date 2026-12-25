@@ -1,9 +1,14 @@
-import { RoleDeckItem } from '@/types/game';
+import { RoleDeckItem, RoomSettings } from '@/types/game';
 import { createLocalStore } from '@/utils/localStore';
 
 export interface NamedDeck {
   name: string;
   deck: RoleDeckItem[];
+}
+
+/** What a link carries: a deck, and the rules if they are not the usual ones. */
+export interface SharedDeck extends NamedDeck {
+  rules?: RoomSettings;
 }
 
 export const MAX_DECKS = 12;
