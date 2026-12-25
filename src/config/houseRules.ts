@@ -1,0 +1,27 @@
+import { RoomSettings } from '@/types/game';
+
+type RuleKey = 'revealRoleOnDeath' | 'allowSelfProtect' | 'anonymousVoting' | 'calmFirstNight' | 'runoffVote' | 'villageEvents' | 'nightEvents';
+
+/** What a host can turn on or off. `text` is a key under `lobby`. */
+export const HOUSE_RULES: { key: RuleKey; text: string; byDefault: boolean }[] = [
+  { key: 'revealRoleOnDeath', text: 'settingRevealRole', byDefault: true },
+  { key: 'allowSelfProtect', text: 'settingSelfProtect', byDefault: true },
+  { key: 'anonymousVoting', text: 'settingAnonVoting', byDefault: false },
+  { key: 'calmFirstNight', text: 'settingCalmNight', byDefault: false },
+  { key: 'runoffVote', text: 'settingRunoff', byDefault: false },
+  { key: 'villageEvents', text: 'settingEvents', byDefault: false },
+  { key: 'nightEvents', text: 'settingNightEvents', byDefault: false }
+];
+
+/** The mode and the house rules of a game, without its phase times, its bots and what is going on in it. */
+export type GameRules = Required<Pick<RoomSettings, RuleKey | 'mode'>>;
+
+export function rulesOf(settings: RoomSettings = {}): GameRules {
+  const rules = Object.fromEntries(HOUSE_RULES.map(({ key, byDefault }) => [key, settings[key] ?? byDefault]));
+  return { ...rules, mode: settings.mode ?? 'classic' } as GameRules;
+}
+
+export const haveSameRules = (a?: RoomSettings, b?: RoomSettings): boolean => {
+  const [one, two] = [rulesOf(a), rulesOf(b)];
+  return one.mode === two.mode && HOUSE_RULES.every(({ key }) => one[key] === two[key]);
+};

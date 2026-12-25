@@ -47,7 +47,7 @@ export interface ActiveRoom {
 export function saveActiveRoom(room: ActiveRoom): void {
   const url = new URL(window.location.href);
   if (url.searchParams.has('code') || url.searchParams.has('deck')) {
-    for (const used of ['code', 'deck', 'name']) url.searchParams.delete(used);
+    for (const used of ['code', 'deck', 'rules', 'name']) url.searchParams.delete(used);
     window.history.replaceState(window.history.state, '', url);
   }
   localStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({ ...room, savedAt: Date.now() }));

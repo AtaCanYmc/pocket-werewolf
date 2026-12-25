@@ -1,6 +1,7 @@
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import PaceSettings from '@/components/lobby/PaceSettings';
 import RoomPassword from '@/components/lobby/RoomPassword';
+import { HOUSE_RULES, rulesOf } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { haptics } from '@/utils/haptics';
@@ -14,15 +15,7 @@ export default function RulesSheet({ onClose }: { onClose: () => void }) {
   if (!room) return null;
 
   const settings = room.settings;
-  const rules = [
-    { key: 'revealRoleOnDeath', isOn: settings?.revealRoleOnDeath !== false, text: 'settingRevealRole' },
-    { key: 'allowSelfProtect', isOn: settings?.allowSelfProtect !== false, text: 'settingSelfProtect' },
-    { key: 'anonymousVoting', isOn: Boolean(settings?.anonymousVoting), text: 'settingAnonVoting' },
-    { key: 'calmFirstNight', isOn: Boolean(settings?.calmFirstNight), text: 'settingCalmNight' },
-    { key: 'runoffVote', isOn: Boolean(settings?.runoffVote), text: 'settingRunoff' },
-    { key: 'villageEvents', isOn: Boolean(settings?.villageEvents), text: 'settingEvents' },
-    { key: 'nightEvents', isOn: Boolean(settings?.nightEvents), text: 'settingNightEvents' }
-  ];
+  const rules = rulesOf(settings);
 
   return (
     <Sheet title={t('lobby.settingsTitle')} onClose={onClose}>
@@ -44,16 +37,16 @@ export default function RulesSheet({ onClose }: { onClose: () => void }) {
         ))}
       </fieldset>
       <div className="woodcut-register">
-        {rules.map(({ key, isOn, text }) => (
+        {HOUSE_RULES.map(({ key, text }) => (
           <Switch
             key={key}
             title={t(`lobby.${text}`)}
             description={t(`lobby.${text}Desc`)}
-            isOn={isOn}
+            isOn={rules[key]}
             disabled={!isHost}
             onToggle={() => {
               haptics.tap();
-              updateSettings({ [key]: !isOn });
+              updateSettings({ [key]: !rules[key] });
             }}
           />
         ))}

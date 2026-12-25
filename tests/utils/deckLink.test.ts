@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { RoleDeckItem } from '@/types/game';
+import { RoleDeckItem, RoomSettings } from '@/types/game';
 import { deckFromUrl, deckUrl, forgetDeckLink } from '@/utils/deckLink';
 
 const open = (search: string) => window.history.replaceState({}, '', `/${search}`);
@@ -13,6 +13,15 @@ describe('the link to a deck', () => {
     expect(deckFromUrl()).toEqual({ name: 'Cuma & Köy #1', deck });
     open(new URL(deckUrl({ name: '', deck })).search);
     expect(deckFromUrl()).toEqual({ name: '', deck });
+  });
+
+  it('brings the rules back that differ from a usual game, and no others', () => {
+    const rules: RoomSettings = { mode: 'one_night', runoffVote: true, revealRoleOnDeath: false };
+    const url = deckUrl({ name: '', deck, rules: { ...rules, allowSelfProtect: true, nightEvents: false, votingDuration: 30, botLevel: 'hard' } });
+    open(new URL(url).search);
+    expect(deckFromUrl()).toEqual({ name: '', deck, rules });
+    open('?deck=Werewolf.1&rules=runoff-__proto__-tutorial-<b>');
+    expect(deckFromUrl()?.rules).toBeUndefined();
   });
 
   it.each([

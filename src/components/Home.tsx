@@ -3,6 +3,7 @@ import CreateForm from '@/components/home/CreateForm';
 import JoinForm from '@/components/home/JoinForm';
 import ProfileFields from '@/components/home/ProfileFields';
 import StatsModal from '@/components/modals/StatsModal';
+import { HOUSE_RULES } from '@/config/houseRules';
 import { useGame } from '@/context/GameContext';
 import { useTranslation } from '@/context/LanguageContext';
 import { UserProfile } from '@/types/game';
@@ -97,6 +98,15 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           <section className="woodcut-notice" aria-label={t('sharedDeck.title')}>
             <strong className="block break-words">{sharedDeck.name || t('sharedDeck.title')} ({sizeOf(sharedDeck.deck)})</strong>
             <p>{sharedDeck.deck.map(({ role, count }) => `${count > 1 ? `${count} × ` : ''}${t(`roles.${role}.name`)}`).join(', ')}</p>
+            {sharedDeck.rules && (
+              <p>
+                {[
+                  sharedDeck.rules.mode === 'one_night' && t('lobby.mode_one_night'),
+                  ...HOUSE_RULES.filter(({ key }) => sharedDeck.rules?.[key] !== undefined)
+                    .map(({ key, text }) => `${t(`lobby.${text}`)}: ${t(sharedDeck.rules?.[key] ? 'lobby.settingOn' : 'lobby.settingOff')}`)
+                ].filter(Boolean).join(', ')}
+              </p>
+            )}
             <button
               type="button"
               className="touch-target underline underline-offset-4"
