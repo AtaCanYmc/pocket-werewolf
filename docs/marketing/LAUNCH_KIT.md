@@ -4,7 +4,7 @@ What to paste on the day of the first Turkish wave. The audience is the person w
 
 ## Accounts
 
-Take the same handle on Instagram, YouTube and TikTok (first choice: `pocketwerewolf`). Post on Instagram and YouTube. Only reserve TikTok.
+The handle is `pocketwerewolfs`, with an s at the end. [Instagram](https://www.instagram.com/pocketwerewolfs/) has it, so take the same one on YouTube and TikTok. Post on Instagram and YouTube. Only reserve TikTok.
 
 | Field | Text |
 | :--- | :--- |

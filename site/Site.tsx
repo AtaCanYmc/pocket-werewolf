@@ -4,7 +4,7 @@ import { FACTION_MARKS } from '@/woodcut/cuts';
 import Head from '@/woodcut/Head';
 import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
-import { HELP, LanguageNav, Page, pathOf, PlayButton } from './parts';
+import { HELP, INSTAGRAM, LanguageNav, Page, pathOf, PlayButton } from './parts';
 import { PRIVACY } from './privacy';
 import { SETUP } from './setup';
 import { SiteText, TEXTS } from './texts';
@@ -145,6 +145,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
             <a href={root + pathOf(language, 'privacy')}>{PRIVACY[language].link}</a>
             <a href={REPOSITORY}>{t.footer.source}</a>
             <a href={`${REPOSITORY}/blob/main/docs/ROLES.md`}>{t.footer.roles}</a>
+            <a href={INSTAGRAM}>Instagram</a>
             <a href={`mailto:${HELP}`}>{HELP}</a>
           </footer>
         </Page>
