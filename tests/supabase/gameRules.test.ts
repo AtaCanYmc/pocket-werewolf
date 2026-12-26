@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ROLES } from '@/config/roles';
-import { GameLog, NightActionResult, Player, PlayerView, Room, RoleId } from '@/types/game';
+import { FinishedGame, GameLog, NightActionResult, Player, PlayerView, Room, RoleId } from '@/types/game';
 import { createTestDb, TestDb, userId } from './testDb';
 
 let t: TestDb;
@@ -1328,6 +1328,40 @@ describe('the score of a room', () => {
     await as(2, 'leave_room');
     await play(true);
     expect(await score()).toEqual([[1, 0], [1, 1], [undefined, undefined]]);
+  });
+
+  it('keeps what happened in each finished game, for the people of the room only', async () => {
+    const story = (seat: number) => as(seat, 'get_finished_games') as Promise<FinishedGame[]>;
+    await startNight(['Villager', 'Werewolf', 'Villager']);
+    expect(await story(HOST)).toEqual([]);
+    await play(true);
+    await as(HOST, 'start_game');
+    // The game that is going on stays secret
+    expect(await story(2)).toHaveLength(1);
+    await play(true);
+    await as(HOST, 'reset_to_lobby');
+
+    const games = await story(2);
+    expect(games.map(g => g.winner)).toEqual(['evil', 'evil']);
+    expect(games[0].players).toContainEqual(expect.objectContaining({ session_id: userId(1), name: 'P0', role: 'Villager', is_alive: false, death_round: 1 }));
+    expect(games[0].night_actions).toEqual([expect.objectContaining({ action_type: 'werewolf_kill', round: 1 })]);
+    await expect(story(8)).rejects.toThrow('You are not in this room.');
+    await expect(t.queryAs(userId(1), 'SELECT * FROM private.finished_games')).rejects.toThrow('permission denied');
+
+    await t.asAdmin(`DELETE FROM rooms WHERE id = '${roomId}'`);
+    expect(await t.select('SELECT * FROM private.finished_games')).toEqual([]);
+  });
+
+  it.each([[false, 3], [true, 0]])('keeps the votes of a finished game unless they were secret: %s', async (anonymousVoting, count) => {
+    await startNight(['Villager', 'Werewolf', 'Villager', 'Villager'], { anonymousVoting });
+    await act(1, 'werewolf_kill', 3);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    for (const seat of [0, 1, 2]) await vote(seat, seat === 1 ? 0 : 1);
+    if ((await getRoom()).status !== 'ended') await as(HOST, 'resolve_voting');
+    const [game] = await as(HOST, 'get_finished_games') as FinishedGame[];
+    expect(game.winner).toBe('good');
+    expect(game.votes).toHaveLength(count);
   });
 });
 

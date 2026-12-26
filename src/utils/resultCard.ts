@@ -7,7 +7,8 @@ export interface ResultCard {
   title: string;
   subtitle: string;
   highlight: { title: string; text: string } | null;
-  players: { name: string; role: string; team: Team; isAlive: boolean }[];
+  /** `note` stands below the name. Without a team there is no mark beside it. */
+  players: { name: string; note: string; team?: Team; isAlive: boolean }[];
   appName: string;
   link: string;
 }
@@ -75,13 +76,13 @@ function drawArt(ctx: CanvasRenderingContext2D, { ink, paper, red }: typeof DAY,
   ctx.restore();
 }
 
-/** Draws the result of a game as a picture to share. It is made on the phone and uploaded nowhere. */
+/** Draws the result of a game, or of a whole evening, as a picture to share. It is made on the phone and uploaded nowhere. */
 export async function drawResultCard(card: ResultCard): Promise<Blob> {
   // A canvas does not wait for web fonts
   await Promise.allSettled([
     document.fonts.load(`800 120px ${TITLE}`, card.title + card.appName),
     document.fonts.load(`700 34px ${SANS}`, card.players.map(p => p.name).join('') + (card.highlight?.title ?? '')),
-    document.fonts.load(`400 34px ${SANS}`, card.subtitle + card.link + card.players.map(p => p.role).join(''))
+    document.fonts.load(`400 34px ${SANS}`, card.subtitle + card.link + card.players.map(p => p.note).join(''))
   ]);
 
   const canvas = document.createElement('canvas');
@@ -136,28 +137,30 @@ export async function drawResultCard(card: ResultCard): Promise<Blob> {
     const x = MARGIN + (i % 2) * (column + gap);
     const top = y + Math.floor(i / 2) * row;
     const nameSize = Math.min(38, row * 0.42);
-    const mark = nameSize * 1.1;
+    const mark = player.team ? nameSize * 1.1 : 0;
     ctx.fillStyle = ink;
     ctx.fillRect(x, top, column, LINE / 2);
 
-    ctx.save();
-    ctx.translate(x, top + (row - mark) / 2);
-    ctx.scale(mark / 24, mark / 24);
-    ctx.fill(new Path2D(FACTION_MARKS[player.team]));
-    if (!player.isAlive) {
-      ctx.strokeStyle = red;
-      ctx.lineWidth = 4;
-      ctx.stroke(new Path2D('M0 0L24 24M24 0L0 24'));
+    if (player.team) {
+      ctx.save();
+      ctx.translate(x, top + (row - mark) / 2);
+      ctx.scale(mark / 24, mark / 24);
+      ctx.fill(new Path2D(FACTION_MARKS[player.team]));
+      if (!player.isAlive) {
+        ctx.strokeStyle = red;
+        ctx.lineWidth = 4;
+        ctx.stroke(new Path2D('M0 0L24 24M24 0L0 24'));
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
-    const textX = x + mark + 20;
-    const textWidth = column - mark - 20;
+    const textX = x + (mark && mark + 20);
+    const textWidth = x + column - textX;
     const middle = top + row / 2 + 2;
     ctx.font = `700 ${nameSize}px ${SANS}`;
     ctx.fillText(fit(ctx, player.name, textWidth), textX, middle - 2);
     ctx.font = `400 ${nameSize * 0.84}px ${SANS}`;
-    ctx.fillText(fit(ctx, player.role, textWidth), textX, middle + nameSize * 0.9);
+    ctx.fillText(fit(ctx, player.note, textWidth), textX, middle + nameSize * 0.9);
   });
 
   ctx.fillRect(MARGIN, bottom, INNER, LINE);

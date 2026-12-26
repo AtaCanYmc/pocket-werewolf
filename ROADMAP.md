@@ -55,7 +55,7 @@ New features for the table itself, in this order. The first three remove somethi
 - [x] **Votes So Far**: By day, a page shows who voted for whom in earlier rounds, so that people can argue about it. Not with anonymous voting
 - [x] **The Trial**: A house rule for groups that like speeches. Someone is accused, a second player supports it, the accused has 30 seconds to speak, and the others find them guilty or innocent. An acquittal leaves time for one more trial that day
 - [x] **A Turn for Everyone**: A house rule for large or quiet tables. By day, the phones show whose turn it is to speak and for how long, and nobody is left out
-- [ ] **Story of the Evening**: After several games in one room, one page tells the whole evening: the score, the best moments, who fooled whom. It can be shared as a picture, like the result of a single game
+- [x] **Story of the Evening**: After several games in one room, one page tells the whole evening: the score, the best moments, who fooled whom. It can be shared as a picture, like the result of a single game
 
 ## Stage 4: Coming back
 

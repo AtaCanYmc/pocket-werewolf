@@ -316,6 +316,17 @@ export interface PlayerView {
   spectators: Spectator[];
 }
 
+/** What get_finished_games() returns for each game that a room has finished. */
+export interface FinishedGame {
+  winner: WinnerTeam;
+  players: Pick<Player, 'id' | 'session_id' | 'name' | 'is_bot' | 'role' | 'team' | 'is_alive' | 'death_reason' | 'death_round' | 'turned_from'>[];
+  night_actions: Pick<NightAction, 'round' | 'actor_id' | 'action_type' | 'target_id' | 'result'>[];
+  /** Empty if the room voted in secret */
+  votes: Pick<Vote, 'round' | 'voter_id' | 'target_id'>[];
+  /** Only the nights in which nobody could die */
+  logs: Pick<GameLog, 'round' | 'event'>[];
+}
+
 export interface UserProfile {
   name: string;
   avatar: string;

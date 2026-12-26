@@ -49,6 +49,10 @@ After a game `ShareResult` draws a 1080×1350 JPEG on a canvas (`src/utils/resul
 
 The score of a room is kept in the database. When a room's status becomes `ended`, the trigger `count_game` adds the game to `private.room_scores` for every person who still has their seat, and `get_player_view()` puts `games` and `wins` on their row in `players`. `isWinner()` and the trigger must agree on who won; `randomGames.test.ts` compares them. The score is deleted with the room.
 
+### Story of the evening
+
+The same trigger keeps what happened in the game in `private.finished_games`: the winner, the players with their roles, the night actions and the votes, but no chat, and no votes if they were secret. `get_finished_games()` returns these records to the people in the room. `EveningStory` asks for them only when someone opens the page, so the regular view does not grow, and `tellEvening()` (`src/utils/evening.ts`) works out the titles and the score on the phone. It tells people apart by `session_id`, because a bot can take over a seat. The records are deleted with the room.
+
 ### Private notes
 
 `usePlayerNotes` keeps a player's suspect and trust marks and their notebook in `localStorage` (`PW_NOTES`). They never reach the database. They belong to the ID of the game's `gameStarted` log, so a rematch in the same room starts with empty notes.

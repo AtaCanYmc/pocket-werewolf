@@ -43,7 +43,7 @@ export const deadAtDawn = (room: Room, players: Player[]): Player[] =>
   players.filter(p => !p.is_alive && p.death_round === (room.round || 1) && p.death_reason && DEATH_REASONS[p.death_reason]);
 
 /** The key under `gameOver` for the winner. */
-export const winnerKey = (room: Room | null): string => ({
+export const winnerKey = (room: Pick<Room, 'winner'> | null): string => ({
   evil: 'werewolvesWon', good: 'villagersWon', jester: 'jesterWon', serial_killer: 'serialKillerWon', white_wolf: 'whiteWolfWon', draw: 'nobodyWon'
 })[room?.winner ?? 'draw'];
 
@@ -66,7 +66,7 @@ export function outcomeKey(room: Room | null, players: Player[]): string {
 }
 
 /** Whether a wolf won, so the last page belongs to the night. */
-export const isWolfVictory = (room: Room | null): boolean => room?.winner === 'evil' || room?.winner === 'white_wolf';
+export const isWolfVictory = (room: Pick<Room, 'winner'> | null): boolean => room?.winner === 'evil' || room?.winner === 'white_wolf';
 
 /** Who won without a side: the Jester, the Serial Killer or the White Wolf. */
 export function soloWinner(room: Room | null, players: Player[]): string {
