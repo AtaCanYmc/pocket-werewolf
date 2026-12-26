@@ -23,7 +23,8 @@ interface UseRoomActionsProps {
   setSessionId: React.Dispatch<React.SetStateAction<string>>;
   setRoom: React.Dispatch<React.SetStateAction<Room | null>>;
   setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
-  applyView: (view: PlayerView) => void;
+  /** `keepEdits` if the host has changed the deck or the rules since the view was asked for. */
+  applyView: (view: PlayerView, keepEdits?: boolean) => void;
   clearRoom: () => void;
   setError: (err: string | null) => void;
 }
@@ -45,6 +46,12 @@ export function useRoomActions({
   setError
 }: UseRoomActionsProps) {
   const [loading, setLoading] = useState<boolean>(false);
+
+  /** Shows the room as it is now, without undoing what the host changes while the answer is on its way. */
+  const showRoom = async (roomId: string): Promise<void> => {
+    const mayLackEdits = roomEdits.watch();
+    applyView(await getPlayerView(roomId), mayLackEdits());
+  };
 
   const handleCreateRoom = async (
     customDeck: RoleDeckItem[] | null = null,
@@ -160,7 +167,7 @@ export function useRoomActions({
     phoneSeats.add({ id: room.id, code: room.code, sessionId: me.session_id }, { slot, name, sessionId: guestId, addedAt: Date.now() });
     try {
       await setReady(room.id, true, slot);
-      applyView(await getPlayerView(room.id));
+      await showRoom(room.id);
     } catch (err: unknown) {
       // They have their seat, and the next poll shows it
       logger.error('Failed to show the new guest:', err);
@@ -178,7 +185,7 @@ export function useRoomActions({
     try {
       await leaveRoom(room.id, slot);
       phoneSeats.drop([slot]);
-      applyView(await getPlayerView(room.id));
+      await showRoom(room.id);
     } catch (err: unknown) {
       logger.error('Failed to remove a guest:', err);
       setError(formatErrorMessage(err));
@@ -224,7 +231,7 @@ export function useRoomActions({
 
     try {
       await addBots(room.id, count);
-      applyView(await getPlayerView(room.id));
+      await showRoom(room.id);
     } catch (err: unknown) {
       logger.error('Failed to add bots:', err);
       setError(formatErrorMessage(err));
@@ -254,7 +261,7 @@ export function useRoomActions({
 
     try {
       await unblockPlayer(room.id, blockId);
-      applyView(await getPlayerView(room.id));
+      await showRoom(room.id);
     } catch (err: unknown) {
       logger.error('Failed to unblock player:', err);
       setError(formatErrorMessage(err));
