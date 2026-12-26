@@ -32,6 +32,8 @@ async function openVillage(browser: Browser): Promise<Phone[]> {
     await expect(button(guest.page, 'I am ready')).toBeVisible();
     return guest;
   }));
+  // The deck grows with the table, so the host has to see everyone before changing it
+  await expect(button(host.page, `Roles (${NAMES.length})`)).toBeVisible();
   return [host, ...guests].map(({ page, errors }, i) => ({ name: NAMES[i], page, errors }));
 }
 
