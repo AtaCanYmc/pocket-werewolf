@@ -1,0 +1,27 @@
+meta {
+  name: Still here
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/heartbeat
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+tests {
+  test("is present", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

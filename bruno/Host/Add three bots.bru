@@ -1,0 +1,28 @@
+meta {
+  name: Add three bots
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/add_bots
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_count": 3
+  }
+}
+
+tests {
+  test("adds the bots", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

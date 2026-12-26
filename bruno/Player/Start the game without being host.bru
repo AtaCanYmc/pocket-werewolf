@@ -1,0 +1,28 @@
+meta {
+  name: Start the game without being host
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/start_game
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+tests {
+  test("is refused", () => {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().message).to.equal("Only the host can do this.");
+  });
+}

@@ -1,0 +1,42 @@
+meta {
+  name: Create a room
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/create_room
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_name": "Ada",
+    "p_avatar": "🐺",
+    "p_deck": [
+      { "role": "Werewolf", "count": 1 },
+      { "role": "Seer", "count": 2 },
+      { "role": "Villager", "count": 2 }
+    ],
+    "p_settings": { "calmFirstNight": true },
+    "p_admin_password": null
+  }
+}
+
+script:post-response {
+  const { room, player } = res.getBody();
+  bru.setVar("roomId", room.id);
+  bru.setVar("hostId", player.id);
+  bru.setVar("code", room.code);
+}
+
+tests {
+  test("creates a room", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

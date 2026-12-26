@@ -1,0 +1,28 @@
+meta {
+  name: Let the night begin
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/advance_phase
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_from": "role_reveal"
+  }
+}
+
+tests {
+  test("begins the night", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

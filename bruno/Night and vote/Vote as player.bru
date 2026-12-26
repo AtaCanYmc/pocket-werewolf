@@ -1,0 +1,28 @@
+meta {
+  name: Vote as player
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/submit_vote
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_target_id": "{{playerTarget}}"
+  }
+}
+
+tests {
+  test("counts the vote", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

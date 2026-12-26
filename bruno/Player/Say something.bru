@@ -1,0 +1,28 @@
+meta {
+  name: Say something
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/send_chat_message
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_message": "Hello from Bruno"
+  }
+}
+
+tests {
+  test("writes to everyone", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

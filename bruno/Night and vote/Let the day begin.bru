@@ -1,0 +1,28 @@
+meta {
+  name: Let the day begin
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/advance_phase
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_from": "dawn"
+  }
+}
+
+tests {
+  test("begins the day", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

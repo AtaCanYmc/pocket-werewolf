@@ -1,0 +1,36 @@
+meta {
+  name: Act at night as player
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/submit_night_action
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_action_type": "{{playerAction}}",
+    "p_target_id": "{{playerTarget}}"
+  }
+}
+
+tests {
+  test("lets a Werewolf and a Seer act, and refuses a Villager", () => {
+    const role = bru.getVar("playerRole");
+    if (role !== "Villager") {
+      expect(res.getStatus()).to.equal(200);
+      if (role === "Seer") expect(res.getBody().isEvil).to.be.a("boolean");
+    } else {
+      expect(res.getStatus()).to.equal(400);
+      expect(res.getBody().message).to.equal("You cannot do this tonight.");
+    }
+  });
+}
