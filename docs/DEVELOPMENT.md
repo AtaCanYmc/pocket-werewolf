@@ -180,6 +180,14 @@ Never put `VITE_` in front of these names, or the keys can end up in the public 
 - The terminal does not tell the role, because you may be playing too. `--show` prints everything.
 - With every company except `ollama`, the names and the chat of the table go to that company. Google uses what is sent to the free plan of Gemini to improve its products. Tell everyone before you play with people.
 
+Give `--model` more than once to seat several models. Each one has its own seat, name and limit of tokens, and a character: `suspicious`, `quiet`, `cheerful`, `logical` or `bold`. `--name` and `--character` go by the order of the models.
+
+With `--new` instead of a room code, the program opens a room in which only the models and bots play one game. The first model hosts it. Nobody dies in the first night, so that everyone gets to talk. To watch, join the room that the terminal names, once the game has begun:
+
+```bash
+npm run ai -- --new --bots 4 --model groq/openai/gpt-oss-120b --model groq/qwen/qwen3.8-27b
+```
+
 The code is in `scripts/player/model.ts` (the companies) and `scripts/player/ai.ts` (when to ask, and what to do with the answer).
 
 ### An AI as a player

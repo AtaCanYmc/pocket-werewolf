@@ -5,7 +5,7 @@ import { AddressInfo } from 'node:net';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createLocalSupabase } from '../../scripts/localSupabase';
-import { playWithModel, readMoves } from '../../scripts/player/ai';
+import { CHARACTERS, playWithModel, readMoves } from '../../scripts/player/ai';
 import { ModelSetupError, type Ask } from '../../scripts/player/model';
 import type { PlayerView, Room } from '@/types/game';
 
@@ -152,3 +152,39 @@ it('leaves its seat to a bot if the key is refused', async () => {
   await expect(game.seat.playing).rejects.toThrow('Wrong key.');
   expect((await game.robo())!.is_bot).toBe(true);
 }, 60_000);
+
+it('opens a table for two models, who are different people and do not talk without end', async () => {
+  const asked: Record<string, string[]> = { One: [], Two: [] };
+  const sit = (name: 'One' | 'Two', slot: number, code: Parameters<typeof playWithModel>[0]['code'], character: string) => playWithModel({
+    code, name, slot, character, maxTokens: 1e6, report: () => {}, tickMs: 20, pauseMs: 0, hostPauseMs: 100,
+    ask: async ([rules, page]) => {
+      expect(rules.content).toContain(CHARACTERS[character]);
+      asked[name].push(page.content);
+      const choice = /^ {2}(kill|inspect|heal|guard|vote) <(\d+)/m.exec(page.content);
+      return { text: choice ? `${choice[1]} ${choice[2]}` : `say Message ${asked[name].length} of ${name}`, tokens: 1 };
+    }
+  });
+  const one = await sit('One', 0, { people: 2, bots: 4 }, 'bold');
+  const two = await sit('Two', 1, one.code, 'quiet');
+
+  const written = (page: string, name: string) => page.split('\n').filter(line => line.includes(`${name} (AI) says: "Message`)).length;
+  const seenBy = (name: 'One' | 'Two') => asked[name].at(-1) ?? '';
+  try {
+    // They answer each other until the limit
+    await vi.waitFor(() => expect(written(seenBy('One'), 'Two') + written(seenBy('Two'), 'One')).toBeGreaterThanOrEqual(5), 30_000);
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    expect(written(seenBy('One'), 'Two')).toBeLessThanOrEqual(3);
+    expect(written(seenBy('Two'), 'One')).toBeLessThanOrEqual(3);
+    const questions = asked.One.length + asked.Two.length;
+    await new Promise(resolve => setTimeout(resolve, 4000));
+    expect(asked.One.length + asked.Two.length).toBe(questions);
+
+    // Each one knows only what its own seat may know
+    expect(asked.One.every(page => /^You are \d+ One \(AI\)/m.test(page))).toBe(true);
+    expect(asked.Two.every(page => /^You are \d+ Two \(AI\)/m.test(page))).toBe(true);
+  } finally {
+    await two.leave();
+    await one.leave();
+    await Promise.all([one.playing, two.playing]);
+  }
+}, 90_000);
