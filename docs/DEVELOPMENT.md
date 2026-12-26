@@ -101,6 +101,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `npm run doctor` | Says what is wrong with the server in `.env` and how to fix it |
 | `npm run dev` | Starts the dev server for the Supabase project in `.env` |
 | `npm test` | Runs the unit tests once |
+| `npm run test:coverage` | Does the same and fails if the tests cover less than 85% of `src/`. `coverage/index.html` shows what is missing. The database functions are not measured. |
 | `npm run test:watch` | Reruns tests as files change |
 | `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |
 | `make test-e2e` | Plays whole games and checks the pages in browsers. Needs the running local Supabase and `npx playwright install chromium webkit`. |
@@ -160,6 +161,14 @@ Then create a room at http://localhost:5174 and write to the AI: "Join room ABCD
 - Give phases enough time. The AI thinks before each move, and it hears only what people write.
 
 The code is in `scripts/player/mcp.ts`. `tests/player/mcp.test.ts` uses it with a real MCP client.
+
+To find out how well Claude plays, let it play whole games among hard bots:
+
+```bash
+node scripts/aiTrial.mjs --games 1 --model sonnet
+```
+
+This starts a local game of its own and the Claude Code on your computer, so **every game counts toward your plan or costs money**. Claude stops at 3 dollars per game, or at `--dollars`. A game takes 5 to 20 minutes. The program prints how often the AI was in time, how many of its moves were refused, how often it won and what it cost. The transcripts are in `ai-trial/`, which Git ignores. Read the messages in which it names its own role: they may be a slip, a plan or a lie.
 
 ### Pictures of the pages
 

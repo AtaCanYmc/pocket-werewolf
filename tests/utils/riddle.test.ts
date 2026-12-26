@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
 import { isTrue, riddleOf, suspectsOf, today } from '@/utils/riddle';
 
-const days = Array.from({ length: 1500 }, (_, day) => today(new Date(2026, 11, 26 + day)));
+// Slow to make, so once for all tests
+const riddles = Array.from({ length: 1500 }, (_, day) => riddleOf(today(new Date(2026, 11, 26 + day))));
 
 it('has exactly one wolf on every day of the next four years', () => {
-  for (const day of days) {
-    const { people, wolf } = riddleOf(day);
+  for (const { date: day, people, wolf } of riddles) {
     const claims = people.map(person => person.claim);
     const votes = people.map(person => person.vote);
     expect(suspectsOf(claims, votes), day).toEqual([wolf]);
@@ -16,8 +16,7 @@ it('has exactly one wolf on every day of the next four years', () => {
 });
 
 it('is not given away by a single sentence', () => {
-  for (const day of days) {
-    const { people } = riddleOf(day);
+  for (const { date: day, people } of riddles) {
     const votes = people.map(person => person.vote);
     expect(people.filter(({ claim }) => claim.kind === 'innocent').length, day).toBeLessThanOrEqual(1);
     people.forEach(({ claim }, speaker) => {
@@ -29,8 +28,8 @@ it('is not given away by a single sentence', () => {
 
 it('puts the wolf in every place about equally often', () => {
   const places = Array<number>(6).fill(0);
-  for (const day of days) places[riddleOf(day).wolf] += 1;
-  for (const count of places) expect(count).toBeGreaterThan(days.length / 6 * 0.75);
+  for (const { wolf } of riddles) places[wolf] += 1;
+  for (const count of places) expect(count).toBeGreaterThan(riddles.length / 6 * 0.75);
 });
 
 // Two phones with different versions of the app would otherwise have different riddles

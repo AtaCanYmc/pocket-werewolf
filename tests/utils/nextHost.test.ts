@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNextHost } from '@/hooks/useRealtimeRoom';
+import { isNextHost } from '@/utils/nextHost';
 import { Player } from '@/types/game';
 
 /** A room with a host, a bot and two guests, some of whom are away. */

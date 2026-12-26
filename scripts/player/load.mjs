@@ -3,6 +3,9 @@ import './localStorage.mjs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
+// Standard output is for what the player reads, or for the MCP protocol, and never for the logs of the app
+console.debug = console.info = console.error;
+
 /** Which server to play on. Without these, the local game of `npm run dev:local`, never the one in `.env`. */
 export const SERVER_OPTIONS = {
   server: { type: 'string', default: 'http://localhost:5174/local-supabase' },
