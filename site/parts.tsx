@@ -6,6 +6,9 @@ import { TEXTS } from './texts';
 /** Where players and the press can write */
 export const HELP = 'help@pocketwerewolf.com.tr';
 export const INSTAGRAM = 'https://www.instagram.com/pocketwerewolfs/';
+export const TIKTOK = 'https://www.tiktok.com/@pocketwerewolf';
+/** The trailer, because the game has no channel of its own */
+export const YOUTUBE = 'https://www.youtube.com/watch?v=aGhv4UHsP_c';
 
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
