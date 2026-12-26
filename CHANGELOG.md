@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.24.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.23.0...pocket-werewolf-v2.24.0) (2026-12-26)
+
+
+### ✨ Features
+
+* **media:** add two Instagram reels for New Year's Eve in Turkish ([#280](https://github.com/AtaCanYmc/pocket-werewolf/issues/280)) ([83a945d](https://github.com/AtaCanYmc/pocket-werewolf/commit/83a945d21d973d3fdbdbbb73569b87fb0d771944))
+
+
+### 🐛 Bug Fixes
+
+* keep a change to the deck while bots are added ([#282](https://github.com/AtaCanYmc/pocket-werewolf/issues/282)) ([e420b31](https://github.com/AtaCanYmc/pocket-werewolf/commit/e420b31da9515125c0900695c336dc5060c09bc6))
+
+
+### 📚 Documentation
+
+* put the captions for Instagram in a document of their own ([#278](https://github.com/AtaCanYmc/pocket-werewolf/issues/278)) ([5bff80b](https://github.com/AtaCanYmc/pocket-werewolf/commit/5bff80bdad84724fe733678263b376bbb0b55958))
+
 ## [2.23.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.22.0...pocket-werewolf-v2.23.0) (2026-12-26)
 
 
