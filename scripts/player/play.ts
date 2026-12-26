@@ -1,13 +1,16 @@
-import { expirePhase, getPlayerView, joinRoom, leaveRoom, sendHeartbeat } from '@/services/gameEngine';
+import { claimHost, expirePhase, getPlayerView, joinRoom, leaveRoom, sendHeartbeat } from '@/services/gameEngine';
 import type { PlayerView } from '@/types/game';
 import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
+import { isNextHost } from '@/utils/nextHost';
 import { describe, describeEntry, secondsLeft } from './describe';
-import { makeMove } from './moves';
+import { makeMove, movesOf } from './moves';
 
 const REFRESH_MS = 3000;
 const HEARTBEAT_MS = 10_000;
 /** The phones of people end a phase first, as in PhaseTimer.tsx */
 const BACKUP_SECONDS = 2;
+/** A host whose phone was only locked for a moment keeps the role, as in useRealtimeRoom.ts */
+const CLAIM_MS = 12_000;
 const AVATAR = '🔮';
 
 interface Seat {
@@ -34,6 +37,8 @@ export async function sitDown({ code, name, password, tell }: Seat) {
   let readAt = 0;
   let told = { phase: '', logs: new Set<string>() };
   let isOver = false;
+  let isLeaving = false;
+  let hostGoneSince: number | null = null;
   let problem = '';
   let finish = () => {};
   const finished = new Promise<void>(resolve => { finish = resolve; });
@@ -47,14 +52,14 @@ export async function sitDown({ code, name, password, tell }: Seat) {
     finish();
   };
 
-  async function refresh() {
+  async function read() {
     const next = await getPlayerView(id);
     if (isOver) return;
     view = next;
     readAt = Date.now();
     const { room, logs } = view;
     const { court, condemned, runoff, speakers } = room.settings;
-    const phase = JSON.stringify([room.status, room.round, court, condemned, runoff, speakers?.[0] === player!.id, room.settings.pendingHunter?.hunterId, view.pack_target_id, meIn(view).is_host]);
+    const phase = JSON.stringify([room.status, room.round, court, condemned, runoff, speakers?.[0] === player!.id, room.settings.pendingHunter?.hunterId, view.pack_target_id, meIn(view).is_host, movesOf(view, meIn(view)).some(m => m.name === 'next')]);
     if (phase !== told.phase) tell(look());
     else {
       const news = logs.filter(log => !told.logs.has(log.id)).map(describeEntry);
@@ -63,13 +68,21 @@ export async function sitDown({ code, name, password, tell }: Seat) {
     told = { phase, logs: new Set(logs.map(log => log.id)) };
   }
 
+  // One after the other, so that an older answer never replaces a newer one
+  let lastRead: Promise<unknown> = Promise.resolve();
+  function refresh(): Promise<void> {
+    const result = lastRead.then(read);
+    lastRead = result.catch(() => {});
+    return result;
+  }
+
   /** Runs in the background, so a weak connection is told once and tried again. */
   async function keepUp(work: () => Promise<unknown>) {
     try {
       await work();
       problem = '';
     } catch (err) {
-      if (isOver) return;
+      if (isOver || isLeaving) return;
       if (isNotInRoom(err)) {
         tell('You are no longer in this room.');
         return stop();
@@ -89,19 +102,26 @@ export async function sitDown({ code, name, password, tell }: Seat) {
       if (seconds !== null && seconds <= -BACKUP_SECONDS) await expirePhase(id);
       await refresh();
       // Nobody else is here to play with, and an AI does not keep a room open
-      if (view.players.every(p => p.id === player.id || p.is_bot) && meIn(view).is_host) {
-        tell('Everyone else has left.');
-        await leave();
-      }
+      if (view.players.every(p => p.id === player.id || p.is_bot) && meIn(view).is_host) return leave('Everyone else has left.');
+
+      if (!isNextHost(view.players, player.session_id)) hostGoneSince = null;
+      else if (Date.now() - (hostGoneSince ??= Date.now()) >= CLAIM_MS) await claimHost(id);
     });
     isRefreshing = false;
   }, REFRESH_MS);
   const beating = setInterval(() => keepUp(() => sendHeartbeat(id)), HEARTBEAT_MS);
 
-  async function leave() {
-    if (isOver) return;
-    stop();
-    await leaveRoom(id);
+  /** Keeps the seat if the server does not answer, so that leaving can be tried again. */
+  async function leave(reason?: string) {
+    if (isOver || isLeaving) return;
+    isLeaving = true;
+    try {
+      await leaveRoom(id).catch(err => { if (!isNotInRoom(err)) throw err; });
+      if (reason) tell(reason);
+      stop();
+    } finally {
+      isLeaving = false;
+    }
   }
 
   /** Carries out what the player typed, and tells them how it went. */
@@ -128,7 +148,7 @@ export async function sitDown({ code, name, password, tell }: Seat) {
     await sendHeartbeat(id);
     await refresh();
   } catch (err) {
-    await leave().catch(() => {});
+    await leave().catch(stop);
     throw err;
   }
   return { type, leave, finished };

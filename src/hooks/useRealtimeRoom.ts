@@ -5,6 +5,7 @@ import { sound } from '@/utils/audio';
 import { playsRoomSound } from '@/utils/roomSound';
 import { formatErrorMessage, isNotInRoom, isServerFull } from '@/utils/errors';
 import { roomEdits } from '@/utils/roomEdits';
+import { isNextHost } from '@/utils/nextHost';
 import { sessionsOnPhone } from '@/utils/phoneSeats';
 import { logger } from '@/utils/logger';
 import { Room, Player, PlayerView } from '@/types/game';
@@ -23,16 +24,6 @@ interface UseRealtimeRoomProps {
 
 /** Why the last requests failed: no answer, or a server that has used up its plan. */
 export type ConnectionProblem = 'lost' | 'full';
-
-/**
- * Whether this player is first in line to replace a host whose phone is gone. The
- * database knows that from the heartbeats, so it also works without Realtime.
- */
-export function isNextHost(players: Player[], sessionId: string): boolean {
-  if (!players.find(p => p.is_host)?.is_away) return false;
-  const nextHost = players.find(p => !p.is_host && !p.is_bot && !p.is_away);
-  return nextHost?.session_id === sessionId;
-}
 
 /**
  * Plays the sounds for what changed between two views of the same room.

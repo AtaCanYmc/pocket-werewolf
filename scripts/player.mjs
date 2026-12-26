@@ -26,10 +26,12 @@ try {
   let last = Promise.resolve();
   const input = createInterface({ input: process.stdin });
   input.on('line', line => { last = last.then(() => seat.type(line)); });
-  input.on('close', () => { last = last.then(() => seat.type('leave')); });
+  const left = new Promise((resolve, reject) => {
+    input.on('close', () => { last = last.then(() => seat.leave()).then(resolve, reject); });
+  });
   process.on('SIGINT', () => input.close());
   process.on('SIGTERM', () => input.close());
-  await seat.finished;
+  await Promise.race([seat.finished, left]);
   await last;
 } catch (err) {
   console.error(err.message);

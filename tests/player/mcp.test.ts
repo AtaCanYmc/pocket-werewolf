@@ -1,5 +1,7 @@
 // @vitest-environment node
 import '../../scripts/player/localStorage.mjs';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { createServer, Server } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
@@ -127,4 +129,20 @@ it('runs as a program from any folder, and leaves its seat when the client close
   await client.close();
   await vi.waitFor(async () => expect(await seated(room)).toBeUndefined(), 5000);
   expect(problems).toEqual([]);
+}, 30_000);
+
+it('writes nothing but the protocol to standard output when the game cannot be reached', async () => {
+  const program = spawn(process.execPath, ['scripts/mcp.mjs', '--server', 'http://localhost:9', '--key', 'local'], { stdio: ['pipe', 'pipe', 'ignore'] });
+  const send = (message: object) => program.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
+  let output = '';
+  program.stdout.on('data', data => { output += data; });
+  send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1.0.0' } } });
+  await vi.waitFor(() => expect(output).toContain('"id":1'), 10_000);
+  send({ method: 'notifications/initialized' });
+  send({ id: 2, method: 'tools/call', params: { name: 'join', arguments: { code: 'WOLF' } } });
+  await vi.waitFor(() => expect(output).toContain('"id":2'), 15_000);
+  program.stdin.end();
+  await once(program, 'close');
+  // Fails on a line that is not JSON
+  expect(output.trim().split('\n').map(line => JSON.parse(line).id)).toEqual([1, 2]);
 }, 30_000);
