@@ -158,7 +158,7 @@ To sit down in a room that you created at http://localhost:5174, send only the r
 
 ### A model behind an API key
 
-`npm run ai` lets a language model play by itself. It is an experiment, and only fake models have played with it in the tests so far. Start `npm run dev:local`, create a room at http://localhost:5174, and give its code with the company and the name of the model:
+`npm run ai` lets a language model play by itself. It is an experiment. Three models of Groq have played whole games with it among bots; OpenAI, Gemini and Ollama have not been tried yet. Start `npm run dev:local`, create a room at http://localhost:5174, and give its code with the company and the name of the model:
 
 ```bash
 npm run ai -- ABCD --model ollama/qwen3.8:27b --language Turkish
@@ -176,6 +176,7 @@ Never put `VITE_` in front of these names, or the keys can end up in the public 
 - The model gets the page that `npm run player` prints and answers with moves. It is asked when it has something to decide, and by day when others write. By day that is at most six times, and it writes at most three messages.
 - After 150,000 tokens in one game it makes simple moves and says nothing more. `--tokens` changes the limit. A question that is under way at the limit still counts, so a game can use a little more.
 - If an answer is late or useless, it is asked once more. Then the player makes a simple move, so that nobody waits.
+- A question to the models of Groq took about 1,000 to 2,000 tokens, and a short game 2,500 to 4,000. The free plan allowed 8,000 tokens a minute, which is enough for one or two players.
 - The terminal does not tell the role, because you may be playing too. `--show` prints everything.
 - With every company except `ollama`, the names and the chat of the table go to that company. Google uses what is sent to the free plan of Gemini to improve its products. Tell everyone before you play with people.
 

@@ -64,6 +64,7 @@ it('reads moves and leaves out everything else', () => {
   expect(readMoves('<think>\nsay I am the wolf\n</think>\nI should be careful.\n- **vote 3**\n`say "Good morning"`\nSay: Hello')).toEqual([
     'vote 3', 'say Good morning', 'say Hello'
   ]);
+  expect(readMoves('ask 3: what do you know?\nvote 5, because 2 lied\nlink 1 and 4\nvote nobody')).toEqual(['ask 3', 'vote 5', 'link 1 4', 'vote nobody']);
   expect(readMoves('<think>\nsay I am the wolf')).toEqual([]);
   expect(readMoves('leave\nnext\nunready\nwait')).toEqual([]);
   expect(readMoves('say a\nsay b\nsay c\nsay d\nsay e')).toHaveLength(4);
@@ -120,6 +121,7 @@ it('stops asking at the limit of tokens, but goes on playing', async () => {
   expect(game.reports[0]).toMatch(/limit of 1000 tokens/);
   await game.seat.leave();
   await game.seat.playing;
+  expect(game.reports.at(-1)).toBe('It used 1000 tokens in this game.');
 }, 60_000);
 
 it('leaves its seat to a bot if the key is refused', async () => {
