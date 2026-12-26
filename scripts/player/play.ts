@@ -124,8 +124,8 @@ export async function sitDown({ code, name, password, tell }: Seat) {
     }
   }
 
-  /** Carries out what the player typed, and tells them how it went. */
-  async function type(line: string) {
+  /** Carries out what the player typed, and tells them how it went. Returns what was wrong, if anything. */
+  async function type(line: string): Promise<string | void> {
     const word = line.trim().toLowerCase();
     if (!word || isOver) return;
     try {
@@ -140,7 +140,9 @@ export async function sitDown({ code, name, password, tell }: Seat) {
       // What a Seer or a Sorceress learned is part of the whole page
       if (word.startsWith('inspect')) tell(look());
     } catch (err) {
-      tell(`Not done: ${formatErrorMessage(err)}`);
+      const message = formatErrorMessage(err);
+      tell(`Not done: ${message}`);
+      return message;
     }
   }
 
@@ -151,5 +153,7 @@ export async function sitDown({ code, name, password, tell }: Seat) {
     await leave().catch(stop);
     throw err;
   }
-  return { type, leave, finished };
+  /** What the player knows right now, also as the text they would read. */
+  const state = () => ({ view, me: meIn(view), page: look(), seconds: secondsLeft(view, readAt) });
+  return { type, leave, finished, state };
 }

@@ -7,6 +7,7 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm install` — Node `^20.19.0 || >=22.12.0`; CI uses Node 22.
 - `npm run dev:local` — the whole game at http://localhost:5174 with a database inside Node (`scripts/localSupabase.ts`). Needs no Docker, account or `.env`.
 - `npm run player -- ABCD` — a player without a browser (`scripts/player/`), who joins that room of the local game and plays with typed moves.
+- `npm run ai -- ABCD --model ollama/<model>` — seats a language model in that room. Other companies than `ollama` cost the owner of the key money, so test with a fake model as in `tests/player/ai.test.ts`.
 - `node scripts/mcp.mjs` — the same player as an MCP server for an AI, started by an MCP client. Never print to standard output there.
 - `npm run dev` — Vite at http://localhost:5173, for the Supabase project in `.env`.
 - `npm test` — Vitest single run (jsdom).
