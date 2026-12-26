@@ -75,7 +75,7 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     reveal(text);
     if (/^(Problem|You are no longer|Everyone else)/.test(text)) report(text);
   } });
-  let phase = { key: '', since: 0, offered: new Set<string>(), seen: new Set<string>(), questions: 0, messages: 0 };
+  let phase = { key: '', since: 0, offered: new Set<string>(), unsent: new Set<string>(), seen: new Set<string>(), questions: 0, messages: 0 };
   let askedAt = 0;
   let tokens = 0;
   let isOver = false;
@@ -94,6 +94,16 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     const { view, me } = seat.state();
     return !isOver && keyOf(view, me.id) === key;
   };
+
+  /** Moves that did not arrive are tried again at the next look, because the table waits for them. */
+  async function makeSimpleMoves(moves: Move[]) {
+    const { key } = phase;
+    for (const move of moves) {
+      if (!isStillNow(key)) return;
+      if (await seat.type(simpleMove(move, seat.state().view))) phase.unsent.add(move.name);
+      else phase.unsent.delete(move.name);
+    }
+  }
 
   /** Asks the model and does what it says. */
   async function decide(required: Move[]) {
@@ -138,12 +148,9 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
       });
     }
 
-    for (const move of open.values()) {
-      if (!isStillNow(key)) return;
-      // Naming the move would tell the person at the computer the role
-      report('No usable answer, so it made a simple move.');
-      await seat.type(simpleMove(move, seat.state().view));
-    }
+    // Naming the move would tell the person at the computer the role
+    if (open.size > 0 && isStillNow(key)) report('No usable answer, so it made a simple move.');
+    await makeSimpleMoves([...open.values()]);
   }
 
   async function step() {
@@ -152,7 +159,7 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     const key = keyOf(view, me.id);
     if (key !== phase.key) {
       if (room.status === 'ended') reportUse();
-      phase = { key, since: Date.now(), offered: new Set(), seen: new Set(logs.map(log => log.id)), questions: 0, messages: 0 };
+      phase = { key, since: Date.now(), offered: new Set(), unsent: new Set(), seen: new Set(logs.map(log => log.id)), questions: 0, messages: 0 };
     }
     const moves = movesOf(view, me);
     const lasted = Date.now() - phase.since;
@@ -175,6 +182,9 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
       return;
     }
     if (!me.is_alive && room.status !== 'hunter_shot') return;
+
+    const unsent = moves.filter(m => phase.unsent.has(m.name));
+    if (unsent.length > 0) return makeSimpleMoves(unsent);
 
     const { speakers } = room.settings;
     const isMyTurn = speakers?.[0] === me.id;

@@ -140,7 +140,8 @@ export async function sitDown({ code, name, password, tell }: Seat) {
       // What a Seer or a Sorceress learned is part of the whole page
       if (word.startsWith('inspect')) tell(look());
     } catch (err) {
-      const message = formatErrorMessage(err);
+      // A server that is down may answer without a word
+      const message = formatErrorMessage(err) || 'The server did not answer.';
       tell(`Not done: ${message}`);
       return message;
     }

@@ -13,10 +13,15 @@ import type { PlayerView, Room } from '@/types/game';
 let local: Awaited<ReturnType<typeof createLocalSupabase>>;
 let server: Server;
 let host: SupabaseClient;
+/** Whether choices of the night get lost on their way to the server */
+let isLosingChoices = false;
 
 beforeAll(async () => {
   local = await createLocalSupabase();
-  server = createServer(local.handle).listen(0);
+  server = createServer((req, res) => {
+    if (isLosingChoices && req.url?.endsWith('/submit_night_action')) res.writeHead(503).end();
+    else void local.handle(req, res);
+  }).listen(0);
   const url = `http://localhost:${(server.address() as AddressInfo).port}`;
   localStorage.setItem('PW_SUPABASE_URL', url);
   localStorage.setItem('PW_SUPABASE_KEY', 'local');
@@ -109,6 +114,24 @@ it('asks once more after a useless answer, and then makes a simple move', async 
   expect(questions[1].at(-1)).toMatch(/needs a number out of[\s\S]*one of these moves: (kill|inspect)/);
   // Which move it was would give away the role
   expect(game.reports).toContain('No usable answer, so it made a simple move.');
+  await game.seat.leave();
+  await game.seat.playing;
+}, 60_000);
+
+it('sends a simple move again that got lost, without another question', async () => {
+  const ask = vi.fn<Ask>(async () => {
+    isLosingChoices = true;
+    return { text: 'wait', tokens: 10 };
+  });
+  const game = await startNight(ask);
+  try {
+    await vi.waitFor(() => expect(game.reports).toContain('No usable answer, so it made a simple move.'), 10_000);
+    await new Promise(resolve => setTimeout(resolve, 4000));
+  } finally {
+    isLosingChoices = false;
+  }
+  await game.nightIsDone();
+  expect(ask).toHaveBeenCalledTimes(2);
   await game.seat.leave();
   await game.seat.playing;
 }, 60_000);
