@@ -22,6 +22,10 @@ const MATRIX = [
   { composition: 'reel-story', langs: ['tr'] },
   { composition: 'post-how-to', langs: ['tr'] },
   { composition: 'post-who', langs: ['tr'] },
+  { composition: 'post-riddle', langs: ['tr'] },
+  { composition: 'post-jester', langs: ['tr'] },
+  { composition: 'post-tv', langs: ['tr'] },
+  { composition: 'post-decks', langs: ['tr'] },
   { composition: 'stories', langs: ['tr'] },
   { composition: 'thumbnail', format: 'thumb-yt', langs: ['en', 'tr', 'de'] },
 ];

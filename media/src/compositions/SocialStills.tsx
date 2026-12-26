@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
-import type { RoleId } from '@/types/game';
+import { DEFAULT_PRESETS, ROLES } from '@/config/roles';
+import type { RoleDeckItem, RoleId } from '@/types/game';
 import WolfAndSun from '@/woodcut/WolfAndSun';
-import { RoleCard, Title } from '../components/Cuts';
-import { PhoneFrame } from '../components/DeviceFrames';
+import { CAST } from '../cast';
+import { BigHead, RoleCard, Title } from '../components/Cuts';
+import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { WoodcutStage } from '../components/WoodcutStage';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS, GAME_FACTS } from '../tokens';
 import type { CompositionMeta, FormatId, RenderOptions } from '../types';
 
-export type StillsId = 'post-how-to' | 'post-who' | 'stories';
+export type StillsId = 'post-how-to' | 'post-who' | 'post-riddle' | 'post-jester' | 'post-tv' | 'post-decks' | 'stories';
 
 interface Still {
   title: string;
@@ -28,6 +30,43 @@ const TYPES: [RoleId, string][] = [
   ['Doctor', 'Yanlış kişiyi korur.'],
   ['Jester', 'Asılmak için uğraşır.'],
 ];
+
+const person = (name: string) => CAST.find(who => who.name === name)!;
+
+/** One wolf, and only the wolf lies. That leaves Cem: if Cem told the truth, Ece would be lying too. */
+const RIDDLE = [
+  ['Ece', '“Kurt ya Cem ya Fikret.”'],
+  ['Cem', '“Kurt, Ada.”'],
+  ['Ada', '“Ece doğru söylüyor.”'],
+  ['Fikret', '“Ben kurt değilim.”'],
+];
+
+const tv = (name: string) => <TvFrame src={captureUrl('tr', name)} alt="" width={940} height={529} />;
+
+const DECK_NOTES: Record<number, string> = {
+  4: 'Tek kurt, kısa oyun. İlk kez oynayanlara.',
+  6: 'Kör Minyon kurttan yana, ama kurdu tanımıyor.',
+  8: 'Kurtlar artık iki kişi. Cadı ve Avcı da masada.',
+  10: 'Bilen Minyon kurtları tanıyor, kurtlar onu tanımıyor.',
+};
+
+/** The deck that a new room deals to this many players */
+function Deck({ deck }: { deck: RoleDeckItem[] }) {
+  const height = deck.length > 4 ? 300 : 370;
+  const width = deck.length > 4 ? 216 : 300;
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '26px 18px', width: deck.length > 4 ? '940px' : '660px' }}>
+      {deck.map(({ role, count }) => (
+        <div key={role} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', width: `${width}px` }}>
+          <RoleCard role={role} height={height} border={6} />
+          <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '32px', fontWeight: 700, lineHeight: 1.15 }}>
+            {count > 1 && `${count} `}{ROLES[role].name.replace(/ \(.*/, '')}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** Turkish pictures for Instagram. Every frame is one of them. */
 const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[] }> = {
@@ -60,6 +99,64 @@ const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[
       ),
     }],
   },
+  'post-riddle': {
+    title: 'Post — The riddle (2 slides)',
+    format: '4:5',
+    stills: [
+      {
+        title: 'Kurt kim?',
+        note: 'Biri kurt. Yalnız kurt yalan söylüyor.',
+        picture: (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '26px', width: '900px' }}>
+            {RIDDLE.map(([name, line]) => (
+              <div key={name} style={{ display: 'flex', alignItems: 'center', gap: '36px', textAlign: 'left' }}>
+                <BigHead who={person(name)} width={190} />
+                <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '48px', fontWeight: 700, lineHeight: 1.2 }}>
+                  <span style={{ display: 'block', fontSize: '36px', fontWeight: 400 }}>{name}</span>
+                  {line}
+                </p>
+              </div>
+            ))}
+          </div>
+        ),
+        isNight: true,
+      },
+      { title: 'Kurt, Cem.', note: 'Cem doğru söyleseydi kurt Ada olurdu. O zaman Ece de yalan söylemiş olurdu.', picture: <BigHead who={person('Cem')} width={720} /> },
+    ],
+  },
+  'post-jester': {
+    title: 'Post — The Jester (3 slides)',
+    format: '4:5',
+    stills: [
+      { title: '“Asın beni.”', note: 'Bunu diyeni sakın asmayın.', picture: <RoleCard role="Jester" height={860} />, isNight: true },
+      { title: 'O, Soytarı.', note: 'Köy onu asarsa oyun biter ve tek başına kazanır.', picture: phone('phone-role-jester', 470, 860) },
+      { title: 'Peki ya blöfse?', note: 'Kurt da “Asın beni” diyebilir. Asar mısın?', picture: <div style={{ display: 'flex', gap: '28px' }}><RoleCard role="Jester" height={600} /><RoleCard role="Werewolf" height={600} /></div>, isNight: true },
+    ],
+  },
+  'post-tv': {
+    title: 'Post — The TV (4 slides)',
+    format: '4:5',
+    stills: [
+      { title: 'Televizyon köy meydanı olsun.', note: 'Roller telefonda, oylar televizyonda.', picture: tv('tv-voting') },
+      { title: '1. TV’de adresi aç.', note: `${GAME_FACTS.playUrl}/?tv. Çıkan kodu oda kuranın telefonu okutsun.`, picture: wolfAndSun(860, 640), isNight: true },
+      { title: '2. Herkes odaya gelsin.', note: 'TV’deki karekodla ya da dört harfli kodla.', picture: tv('tv-lobby') },
+      { title: '3. Oyları birlikte izleyin.', note: 'Yaşayanların rolü TV’de görünmez.', picture: tv('story-tv-voting') },
+    ],
+  },
+  'post-decks': {
+    title: 'Post — A deck for every table (6 slides)',
+    format: '4:5',
+    stills: [
+      {
+        title: 'Kaç kişisiniz?',
+        note: 'Hangi roller lazım? Kaydır, kaydet.',
+        picture: <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 280px)', gap: '34px 30px' }}>{CAST.slice(0, 6).map(who => <BigHead key={who.id} who={who} width={280} />)}</div>,
+        isNight: true,
+      },
+      ...DEFAULT_PRESETS.map(({ minPlayers, deck }) => ({ title: `${minPlayers} kişi`, note: DECK_NOTES[minPlayers], picture: <Deck deck={deck} /> })),
+      { title: 'Saymakla uğraşma.', note: 'Oyun, gelen kişi sayısına göre desteyi kendi kurar. Bağlantı profilde.', picture: phone('phone-lobby', 520, 795), isNight: true },
+    ],
+  },
   // The lower part stays empty for Instagram's own sticker: a poll, a quiz and a link
   stories: {
     title: 'Stories (3)',
@@ -85,7 +182,7 @@ export function getSocialStillsMeta(id: StillsId): CompositionMeta {
     thumbnailFrame: 0,
     audioCues: [],
     subtitles: [],
-    requiredCaptures: ['phone-menu', 'phone-lobby', 'phone-night-wolf', 'phone-night-villager', 'story-voting'],
+    requiredCaptures: ['phone-menu', 'phone-lobby', 'phone-role-jester', 'phone-night-wolf', 'phone-night-villager', 'story-voting', 'tv-lobby', 'tv-voting', 'story-tv-voting'],
     isStills: true,
   };
 }
