@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
-import { detectLanguage, loadTranslations, translations, SUPPORTED_LANGUAGES, TranslationTree } from '@/i18n/translations';
+import { detectLanguage, loadTranslations, SUPPORTED_LANGUAGES, translate } from '@/i18n/translations';
 import { LanguageCode, LanguageMeta } from '@/types/game';
 
 interface LanguageContextValue {
@@ -36,23 +36,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Translation helper function `t('section.key', { param: 'val' })`
   const t = useCallback((keyPath: string, replacements: Record<string, string | number> = {}): string => {
-    let current: string | TranslationTree | undefined = translations[language];
-    for (const key of keyPath.split('.')) {
-      current = typeof current === 'object' ? current[key] : undefined;
-    }
-    if (typeof current !== 'string') {
-      return keyPath;
-    }
-
-    // Replace placeholders like {count}, {roles}, {players}, {round}
-    // {players|player|players} is the word that fits the number of players in this language
-    let formatted = current.replace(/\{(\w+)\|([^|}]+)\|([^}]+)\}/g, (_, param: string, one: string, other: string) =>
-      new Intl.PluralRules(language).select(Number(replacements[param])) === 'one' ? one : other);
-    for (const [param, val] of Object.entries(replacements)) {
-      formatted = formatted.replaceAll(`{${param}}`, String(val));
-    }
-
-    return formatted;
+    return translate(language, keyPath, replacements);
   }, [language]);
 
   const currentLanguageMeta = SUPPORTED_LANGUAGES.find(l => l.code === language) || SUPPORTED_LANGUAGES[0];

@@ -14,7 +14,8 @@ export function createLocalStore<T extends object>(storageKey: string, initial: 
   let current = load();
 
   // Another tab changed the value. Without this, the next change here would overwrite it.
-  window.addEventListener('storage', e => {
+  // There are no tabs where `npm run player` runs this in Node.
+  if (typeof window !== 'undefined') window.addEventListener('storage', e => {
     if (e.key !== storageKey && e.key !== null) return;
     current = load();
     notifyAll();

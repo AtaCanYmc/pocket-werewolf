@@ -3,7 +3,7 @@
 NPM ?= npm
 SUPABASE ?= supabase
 
-.PHONY: help install ci dev dev-local build build-site preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev dev-local player build build-site preview test test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -21,6 +21,9 @@ dev: ## Start the Vite development server
 
 dev-local: ## Start the game with a database of its own, without Docker or a Supabase project
 	$(NPM) run dev:local
+
+player: ## Join a room of the local game from the terminal: make player CODE=ABCD
+	$(NPM) run player -- $(CODE)
 
 build: ## Type-check and create the production build
 	$(NPM) run build

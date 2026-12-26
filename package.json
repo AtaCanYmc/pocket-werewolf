@@ -13,6 +13,7 @@
     "dev": "vite",
     "dev:local": "vite --config vite.local.config.ts",
     "doctor": "node scripts/doctor.mjs",
+    "player": "node scripts/player.mjs",
     "setup:server": "node scripts/setup-server.mjs",
     "build": "tsc && vite build",
     "build:site": "node scripts/build-site.mjs",
