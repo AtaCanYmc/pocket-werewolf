@@ -96,6 +96,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | Command | What it does |
 | :--- | :--- |
 | `npm run dev:local` | Starts the game with a database of its own |
+| `npm run player -- ABCD` | Joins room `ABCD` of that game from the terminal, see [below](#a-player-without-a-browser) |
 | `npm run setup:server` | Creates and sets up a Supabase project of your own. See the [deployment guide](DEPLOYMENT.md#1-set-up-supabase). |
 | `npm run doctor` | Says what is wrong with the server in `.env` and how to fix it |
 | `npm run dev` | Starts the dev server for the Supabase project in `.env` |
@@ -114,6 +115,51 @@ To run one file or one test:
 ```bash
 npx vitest run tests/supabase/gameRules.test.ts -t "test name"
 ```
+
+### A player without a browser
+
+`npm run player -- ABCD --name Claude` takes a seat in room `ABCD` as "Claude (AI)". It prints what that player may know and the moves allowed now, and reads one move per line from the keyboard or a pipe:
+
+```text
+ready
+kill 3
+vote nobody
+say Good morning
+look
+leave
+```
+
+People go by their number in the list. When the input ends, the player leaves the room, and in a running game a bot takes the seat.
+
+It plays on the game of `npm run dev:local`. It never reads `.env`. For another server, give its address and public key with `--server` and `--key`, and use it only in rooms where everyone knows about it. `--password` is for a room with a password.
+
+The code is in `scripts/player/`: `moves.ts` lists what the pages of the app would offer, `describe.ts` turns the view of a player into text, and `play.ts` keeps the seat. A new role or phase needs its moves in `moves.ts`; `tests/player/` plays whole games with them.
+
+### An AI as a player
+
+`scripts/mcp.mjs` offers the same player to an AI, as an [MCP](https://modelcontextprotocol.io) server on your own computer. It is an experiment. Start `npm run dev:local`, and add the server to Claude Code with the full path of this folder:
+
+```bash
+claude mcp add pocket-werewolf -- node /path/to/pocket-werewolf/scripts/mcp.mjs
+```
+
+For Claude Desktop, add it to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "pocket-werewolf": { "command": "node", "args": ["/path/to/pocket-werewolf/scripts/mcp.mjs"] }
+  }
+}
+```
+
+Then create a room at http://localhost:5174 and write to the AI: "Join room ABCD in Pocket Werewolf and play until the game is over." It has five tools: `join`, `wait`, `move`, `look` and `leave`. When the client closes, the player leaves the room.
+
+- The options `--name`, `--server` and `--key` work as for `npm run player`. The AI cannot choose the server.
+- The names, the chat and everything else its player sees go to the company behind the AI. Tell everyone at the table before you use it with people.
+- Give phases enough time. The AI thinks before each move, and it hears only what people write.
+
+The code is in `scripts/player/mcp.ts`. `tests/player/mcp.test.ts` uses it with a real MCP client.
 
 ### Pictures of the pages
 
