@@ -105,6 +105,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `npm run test:watch` | Reruns tests as files change |
 | `make test-stack` | Tests sign-in, access, Realtime and concurrent calls on the running local Supabase |
 | `make test-e2e` | Plays whole games and checks the pages in browsers. Needs the running local Supabase and `npx playwright install chromium webkit`. |
+| `make lighthouse` | Measures the game and the website in Chrome, see [below](#lighthouse) |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
 | `npm run build` | Typechecks `src/` and builds `dist/` |
@@ -116,6 +117,14 @@ To run one file or one test:
 ```bash
 npx vitest run tests/supabase/gameRules.test.ts -t "test name"
 ```
+
+### Lighthouse
+
+`make lighthouse` measures the start page of the game and four pages of the website as a phone on a slow connection. It needs Chrome and downloads the Lighthouse program when it runs. The limits are in `lighthouse/game.json` and `lighthouse/site.json`: 100 for accessibility, best practices and SEO, and 80 (game) or 90 (website) for speed, which varies from computer to computer. The reports are in `lighthouse-report/`.
+
+The game is built without a server, so that no measurement reaches the live game or counts as a visit. Pages behind the start page are not measured; `tests/components/accessibility.test.tsx` checks those for accessibility.
+
+CI does the same in a job of its own. When it fails, its reports are attached to the run. It does not hold up a merge or a deployment.
 
 ### A player without a browser
 
