@@ -16,6 +16,8 @@ export type CompositionId =
   | 'reel-evening'
   | 'reel-narrator'
   | 'reel-story'
+  | 'reel-countdown'
+  | 'reel-tombala'
   | 'post-how-to'
   | 'post-who'
   | 'post-riddle'

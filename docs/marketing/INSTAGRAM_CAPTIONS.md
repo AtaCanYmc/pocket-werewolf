@@ -6,9 +6,9 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 - Choose the `.thumb.jpg` of a reel as its cover.
 - Upload the pictures of a post in the order of their numbers.
 
-| Turkish reels | Turkish reels with a voice | Turkish posts | Stories | English reels |
-| :---: | :---: | :---: | :---: | :---: |
-| 4 | 9 | 6 | 3 | 3 |
+| Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 4 | 2 | 9 | 6 | 3 | 3 |
 
 ## Reels (tr)
 
@@ -68,6 +68,38 @@ Bu akşam kim yalan söylüyor?
 Akşam toplanacağın gruba gönder. Bağlantı profilde.
 
 #vampirköylü #kurtadam #oyungecesi
+```
+
+## Reels for New Year's Eve (tr)
+
+They have sounds, but no voice, so there is room for music from Instagram. Post the first one between 27 and 29 December, when people plan the evening, and the countdown on 30 or 31 December.
+
+### Yine tombala mı?
+
+Reel, 24 s: `reel-tombala-tr.mp4`. Cover: `reel-tombala-tr.thumb.jpg`.
+
+```text
+Yılbaşında tombalada hile yapan o akrabayı etiketle.
+
+Bu yıl herkes yalan söylesin: Vampir Köylü, telefondan. Rolleri telefon dağıtıyor, televizyon köy meydanı oluyor. En az 3 kişi, ücretsiz, indirme yok.
+
+Yılbaşı grubuna gönder. Bağlantı profilde.
+
+#yılbaşı #vampirköylü #oyungecesi
+```
+
+### Geri sayım
+
+Reel, 22 s: `reel-countdown-tr.mp4`. Cover: `reel-countdown-tr.thumb.jpg`.
+
+```text
+Yeni yıla 8 kişi girecektiniz. 3 kişi kaldınız ve biri hâlâ kurt.
+
+Sence kim? Yoruma yaz.
+
+Yılbaşı gecesi masada oynayın: ücretsiz, indirme yok. Bağlantı profilde. Mutlu yıllar!
+
+#yılbaşı #vampirköylü #kurtadam
 ```
 
 ## Reels with a voice (tr)

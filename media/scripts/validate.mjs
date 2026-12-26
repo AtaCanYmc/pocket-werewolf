@@ -20,6 +20,8 @@ const MATRIX = [
   { composition: 'reel-evening', langs: ['tr'] },
   { composition: 'reel-narrator', langs: ['tr'] },
   { composition: 'reel-story', langs: ['tr'] },
+  { composition: 'reel-countdown', langs: ['tr'] },
+  { composition: 'reel-tombala', langs: ['tr'] },
   { composition: 'post-how-to', langs: ['tr'] },
   { composition: 'post-who', langs: ['tr'] },
   { composition: 'post-riddle', langs: ['tr'] },

@@ -115,6 +115,20 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     getMeta: () => getVoicedReelMeta('reel-story'),
     render: (frame, options) => <VoicedReel id="reel-story" frame={frame} options={options} />,
   },
+  'reel-countdown': {
+    id: 'reel-countdown',
+    label: 'Reel — New Year Countdown (22s · TR, no voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-countdown'),
+    render: (frame, options) => <VoicedReel id="reel-countdown" frame={frame} options={options} />,
+  },
+  'reel-tombala': {
+    id: 'reel-tombala',
+    label: 'Reel — Not Tombala Again (24s · TR, no voice)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-tombala'),
+    render: (frame, options) => <VoicedReel id="reel-tombala" frame={frame} options={options} />,
+  },
   'post-how-to': {
     id: 'post-how-to',
     label: 'Post — How to Play (6 slides · TR)',
