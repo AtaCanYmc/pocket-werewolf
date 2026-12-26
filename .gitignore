@@ -14,6 +14,7 @@ dist-e2e
 dist-site
 .wrangler
 test-results
+ai-trial/
 *.local
 
 # Editor directories and files
