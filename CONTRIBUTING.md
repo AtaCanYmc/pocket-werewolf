@@ -108,10 +108,12 @@ CI runs these checks on every pull request. Run them locally first, or use `make
 ```bash
 npm run lint
 npm run typecheck:tests
-npm test
+npm run test:coverage
 npm run build
 npm run build:site
 ```
+
+`npm run test:coverage` runs the unit tests and fails if they cover less than 85% of `src/`. `npm test` is the same without measuring.
 
 CI also starts a real Supabase, runs `make test-stack` against it and plays whole games in browsers with `make test-e2e`, among them three in which seven phones play every role. Run them yourself after `make supabase-start` if you change access rules, Realtime or the screens of the game. The browser test needs `npx playwright install chromium webkit` once.
 

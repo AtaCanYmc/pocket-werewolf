@@ -10,6 +10,7 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `node scripts/mcp.mjs` — the same player as an MCP server for an AI, started by an MCP client. Never print to standard output there.
 - `npm run dev` — Vite at http://localhost:5173, for the Supabase project in `.env`.
 - `npm test` — Vitest single run (jsdom).
+- `npm run test:coverage` — the same, and fails below 85% coverage of `src/` (`vitest.config.ts`). Close a gap with a test, not with an exclusion.
 - `npm run test:watch`
 - `npx vitest run tests/supabase/gameRules.test.ts` — one file; add `-t "test name"` for one test.
 - `npm run lint` — ESLint (`eslint.config.js`: typescript-eslint recommended + react-hooks). There is no Prettier/format script.
@@ -18,9 +19,9 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run build:site` — the website in `site/`, built to `dist-site/`.
 - `npm run doctor` — names what is wrong with the server in `.env`; `npm run setup:server` creates one.
 - `make test-stack` and `make test-e2e` — tests against a running local Supabase (`make supabase-start`); the second plays whole games in Chromium and WebKit.
-- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test, build and build-site, as CI does.
+- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test-coverage, build and build-site, as CI does.
 
-CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` and `make test-e2e` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm test`, `npm run build` and `npm run build:site`. On `main` it waits until the production database has the schema of the app, then deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` and `make test-e2e` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm run test:coverage`, `npm run build` and `npm run build:site`. On `main` it waits until the production database has the schema of the app, then deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.
 
 ## Architecture
 

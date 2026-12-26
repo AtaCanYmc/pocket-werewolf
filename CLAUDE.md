@@ -15,14 +15,15 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Most npm scripts, except `media:
 - `npm run setup:server`: creates a Supabase project of one's own with the Management API (`scripts/setupServer.mjs`)
 - `npm run doctor`: names what is wrong with the server in `.env` (`src/lib/serverCheck.ts`, also behind "Test connection" in the settings)
 - `npm test`: Vitest single run (jsdom; Web Audio is mocked in `tests/setup.ts`)
+- `npm run test:coverage`: the same, and fails below 85% coverage of `src/` (`vitest.config.ts`). Close a gap with a test, not with an exclusion
 - `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`: one file, or one test with `-t`
 - `npm run lint`: ESLint (typescript-eslint recommended + react-hooks)
 - `npm run typecheck:tests`: typechecks `tests/` via `tsconfig.test.json`
 - `npm run build`: `tsc && vite build`. Its `tsc` covers `src` only.
 - `npm run build:site`: the website in `site/`, built to `dist-site/`
-- `make verify`: lint, typecheck-tests, test, build and build-site, in the same order as CI
+- `make verify`: lint, typecheck-tests, test-coverage, build and build-site, in the same order as CI
 
-CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test, build and build:site. From `main` it deploys the game (`dist/`) to Cloudflare and the website (`site/`, built to `dist-site/`) to GitHub Pages.
+CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test:coverage, build and build:site. From `main` it deploys the game (`dist/`) to Cloudflare and the website (`site/`, built to `dist-site/`) to GitHub Pages.
 
 ## Architecture
 

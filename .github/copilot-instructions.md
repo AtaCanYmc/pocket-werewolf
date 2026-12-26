@@ -33,13 +33,13 @@ npm run build:site  # the website in site/
 ```
 
 - Development server: `http://localhost:5173`, or `http://localhost:5174` for `dev:local`
-- `npm test` runs Vitest once with jsdom.
+- `npm test` runs Vitest once with jsdom. `npm run test:coverage` does the same and fails below 85% coverage of `src/`.
 - Run one test file: `npx vitest run tests/supabase/gameRules.test.ts`
 - Run one named test: `npx vitest run tests/supabase/gameRules.test.ts -t "test name"`
 - `npm run lint` runs ESLint (typescript-eslint recommended + react-hooks).
 - `npm run typecheck:tests` typechecks `tests/` via `tsconfig.test.json`.
 - `npm run build` runs `tsc && vite build`; its `tsc` covers `src` only.
-- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test, build and build-site.
+- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test-coverage, build and build-site.
 - CI runs `npm ci` and the same five steps with Node 22. Another job runs `make test-stack` and `make test-e2e` against a real Supabase.
 
 Tests live under `tests/`. Vitest configuration is in `vitest.config.ts`; global setup mocks Web Audio at `tests/setup.ts`. The build's TypeScript check includes `src` only, so test files are typechecked by `npm run typecheck:tests`, not by `npm run build`.
@@ -101,6 +101,6 @@ Manual chunk setup is vendor-based (`vendor-react`, `vendor-supabase`, `vendor-u
 
 - Use Conventional Commit subjects: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `perf:`, `test:`, `chore:`, or `ci:`.
 - Release Please owns version and changelog automation. Do not manually edit `package.json` version, `CHANGELOG.md`, or `.release-please-manifest.json`.
-- Pull requests should include the repository verification commands and pass `npm test` and `npm run build`.
+- Pull requests should include the repository verification commands and pass `npm run test:coverage` and `npm run build`.
 - For focused changes, run the relevant Vitest file before the full suite.
 - Do not rely on older prose that conflicts with source: `package.json`, `src/types/game.ts`, and `src/config/roles.ts` are the authority for versions and supported roles.

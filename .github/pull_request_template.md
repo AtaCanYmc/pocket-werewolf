@@ -25,7 +25,7 @@
 # Verification commands executed locally:
 npm run lint
 npm run typecheck:tests
-npm test
+npm run test:coverage
 npm run build
 npm run build:site
 ```

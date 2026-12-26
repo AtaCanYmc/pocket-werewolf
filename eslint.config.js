@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'dist-e2e/**', 'dist-site/**', 'dist-media-app/**', 'media/.cache/**', 'media/out/**'] },
+  { ignores: ['dist/**', 'dist-e2e/**', 'dist-site/**', 'dist-media-app/**', 'coverage/**', 'media/.cache/**', 'media/out/**'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
