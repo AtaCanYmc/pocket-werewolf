@@ -97,6 +97,7 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | :--- | :--- |
 | `npm run dev:local` | Starts the game with a database of its own |
 | `npm run player -- ABCD` | Joins room `ABCD` of that game from the terminal, see [below](#a-player-without-a-browser) |
+| `npm run ai -- ABCD --model gemini/<model>` | Seats a language model in that room, see [below](#a-model-behind-an-api-key) |
 | `npm run setup:server` | Creates and sets up a Supabase project of your own. See the [deployment guide](DEPLOYMENT.md#1-set-up-supabase). |
 | `npm run doctor` | Says what is wrong with the server in `.env` and how to fix it |
 | `npm run dev` | Starts the dev server for the Supabase project in `.env` |
@@ -154,6 +155,31 @@ Start `npm run dev:local`, open the folder `bruno` in Bruno as a collection and 
 To sit down in a room that you created at http://localhost:5174, send only the requests in `Player`, and write the code of your room in the body of `Join the room` instead of `{{code}}`. Nothing says every 10 seconds that this player is still there, so they count as away after 25 seconds unless you send `Still here`.
 
 `tests/supabase/bruno.test.ts` fails when a request names a function or a parameter that no longer exists.
+
+### A model behind an API key
+
+`npm run ai` lets a language model play by itself. It is an experiment, and only fake models have played with it in the tests so far. Start `npm run dev:local`, create a room at http://localhost:5174, and give its code with the company and the name of the model:
+
+```bash
+npm run ai -- ABCD --model ollama/qwen3.8:27b --language Turkish
+```
+
+| Company | Key in `.env` |
+| :--- | :--- |
+| `ollama` | None. The model runs on your computer with [Ollama](https://ollama.com) and costs nothing. |
+| `gemini` | `GEMINI_API_KEY` |
+| `groq` | `GROQ_API_KEY` |
+| `openai` | `OPENAI_API_KEY` |
+
+Never put `VITE_` in front of these names, or the keys can end up in the public code of the game.
+
+- The model gets the page that `npm run player` prints and answers with moves. It is asked when it has something to decide, and by day when others write. By day that is at most six times, and it writes at most three messages.
+- After 150,000 tokens in one game it makes simple moves and says nothing more. `--tokens` changes the limit. A question that is under way at the limit still counts, so a game can use a little more.
+- If an answer is late or useless, it is asked once more. Then the player makes a simple move, so that nobody waits.
+- The terminal does not tell the role, because you may be playing too. `--show` prints everything.
+- With every company except `ollama`, the names and the chat of the table go to that company. Google uses what is sent to the free plan of Gemini to improve its products. Tell everyone before you play with people.
+
+The code is in `scripts/player/model.ts` (the companies) and `scripts/player/ai.ts` (when to ask, and what to do with the answer).
 
 ### An AI as a player
 
