@@ -55,6 +55,10 @@ The score of a room is kept in the database. When a room's status becomes `ended
 
 ---
 
+### Riddle of the day
+
+`riddleOf()` in `src/utils/riddle.ts` makes the riddle from the date alone, so every phone has the same one without a request. It draws votes and sentences until exactly one person can be the wolf. Any change to it changes the riddles of all days, and phones with different versions of the app would disagree for a while; a test pins one day to make that visible. Only the tries of the last day are kept, in this browser. `/?riddle` opens the page, and nothing about it is measured.
+
 ## 2. Game Phase State Machine
 
 A match progresses through 8 discrete phases coordinated by the room host and synchronized across all clients via Supabase Realtime:

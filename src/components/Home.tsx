@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import CreateForm from '@/components/home/CreateForm';
 import InAppNotice, { OpenInBrowser } from '@/components/home/InAppNotice';
 import JoinForm from '@/components/home/JoinForm';
@@ -14,11 +14,14 @@ import { deckFromUrl, forgetDeckLink } from '@/utils/deckLink';
 import { haptics } from '@/utils/haptics';
 import { surroundingApp } from '@/utils/inAppBrowser';
 import { playerStats } from '@/utils/playerStats';
+import { forgetRiddleLink, isRiddleLink } from '@/utils/riddle';
 import { sizeOf } from '@/utils/savedDecks';
 import { hasChosenName } from '@/utils/session';
 import { forgetTvLink, isTvLink, tvCodeFromUrl } from '@/utils/tvLink';
 import Page from '@/woodcut/Page';
 import TitleCut from '@/woodcut/TitleCut';
+
+const RiddleOfTheDay = lazy(() => import('@/components/home/RiddleOfTheDay'));
 
 interface HomeProps {
   onOpenSettings: () => void;
@@ -42,6 +45,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
   const [sharedDeck, setSharedDeck] = useState(deckFromUrl);
   const stats = playerStats.use();
   const [showStats, setShowStats] = useState<boolean>(false);
+  const [showRiddle, setShowRiddle] = useState<boolean>(isRiddleLink);
   const [isTv, setIsTv] = useState<boolean>(isTvLink);
   const [waitingTv] = useState(tvCodeFromUrl);
   const app = surroundingApp();
@@ -49,6 +53,7 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
 
   const links = [
     { label: t('home.guideLink'), open: onOpenGuide },
+    { label: t('riddle.link'), open: () => setShowRiddle(true) },
     { label: stats.played > 0 ? `${t('stats.title')} (${stats.played})` : t('stats.title'), open: () => setShowStats(true) },
     // Only the phone's own browser can install the game
     { label: t('home.installLink'), open: app ? () => setIsLeavingApp(true) : onOpenPwaGuide },
@@ -157,6 +162,16 @@ export default function Home({ onOpenSettings, onOpenGuide, onOpenPwaGuide }: Ho
           question={isInvited ? t('home.nameQuestion') : undefined}
         />
       </div>
+      {showRiddle && (
+        <Suspense fallback={null}>
+          <RiddleOfTheDay
+            onClose={() => {
+              forgetRiddleLink();
+              setShowRiddle(false);
+            }}
+          />
+        </Suspense>
+      )}
       {showStats && <StatsModal onClose={() => setShowStats(false)} />}
       {app && isLeavingApp && <OpenInBrowser app={app} onClose={() => setIsLeavingApp(false)} />}
     </Page>

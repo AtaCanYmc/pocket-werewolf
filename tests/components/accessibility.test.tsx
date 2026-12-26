@@ -20,6 +20,7 @@ import SettingsModal from '@/components/modals/SettingsModal';
 import StatsModal from '@/components/modals/StatsModal';
 import ShareModal from '@/components/modals/ShareModal';
 import Home from '@/components/Home';
+import RiddleOfTheDay from '@/components/home/RiddleOfTheDay';
 import { OpenInBrowser } from '@/components/home/InAppNotice';
 import { DEFAULT_PRESETS } from '@/config/roles';
 import { useGame } from '@/context/GameContext';
@@ -52,6 +53,7 @@ describe('accessibility', () => {
 
   it.each<[string, ReactElement, RoleId?]>([
     ['menu', <Home onOpenSettings={close} onOpenGuide={close} onOpenPwaGuide={close} />],
+    ['riddle of the day', <RiddleOfTheDay onClose={close} />],
     ['lobby', <LobbyView onOpenShare={close} />],
     ['roles of the room', <DeckSheet onClose={close} />],
     ['house rules', <RulesSheet onClose={close} />],
