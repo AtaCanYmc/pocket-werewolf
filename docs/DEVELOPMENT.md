@@ -135,6 +135,32 @@ It plays on the game of `npm run dev:local`. It never reads `.env`. For another 
 
 The code is in `scripts/player/`: `moves.ts` lists what the pages of the app would offer, `describe.ts` turns the view of a player into text, and `play.ts` keeps the seat. A new role or phase needs its moves in `moves.ts`; `tests/player/` plays whole games with them.
 
+### An AI as a player
+
+`scripts/mcp.mjs` offers the same player to an AI, as an [MCP](https://modelcontextprotocol.io) server on your own computer. It is an experiment. Start `npm run dev:local`, and add the server to Claude Code with the full path of this folder:
+
+```bash
+claude mcp add pocket-werewolf -- node /path/to/pocket-werewolf/scripts/mcp.mjs
+```
+
+For Claude Desktop, add it to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "pocket-werewolf": { "command": "node", "args": ["/path/to/pocket-werewolf/scripts/mcp.mjs"] }
+  }
+}
+```
+
+Then create a room at http://localhost:5174 and write to the AI: "Join room ABCD in Pocket Werewolf and play until the game is over." It has five tools: `join`, `wait`, `move`, `look` and `leave`. When the client closes, the player leaves the room.
+
+- The options `--name`, `--server` and `--key` work as for `npm run player`. The AI cannot choose the server.
+- The names, the chat and everything else its player sees go to the company behind the AI. Tell everyone at the table before you use it with people.
+- Give phases enough time. The AI thinks before each move, and it hears only what people write.
+
+The code is in `scripts/player/mcp.ts`. `tests/player/mcp.test.ts` uses it with a real MCP client.
+
 ### Pictures of the pages
 
 `tests/e2e/pages.spec.ts` compares eight pages in three sizes with the pictures in `tests/e2e/pages/`. The data is fixed in `tests/e2e/scenes.ts`. The pictures come from the Linux of CI, because other systems draw letters slightly differently. On a Mac about half of them differ: add `--ignore-snapshots` to run the other browser tests there.

@@ -10,6 +10,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Most npm scripts, except `media:
 
 - `npm run dev:local`: the whole game at http://localhost:5174 with a database inside Node (`scripts/localSupabase.ts`). Needs no Docker, account or `.env`
 - `npm run player -- ABCD`: a player without a browser (`scripts/player/`), who joins that room of the local game and plays with typed moves
+- `node scripts/mcp.mjs`: the same player as an MCP server for an AI, started by an MCP client. Never print to standard output there
 - `npm run dev`: Vite dev server at http://localhost:5173, for the Supabase project in `.env`
 - `npm run setup:server`: creates a Supabase project of one's own with the Management API (`scripts/setupServer.mjs`)
 - `npm run doctor`: names what is wrong with the server in `.env` (`src/lib/serverCheck.ts`, also behind "Test connection" in the settings)
