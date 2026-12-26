@@ -81,9 +81,13 @@ function isGood(claims: Claim[], votes: number[], wolf: number): boolean {
   if (new Set(claims.map(claim => JSON.stringify(claim))).size < SIZE) return false;
   if (claims.some(claim => (claim.kind === 'votedFor' || claim.kind === 'notVotedFor') && !votes.includes(claim.who))) return false;
   if (new Set(claims.map(claim => claim.kind)).size < 4) return false;
+  // The wolf can never say that someone is innocent, as that would be true. It clears the speaker and the other person.
+  if (claims.filter(claim => claim.kind === 'innocent').length > 1) return false;
   // A sentence that would be true from the wolf too clears its speaker at once. Three of those are enough.
   if (claims.filter((claim, speaker) => isTrue(claim, speaker, votes)).length > 3) return false;
-  // Not too easy: two people are cleared by a single sentence
+  // No sentence gives the wolf away on its own
+  if (claims.some((claim, speaker) => votes.filter((_, person) => isTrue(claim, person, votes) !== (speaker === person)).length === 1)) return false;
+  // Not too hard: two people are cleared by a single sentence
   return claims.filter((_, person) => objections(claims, votes, person) === 1).length >= 2;
 }
 

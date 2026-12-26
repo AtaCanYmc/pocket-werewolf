@@ -15,6 +15,18 @@ it('has exactly one wolf on every day of the next four years', () => {
   }
 });
 
+it('is not given away by a single sentence', () => {
+  for (const day of days) {
+    const { people } = riddleOf(day);
+    const votes = people.map(person => person.vote);
+    expect(people.filter(({ claim }) => claim.kind === 'innocent').length, day).toBeLessThanOrEqual(1);
+    people.forEach(({ claim }, speaker) => {
+      const suspects = people.filter((_, person) => isTrue(claim, person, votes) !== (speaker === person));
+      expect(suspects.length, day).toBeGreaterThan(1);
+    });
+  }
+});
+
 it('puts the wolf in every place about equally often', () => {
   const places = Array<number>(6).fill(0);
   for (const day of days) places[riddleOf(day).wolf] += 1;
@@ -28,61 +40,61 @@ it('stays the same riddle for the same day', () => {
       "date": "2026-12-31",
       "people": [
         {
-          "avatar": "👑",
-          "claim": {
-            "kind": "oneOf",
-            "other": 4,
-            "who": 1,
-          },
-          "name": "Ela",
-          "vote": 3,
-        },
-        {
-          "avatar": "🔥",
+          "avatar": "🌙",
           "claim": {
             "kind": "notVotedFor",
-            "who": 0,
+            "who": 1,
           },
-          "name": "Mert",
-          "vote": 0,
-        },
-        {
-          "avatar": "🔮",
-          "claim": {
-            "kind": "innocent",
-            "who": 4,
-          },
-          "name": "Rosa",
-          "vote": 0,
-        },
-        {
-          "avatar": "🛡️",
-          "claim": {
-            "kind": "voteShared",
-          },
-          "name": "Deniz",
+          "name": "Selin",
           "vote": 1,
+        },
+        {
+          "avatar": "🧙‍♀️",
+          "claim": {
+            "kind": "notVotedFor",
+            "who": 2,
+          },
+          "name": "Cem",
+          "vote": 2,
+        },
+        {
+          "avatar": "🧛",
+          "claim": {
+            "kind": "votedFor",
+            "who": 2,
+          },
+          "name": "Bora",
+          "vote": 3,
         },
         {
           "avatar": "👨‍🌾",
           "claim": {
-            "kind": "innocent",
-            "who": 2,
+            "kind": "voteShared",
           },
-          "name": "Vera",
-          "vote": 3,
+          "name": "Emil",
+          "vote": 4,
         },
         {
-          "avatar": "⚔️",
+          "avatar": "👑",
           "claim": {
-            "kind": "notVotedFor",
+            "kind": "innocent",
             "who": 3,
           },
-          "name": "Yusuf",
+          "name": "Mert",
+          "vote": 1,
+        },
+        {
+          "avatar": "🛡️",
+          "claim": {
+            "kind": "oneOf",
+            "other": 2,
+            "who": 0,
+          },
+          "name": "Deniz",
           "vote": 3,
         },
       ],
-      "wolf": 1,
+      "wolf": 2,
     }
   `);
 });
