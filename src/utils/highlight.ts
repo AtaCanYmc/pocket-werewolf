@@ -1,4 +1,7 @@
-import { GameLog, NightAction, NightActionType, Player } from '@/types/game';
+import { FinishedGame, NightActionType } from '@/types/game';
+
+type Person = Pick<FinishedGame['players'][number], 'id' | 'name' | 'role' | 'team' | 'death_reason' | 'death_round'>;
+type Action = FinishedGame['night_actions'][number];
 
 export interface Highlight {
   /** A key under `resultCard` in the translations */
@@ -10,12 +13,12 @@ export interface Highlight {
 }
 
 /** The most dramatic thing a villager did in a finished game, or null if there was none. */
-export function findHighlight(players: Player[], nightActions: NightAction[], logs: GameLog[] = []): Highlight | null {
+export function findHighlight(players: Person[], nightActions: Action[], logs: FinishedGame['logs'] = []): Highlight | null {
   // Nobody was in danger in a holy night
   const quietRounds = logs.filter(l => l.event?.key === 'nightTruce').map(l => l.round);
   const byId = new Map(players.map(p => [p.id, p]));
   const acts = (type: NightActionType) => nightActions.filter(a => a.action_type === type && a.target_id);
-  const first = (type: NightActionType, key: Highlight['key'], matches: (action: NightAction, target: Player) => boolean): Highlight | null => {
+  const first = (type: NightActionType, key: Highlight['key'], matches: (action: Action, target: Person) => boolean): Highlight | null => {
     for (const action of acts(type)) {
       const actor = byId.get(action.actor_id);
       const target = byId.get(action.target_id ?? '');
@@ -28,7 +31,7 @@ export function findHighlight(players: Player[], nightActions: NightAction[], lo
     const targets = new Set(acts('werewolf_kill').filter(a => a.round === round && !quietRounds.includes(round)).map(a => a.target_id));
     return targets.size === 1 ? [...targets][0] : null;
   };
-  const diedThatNight = (player: Player | undefined, round: number) =>
+  const diedThatNight = (player: Person | undefined, round: number) =>
     player?.death_reason === 'night_kill' && player.death_round === round;
 
   const hunterShot = (): Highlight | null => {

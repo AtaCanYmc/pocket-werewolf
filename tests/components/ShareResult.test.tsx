@@ -42,7 +42,7 @@ describe('sharing the result', () => {
       text: expect.stringContaining('VILLAGERS TRIUMPH! https://')
     });
     expect(vi.mocked(drawResultCard).mock.calls[0][0].players).toEqual([
-      expect.objectContaining({ name: 'Ada', role: 'Seer', team: 'good', isAlive: true })
+      expect.objectContaining({ name: 'Ada', note: 'Seer', team: 'good', isAlive: true })
     ]);
   });
 

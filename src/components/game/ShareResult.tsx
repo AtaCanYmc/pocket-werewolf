@@ -13,15 +13,12 @@ interface ShareResultProps {
   subtitle: string;
 }
 
-/** Shows the result as a picture that the player can share or save. */
+/** Shows the result of a finished game as a picture to share. */
 export default function ShareResult({ title, subtitle }: ShareResultProps) {
   const { room, players, nightActions, logs } = useGame();
   const { t } = useTranslation();
-  const [picture, setPicture] = useState<{ file: File; url: string } | null>(null);
-
-  const link = (window.location.host + window.location.pathname).replace(/\/$/, '');
   const highlight = findHighlight(players, nightActions, logs);
-  const card: ResultCard = {
+  return <SharePicture heading={t('resultCard.title')} card={{
     isDark: isWolfVictory(room),
     title,
     subtitle,
@@ -31,13 +28,25 @@ export default function ShareResult({ title, subtitle }: ShareResultProps) {
     },
     players: players.map(p => {
       const role = ROLES[p.role ?? 'Villager'] ?? ROLES.Villager;
-      return { name: p.name, role: t(`roles.${role.id}.name`), team: p.team ?? role.team, isAlive: p.is_alive };
-    }),
-    appName: t('app.title'),
-    link
-  };
+      return { name: p.name, note: t(`roles.${role.id}.name`), team: p.team ?? role.team, isAlive: p.is_alive };
+    })
+  }} />;
+}
+
+interface SharePictureProps {
+  heading: string;
+  card: Omit<ResultCard, 'appName' | 'link'>;
+}
+
+/** Draws a card as a picture that the player can share or save. */
+export function SharePicture({ heading, card }: SharePictureProps) {
+  const { t } = useTranslation();
+  const [picture, setPicture] = useState<{ file: File; url: string } | null>(null);
+
+  const { title, subtitle } = card;
+  const link = (window.location.host + window.location.pathname).replace(/\/$/, '');
   // Every poll brings new objects, so compare the content
-  const content = JSON.stringify(card);
+  const content = JSON.stringify({ ...card, appName: t('app.title'), link } satisfies ResultCard);
 
   // Drawn ahead of the tap: iOS opens its share sheet only right after one
   useEffect(() => {
@@ -73,7 +82,7 @@ export default function ShareResult({ title, subtitle }: ShareResultProps) {
 
   return (
     <section className="woodcut-result">
-      <h3 className="woodcut-subtitle">{t('resultCard.title')}</h3>
+      <h3 className="woodcut-subtitle">{heading}</h3>
       <img src={picture.url} width={1080} height={1350} alt={`${title} ${subtitle}`} />
       <div className="woodcut-pair">
         <a href={picture.url} download={picture.file.name} className="woodcut-button">{t('resultCard.save')}</a>

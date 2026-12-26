@@ -1,6 +1,6 @@
 import { callRpc, getSupabase } from '@/lib/supabase';
 import { PACES } from '@/config/pace';
-import { Player, PlayerView, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
+import { FinishedGame, Player, PlayerView, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
 import { logger } from '@/utils/logger';
 
 interface RoomMembership {
@@ -16,6 +16,10 @@ async function cleanupStaleRooms(): Promise<void> {
   const { error } = await getSupabase()?.rpc('cleanup_daily_game_logs') ?? {};
   if (error) logger.debug('Opportunistic stale rooms cleanup notice:', error);
 }
+
+/** What happened in the finished games of a room, oldest first. */
+export const getFinishedGames = (roomId: string): Promise<FinishedGame[]> =>
+  callRpc<FinishedGame[]>('get_finished_games', { p_room_id: roomId }, { isRepeatable: true });
 
 /** What join_room returns. There is no player for someone who only watches. */
 interface JoinResult {
