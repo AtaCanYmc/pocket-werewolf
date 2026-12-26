@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.23.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.22.0...pocket-werewolf-v2.23.0) (2026-12-26)
+
+
+### ✨ Features
+
+* add a short link for Instagram ([#268](https://github.com/AtaCanYmc/pocket-werewolf/issues/268)) ([ccd3efb](https://github.com/AtaCanYmc/pocket-werewolf/commit/ccd3efba13e4346479b53ba9a71ef128b7732049))
+* add short links for TikTok, YouTube, X and LinkedIn ([#270](https://github.com/AtaCanYmc/pocket-werewolf/issues/270)) ([6a99f3b](https://github.com/AtaCanYmc/pocket-werewolf/commit/6a99f3b4324c7b231f2dba8892d3ea66236d14e4))
+* **media:** add four more Instagram posts in Turkish ([#274](https://github.com/AtaCanYmc/pocket-werewolf/issues/274)) ([4866ead](https://github.com/AtaCanYmc/pocket-werewolf/commit/4866eadd363bfc5300277ae2d855764ba13f4ef9))
+* **media:** add Instagram posts and stories in Turkish ([#255](https://github.com/AtaCanYmc/pocket-werewolf/issues/255)) ([bc91626](https://github.com/AtaCanYmc/pocket-werewolf/commit/bc91626e3e206065c734054fe50c2229c1e2a461))
+* **media:** add six more Instagram reels with a Turkish voice ([#257](https://github.com/AtaCanYmc/pocket-werewolf/issues/257)) ([ecd3f4c](https://github.com/AtaCanYmc/pocket-werewolf/commit/ecd3f4c6245eab29b7d587d3c7485c3c36506fd3))
+* **media:** add three Instagram reels with a Turkish voice ([#252](https://github.com/AtaCanYmc/pocket-werewolf/issues/252)) ([4187424](https://github.com/AtaCanYmc/pocket-werewolf/commit/41874249d11d7110a6b1f803bcc4d9c57b5916f0))
+* offer the phone's browser to players who come from an app ([#273](https://github.com/AtaCanYmc/pocket-werewolf/issues/273)) ([310ecf9](https://github.com/AtaCanYmc/pocket-werewolf/commit/310ecf9407439267ef2c3f8b2655f1718b305659))
+* **site:** link to the game on TikTok and YouTube ([#277](https://github.com/AtaCanYmc/pocket-werewolf/issues/277)) ([0194905](https://github.com/AtaCanYmc/pocket-werewolf/commit/01949057b53cebca84d8b8879839a456a8eb6193))
+* **site:** take the source of a visit along to the game ([#254](https://github.com/AtaCanYmc/pocket-werewolf/issues/254)) ([f05ef50](https://github.com/AtaCanYmc/pocket-werewolf/commit/f05ef5078afa2b847b415bbe0410091ecb46949c))
+* tell our own visits apart in the statistics ([#276](https://github.com/AtaCanYmc/pocket-werewolf/issues/276)) ([d3d3b6b](https://github.com/AtaCanYmc/pocket-werewolf/commit/d3d3b6b1397d70a0402f42f18bd896bfe46ab420))
+
+
+### 🐛 Bug Fixes
+
+* show connection lost banner immediately on browser offline event ([#259](https://github.com/AtaCanYmc/pocket-werewolf/issues/259)) ([5a3d4b3](https://github.com/AtaCanYmc/pocket-werewolf/commit/5a3d4b3229052fb100815b1b6cbbdb887c42af94))
+* show the whole role card, every emoji and the right plural on phones ([#256](https://github.com/AtaCanYmc/pocket-werewolf/issues/256)) ([529d375](https://github.com/AtaCanYmc/pocket-werewolf/commit/529d37504c85cd8aa1f1dbb9f048cca358d70f28))
+
+
+### 📚 Documentation
+
+* add the English trailer to the launch kit ([#275](https://github.com/AtaCanYmc/pocket-werewolf/issues/275)) ([da0f183](https://github.com/AtaCanYmc/pocket-werewolf/commit/da0f18312367c4c726f3b94d5af1f75be583a465))
+* show the game on every device in the README ([#263](https://github.com/AtaCanYmc/pocket-werewolf/issues/263)) ([e0fac4a](https://github.com/AtaCanYmc/pocket-werewolf/commit/e0fac4aa0ff5187fee98d7c63f9c5ddee65e29b5))
+
+
+### 🧹 Miscellaneous Chores
+
+* **deps-dev:** bump the build-tooling group with 3 updates ([#271](https://github.com/AtaCanYmc/pocket-werewolf/issues/271)) ([e3d5fd4](https://github.com/AtaCanYmc/pocket-werewolf/commit/e3d5fd43e3cbdd33ab531f4073dc66b2226d9908))
+* **deps-dev:** bump typescript-eslint ([#267](https://github.com/AtaCanYmc/pocket-werewolf/issues/267)) ([5bad8c1](https://github.com/AtaCanYmc/pocket-werewolf/commit/5bad8c17f3086e0f52f112b108ac27714cf17391))
+* **deps:** bump @supabase/supabase-js ([#262](https://github.com/AtaCanYmc/pocket-werewolf/issues/262)) ([9202687](https://github.com/AtaCanYmc/pocket-werewolf/commit/92026873dbd797fb4829ed76777e1178bce1655f))
+* **deps:** bump lucide-react ([#266](https://github.com/AtaCanYmc/pocket-werewolf/issues/266)) ([1ab78ad](https://github.com/AtaCanYmc/pocket-werewolf/commit/1ab78ad963986c7fe2a91e2150ff3a59876c6383))
+* repair the GitHub automation, add security headers and refresh the guides ([#261](https://github.com/AtaCanYmc/pocket-werewolf/issues/261)) ([c60b9df](https://github.com/AtaCanYmc/pocket-werewolf/commit/c60b9dfc20e00febdc9535b7e93e74e30710258f))
+
+
+### 🧪 Tests
+
+* add autonomous AI playtesting framework and launch verification reports ([#258](https://github.com/AtaCanYmc/pocket-werewolf/issues/258)) ([1a856b5](https://github.com/AtaCanYmc/pocket-werewolf/commit/1a856b574a4e79f7ed9abfb3d5a5b648737897e8))
+* keep the random visitor number out of the privacy check ([#260](https://github.com/AtaCanYmc/pocket-werewolf/issues/260)) ([8b271d0](https://github.com/AtaCanYmc/pocket-werewolf/commit/8b271d02b9e5918557cf2832a5ef2cb2aefccb83))
+
+
+### 👷 Continuous Integration
+
+* leave major versions of packages to a person ([#269](https://github.com/AtaCanYmc/pocket-werewolf/issues/269)) ([9a6ae00](https://github.com/AtaCanYmc/pocket-werewolf/commit/9a6ae00cfd32bc0c802e83acda0f8b5564967a3c))
+
 ## [2.22.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.21.0...pocket-werewolf-v2.22.0) (2026-12-25)
 
 
