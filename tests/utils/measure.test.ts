@@ -151,6 +151,33 @@ describe('who is left out', () => {
   });
 });
 
+describe('the browsers of the people who make the game', () => {
+  const marks = () => sent().map(({ properties }) => properties.internal);
+
+  it('are marked by one visit, until they are unmarked', async () => {
+    for (const address of ['/', '/?internal', '/', '/?internal=off', '/']) {
+      await open(address);
+      measure.markInternal();
+      measure.countVisit('tr');
+    }
+    expect(marks()).toEqual([undefined, true, true, undefined, undefined]);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('mark every event, and pass the mark on to nobody', async () => {
+    await open('/?internal&code=WOLF&utm_source=ig');
+    // Still there for the old address, which sends the page on before it marks anything
+    expect(window.location.search).toBe('?internal&code=WOLF&utm_source=ig');
+    measure.markInternal();
+    expect(window.location.search).toBe('?code=WOLF&utm_source=ig');
+    measure.countVisit('tr');
+    measure.countRoom();
+    for (const status of ['lobby', 'night', 'ended'] as const) measure.followGame(room(status), table(4));
+    expect(marks()).toEqual([true, true, true, true]);
+    expect(sent()[0].properties.source).toBe('instagram');
+  });
+});
+
 describe('followGame', () => {
   const play = (players: Player[], ...states: RoomStatus[]) => states.forEach(status => measure.followGame(room(status), players));
 
