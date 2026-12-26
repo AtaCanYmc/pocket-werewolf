@@ -17,8 +17,9 @@ function copyByHand(text: string): boolean {
   return isCopied;
 }
 
-/** Hands a link to another app, or copies it where the browser cannot do that. */
-export function useShareLink(link: { title: string; text: string; url: string }) {
+/** Hands a link to another app, or copies it where the browser cannot do that, `withText` together with its text. */
+export function useShareLink(link: { title: string; text: string; url: string }, withText = false) {
+  const words = withText ? `${link.text}\n${link.url}` : link.url;
   const [copied, setCopied] = useState<boolean>(false);
 
   useEffect(() => {
@@ -29,9 +30,9 @@ export function useShareLink(link: { title: string; text: string; url: string })
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(link.url);
+      await navigator.clipboard.writeText(words);
     } catch {
-      if (!copyByHand(link.url)) return;
+      if (!copyByHand(words)) return;
     }
     setCopied(true);
   };

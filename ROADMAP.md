@@ -59,7 +59,7 @@ New features for the table itself, in this order. The first three remove somethi
 
 ## Stage 4: Coming back
 
-- [ ] **Riddle of the Day**: A small puzzle for one player: a finished day in a village, what everyone claimed and how they voted. Who is the wolf? Everyone gets the same one each day, made from the date without a server. The result can be shared without giving the answer away. A reason to open the app without a group
+- [x] **Riddle of the Day**: A small puzzle for one player: a finished day in a village, what everyone claimed and how they voted. Who is the wolf? Everyone gets the same one each day, made from the date without a server. The result can be shared without giving the answer away. A reason to open the app without a group
 - [ ] **Lasting Groups**: A group of friends keeps its score, past games and house rules across evenings, not only until the room is deleted. This needs finished games stored apart from rooms, and a decision on how long
 - [x] **Take the Record Along**: A short code copies statistics and badges to a new phone. No accounts, no email address
 
