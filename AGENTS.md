@@ -19,6 +19,7 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run build:site` — the website in `site/`, built to `dist-site/`.
 - `npm run doctor` — names what is wrong with the server in `.env`; `npm run setup:server` creates one.
 - `make test-stack` and `make test-e2e` — tests against a running local Supabase (`make supabase-start`); the second plays whole games in Chromium and WebKit.
+- `make lighthouse` — measures the start pages in Chrome against `lighthouse/*.json`; not part of `make verify`, and its CI job blocks nothing.
 - Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test-coverage, build and build-site, as CI does.
 
 CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` and `make test-e2e` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm run test:coverage`, `npm run build` and `npm run build:site`. On `main` it waits until the production database has the schema of the app, then deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.

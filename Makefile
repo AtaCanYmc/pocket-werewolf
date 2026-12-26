@@ -2,8 +2,9 @@
 
 NPM ?= npm
 SUPABASE ?= supabase
+LHCI ?= npx --yes @lhci/cli@0.18.0
 
-.PHONY: help install ci dev dev-local player build build-site preview test test-coverage test-watch lint typecheck typecheck-tests test-stack test-e2e verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
+.PHONY: help install ci dev dev-local player build build-site preview test test-coverage test-watch lint typecheck typecheck-tests test-stack test-e2e lighthouse verify clean setup setup-server doctor supabase-init supabase-start supabase-stop supabase-status supabase-migrate supabase-db-reset
 
 help: ## Show available commands
 	@printf "Pocket Werewolf development commands:\n\n"
@@ -49,6 +50,12 @@ test-stack: ## Test against the running local Supabase
 test-e2e: ## Play whole games in Chromium and WebKit against the running local Supabase
 	SUPABASE="$(SUPABASE)" $(NPM) run test:e2e
 
+lighthouse: build-site ## Measure the game and the website with Lighthouse (needs Chrome)
+	@# Without a server and PostHog, or every measurement would be a visit to the live game
+	VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_POSTHOG_KEY= $(NPM) exec -- vite build --outDir dist-lighthouse
+	@# One after the other, as they would slow each other down
+	@failed=0; for part in game site; do $(LHCI) autorun --config=lighthouse/$$part.json || failed=1; done; exit $$failed
+
 lint: ## Run ESLint
 	$(NPM) run lint
 
@@ -61,7 +68,7 @@ typecheck-tests: ## Type-check test files
 verify: lint typecheck-tests test-coverage build build-site ## Run the checks, tests and builds of the CI job "Build & Verify"
 
 clean: ## Remove generated build output
-	rm -rf dist dist-ssr dist-e2e dist-site coverage
+	rm -rf dist dist-ssr dist-e2e dist-lighthouse dist-site coverage .lighthouseci lighthouse-report
 
 setup: ## Run the interactive project and local Supabase setup wizard
 	NPM="$(NPM)" SUPABASE="$(SUPABASE)" bash scripts/setup.sh

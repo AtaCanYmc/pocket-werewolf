@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 dist-e2e
+dist-lighthouse
+.lighthouseci
+lighthouse-report
 dist-site
 .wrangler
 test-results

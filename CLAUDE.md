@@ -21,6 +21,7 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Most npm scripts, except `media:
 - `npm run typecheck:tests`: typechecks `tests/` via `tsconfig.test.json`
 - `npm run build`: `tsc && vite build`. Its `tsc` covers `src` only.
 - `npm run build:site`: the website in `site/`, built to `dist-site/`
+- `make lighthouse`: measures the start pages of the game and the website in Chrome against `lighthouse/*.json`. Not part of `make verify`; its CI job blocks nothing
 - `make verify`: lint, typecheck-tests, test-coverage, build and build-site, in the same order as CI
 
 CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test:coverage, build and build:site. From `main` it deploys the game (`dist/`) to Cloudflare and the website (`site/`, built to `dist-site/`) to GitHub Pages.
