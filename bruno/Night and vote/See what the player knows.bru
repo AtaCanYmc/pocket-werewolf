@@ -1,0 +1,38 @@
+meta {
+  name: See what the player knows
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/get_player_view
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+script:post-response {
+  const { players } = res.getBody();
+  const me = players.find(p => p.id === bru.getVar("playerId"));
+  const other = players.find(p => p.id !== me.id);
+  bru.setVar("playerRole", me.role);
+  bru.setVar("playerTarget", other.id);
+  bru.setVar("playerAction", me.role === "Werewolf" ? "werewolf_kill" : "seer_inspect");
+}
+
+tests {
+  test("shows only their own role", () => {
+    const { players } = res.getBody();
+    const known = players.filter(p => p.role).map(p => p.id);
+    expect(known).to.eql([bru.getVar("playerId")]);
+  });
+}

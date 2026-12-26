@@ -1,0 +1,27 @@
+meta {
+  name: Start the game
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/start_game
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+tests {
+  test("deals the roles", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

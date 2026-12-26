@@ -1,0 +1,27 @@
+meta {
+  name: End the night
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/resolve_night
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+tests {
+  test("ends the night once everyone has acted", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

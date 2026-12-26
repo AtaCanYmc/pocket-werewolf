@@ -1,0 +1,27 @@
+meta {
+  name: Leave the room
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/leave_room
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+tests {
+  test("leaves", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

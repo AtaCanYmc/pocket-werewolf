@@ -1,0 +1,28 @@
+meta {
+  name: Say ready
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/set_ready
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}",
+    "p_ready": true
+  }
+}
+
+tests {
+  test("is ready", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

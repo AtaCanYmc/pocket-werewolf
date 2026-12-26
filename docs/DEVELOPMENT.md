@@ -136,6 +136,16 @@ It plays on the game of `npm run dev:local`. It never reads `.env`. For another 
 
 The code is in `scripts/player/`: `moves.ts` lists what the pages of the app would offer, `describe.ts` turns the view of a player into text, and `play.ts` keeps the seat. A new role or phase needs its moves in `moves.ts`; `tests/player/` plays whole games with them.
 
+### The database functions in Bruno
+
+`bruno/` is a collection for [Bruno](https://www.usebruno.com), a program that sends HTTP requests. It calls the database functions the way the app does, which helps to look at one rule, one refusal or one answer. It knows only the address of `npm run dev:local`.
+
+Start `npm run dev:local`, open the folder `bruno` in Bruno as a collection and run all of it. It creates a room with two people and three bots and plays one night and one vote. Each request passes on the tokens and IDs that the next ones need.
+
+To sit down in a room that you created at http://localhost:5174, send only the requests in `Player`, and write the code of your room in the body of `Join the room` instead of `{{code}}`. Nothing says every 10 seconds that this player is still there, so they count as away after 25 seconds unless you send `Still here`.
+
+`tests/supabase/bruno.test.ts` fails when a request names a function or a parameter that no longer exists.
+
 ### An AI as a player
 
 `scripts/mcp.mjs` offers the same player to an AI, as an [MCP](https://modelcontextprotocol.io) server on your own computer. It is an experiment. Start `npm run dev:local`, and add the server to Claude Code with the full path of this folder:

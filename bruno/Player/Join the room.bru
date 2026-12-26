@@ -1,0 +1,38 @@
+meta {
+  name: Join the room
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/join_room
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{playerToken}}
+}
+
+body:json {
+  {
+    "p_code": "{{code}}",
+    "p_name": "Bruno",
+    "p_avatar": "🔮",
+    "p_room_password": null
+  }
+}
+
+script:post-response {
+  const { room, player } = res.getBody();
+  if (player) {
+    bru.setVar("roomId", room.id);
+    bru.setVar("playerId", player.id);
+  }
+}
+
+tests {
+  test("takes a seat", () => {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

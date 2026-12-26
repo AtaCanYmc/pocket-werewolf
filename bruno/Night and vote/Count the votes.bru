@@ -1,0 +1,27 @@
+meta {
+  name: Count the votes
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/rest/v1/rpc/resolve_voting
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{hostToken}}
+}
+
+body:json {
+  {
+    "p_room_id": "{{roomId}}"
+  }
+}
+
+tests {
+  test("ends the vote once everyone has voted", () => {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
