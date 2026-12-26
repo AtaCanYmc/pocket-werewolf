@@ -1,0 +1,370 @@
+# Instagram Captions
+
+A caption to paste for every reel, post and story in `media/out/`. The files are not in Git. `npm run media:render -- --composition <name> --lang tr --out <name>-tr` makes one again, where `<name>` is the file name without its language. The `role-` files are the composition `role-spotlight` with `--role Jester` or `--role WhiteWolf`. When to post what is in [LAUNCH_KIT.md](LAUNCH_KIT.md).
+
+- Links in a caption cannot be tapped, so the captions point to the profile. Its link is `https://pocketwerewolf.com.tr/ig`.
+- Choose the `.thumb.jpg` of a reel as its cover.
+- Upload the pictures of a post in the order of their numbers.
+
+| Turkish reels | Turkish reels with a voice | Turkish posts | Stories | English reels |
+| :---: | :---: | :---: | :---: | :---: |
+| 4 | 9 | 6 | 3 | 3 |
+
+## Reels (tr)
+
+These have sounds, but no voice.
+
+### Gece toplaması
+
+Reel, 22 s: `night-math-tr.mp4`. Cover: `night-math-tr.thumb.jpg`.
+
+```text
+Bu telefonlardan biri kurtadamın. Hangisi olduğunu masadan anlayamazsın.
+
+Vampir Köylü'yü telefondan oynuyorsunuz. Gece köylüler de ekrana dokunuyor, o yüzden kimin uyanık olduğu belli olmuyor. En az 3 kişi, ücretsiz, indirme yok.
+
+Bunu grubuna gönder. Bağlantı profilde.
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+### Soytarı
+
+Reel, 20 s: `role-jester-tr.mp4`. Cover: `role-jester-tr.thumb.jpg`.
+
+```text
+Soytarıysan hayatta kalmak istemezsin.
+
+Köy seni asarsa tek başına kazanırsın. Yeterince şüpheli davran, ama belli etme. Grubunda bunu en iyi kim oynar?
+
+Ona gönder. Bağlantı profilde.
+
+#vampirköylü #soytarı #partioyunu
+```
+
+### Beyaz Kurt
+
+Reel, 20 s: `role-whitewolf-tr.mp4`. Cover: `role-whitewolf-tr.thumb.jpg`.
+
+```text
+Sürüyle avlanırsın. Sonra sürüyü avlarsın.
+
+Beyaz Kurt iki gecede bir başka bir kurdu da öldürebilir. Son iki kişiden biri olursa tek başına kazanır. Diğer kurtlar onu sıradan bir kurt sanır.
+
+Grubunda bunu kim yapar? Etiketle. Bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Kısa fragman
+
+Reel, 15 s: `vertical-trailer-15-tr.mp4`. Cover: `vertical-trailer-15-tr.thumb.jpg`.
+
+```text
+Bu akşam kim yalan söylüyor?
+
+21 rol, anlatıcı yok, herkes oyunda. Telefonla ya da yazdırdığın kartlarla oynayın. Tarayıcıda açılır, üyelik istemez.
+
+Akşam toplanacağın gruba gönder. Bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+## Reels with a voice (tr)
+
+The words are on the screen too, so they also work without sound. The voices come from ElevenLabs' free plan, which asks for credit and does not allow commercial use. The last line of each caption is that credit, so leave it in, and read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr) before you post.
+
+### Her grupta bu 4 kişi vardır
+
+Reel, 29 s: `reel-types-tr.mp4`. Cover: `reel-types-tr.thumb.jpg`.
+
+```text
+Senin grubunda kim hangisi?
+
+1. Hiç konuşmayan
+2. Herkesi suçlayan
+3. "Ben köylüyüm" diye yemin eden
+4. "Asın beni" diyen
+
+Etiketle, kendileri bilsin. Oyun ücretsiz, bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+
+Ses: elevenlabs.io
+```
+
+### Vampir Köylü'nün en kötü rolü
+
+Reel, 25 s: `reel-narrator-tr.mp4`. Cover: `reel-narrator-tr.thumb.jpg`.
+
+```text
+Her oyunda biri anlatıcı olur ve oynayamaz. Bizde olmuyor.
+
+Rolleri telefon dağıtıyor, geceyi telefon yönetiyor. En az 3 kişi, ücretsiz, indirme yok.
+
+Hep anlatıcı olan arkadaşına gönder. Bağlantı profilde.
+
+#vampirköylü #kurtadam #partioyunu
+
+Ses: elevenlabs.io
+```
+
+### 8 arkadaş, biri kurt
+
+Reel, 26 s: `reel-story-tr.mp4`. Cover: `reel-story-tr.thumb.jpg`.
+
+```text
+Köy yanlış kişiyi astı. Sen olsan kimi asardın?
+
+Pocket Werewolf, telefondan oynanan Vampir Köylü. Bağlantı profilde.
+
+#vampirköylü #soytarı #oyungecesi
+
+Ses: elevenlabs.io
+```
+
+### Sevgilin kurt çıktı
+
+Reel, 28 s: `reel-lovers-tr.mp4`. Cover: `reel-lovers-tr.thumb.jpg`.
+
+```text
+Söylersen ikiniz de ölürsünüz. Susarsan köy ölür.
+
+Sen olsan söyler miydin? Yorumlara yaz.
+
+Aşk Tanrısı, Pocket Werewolf'taki 21 rolden biri. Ücretsiz, bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+
+Ses: elevenlabs.io
+```
+
+### Kurdu ele veren 3 hareket
+
+Reel, 24 s: `reel-tells-tr.mp4`. Cover: `reel-tells-tr.thumb.jpg`.
+
+```text
+1. Sana hemen hak verir
+2. Oyunu en son verir
+3. Biri ölünce en çok o üzülür
+
+Bilimsel değil, ama denemesi bedava. Dördüncüsünü sen yaz.
+
+Hep kurt çıkan arkadaşını etiketle. Bağlantı profilde.
+
+#vampirköylü #kurtadam #partioyunu
+
+Ses: elevenlabs.io
+```
+
+### Yine herkes telefonuna bakacak
+
+Reel, 25 s: `reel-evening-tr.mp4`. Cover: `reel-evening-tr.thumb.jpg`.
+
+```text
+Bu akşam buluşuyor musunuz? Bari aynı oyuna bakın.
+
+En az 3 kişi, herkese bir telefon. Ücretsiz, indirme yok. Bağlantı profilde.
+
+Bu akşamki gruba gönder.
+
+#vampirköylü #oyungecesi #partioyunu
+
+Ses: elevenlabs.io
+```
+
+### Dün gece en yakın arkadaşımı yedim
+
+Reel, 21 s: `reel-confession-tr.mp4`. Cover: `reel-confession-tr.thumb.jpg`.
+
+```text
+Sabah en çok ağlayan kimdi, hatırlıyor musun?
+
+Pocket Werewolf, telefondan oynanan Vampir Köylü. Ücretsiz, bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+
+Ses: elevenlabs.io
+```
+
+### Avcı'nın son atışı
+
+Reel, 22 s: `reel-hunter-tr.mp4`. Cover: `reel-hunter-tr.thumb.jpg`.
+
+```text
+Avcı'yı asarsan yanında birini götürür. Sen kimi götürürdün? Etiketle.
+
+Ücretsiz, indirme yok. Bağlantı profilde.
+
+#vampirköylü #avcı #oyungecesi
+
+Ses: elevenlabs.io
+```
+
+### İlk gece öldün
+
+Reel, 23 s: `reel-ghost-tr.mp4`. Cover: `reel-ghost-tr.thumb.jpg`.
+
+```text
+Bizde ölenler de oynuyor: kendi sohbetleri var ve kurdu tahmin ediyorlar.
+
+Hep ilk ölen arkadaşına gönder. Bağlantı profilde.
+
+#vampirköylü #kurtadam #partioyunu
+
+Ses: elevenlabs.io
+```
+
+## Posts (tr)
+
+### Kartlar evde mi kaldı?
+
+Post, 6 pictures: `post-how-to-tr-1.jpg` to `post-how-to-tr-6.jpg`.
+
+```text
+Kartlar evde kaldıysa Vampir Köylü'yü telefonla oynayın.
+
+Biri oda açıyor, herkes karekodla geliyor. Rolleri ve geceyi telefonlar hallediyor, kimse anlatıcı olmuyor. En az 3 kişi, ücretsiz, indirme yok.
+
+Kaydet, akşam lazım olur. Bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Grubunda kim hangisi?
+
+Post, 1 picture: `post-who-tr-1.jpg`.
+
+```text
+Kurt, Gözcü, Doktor, Soytarı. Senin grubunda kim hangisi?
+
+Etiketle, kendileri bilsin. Bağlantı profilde.
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+### Kurt kim?
+
+Post, 2 pictures: `post-riddle-tr-1.jpg` to `post-riddle-tr-2.jpg`.
+
+```text
+Dört kişi, bir kurt. Yalnız kurt yalan söylüyor.
+
+Cevabını yoruma yaz, sonra kaydır. Çözemeyeni bu akşam masaya çağır.
+
+#vampirköylü #kurtadam #bilmece
+```
+
+### "Asın beni."
+
+Post, 3 pictures: `post-jester-tr-1.jpg` to `post-jester-tr-3.jpg`.
+
+```text
+Masada biri "Asın beni" diyorsa dur, bir düşün.
+
+Soytarı oylamayla asılırsa tek başına kazanır. Ama kurt da aynı cümleyi kurabilir. Sen asar mıydın? Yoruma yaz.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Televizyon köy meydanı olsun
+
+Post, 4 pictures: `post-tv-tr-1.jpg` to `post-tv-tr-4.jpg`.
+
+```text
+Televizyonu köy meydanı yapın: süre, oylar ve ölenler ekranda, rolünüz telefonda.
+
+TV'nin tarayıcısında pocketwerewolf.com.tr/?tv adresini açın, çıkan kodu oda kuran okutsun. Kaydet, akşam kurarsın.
+
+#vampirköylü #oyungecesi #evpartisi
+```
+
+### Kaç kişisiniz?
+
+Post, 6 pictures: `post-decks-tr-1.jpg` to `post-decks-tr-6.jpg`.
+
+```text
+4, 6, 8 ya da 10 kişi: hangi roller lazım? Kaydır, grubuna uyanı bul.
+
+Uygulamada saymana gerek yok, desteyi oyun kuruyor. Siz kaç kişisiniz? Bağlantı profilde.
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+## Stories (tr)
+
+A story has no caption. Its text goes on the sticker, for which the lower part of each picture is empty. Keep the stories in the highlights as "Nasıl oynanır?".
+
+| File | Picture | Sticker | Text of the sticker |
+| :--- | :--- | :--- | :--- |
+| `stories-tr-1.jpg` | Bu akşam kim yalan söylüyor? | Poll | `Ben değilim` / `Kesin o` |
+| `stories-tr-2.jpg` | Hangisi kurt? | Quiz | `A` / `B`, the right answer is `B` |
+| `stories-tr-3.jpg` | Kartlar evde mi kaldı? | Link | `https://pocketwerewolf.com.tr/ig`, shown as `Oyna` |
+
+When you share a post or a reel to your story, put one of these above it:
+
+```text
+Kurdu bulan yazsın.
+```
+
+```text
+Bu sen misin?
+```
+
+```text
+Akşam kaç kişiyiz?
+```
+
+## Reels (en)
+
+The first wave is Turkish. Keep these for later, or for a separate audience.
+
+### Night Math
+
+Reel, 22 s: `night-math-en.mp4`. Cover: `night-math-en.thumb.jpg`.
+
+```text
+One of these phones belongs to the werewolf. From across the table, you cannot tell which.
+
+This is Werewolf (Mafia), played on your phones. At night the villagers tap their screens too, so nobody gives themselves away. 3 or more players, free, no download.
+
+Send this to your group. Link in bio.
+
+#werewolf #mafiagame #partygame
+```
+
+### The Jester
+
+Reel, 20 s: `role-jester-en.mp4`. Cover: `role-jester-en.thumb.jpg`.
+
+```text
+If you are the Jester, you do not want to survive.
+
+Get the village to hang you and you win alone. Look guilty enough, but not too guilty. Who in your group would play this best?
+
+Send it to them. Link in bio.
+
+#werewolf #mafiagame #gamenight
+```
+
+### Short trailer
+
+Reel, 15 s: `vertical-trailer-15-en.mp4`. Cover: `vertical-trailer-15-en.thumb.jpg`.
+
+```text
+Who is lying tonight?
+
+21 roles, no moderator, everyone plays. It opens in your browser and needs no account.
+
+Send it to the group you are meeting tonight. Link in bio.
+
+#werewolf #mafiagame #gamenight
+```
+
+## Not for Instagram
+
+| Files | Why |
+| :--- | :--- |
+| `audio-prototype-15s-*` | Old sound tests that end with the old address. Post `vertical-trailer-15-*` instead |
+| `launch-trailer-*` | 16:9, for YouTube. Its texts are in [LAUNCH_KIT.md](LAUNCH_KIT.md#the-trailer-on-youtube-launch-trailer-tr) |
+| `thumb-launch-*` | Covers for YouTube |

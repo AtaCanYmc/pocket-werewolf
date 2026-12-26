@@ -36,7 +36,7 @@
 
 ## Publishing Order
 
-The first wave is Turkish, on Instagram and YouTube. The texts and the checklist are in [LAUNCH_KIT.md](LAUNCH_KIT.md).
+The first wave is Turkish, on Instagram and YouTube. The checklist is in [LAUNCH_KIT.md](LAUNCH_KIT.md), and the captions are in [INSTAGRAM_CAPTIONS.md](INSTAGRAM_CAPTIONS.md).
 
 1. **First wave:** Night Math, Jester and the 15 s trailer, three or four days apart. The free server plan carries a limited number of games, so never all on one day.
 2. **After 14 days:** decide with the numbers below. Make more of the hook that was shared most. Don't batch all 21 roles, and don't promise a weekly number of videos before that.
