@@ -22,7 +22,7 @@ describe('leaving the old address', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('keeps invitations, decks and the TV in the address', async () => {
-    for (const search of ['', '?code=ABCD', '?deck=x&rules=y', '?tv', '?utm_source=instagram']) {
+    for (const search of ['', '?code=ABCD', '?deck=x&rules=y', '?tv', '?utm_source=instagram', '?internal']) {
       expect(await open(OLD, search)).toBe(NEW + search);
     }
   });

@@ -157,6 +157,7 @@ describe('the browsers of the people who make the game', () => {
   it('are marked by one visit, until they are unmarked', async () => {
     for (const address of ['/', '/?internal', '/', '/?internal=off', '/']) {
       await open(address);
+      measure.markInternal();
       measure.countVisit('tr');
     }
     expect(marks()).toEqual([undefined, true, true, undefined, undefined]);
@@ -165,6 +166,9 @@ describe('the browsers of the people who make the game', () => {
 
   it('mark every event, and pass the mark on to nobody', async () => {
     await open('/?internal&code=WOLF&utm_source=ig');
+    // Still there for the old address, which sends the page on before it marks anything
+    expect(window.location.search).toBe('?internal&code=WOLF&utm_source=ig');
+    measure.markInternal();
     expect(window.location.search).toBe('?code=WOLF&utm_source=ig');
     measure.countVisit('tr');
     measure.countRoom();

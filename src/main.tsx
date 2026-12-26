@@ -9,7 +9,7 @@ import { updateIsReady } from '@/utils/appUpdate';
 import { unpackArrival } from '@/utils/arrival';
 import { newAddress } from '@/utils/departure';
 import { watchForErrors } from '@/utils/errorReports';
-import { countVisit } from '@/utils/measure';
+import { countVisit, markInternal } from '@/utils/measure';
 import { registerSW } from 'virtual:pwa-register';
 import { ToastProvider } from '@/context/ToastContext';
 import './index.css';
@@ -34,6 +34,7 @@ if (moveTo) {
 
 watchForErrors();
 unpackArrival();
+markInternal();
 
 // The first screen needs its texts. Without them there is no page that could say so.
 const language = detectLanguage();
