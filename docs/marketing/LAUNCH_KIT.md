@@ -195,6 +195,30 @@ Title: `Sekiz arkadaş. Biri kurt. | Vampir Köylü, telefonunda`
 
 First comment, to pin: `Kurt aslında 4. saniyede görünüyor. Fark ettin mi?`
 
+## The trailer on YouTube (`launch-trailer`, en)
+
+Online: https://youtu.be/aGhv4UHsP_c
+
+The same 52 seconds in English. Upload `launch-trailer-en.srt` with it as the English subtitles, and `launch-trailer-en.thumb.jpg` as the thumbnail.
+
+Title: `Eight Friends. One Is a Wolf. | Pocket Werewolf`
+
+> Eight friends, one table, one wolf. Who will the village hang?
+>
+> Pocket Werewolf is the party game Werewolf (Mafia), played on everyone's phone. The game deals the roles and runs the night, so nobody sits out as moderator.
+>
+> Play free in your browser: https://pocketwerewolf.com.tr/yt
+>
+> • 3 or more players, 21 roles
+> • No download, no account
+> • Put the village on your TV
+> • English, Turkish, German and French
+> • Open source: https://github.com/AtaCanYmc/pocket-werewolf
+>
+> #werewolf #mafiagame #partygame
+
+First comment, to pin: `You can spot the wolf before the first night ends. Did you?`
+
 ## Answers to expected comments
 
 | Question | Answer |
