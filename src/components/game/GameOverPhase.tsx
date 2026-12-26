@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Awards from '@/components/game/Awards';
+import EveningStory from '@/components/game/EveningStory';
 import MatchSummary from '@/components/game/MatchSummary';
 import MyRecord from '@/components/game/MyRecord';
 import RoomScore from '@/components/game/RoomScore';
@@ -75,6 +76,7 @@ export default function GameOverPhase() {
         <p className="woodcut-ask"><strong>{t('gameOver.middle')}</strong> {middleCards.map(role => t(`roles.${role}.name`)).join(', ')}</p>
       )}
       <RoomScore />
+      <EveningStory />
       <MyRecord />
       <Awards />
       <MatchSummary />
