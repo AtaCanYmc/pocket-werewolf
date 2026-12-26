@@ -7,18 +7,19 @@ import { CAST } from '../cast';
 import { BigHead, RoleCard, Title } from '../components/Cuts';
 import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { KnifeWipe } from '../components/KnifeWipe';
+import { Clock, Fireworks, Snow, TombalaCard } from '../components/NewYear';
 import { SonicLogoEndcard } from '../components/SonicLogoEndcard';
 import { WoodcutStage } from '../components/WoodcutStage';
 import { getMarketingCopy } from '../copy';
 import { captureUrl, FORMAT_SPECS, FPS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
 
-export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story';
+export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala';
 
 interface Scene {
-  /** Second in the recording at which its first word is spoken */
+  /** Second at which it begins. In a recording, its first word is spoken there. */
   at: number;
-  /** The spoken words. They are the captions too, so a reel works without sound. */
+  /** The words on the screen. With a voice they are also the spoken ones, so a reel works without sound. */
   text: string;
   /** `frame` counts from the start of the scene. */
   picture: (frame: number) => ReactNode;
@@ -32,10 +33,13 @@ interface Scene {
 interface Reel {
   title: string;
   scenes: Scene[];
-  /** Second at which the voice is done and the logo comes */
+  /** Second at which the story is done and the logo comes */
   end: number;
   /** Second of the cover picture */
   cover: number;
+  /** Only sounds. Then no recording is needed, and there is room for music from Instagram. */
+  hasNoVoice?: boolean;
+  isSnowing?: boolean;
 }
 
 const [ADA, BORA, CEM, DENIZ, ECE, FIKRET, GIZEM, HAKAN] = CAST;
@@ -88,6 +92,17 @@ const heldPhones = () => (
     ))}
   </div>
 );
+
+/** The table at New Year's Eve. With every number one more is gone. */
+const GONE = [GIZEM, BORA, DENIZ, HAKAN, ECE];
+const table = (gone: number) => () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 250px)', gap: '12px 60px' }}>
+    {CAST.map(who => (
+      <div key={who.id} style={{ borderBottom: '8px solid var(--ink)' }}><BigHead who={who} width={250} isAlive={!GONE.slice(0, gone).includes(who)} /></div>
+    ))}
+  </div>
+);
+const SURVIVORS = CAST.filter(who => !GONE.includes(who));
 
 const REELS: Record<ReelId, Reel> = {
   'reel-types': {
@@ -291,13 +306,51 @@ const REELS: Record<ReelId, Reel> = {
       { at: 21.76, text: 'Hâlâ masada.', picture: role('Werewolf'), isNight: true, isSamePage: true, sound: 'wolves', gain: 0.7 },
     ],
   },
+  'reel-countdown': {
+    title: 'Reel — The countdown of New Year’s Eve',
+    end: 18.6,
+    cover: 1,
+    hasNoVoice: true,
+    isSnowing: true,
+    scenes: [
+      { at: 0, text: 'Yılbaşı gecesi. Biriniz kurt.', picture: () => <Clock minutesLeft={5} />, isNight: true, sound: 'night' },
+      { at: 2.6, text: 'Masada 8 arkadaş var.', picture: table(0), sound: 'call' },
+      { at: 4.8, text: 'Geri sayım başlıyor.', picture: () => <Clock minutesLeft={1} />, isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 6.8, text: '5', picture: table(1), isNight: true, sound: 'drum_pulse', gain: 0.8 },
+      { at: 7.8, text: '4', picture: table(2), isNight: true, isSamePage: true, sound: 'drum_pulse', gain: 0.8 },
+      { at: 8.8, text: '3', picture: table(3), isNight: true, isSamePage: true, sound: 'drum_pulse', gain: 0.9 },
+      { at: 9.8, text: '2', picture: table(4), isNight: true, isSamePage: true, sound: 'drum_pulse', gain: 0.9 },
+      { at: 10.8, text: '1', picture: table(5), isNight: true, isSamePage: true, sound: 'death' },
+      { at: 11.8, text: 'Mutlu yıllar!', picture: frame => <Fireworks frame={frame} />, sound: 'dawn', gain: 0.9 },
+      { at: 13.8, text: 'Yeni yıla 3 kişi girdi.', picture: () => heads(SURVIVORS, 3, 270), sound: 'call' },
+      { at: 16, text: 'Biri hâlâ kurt. Kim?', picture: () => heads(SURVIVORS, 3, 270), isNight: true, isSamePage: true, sound: 'wolves', gain: 0.7 },
+    ],
+  },
+  'reel-tombala': {
+    title: 'Reel — Not tombala again',
+    end: 21.4,
+    cover: 1.5,
+    hasNoVoice: true,
+    isSnowing: true,
+    scenes: [
+      { at: 0, text: 'Yılbaşında yine tombala mı?', picture: frame => <TombalaCard covered={Math.min(9, Math.floor(frame / 7))} />, sound: 'drum_pulse' },
+      { at: 2.8, text: 'Dayın yine hile yapacak.', picture: head(FIKRET), sound: 'call' },
+      { at: 5, text: 'Bu yıl herkes yalan söylesin.', picture: () => <div style={{ width: '856px' }}><WolfAndSun /></div>, isNight: true, sound: 'night' },
+      { at: 7.6, text: 'Rolleri telefon dağıtır.', picture: phones(['phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf'], 270, false), isNight: true, sound: 'page_turn' },
+      { at: 9.8, text: 'Televizyon köy meydanı olur.', picture: tv('tv-lobby'), sound: 'call' },
+      { at: 12.2, text: 'Dayın “ben köylüyüm” der.', picture: head(FIKRET), sound: 'tap' },
+      { at: 14.4, text: 'Kesin kurt.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 16.2, text: '3 kişi yeter. Ücretsiz, indirme yok.', picture: () => <Clock minutesLeft={0} />, isNight: true, sound: 'drum_pulse' },
+      { at: 18.8, text: 'Yılbaşı grubuna gönder.', picture: frame => <Fireworks frame={frame} />, sound: 'dawn', gain: 0.8 },
+    ],
+  },
 };
 
 const toFrame = (second: number) => Math.round(second * FPS);
 
-/** The reels have a recorded Turkish voice, so they are Turkish whatever the language of the options. */
+/** The reels are written and spoken in Turkish, whatever the language of the options. */
 export function getVoicedReelMeta(id: ReelId): CompositionMeta {
-  const { title, scenes, end, cover } = REELS[id];
+  const { title, scenes, end, cover, hasNoVoice } = REELS[id];
   const { width, height } = FORMAT_SPECS['9:16'];
   const totalFrames = toFrame(end) + END_FRAMES;
 
@@ -309,7 +362,7 @@ export function getVoicedReelMeta(id: ReelId): CompositionMeta {
     width,
     height,
     thumbnailFrame: toFrame(cover),
-    voiceover: `tr/${id}.mp3`,
+    voiceover: hasNoVoice ? undefined : `tr/${id}.mp3`,
     audioCues: [
       ...scenes.flatMap(({ at, sound, gain = 0.6 }) => (sound ? [{ frame: toFrame(at), sound, gain }] : [])),
       { frame: toFrame(end), sound: 'sonic_logo', gain: 1 },
@@ -323,7 +376,7 @@ export function getVoicedReelMeta(id: ReelId): CompositionMeta {
 }
 
 export function VoicedReel({ id, frame, options }: { id: ReelId; frame: number; options: RenderOptions }) {
-  const { scenes, end } = REELS[id];
+  const { scenes, end, isSnowing } = REELS[id];
   const { width, height } = FORMAT_SPECS['9:16'];
   const endFrame = toFrame(end);
   const scene = scenes.filter(({ at }) => frame >= toFrame(at)).at(-1) ?? scenes[0];
@@ -337,9 +390,10 @@ export function VoicedReel({ id, frame, options }: { id: ReelId; frame: number; 
         <SonicLogoEndcard localFrame={frame - endFrame} badgeText={getMarketingCopy('tr').ctaBadge} isVertical />
       ) : (
         <>
+          {isSnowing && scene.isNight && <Snow frame={frame} width={width} height={height} />}
           <div style={{ position: 'absolute', inset: '150px 160px 360px 64px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '40px', textAlign: 'center' }}>
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${press})` }}>{scene.picture(local)}</div>
-            <div data-safe-content="" style={{ height: '330px', display: 'flex', alignItems: 'center' }}><Title size={scene.text.length > 34 ? 96 : 118}>{scene.text}</Title></div>
+            <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${press})` }}><div style={{ background: isSnowing ? 'var(--paper)' : undefined }}>{scene.picture(local)}</div></div>
+            <div data-safe-content="" style={{ height: '330px', display: 'flex', alignItems: 'center', background: isSnowing ? 'var(--paper)' : undefined }}><Title size={scene.text.length === 1 ? 340 : scene.text.length > 34 ? 96 : 118}>{scene.text}</Title></div>
           </div>
           {!scene.isSamePage && toFrame(scene.at) > 0 && <KnifeWipe localFrame={local} durationFrames={6} />}
         </>
