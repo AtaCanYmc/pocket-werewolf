@@ -4,7 +4,7 @@
 
 **Werewolf (Mafia) for a group of friends, played on everyone's phone.**
 
-[**Play now**](https://pocketwerewolf.com.tr/) &nbsp;|&nbsp; [Roles](./docs/ROLES.md) &nbsp;|&nbsp; [Host your own](./docs/DEPLOYMENT.md) &nbsp;|&nbsp; [Roadmap](./ROADMAP.md) &nbsp;|&nbsp; [Instagram](https://www.instagram.com/pocketwerewolfs/)
+[**Play now**](https://pocketwerewolf.com.tr/) &nbsp;|&nbsp; [Roles](./docs/ROLES.md) &nbsp;|&nbsp; [Host your own](./docs/DEPLOYMENT.md) &nbsp;|&nbsp; [Roadmap](./ROADMAP.md) &nbsp;|&nbsp; [Trailer](https://www.youtube.com/watch?v=aGhv4UHsP_c) &nbsp;|&nbsp; [Instagram](https://www.instagram.com/pocketwerewolfs/) &nbsp;|&nbsp; [TikTok](https://www.tiktok.com/@pocketwerewolf)
 
 [![CI/CD](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml)
 [![Version](https://img.shields.io/github/package-json/v/AtaCanYmc/pocket-werewolf?label=version)](https://github.com/AtaCanYmc/pocket-werewolf/releases)
