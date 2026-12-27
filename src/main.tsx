@@ -6,7 +6,7 @@ import ServerQuestion from '@/components/common/ServerQuestion';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { GameProvider } from '@/context/GameContext';
 import { detectLanguage, loadTranslations } from '@/i18n/translations';
-import { updateIsReady } from '@/utils/appUpdate';
+import { reloadForMissingPart, updateIsReady } from '@/utils/appUpdate';
 import { unpackArrival } from '@/utils/arrival';
 import { newAddress } from '@/utils/departure';
 import { watchForErrors } from '@/utils/errorReports';
@@ -20,6 +20,8 @@ const installUpdate = registerSW({
   immediate: true,
   onNeedRefresh: () => updateIsReady(() => installUpdate())
 });
+
+window.addEventListener('vite:preloadError', () => { void reloadForMissingPart(); });
 
 // Main Application Entrypoint with Multi-Language, Toast & Game Providers
 const rootElement = document.getElementById('root');

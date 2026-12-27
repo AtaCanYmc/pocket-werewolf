@@ -3007,14 +3007,20 @@ BEGIN
         ),
 
         'logs', (
-            SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY l.created_at, l.id), '[]')
-            FROM public.game_logs l
-            WHERE l.room_id = p_room_id AND (
-                l.target_role IS NULL
-                OR (l.target_role = 'Werewolf' AND hunts)
-                -- The Medium hears the dead, but cannot answer them
-                OR (l.target_role = 'Ghost' AND (NOT caller.is_alive OR caller.role = 'Medium'))
-            )
+            SELECT COALESCE(jsonb_agg(seen.entry ORDER BY seen.created_at, seen.id), '[]')
+            FROM (
+                SELECT to_jsonb(l) AS entry, l.created_at, l.id, l.type,
+                    row_number() OVER (PARTITION BY l.type = 'chat' ORDER BY l.created_at DESC, l.id DESC) AS nth
+                FROM public.game_logs l
+                WHERE l.room_id = p_room_id AND (
+                    l.target_role IS NULL
+                    OR (l.target_role = 'Werewolf' AND hunts)
+                    -- The Medium hears the dead, but cannot answer them
+                    OR (l.target_role = 'Ghost' AND (NOT caller.is_alive OR caller.role = 'Medium'))
+                )
+            ) AS seen
+            -- Every phone loads this again and again, so a long chat must not come along whole
+            WHERE seen.type <> 'chat' OR seen.nth <= 100
         ),
 
         'middle_cards', CASE
@@ -3279,7 +3285,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261227100000 $$;
+$$ SELECT 20261227110000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 

@@ -58,15 +58,28 @@
   <body class="bg-background text-slate-100 min-h-screen overflow-x-hidden selection:bg-blood selection:text-white">
     <div id="root"></div>
     <script>
-      // Browsers too old for the app get a page that says so. Loading again would not help them, and some
-      // cannot even read the app's files, so this script is written for the oldest ones.
+      // Browsers that are too old for the app, or let it store nothing, get a page that says so. Loading
+      // again would not help them, and some cannot even read the app's files, so this script is written
+      // for the oldest ones.
       (function () {
-        if (Object.hasOwn && Array.prototype.at) return;
-        var texts = {
+        var isOld = !Object.hasOwn || !Array.prototype.at;
+        var isBlocked = false;
+        try {
+          isBlocked = !window.localStorage;
+        } catch (error) {
+          isBlocked = true;
+        }
+        if (!isOld && !isBlocked) return;
+        var texts = isOld ? {
           tr: ['Tarayıcın bu oyun için eski', 'Tarayıcını ya da telefonunun yazılımını güncelle. Olmazsa bu adresi başka bir tarayıcıda veya telefonda aç.'],
           en: ['Your browser is too old for this game', 'Update your browser or the software of your phone. If that does not help, open this address in another browser or on another phone.'],
           de: ['Dein Browser ist zu alt für dieses Spiel', 'Aktualisiere deinen Browser oder die Software deines Handys. Hilft das nicht, öffne diese Adresse in einem anderen Browser oder auf einem anderen Handy.'],
           fr: ['Ton navigateur est trop ancien pour ce jeu', 'Mets à jour ton navigateur ou le logiciel de ton téléphone. Si cela ne suffit pas, ouvre cette adresse dans un autre navigateur ou sur un autre téléphone.']
+        } : {
+          tr: ['Tarayıcın oyunun kayıt tutmasını engelliyor', 'Oyun, odadaki yerini bu tarayıcıda saklar. Tarayıcının ayarlarından çerezlere ve site verilerine izin ver, sonra sayfayı yenile. Olmazsa bu adresi başka bir tarayıcıda aç.'],
+          en: ['Your browser does not let the game store anything', 'The game keeps your seat in this browser. Allow cookies and site data in the settings of your browser, then load the page again. If that does not help, open this address in another browser.'],
+          de: ['Dein Browser lässt das Spiel nichts speichern', 'Das Spiel merkt sich deinen Platz in diesem Browser. Erlaube in den Einstellungen des Browsers Cookies und Websitedaten und lade die Seite neu. Hilft das nicht, öffne diese Adresse in einem anderen Browser.'],
+          fr: ['Ton navigateur empêche le jeu d’enregistrer quoi que ce soit', 'Le jeu garde ta place dans ce navigateur. Autorise les cookies et les données de sites dans les réglages du navigateur, puis recharge la page. Si cela ne suffit pas, ouvre cette adresse dans un autre navigateur.']
         };
         var language = '';
         try {
