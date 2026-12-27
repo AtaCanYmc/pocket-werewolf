@@ -153,6 +153,10 @@ it('leaves its seat to a bot if the key is refused', async () => {
   expect((await game.robo())!.is_bot).toBe(true);
 }, 60_000);
 
+it('opens no table with more bots than there are', async () => {
+  await expect(playWithModel({ code: { people: 2, bots: 16 }, name: 'Robo', ask: vi.fn(), maxTokens: 1, report: () => {} })).rejects.toThrow('at most 15 bots');
+});
+
 it('opens a table for two models, who are different people and do not talk without end', async () => {
   const asked: Record<string, string[]> = { One: [], Two: [] };
   const sit = (name: 'One' | 'Two', slot: number, code: Parameters<typeof playWithModel>[0]['code'], character: string) => playWithModel({
@@ -165,7 +169,15 @@ it('opens a table for two models, who are different people and do not talk witho
     }
   });
   const one = await sit('One', 0, { people: 2, bots: 4 }, 'bold');
+  // Nobody is invited to watch before the game has begun
+  let hasStarted = false;
+  void one.started.then(() => { hasStarted = true; });
+  await new Promise(resolve => setTimeout(resolve, 500));
+  expect(hasStarted).toBe(false);
   const two = await sit('Two', 1, one.code, 'quiet');
+  await one.started;
+  const watcher = await rpc<{ player: unknown }>('join_room', { p_code: one.code, p_name: 'Ada', p_avatar: '🐺' });
+  expect(watcher.player).toBeNull();
 
   const written = (page: string, name: string) => page.split('\n').filter(line => line.includes(`${name} (AI) says: "Message`)).length;
   const seenBy = (name: 'One' | 'Two') => asked[name].at(-1) ?? '';

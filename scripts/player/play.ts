@@ -15,6 +15,8 @@ const BACKUP_SECONDS = 2;
 /** A host whose phone was only locked for a moment keeps the role, as in useRealtimeRoom.ts */
 const CLAIM_MS = 12_000;
 const AVATAR = '🔮';
+/** The database has this many names for bots, and adds fewer without a word if asked for more */
+const MAX_BOTS = 15;
 
 /** A new room for this many people, and bots */
 export interface NewTable { people: number; bots: number }
@@ -50,6 +52,7 @@ export async function sitDown({ code, name, password, tell, slot = 0 }: Seat) {
   // Everyone at the table has to know. The database has no mark for it yet.
   const shownName = `${name.trim().slice(0, 15)} (AI)`;
   const isNew = typeof code !== 'string';
+  if (isNew && code.bots > MAX_BOTS) throw new Error(`A room has at most ${MAX_BOTS} bots.`);
   const { room: { id, code: roomCode }, player } = await as(() => isNew
     // Everyone gets to talk before the first one dies
     ? createRoom(shownName, AVATAR, tableDeck(code.people + code.bots), { ...PACES.quick, calmFirstNight: true })

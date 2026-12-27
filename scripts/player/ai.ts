@@ -172,6 +172,7 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     const { room, logs } = view;
     const key = keyOf(view, me.id);
     if (key !== phase.key) {
+      if (room.status !== 'lobby') begin();
       if (room.status === 'ended') reportUse();
       phase = { key, since: Date.now(), offered: new Set(), unsent: new Set(), seen: new Set(logs.map(log => log.id)), questions: 0, messages: 0 };
     }
@@ -224,6 +225,9 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     askedAt = Date.now();
   }
 
+  let begin = () => {};
+  /** Resolves when the game has begun. Before that, whoever joins takes a seat. */
+  const started = new Promise<void>(resolve => { begin = resolve; });
   const playing = (async () => {
     while (!isOver) {
       try {
@@ -237,5 +241,5 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     }
     reportUse();
   })();
-  return { leave: () => seat.leave(), playing, code: seat.code };
+  return { leave: () => seat.leave(), playing, started, code: seat.code };
 }

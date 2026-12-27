@@ -85,9 +85,10 @@ try {
     seats.push(seat);
     room = seat.code;
   }
-  console.log(values.new
-    ? `The game begins in room ${room}. To watch it, join that room in the game now.`
-    : `${names.join(', ')} sat down. Press Ctrl+C to let them leave.`);
+  if (values.new) {
+    // Someone who joins earlier would be a player too many for the deck
+    await Promise.race([seats[0].started.then(() => console.log(`The game has begun in room ${room}. To watch it, join that room in the game.`)), seats[0].playing]);
+  } else console.log(`${names.join(', ')} sat down. Press Ctrl+C to let them leave.`);
   for (const result of await Promise.allSettled(seats.map(seat => seat.playing))) if (result.status === 'rejected') fail(result.reason);
 } catch (err) {
   fail(err);
