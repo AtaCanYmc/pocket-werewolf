@@ -28,7 +28,7 @@ const localSupabase = (): Plugin => ({
         server.config.logger.error(`schema.sql: ${(err as Error).message}`);
       }
     });
-    server.config.logger.info('\n  Rooms are kept in memory until you stop this command.\n  To play with phones on your Wi-Fi: npm run dev:local -- --host');
+    server.config.logger.info('\n  Rooms are kept in memory until you stop this command.\n  To play with phones on your Wi-Fi: npm run dev:local -- --host\n  Then open the "Network" address on this computer too, or its invitations lead nowhere.');
   }
 });
 
