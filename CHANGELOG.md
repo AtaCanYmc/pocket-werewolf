@@ -7,6 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.24.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.23.0...pocket-werewolf-v2.24.0) (2026-12-27)
+
+
+### ✨ Features
+
+* add a riddle of the day ([#284](https://github.com/AtaCanYmc/pocket-werewolf/issues/284)) ([323af7d](https://github.com/AtaCanYmc/pocket-werewolf/commit/323af7d7bd49d51a9bbdab20c389046121618206))
+* compare models behind an API key in trial games ([#292](https://github.com/AtaCanYmc/pocket-werewolf/issues/292)) ([6dd660a](https://github.com/AtaCanYmc/pocket-werewolf/commit/6dd660a0c2bbb68cb9c7e135b01a19ae171bc8be))
+* let a language model play with your own API key ([#290](https://github.com/AtaCanYmc/pocket-werewolf/issues/290)) ([9d73f69](https://github.com/AtaCanYmc/pocket-werewolf/commit/9d73f69f4ce2e94e0bb5e85081345d2c49909191))
+* let an AI join the local game as a player ([#285](https://github.com/AtaCanYmc/pocket-werewolf/issues/285)) ([8dd3444](https://github.com/AtaCanYmc/pocket-werewolf/commit/8dd344400a23a6b7f20f21d5583d0d3170a331e7))
+* **media:** add Instagram posts for the paper cards and the 3D plaques ([#305](https://github.com/AtaCanYmc/pocket-werewolf/issues/305)) ([cbecb86](https://github.com/AtaCanYmc/pocket-werewolf/commit/cbecb86e45d7da2da88fc00753b5b8f7a4d11889))
+* **media:** add two Instagram reels for New Year's Eve in Turkish ([#280](https://github.com/AtaCanYmc/pocket-werewolf/issues/280)) ([83a945d](https://github.com/AtaCanYmc/pocket-werewolf/commit/83a945d21d973d3fdbdbbb73569b87fb0d771944))
+* seat several language models at one table ([#291](https://github.com/AtaCanYmc/pocket-werewolf/issues/291)) ([3e84473](https://github.com/AtaCanYmc/pocket-werewolf/commit/3e8447330c4e1683efb038f5f7e9d986142c6634))
+* tell the story of the evening after several games ([#281](https://github.com/AtaCanYmc/pocket-werewolf/issues/281)) ([b5923bc](https://github.com/AtaCanYmc/pocket-werewolf/commit/b5923bc740ab0f9cbc975382debda9f19ea28815))
+
+
+### 🐛 Bug Fixes
+
+* ask before a link changes the server, and limit what a room can hold ([#298](https://github.com/AtaCanYmc/pocket-werewolf/issues/298)) ([7419bdf](https://github.com/AtaCanYmc/pocket-werewolf/commit/7419bdf7c56af09916dd39d706ba16f54b70a5e8))
+* keep a change to the deck while bots are added ([#282](https://github.com/AtaCanYmc/pocket-werewolf/issues/282)) ([e420b31](https://github.com/AtaCanYmc/pocket-werewolf/commit/e420b31da9515125c0900695c336dc5060c09bc6))
+* keep the AI from telling its role when someone tricks it ([#293](https://github.com/AtaCanYmc/pocket-werewolf/issues/293)) ([bde7567](https://github.com/AtaCanYmc/pocket-werewolf/commit/bde756742035e1d7549618e7054de5008bfae81b))
+* send only recent chat, and open the game after each deployment ([#299](https://github.com/AtaCanYmc/pocket-werewolf/issues/299)) ([7bbf37d](https://github.com/AtaCanYmc/pocket-werewolf/commit/7bbf37d8f6174cdb59ca790f34726db245e8f12a))
+* tell people with an old browser to update it ([#294](https://github.com/AtaCanYmc/pocket-werewolf/issues/294)) ([87aec87](https://github.com/AtaCanYmc/pocket-werewolf/commit/87aec872ef1fdfd5c6987a3ebcbe7000cf83750e))
+
+
+### 📚 Documentation
+
+* bring the roadmap up to date before the test evening ([#297](https://github.com/AtaCanYmc/pocket-werewolf/issues/297)) ([ffd2cb0](https://github.com/AtaCanYmc/pocket-werewolf/commit/ffd2cb0da268218f1fdd8d4d2c1fbb1e0644f5f2))
+* compare the alternatives to Supabase ([#304](https://github.com/AtaCanYmc/pocket-werewolf/issues/304)) ([94cca6f](https://github.com/AtaCanYmc/pocket-werewolf/commit/94cca6fa0d7b3766245550998169395f08930e94))
+* explain how to move the game off Supabase in an emergency ([#301](https://github.com/AtaCanYmc/pocket-werewolf/issues/301)) ([5a285a8](https://github.com/AtaCanYmc/pocket-werewolf/commit/5a285a88e73f04e381de697a11eebd630f01ff7f))
+* explain what Supabase costs and when to change the plan ([#300](https://github.com/AtaCanYmc/pocket-werewolf/issues/300)) ([f9335c0](https://github.com/AtaCanYmc/pocket-werewolf/commit/f9335c0fc2f0c48917ad9842a0f80bbab9c0c01c))
+* link to the role plaques for a 3D printer ([#303](https://github.com/AtaCanYmc/pocket-werewolf/issues/303)) ([9b0bdea](https://github.com/AtaCanYmc/pocket-werewolf/commit/9b0bdeadd60ff6ce326453d2c316e023eca2e7aa))
+* plan players that are a model behind an API key ([#289](https://github.com/AtaCanYmc/pocket-werewolf/issues/289)) ([f42accc](https://github.com/AtaCanYmc/pocket-werewolf/commit/f42accc7bd485aaf1bff4e516d9a4ae9531a4b54))
+* plan players that are an AI ([#283](https://github.com/AtaCanYmc/pocket-werewolf/issues/283)) ([51c8811](https://github.com/AtaCanYmc/pocket-werewolf/commit/51c88114e7d7f3e938f64f5f61d72afb5b63a179))
+* put the captions for Instagram in a document of their own ([#278](https://github.com/AtaCanYmc/pocket-werewolf/issues/278)) ([5bff80b](https://github.com/AtaCanYmc/pocket-werewolf/commit/5bff80bdad84724fe733678263b376bbb0b55958))
+* record the sign-in limit, the uptime checks and DMARC ([#296](https://github.com/AtaCanYmc/pocket-werewolf/issues/296)) ([5203e09](https://github.com/AtaCanYmc/pocket-werewolf/commit/5203e096d1a90b847c847abfd57579c8ddb92a7a))
+
+
+### ♻️ Code Refactoring
+
+* let only one file talk to Supabase ([#302](https://github.com/AtaCanYmc/pocket-werewolf/issues/302)) ([4fa1ed6](https://github.com/AtaCanYmc/pocket-werewolf/commit/4fa1ed69a98ddf92fd7a2292ac9d84a49c2862db))
+
+
+### 🧪 Tests
+
+* add a Bruno collection for the local game ([#288](https://github.com/AtaCanYmc/pocket-werewolf/issues/288)) ([d4d6230](https://github.com/AtaCanYmc/pocket-werewolf/commit/d4d6230faeea664ea6d88f26b1cb035ce9f4ae08))
+* cover at least 85% of the app, and fix the player without a browser ([#286](https://github.com/AtaCanYmc/pocket-werewolf/issues/286)) ([ed2c6c5](https://github.com/AtaCanYmc/pocket-werewolf/commit/ed2c6c5c10a77b48871e6b8e3da2dd0c0b639f66))
+* play a whole game without live updates ([#295](https://github.com/AtaCanYmc/pocket-werewolf/issues/295)) ([8cf0a8e](https://github.com/AtaCanYmc/pocket-werewolf/commit/8cf0a8e5dc5de4266cd8070449fc5c7ffb933c8c))
+
+
+### 👷 Continuous Integration
+
+* measure the start pages with Lighthouse ([#287](https://github.com/AtaCanYmc/pocket-werewolf/issues/287)) ([082ae91](https://github.com/AtaCanYmc/pocket-werewolf/commit/082ae9118e62a096962f71e45f3f775403e091e9))
+
 ## [2.23.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.22.0...pocket-werewolf-v2.23.0) (2026-12-26)
 
 
