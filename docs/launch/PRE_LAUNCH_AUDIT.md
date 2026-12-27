@@ -11,9 +11,10 @@ Checked again on `bde7567`, after the release of v2.23.0.
 | F1 | The home router that did not find the game finds it now. Still open: three mobile networks |
 | F4 | Still open, and still the most important one. Production has seen three finished games, each a practice game of one person with five bots |
 | F7 | Still open. No game with three or more people has been played, so PostHog has not counted a start or an end. Practice games are left out on purpose |
+| F8 | Done. The owner raised the limit from 30 to 150 anonymous sign-ins per hour and IP address. The test evening will show whether 10 new browsers on one network get in |
 | F9 | A whole game ends normally without live updates, in Chromium and WebKit (`tests/e2e/twoPhones.spec.ts`). Still open: the decision about Pro |
-| F10 | The nightly cleanup ran on 26 and 27 December. Still open: nobody is told when the game does not open |
-| F12 | Still open. There is no DMARC record |
+| F10 | Done. The nightly cleanup ran on 26 and 27 December. UptimeRobot asks for the start page, the website and `schema_version()` every 5 minutes, and a test with a wrong address reached the owner by email |
+| F12 | Done. The owner has tested the contact addresses. The DMARC record is `v=DMARC1; p=none;`, which does not stop forged mail yet. `p=reject` is the next step |
 | F19 | Done. Pull requests of Dependabot merge by themselves when the tests pass, except for major versions |
 | New | On 26 December the start page failed four times in a browser older than Chrome 92, and offered only to load it again. Such browsers now get a page that says to update them. These visits may have been robots |
 
@@ -289,11 +290,11 @@ All must be ticked by the owner before the first video.
 - [ ] F4: The test evening has passed on the candidate
 - [ ] F5: The three Turkish videos are new and have been watched
 - [ ] F7: One real game is in PostHog
-- [ ] F8: The sign-in limit is known: ______
+- [x] F8: The sign-in limit is known: 150 per hour and IP address
 - [ ] F9: Who pays for Pro, and up to how much, is decided: ______
-- [ ] F10: The uptime check has sent a test message, and the cleanup has run
+- [x] F10: The uptime check has sent a test message, and the cleanup has run
 - [ ] F11: Going back was tried once
-- [ ] F12: Mail arrives at all three addresses
+- [x] F12: Mail arrives at all three addresses
 - [ ] F13: A lawyer has answered
 - [ ] The links in the profiles carry `utm_source` and open the game
 
