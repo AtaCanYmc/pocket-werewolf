@@ -102,7 +102,7 @@ Too much traffic stops the game for everyone. Supabase first sends an email and 
 
 1. Watch the traffic on the [usage page](https://supabase.com/dashboard/org/_/usage) of your organization, above all after you publish something about the game.
 2. From half of the quota on, publish nothing new until you know how fast it grows.
-3. From 80% on, change to the Pro plan. The address, the database and the app stay the same, and an upgrade lifts a restriction at once. The plan includes 250 GB of traffic instead of 5 GB. Leave the Spend Cap on if extra traffic must not cost anything. The game then stops again at the new limit.
+3. From 80% on, change to the Pro plan. The address, the database and the app stay the same, and an upgrade lifts a restriction at once. The plan includes 250 GB of traffic instead of 5 GB. Leave the Spend Cap on if extra traffic must not cost anything. The game then stops again at the new limit. [What Supabase costs](SUPABASE_PRICING.md) compares the plans.
 
 ## 2. Choose a host
 
