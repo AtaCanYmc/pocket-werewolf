@@ -9,6 +9,7 @@ What to paste on the day of the first Turkish wave. The audience is the person w
 | [Instagram](https://www.instagram.com/pocketwerewolfs/) | `pocketwerewolfs`, with an s at the end |
 | [TikTok](https://www.tiktok.com/@pocketwerewolf) | `pocketwerewolf`, without the s |
 | YouTube | No channel of its own yet. The [English trailer](https://www.youtube.com/watch?v=aGhv4UHsP_c) is on a personal channel. |
+| Printables | The [role plaques](https://www.printables.com/model/1981166-werewolf-role-plaques-21-woodcut-tiles) for a 3D printer, with names in English and Turkish |
 
 Look at the handle before you tag an account, because the two differ. The first wave goes to Instagram and YouTube.
 

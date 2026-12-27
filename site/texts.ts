@@ -15,7 +15,7 @@ export interface SiteText {
   roles: { title: string; text: string; good: string; evil: string; neutral: string };
   table: { title: string; rows: [string, string][] };
   end: { title: string; text: string };
-  cards: { tabTitle: string; link: string; title: string; lede: string; print: string; notes: string[]; phones: string };
+  cards: { tabTitle: string; link: string; title: string; lede: string; print: string; notes: string[]; plaques: string; plaquesLink: string; phones: string };
   footer: { source: string; roles: string };
 }
 
@@ -74,6 +74,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         '21 rolün hepsinden bir kart var, Kurtadam’dan üç, Köylü’den beş. Oyuncu sayısı kadar kart seç.',
         'Telefonsuz oyunda bir kişi oynamaz, geceyi yönetir. Medyum’un kartını ayır: ölülerin sohbeti yalnız oyunda var.'
       ],
+      plaques: '3D yazıcın mı var? 21 rolün Türkçe ve İngilizce adlı plakaları da var.',
+      plaquesLink: 'Plakaları Printables’tan indir',
       phones: 'Geceyi oyun yönetsin, sen de oyna. Odayı kur, kodu arkadaşlarına söyle.'
     },
     footer: { source: 'Açık kaynak, GPL-3.0', roles: 'Rollerin bütün kuralları' }
@@ -132,6 +134,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         'There is one card for each of the 21 roles, three in all for the Werewolf and five for the Villager. Pick as many as you have players.',
         'Without phones, one person does not play and runs the night. Leave out the Medium: the chat of the dead exists only in the game.'
       ],
+      plaques: 'Do you have a 3D printer? The 21 roles also come as plaques, with names in English or Turkish.',
+      plaquesLink: 'Get the plaques on Printables',
       phones: 'Let the game run the night, and play along yourself. Open a room and tell your friends the code.'
     },
     footer: { source: 'Open source, GPL-3.0', roles: 'Every rule of every role' }
@@ -190,6 +194,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         'Jede der 21 Rollen hat eine Karte, der Werwolf insgesamt drei, das einfache Dorf fünf. Nimm so viele, wie ihr Leute seid.',
         'Ohne Handys spielt eine Person nicht mit und leitet die Nacht. Lass das Medium weg: Den Chat der Toten gibt es nur im Spiel.'
       ],
+      plaques: 'Du hast einen 3D-Drucker? Die 21 Rollen gibt es auch als Plättchen, mit englischen oder türkischen Namen.',
+      plaquesLink: 'Plättchen auf Printables holen',
       phones: 'Lass das Spiel die Nacht leiten und spiel selbst mit. Öffne einen Raum und sag den anderen den Code.'
     },
     footer: { source: 'Open Source, GPL-3.0', roles: 'Alle Regeln aller Rollen' }
@@ -248,6 +254,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         'Chacun des 21 rôles a une carte, le Loup-Garou en a trois en tout et le Villageois cinq. Prenez autant de cartes que de personnes.',
         'Sans téléphone, une personne ne joue pas et dirige la nuit. Laissez le Médium de côté : la discussion des morts n’existe que dans le jeu.'
       ],
+      plaques: 'Vous avez une imprimante 3D ? Les 21 rôles existent aussi en plaquettes, avec des noms en anglais ou en turc.',
+      plaquesLink: 'Obtenir les plaquettes sur Printables',
       phones: 'Laissez le jeu diriger la nuit et jouez aussi. Ouvrez une salle et donnez le code aux autres.'
     },
     footer: { source: 'Open source, GPL-3.0', roles: 'Toutes les règles des rôles' }

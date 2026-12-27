@@ -76,7 +76,7 @@ It runs in the browser and can be installed to a phone's home screen. There is n
 - **A narrator for the living room.** Playing face to face? Turn the narrator on for one phone, and it reads out nightfall, deaths, votes and the winner in the language of that phone. It uses the phone's own voice and never says a secret.
 - **Sounds of a real workshop.** Recordings of wood, paper, iron, bells and one wolf, all in the public domain and under 150 KB together. When one has not loaded, the browser draws a simpler version itself.
 
-The [website](https://about.pocketwerewolf.com.tr/en/) has a page for each role, and [cards to print](https://about.pocketwerewolf.com.tr/en/cards/) for an evening without phones.
+The [website](https://about.pocketwerewolf.com.tr/en/) has a page for each role, and [cards to print](https://about.pocketwerewolf.com.tr/en/cards/) for an evening without phones. With a 3D printer, you can make the roles as [plaques](https://www.printables.com/model/1981166-werewolf-role-plaques-21-woodcut-tiles) instead.
 
 ## How a match flows
 

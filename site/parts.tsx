@@ -9,6 +9,8 @@ export const INSTAGRAM = 'https://www.instagram.com/pocketwerewolfs/';
 export const TIKTOK = 'https://www.tiktok.com/@pocketwerewolf';
 /** The trailer, because the game has no channel of its own */
 export const YOUTUBE = 'https://www.youtube.com/watch?v=aGhv4UHsP_c';
+/** The roles as plaques for a 3D printer, with names in English and Turkish */
+export const PLAQUES = 'https://www.printables.com/model/1981166-werewolf-role-plaques-21-woodcut-tiles';
 
 const LANGUAGES = Object.keys(TEXTS) as LanguageCode[];
 
