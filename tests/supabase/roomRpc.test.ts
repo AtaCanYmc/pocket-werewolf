@@ -247,6 +247,10 @@ describe('limits', () => {
     for (let n = 41; n <= 80; n++) await joinRoom(room.code, userId(n));
     await expect(joinRoom(room.code, userId(81))).rejects.toThrow('This room is full.');
     expect((await joinRoom(room.code, userId(80))).player).toBeNull();
+
+    // Those who closed the page make room for others
+    await t.asAdmin(`UPDATE private.spectators SET seen_at = seen_at - interval '1 minute'`);
+    expect((await joinRoom(room.code, userId(81))).player).toBeNull();
   });
 
   it('stops someone who guesses room codes, even at the right one', async () => {

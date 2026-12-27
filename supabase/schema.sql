@@ -462,7 +462,12 @@ BEGIN
             VALUES (found_room.id, caller_id, p_name, p_avatar)
             RETURNING * INTO found_player;
         ELSE
-            IF (SELECT count(*) FROM private.spectators WHERE room_id = found_room.id AND session_id <> caller_id) >= 40 THEN
+            IF (
+                SELECT count(*) FROM private.spectators
+                WHERE room_id = found_room.id AND session_id <> caller_id
+                  -- Whoever closed the page keeps their row, but takes no place
+                  AND seen_at > clock_timestamp() - INTERVAL '25 seconds'
+            ) >= 40 THEN
                 RAISE EXCEPTION 'This room is full.';
             END IF;
             INSERT INTO private.spectators (room_id, session_id, name)
