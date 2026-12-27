@@ -42,6 +42,21 @@ async function startNight(roles: RoleId[], settings: object = {}) {
   await as(0, 'advance_phase', 'role_reveal');
 }
 
+it('holds the last 100 messages of the chat, and everything else that happened', async () => {
+  await startNight(['Villager', 'Werewolf', 'Villager', 'Villager']);
+  const events = (await view(0)).logs.length;
+  await t.asAdmin(`INSERT INTO game_logs (room_id, message, type, target_role, created_at)
+    SELECT '${roomId}', 'm' || n, 'chat', CASE WHEN n > 150 THEN 'Werewolf' END, now() + n * interval '1 second' FROM generate_series(1, 160) n;
+    INSERT INTO game_logs (room_id, message, type, created_at) VALUES ('${roomId}', 'first', 'info', now() - interval '1 hour')`);
+  const messages = async (seat: number) => (await view(seat)).logs.filter(l => l.type === 'chat').map(l => l.message);
+  // What someone may not read does not take the place of what they may
+  expect(await messages(0)).toEqual(Array.from({ length: 100 }, (_, n) => `m${n + 51}`));
+  expect((await messages(1)).at(-1)).toBe('m160');
+  const { logs } = await view(0);
+  expect(logs).toHaveLength(events + 101);
+  expect(logs[0].message).toBe('first');
+});
+
 it('shows which people have not reported in lately', async () => {
   await startNight(['Villager', 'Werewolf', 'Villager', 'Villager']);
   const away = async () => (await view(0)).players.filter(p => p.is_away).map(p => p.name).sort();

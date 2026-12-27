@@ -10,10 +10,12 @@ import Sheet from '@/woodcut/Sheet';
 export default function ChatButton() {
   const { logs } = useGame();
   const { t } = useTranslation();
-  const count = (logs ?? []).filter(l => l.type === 'chat' && l.target_role !== 'Werewolf').length;
+  const messages = (logs ?? []).filter(l => l.type === 'chat' && l.target_role !== 'Werewolf');
+  const newest = messages.at(-1)?.id;
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [seen, setSeen] = useState<number>(count);
-  const unread = count - seen;
+  const [seen, setSeen] = useState(newest);
+  // Not the number of messages, as the database sends only the last ones
+  const unread = messages.length - 1 - messages.findIndex(l => l.id === seen);
 
   return (
     <>
@@ -31,7 +33,7 @@ export default function ChatButton() {
         <Sheet
           title={t('voting.chatBtn')}
           onClose={() => {
-            setSeen(count);
+            setSeen(newest);
             setIsOpen(false);
           }}
         >

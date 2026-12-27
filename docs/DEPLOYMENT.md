@@ -122,6 +122,8 @@ Serving files from Cloudflare Workers is [free and without a limit on requests](
 3. In the GitHub repository's **Settings > Secrets and variables > Actions**, add the token as the secret `CLOUDFLARE_API_TOKEN` and the account ID as the variable `CLOUDFLARE_ACCOUNT_ID`. The job **Deploy to Cloudflare** is skipped until the variable exists. From then on, GitHub Pages gets the website in `site/` instead of the game; its two addresses are at the top of `scripts/build-site.mjs`.
 4. Push to `main`.
 
+After each deployment the job **Open the Live Game** opens the game in a browser (`scripts/checkLive.mjs`) and fails if it does not work. In a copy, replace the address in that job too.
+
 A browser keeps records, settings and the player's identity for each address, so they do not follow the app to a new one. Players can take their record along with a code from **My record**.
 
 ### Vercel and Netlify

@@ -32,6 +32,18 @@ it.each([['tr-TR', 'Tarayıcın'], ['en-US', 'Your browser'], ['de', 'Dein Brows
   expect(document.querySelector('p')!.textContent).not.toBe('');
 });
 
+it.each([
+  ['refuses the storage', () => { throw new Error('denied'); }],
+  ['has none', () => null]
+])('tells a browser that %s how to allow it', (_, storage) => {
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(storage as unknown as () => Storage);
+  vi.spyOn(navigator, 'language', 'get').mockReturnValue('en');
+  open();
+  expect(document.getElementById('root')).toBeNull();
+  expect(document.querySelector('p')!.textContent).toContain('Allow cookies');
+  vi.restoreAllMocks();
+});
+
 it('uses the language chosen in the game, and works without the storage', () => {
   localStorage.setItem('PW_LANGUAGE', 'de');
   openInOldBrowser();

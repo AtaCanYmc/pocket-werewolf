@@ -30,15 +30,14 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
     return l.target_role !== 'Werewolf';
   });
 
-  const prevLogsLengthRef = useRef<number>(0);
+  const newest = visibleLogs.at(-1)?.id;
 
   // Starts at the newest message. Auto-scroll ONLY the internal chat container without scrolling the browser page
   useEffect(() => {
-    if (scrollContainerRef.current && visibleLogs.length > prevLogsLengthRef.current) {
+    if (scrollContainerRef.current && newest) {
       scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
     }
-    prevLogsLengthRef.current = visibleLogs.length;
-  }, [visibleLogs.length]);
+  }, [newest]);
 
   const handleSend = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();

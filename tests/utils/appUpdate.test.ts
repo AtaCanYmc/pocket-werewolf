@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('a new version of the app', () => {
   let app: typeof import('@/utils/appUpdate');
@@ -23,5 +23,32 @@ describe('a new version of the app', () => {
     app.followGame(next);
     app.followGame('lobby');
     expect(install).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a part of the app that is gone', () => {
+  const reload = vi.fn();
+  const missPart = async (answer: () => Promise<{ ok: boolean }>) => {
+    vi.stubGlobal('fetch', vi.fn(answer));
+    await (await import('@/utils/appUpdate')).reloadForMissingPart();
+  };
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    reload.mockClear();
+    vi.stubGlobal('location', { pathname: '/', reload });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('loads the page again, but not again and again', async () => {
+    await missPart(async () => ({ ok: true }));
+    await missPart(async () => ({ ok: true }));
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the page while the server cannot be reached', async () => {
+    await missPart(async () => { throw new TypeError('Failed to fetch'); });
+    await missPart(async () => ({ ok: false }));
+    expect(reload).not.toHaveBeenCalled();
   });
 });

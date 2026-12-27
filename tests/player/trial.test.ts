@@ -68,6 +68,11 @@ async function countNight(ask: Ask) {
     const { completed, required } = (await view()).night_progress;
     expect(completed).toBe(required);
   }, 10_000);
+  // The database has the move before the answer is back at the seat, which must not leave until then
+  await vi.waitFor(() => {
+    const { ownPhases, simplePhases } = seat.read('Seer');
+    expect([...ownPhases, ...simplePhases]).toEqual(['night 1']);
+  }, 10_000);
   await seat.stop();
   await seat.ended;
   return seat.read('Seer');

@@ -26,3 +26,18 @@ export function followGame(status: RoomStatus | undefined): void {
   gameIsRunning = status !== undefined && status !== 'lobby' && status !== 'ended';
   installIfIdle();
 }
+
+const RELOADED_KEY = 'PW_RELOADED_AT';
+
+/**
+ * Call when a part of the app cannot be loaded. After a new version is deployed, the parts of the
+ * old one are gone, and only a reload helps. It waits until the server answers, as a page that
+ * loads again without a connection is lost, and happens once a minute at most.
+ */
+export async function reloadForMissingPart(): Promise<void> {
+  if (Date.now() - Number(sessionStorage.getItem(RELOADED_KEY)) < 60_000) return;
+  const answer = await fetch(window.location.pathname, { cache: 'no-store' }).catch(() => null);
+  if (!answer?.ok) return;
+  sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+  window.location.reload();
+}
