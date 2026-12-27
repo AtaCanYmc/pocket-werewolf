@@ -309,6 +309,7 @@ First find out what is broken: `npm run doctor`, then [Cloudflare](https://www.c
 | The address does not open | `dig @1.1.1.1` and `@8.8.8.8`. If only one fails, wait or purge its cache. If both do, look at the domain and the zone in Cloudflare |
 | "The server is full", status 402 | Upgrade to Pro, see [When the server is full](../DEPLOYMENT.md#when-the-server-is-full) |
 | The project is paused | **Resume project** in the dashboard |
+| Supabase is gone for days, or the account is closed | Move the game, see [If Supabase fails](../EMERGENCY.md) |
 | New players cannot join, old ones can | The limit on anonymous sign-ins (F8). Raise it |
 | Far too many rooms | Set the [admin password](../DEPLOYMENT.md#by-hand). It stops all new rooms, also those of honest players, and running games go on |
 | A secret leaked | Set the admin password, roll back, and write the test before the fix. Tell the players who asked |
