@@ -1,6 +1,6 @@
 # If Supabase fails
 
-What to do when the game's server is gone, and how to move the game to a server of your own. For smaller problems, see the [runbook](launch/PRE_LAUNCH_AUDIT.md#runbook).
+What to do when the game's server is gone, and how to move the game to a server of your own. For smaller problems, see the [runbook](launch/PRE_LAUNCH_AUDIT.md#runbook). For other providers, see [Alternatives to Supabase](SUPABASE_ALTERNATIVES.md).
 
 ## First decide
 
