@@ -28,6 +28,8 @@ const MATRIX = [
   { composition: 'post-jester', langs: ['tr'] },
   { composition: 'post-tv', langs: ['tr'] },
   { composition: 'post-decks', langs: ['tr'] },
+  { composition: 'post-print', langs: ['tr'] },
+  { composition: 'post-plaques', langs: ['tr'] },
   { composition: 'stories', langs: ['tr'] },
   { composition: 'thumbnail', format: 'thumb-yt', langs: ['en', 'tr', 'de'] },
 ];

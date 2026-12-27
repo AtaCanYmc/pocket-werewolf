@@ -1,15 +1,22 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { DEFAULT_PRESETS, ROLES } from '@/config/roles';
+import tr from '@/i18n/locales/tr';
 import type { RoleDeckItem, RoleId } from '@/types/game';
+import { FACTION_MARKS } from '@/woodcut/cuts';
+import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 import { CAST } from '../cast';
 import { BigHead, RoleCard, Title } from '../components/Cuts';
 import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { WoodcutStage } from '../components/WoodcutStage';
+import plaquesAll from '../plaques/all.webp';
+import plaquesFan from '../plaques/fan.webp';
+import plaquesNames from '../plaques/names.webp';
+import plaqueRelief from '../plaques/relief.webp';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS, GAME_FACTS } from '../tokens';
 import type { CompositionMeta, FormatId, RenderOptions } from '../types';
 
-export type StillsId = 'post-how-to' | 'post-who' | 'post-riddle' | 'post-jester' | 'post-tv' | 'post-decks' | 'stories';
+export type StillsId = 'post-how-to' | 'post-who' | 'post-riddle' | 'post-jester' | 'post-tv' | 'post-decks' | 'post-print' | 'post-plaques' | 'stories';
 
 interface Still {
   title: string;
@@ -67,6 +74,38 @@ function Deck({ deck }: { deck: RoleDeckItem[] }) {
     </div>
   );
 }
+
+/** A paper card of the website's page with cards to print (site/CardsPage.tsx), in its proportions of 63 x 88 mm */
+function PaperCard({ role, width, turn = 0 }: { role: RoleId; width: number; turn?: number }) {
+  const mm = width / 63;
+  const { name, desc } = (tr.roles as unknown as Record<RoleId, { name: string; desc: string }>)[role];
+  return (
+    <div style={{ ...PAPER, boxSizing: 'border-box', flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', width: `${width}px`, height: `${88 * mm}px`, padding: `${4 * mm}px ${3.5 * mm}px`, border: '3px solid #16211f', textAlign: 'center', transform: `rotate(${turn}deg)` }}>
+      <div className="media-role" style={{ flex: 'none', width: `${37 * mm}px`, height: `${52 * mm}px` }}><RoleCut role={role} /></div>
+      <p style={{ display: 'flex', alignItems: 'center', gap: `${1.5 * mm}px`, margin: `${2 * mm}px 0 ${mm}px`, fontFamily: FONTS.display, fontSize: `${5.6 * mm}px`, fontWeight: 800, lineHeight: 1 }}>
+        <svg viewBox="0 0 24 24" width={4 * mm} height={4 * mm} aria-hidden="true"><path fill="currentColor" d={FACTION_MARKS[ROLES[role].team]} /></svg>
+        {name}
+      </p>
+      <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: `${2.9 * mm}px`, lineHeight: 1.25, textWrap: 'balance' }}>{desc}</p>
+    </div>
+  );
+}
+
+const PAPER = { '--ink': '#000', '--paper': '#fff', '--red': '#a3231f', background: '#fff', color: '#000' } as CSSProperties;
+
+const CardBack = ({ width, turn = 0 }: { width: number; turn?: number }) => (
+  <div className="media-cover" style={{ ...PAPER, boxSizing: 'border-box', flex: 'none', width: `${width}px`, height: `${(width * 88) / 63}px`, padding: `${width / 16}px`, border: '3px solid #16211f', overflow: 'hidden', transform: `rotate(${turn}deg)` }}><WolfAndSun /></div>
+);
+
+/** The first page that the website prints */
+const CardSheet = ({ card }: { card: number }) => (
+  <div style={{ background: '#fff', border: '6px solid var(--ink)', padding: '20px', display: 'grid', gridTemplateColumns: `repeat(3, ${card}px)` }}>
+    {(Object.keys(ROLES) as RoleId[]).slice(0, 9).map(role => <PaperCard key={role} role={role} width={card} />)}
+  </div>
+);
+
+/** Pictures of the 3D models for a printer, drawn from the files on Printables. They are not photos of a print. */
+const plaque = (src: string, width: number) => <img src={src} alt="" style={{ width: `${width}px` }} />;
 
 /** Turkish pictures for Instagram. Every frame is one of them. */
 const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[] }> = {
@@ -155,6 +194,28 @@ const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[
       },
       ...DEFAULT_PRESETS.map(({ minPlayers, deck }) => ({ title: `${minPlayers} kişi`, note: DECK_NOTES[minPlayers], picture: <Deck deck={deck} /> })),
       { title: 'Saymakla uğraşma.', note: 'Oyun, gelen kişi sayısına göre desteyi kendi kurar. Bağlantı profilde.', picture: phone('phone-lobby', 520, 795), isNight: true },
+    ],
+  },
+  'post-print': {
+    title: 'Post — Cards to print (5 slides)',
+    format: '4:5',
+    stills: [
+      { title: 'Bu akşam telefonsuz oynayın.', note: '27 rol kartı, ücretsiz. Yazdır, kes, dağıt.', picture: <div style={{ display: 'flex', alignItems: 'center' }}><PaperCard role="Seer" width={265} turn={-7} /><PaperCard role="Werewolf" width={360} /><PaperCard role="Jester" width={265} turn={7} /></div>, isNight: true },
+      { title: '1. Yazdır.', note: 'Üç sayfa kart çıkar. Kalın kâğıt seç, ölçek %100 kalsın.', picture: <CardSheet card={205} /> },
+      { title: '2. Arkasını da bas.', note: 'Dördüncü sayfa arka yüz. Basmazsan ışıkta rol görünebilir.', picture: <div style={{ display: 'flex', gap: '40px' }}><PaperCard role="Werewolf" width={430} /><CardBack width={430} /></div>, isNight: true },
+      { title: '3. Kes, karıştır, dağıt.', note: 'Oyuncu sayısı kadar kart seç. Bir kişi oynamaz, geceyi yönetir.', picture: <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '34px', width: '900px' }}>{[-4, 3, -2, 4, -3].map(turn => <CardBack key={turn} width={255} turn={turn} />)}<PaperCard role="Werewolf" width={255} turn={2} /></div> },
+      { title: 'Kartlar sitemizde.', note: `${GAME_FACTS.siteUrl}/cards`, picture: wolfAndSun(860, 640), isNight: true },
+    ],
+  },
+  'post-plaques': {
+    title: 'Post — Plaques for a 3D printer (5 slides)',
+    format: '4:5',
+    stills: [
+      { title: '3D yazıcın var mı?', note: 'Vampir Köylü rollerini kendin bas.', picture: plaque(plaquesFan, 900) },
+      { title: '21 rol, 21 plaka.', note: 'Her biri 5 x 7 santim, 3 milimetre kalın.', picture: plaque(plaquesAll, 920) },
+      { title: 'Resimler kabartma.', note: 'Tek renk de basılır, iki renk de. Destek gerekmez.', picture: plaque(plaqueRelief, 940) },
+      { title: 'Türkçesi de var, İngilizcesi de.', note: 'Hepsini aynı filamentle bas, arkaları aynı kalsın.', picture: plaque(plaquesNames, 940) },
+      { title: 'Dosyalar Printables’ta.', note: '“Werewolf Role Plaques” diye ara.', picture: wolfAndSun(860, 640), isNight: true },
     ],
   },
   // The lower part stays empty for Instagram's own sticker: a poll, a quiz and a link

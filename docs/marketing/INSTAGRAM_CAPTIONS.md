@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 9 | 6 | 3 | 3 |
+| 4 | 2 | 9 | 8 | 3 | 3 |
 
 ## Reels (tr)
 
@@ -321,6 +321,35 @@ Post, 6 pictures: `post-decks-tr-1.jpg` to `post-decks-tr-6.jpg`.
 Uygulamada saymana gerek yok, desteyi oyun kuruyor. Siz kaç kişisiniz? Bağlantı profilde.
 
 #vampirköylü #kurtadam #partioyunu
+```
+
+### Bu akşam telefonsuz oynayın
+
+Post, 5 pictures: `post-print-tr-1.jpg` to `post-print-tr-5.jpg`.
+
+```text
+Vampir Köylü'yü bu akşam kâğıt kartlarla oynayın.
+
+27 kart, 21 rol, ücretsiz. Sitemizden yazdır, kes, karıştır. Kart seçerken Medyum'u ayır: ölülerin sohbeti yalnız uygulamada var. Bir kişi de oynamayıp geceyi yönetsin.
+
+Adres: about.pocketwerewolf.com.tr/cards
+Kaydet, yazıcının başında lazım olur.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### 3D yazıcın var mı?
+
+Post, 5 pictures: `post-plaques-tr-1.jpg` to `post-plaques-tr-5.jpg`. They show the 3D models. Once a set is printed, put a photo of it first and delete the line about the pictures.
+
+```text
+3D yazıcısı olan arkadaşını etiketle, Vampir Köylü takımı ondan.
+
+21 rol, kabartma resimli, Türkçe ve İngilizce adlarla. Tek renk de basılır, iki renk de. Karıştırırken torbadan çekmeyin: parmağın rolü hisseder. Masada yüzü kapalı karıştırın.
+
+Printables'ta "Werewolf Role Plaques" diye ara. Görseller 3D model, baskı fotoğrafı değil. Basan olursa fotoğrafını bekliyoruz.
+
+#vampirköylü #3dbaskı #3dyazıcı
 ```
 
 ## Stories (tr)

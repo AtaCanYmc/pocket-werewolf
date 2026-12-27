@@ -171,6 +171,20 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     getMeta: () => getSocialStillsMeta('post-decks'),
     render: (frame, options) => <SocialStills id="post-decks" frame={frame} options={options} />,
   },
+  'post-print': {
+    id: 'post-print',
+    label: 'Post — Cards to Print (5 slides · TR)',
+    defaultFormat: '4:5',
+    getMeta: () => getSocialStillsMeta('post-print'),
+    render: (frame, options) => <SocialStills id="post-print" frame={frame} options={options} />,
+  },
+  'post-plaques': {
+    id: 'post-plaques',
+    label: 'Post — 3D Plaques (5 slides · TR)',
+    defaultFormat: '4:5',
+    getMeta: () => getSocialStillsMeta('post-plaques'),
+    render: (frame, options) => <SocialStills id="post-plaques" frame={frame} options={options} />,
+  },
   stories: {
     id: 'stories',
     label: 'Stories (3 · TR)',
