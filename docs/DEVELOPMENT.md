@@ -224,6 +224,17 @@ node scripts/aiTrial.mjs --games 1 --model sonnet
 
 This starts a local game of its own and the Claude Code on your computer, so **every game counts toward your plan or costs money**. Claude stops at 3 dollars per game, or at `--dollars`. A game takes 5 to 20 minutes. The program prints how often the AI was in time, how many of its moves were refused, how often it won and what it cost. The transcripts are in `ai-trial/`, which Git ignores. Read the messages in which it names its own role: they may be a slip, a plan or a lie.
 
+With a company in its name, the model plays through your API key instead, so that models can be compared:
+
+```bash
+node scripts/aiTrial.mjs --games 1 --model groq/openai/gpt-oss-120b
+```
+
+- `--tokens` is the limit for each game, 150,000 by default.
+- A turn counts as in time only if the model moved itself. If the program made a simple move for it, the turn counts as late.
+- The trial ends early when the limits of your plan stop the model again and again, because that says nothing about how well it plays.
+- To compare models, look at many games. The role and the luck of one game decide more than the model does.
+
 ### Pictures of the pages
 
 `tests/e2e/pages.spec.ts` compares eight pages in three sizes with the pictures in `tests/e2e/pages/`. The data is fixed in `tests/e2e/scenes.ts`. The pictures come from the Linux of CI, because other systems draw letters slightly differently. On a Mac about half of them differ: add `--ignore-snapshots` to run the other browser tests there.
