@@ -9,13 +9,13 @@ async function passIfAsked(page: Page) {
 }
 
 /** Two phones in the lobby of the same room. The guest came by the invitation link. */
-async function openRoom(browser: Browser) {
-  const host = await openPhone(browser, 'Ada');
+async function openRoom(browser: Browser, hasLiveUpdates = true) {
+  const host = await openPhone(browser, 'Ada', '/', hasLiveUpdates);
   await host.page.locator('form').getByRole('button', { name: 'Create room' }).click();
   await expect(button(host.page, 'Start game')).toBeVisible();
   const code = await host.page.evaluate(() => JSON.parse(localStorage.getItem('PW_ACTIVE_ROOM')!).code as string);
 
-  const guest = await openPhone(browser, 'Bora', `/?code=${code}`);
+  const guest = await openPhone(browser, 'Bora', `/?code=${code}`, hasLiveUpdates);
   await guest.page.locator('form').getByRole('button', { name: 'Enter room' }).click();
   await expect(guest.page.getByText('Ada').first()).toBeVisible();
   await expect(host.page.getByText('Bora').first()).toBeVisible();
@@ -71,8 +71,8 @@ test('everyone gets a turn to speak before the discussion', async ({ browser }) 
   await expect(button(host.page, 'Start the vote')).toBeVisible();
 });
 
-test('two phones and four bots play a game to the end', async ({ browser }) => {
-  const { host, guest } = await openRoom(browser);
+for (const hasLiveUpdates of [true, false]) test(`two phones and four bots play a game to the end ${hasLiveUpdates ? 'with' : 'without'} live updates`, async ({ browser }) => {
+  const { host, guest } = await openRoom(browser, hasLiveUpdates);
   await button(host.page, /^House rules/).click();
   await button(host.page, /^One Night/).click();
   await button(host.page, 'Close').click();
@@ -117,9 +117,12 @@ test('two phones and four bots play a game to the end', async ({ browser }) => {
   await passIfAsked(guest.page);
   await button(host.page, 'Tally votes').click();
 
-  for (const { page, errors } of [host, guest]) {
+  for (const { page, errors, refused } of [host, guest]) {
     await expect(page.getByRole('heading', { name: 'Who was who' })).toBeVisible();
+    // A phone that only asks the server is still connected, so nothing should worry the player
+    await expect(page.getByText('Connection lost. Reconnecting...')).toBeHidden();
     expect(errors).toEqual([]);
+    expect(refused.count > 0).toBe(!hasLiveUpdates);
   }
 });
 

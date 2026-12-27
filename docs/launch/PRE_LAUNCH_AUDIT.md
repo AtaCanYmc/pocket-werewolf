@@ -11,6 +11,7 @@ Checked again on `bde7567`, after the release of v2.23.0.
 | F1 | The home router that did not find the game finds it now. Still open: three mobile networks |
 | F4 | Still open, and still the most important one. Production has seen three finished games, each a practice game of one person with five bots |
 | F7 | Still open. No game with three or more people has been played, so PostHog has not counted a start or an end. Practice games are left out on purpose |
+| F9 | A whole game ends normally without live updates, in Chromium and WebKit (`tests/e2e/twoPhones.spec.ts`). Still open: the decision about Pro |
 | F10 | The nightly cleanup ran on 26 and 27 December. Still open: nobody is told when the game does not open |
 | F12 | Still open. There is no DMARC record |
 | F19 | Done. Pull requests of Dependabot merge by themselves when the tests pass, except for major versions |
