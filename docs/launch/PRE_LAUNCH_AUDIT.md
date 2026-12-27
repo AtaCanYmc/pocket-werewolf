@@ -2,6 +2,24 @@
 
 State of 25 December 2026, commit `a682161`. It says what stands between the game and its first public video. What to build is in [ROADMAP.md](../../ROADMAP.md), how to run a server in [DEPLOYMENT.md](../DEPLOYMENT.md), and what to post in [LAUNCH_KIT.md](../marketing/LAUNCH_KIT.md); this page links to them instead of repeating them.
 
+## Update of 27 December 2026
+
+Checked again on `bde7567`, after the release of v2.23.0.
+
+| Finding | Now |
+| :--- | :--- |
+| F1 | The home router that did not find the game finds it now. Still open: three mobile networks |
+| F4 | Still open, and still the most important one. Production has seen three finished games, each a practice game of one person with five bots |
+| F7 | Still open. No game with three or more people has been played, so PostHog has not counted a start or an end. Practice games are left out on purpose |
+| F10 | The nightly cleanup ran on 26 and 27 December. Still open: nobody is told when the game does not open |
+| F12 | Still open. There is no DMARC record |
+| F19 | Done. Pull requests of Dependabot merge by themselves when the tests pass, except for major versions |
+| New | On 26 December the start page failed four times in a browser older than Chrome 92, and offered only to load it again. Such browsers now get a page that says to update them. These visits may have been robots |
+
+**About the numbers:** of 108 visits in three days, 65 were in English without a known source, and many of them came within seconds of each other. They are probably robots and tests, so do not compare the first video with this week.
+
+The verdict stays no-go until the test evening (F4) has passed.
+
 ## Update of 26 December 2026
 
 Checked again on `ecd3f4c`. The findings below keep their text from the day before.
