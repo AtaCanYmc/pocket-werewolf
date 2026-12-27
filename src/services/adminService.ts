@@ -1,22 +1,14 @@
-import { getSupabase } from '@/lib/supabase';
+import { callWithoutUser } from '@/lib/supabase';
 import { logger } from '@/utils/logger';
 
 /**
- * Checks if Supabase requires an admin password to create a room.
+ * Checks if the server requires an admin password to create a room.
  */
 export async function checkAdminPasswordRequired(): Promise<boolean> {
-  const supabase = getSupabase();
-  if (!supabase) return false;
-
   try {
-    const { data, error } = await supabase.rpc('is_admin_password_required');
-    if (error) {
-      logger.warn('Failed to check if admin password is required:', error);
-      return false;
-    }
-    return Boolean(data);
+    return Boolean(await callWithoutUser<boolean>('is_admin_password_required'));
   } catch (err) {
-    logger.warn('Error checking admin password requirement:', err);
+    logger.warn('Failed to check if admin password is required:', err);
     return false;
   }
 }

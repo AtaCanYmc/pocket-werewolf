@@ -11,7 +11,7 @@ import { createTestDb, TestDb, userId } from '../supabase/testDb';
 let t: TestDb;
 let caller = '';
 vi.mock('@/lib/supabase', () => ({
-  getSupabase: () => null,
+  callWithoutUser: async () => null,
   callRpc: async (name: string, params: Record<string, unknown>) => {
     const args = Object.keys(params);
     await t.db.query(`SELECT set_config('request.jwt.claim.sub', $1, false)`, [caller]);

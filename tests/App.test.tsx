@@ -14,12 +14,8 @@ import { phoneSeats } from '@/utils/phoneSeats';
 import { getSavedRoom, saveActiveRoom } from '@/utils/session';
 import { tvScreen } from '@/utils/tvScreen';
 
-const supabase = vi.hoisted(() => {
-  const channel = { on: () => channel, subscribe: () => channel };
-  return { channel: () => channel, removeChannel: () => {}, realtime: { setAuth: async () => {} } };
-});
 vi.mock('@/services/roomService');
-vi.mock('@/lib/supabase', async original => ({ ...await original<object>(), getSupabase: () => supabase, getSupabaseCredentials: vi.fn() }));
+vi.mock('@/lib/supabase', async original => ({ ...await original<object>(), watchRoom: () => () => {}, getSupabaseCredentials: vi.fn() }));
 vi.mock('@/utils/errorReports', () => ({ notePhase: vi.fn(), reportError: vi.fn() }));
 vi.mock('@/utils/measure', () => ({ followGame: vi.fn(), countRoom: vi.fn() }));
 

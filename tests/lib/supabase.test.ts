@@ -1,7 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { errorTexts } from '@/i18n/errorTexts';
-import { callRpc, ensureSignedIn, fetchWithTimeout, getSupabase } from '@/lib/supabase';
+import { callRpc, callWithoutUser, ensureSignedIn, fetchWithTimeout, hasSession, watchRoom } from '@/lib/supabase';
+
+const { channel, supabase } = vi.hoisted(() => {
+  const channel = { on: vi.fn(), subscribe: vi.fn() };
+  return {
+    channel,
+    supabase: {
+      rpc: vi.fn(),
+      auth: { getSession: vi.fn(), signInAnonymously: vi.fn() },
+      channel: vi.fn(() => channel),
+      removeChannel: vi.fn(async () => 'ok'),
+      realtime: { setAuth: vi.fn(async () => {}) }
+    }
+  };
+});
+vi.mock('@supabase/supabase-js', () => ({ createClient: () => supabase }));
+const { rpc } = supabase;
+
+const useServer = () => {
+  localStorage.setItem('PW_SUPABASE_URL', 'https://example.supabase.co');
+  localStorage.setItem('PW_SUPABASE_KEY', 'key');
+};
 
 function clientWith(session: object | null, error: object | null = null) {
   const signInAnonymously = vi.fn(async () => ({ data: {}, error }));
@@ -61,13 +82,9 @@ describe('fetchWithTimeout', () => {
 });
 
 describe('callRpc', () => {
-  const rpc = vi.fn();
   beforeEach(() => {
-    localStorage.setItem('PW_SUPABASE_URL', 'https://example.supabase.co');
-    localStorage.setItem('PW_SUPABASE_KEY', 'key');
-    const supabase = getSupabase()!;
-    vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({ data: { session: {} }, error: null } as never);
-    vi.spyOn(supabase, 'rpc').mockImplementation(rpc);
+    useServer();
+    supabase.auth.getSession.mockResolvedValue({ data: { session: {} }, error: null });
   });
   afterEach(() => localStorage.clear());
 
@@ -143,4 +160,77 @@ describe('callRpc', () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } });
     await expect(callRpc('join_room', {})).rejects.toThrow(/schema is out of date/);
   });
+});
+
+describe('callWithoutUser', () => {
+  beforeEach(() => { vi.clearAllMocks(); useServer(); });
+  afterEach(() => localStorage.clear());
+
+  it('asks without making anyone a user', async () => {
+    rpc.mockResolvedValueOnce({ data: true, error: null });
+    expect(await callWithoutUser('is_admin_password_required')).toBe(true);
+    expect(supabase.auth.signInAnonymously).not.toHaveBeenCalled();
+  });
+
+  it('fails when the server refuses', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'no such function' } });
+    await expect(callWithoutUser('is_admin_password_required')).rejects.toThrow('no such function');
+  });
+});
+
+it('knows whether this browser is a user already', async () => {
+  useServer();
+  supabase.auth.getSession.mockResolvedValueOnce({ data: { session: {} } }).mockResolvedValueOnce({ data: { session: null } });
+  expect([await hasSession(), await hasSession()]).toEqual([true, false]);
+  localStorage.clear();
+});
+
+describe('watchRoom', () => {
+  const listener = { onChange: vi.fn(), onLost: vi.fn() };
+  const watch = async () => {
+    const stop = watchRoom('room-1', listener);
+    await Promise.resolve();
+    return stop;
+  };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    useServer();
+  });
+  afterEach(() => localStorage.clear());
+
+  it('joins a private channel, after setting the player’s token', async () => {
+    await watch();
+    expect(supabase.channel).toHaveBeenCalledWith('room_realtime:room-1', { config: { private: true } });
+    expect(supabase.realtime.setAuth.mock.invocationCallOrder[0]).toBeLessThan(channel.subscribe.mock.invocationCallOrder[0]);
+  });
+
+  it('tells about changes of the room, and when the channel fails', async () => {
+    await watch();
+    const [event, filter, report] = channel.on.mock.lastCall!;
+    expect([event, filter]).toEqual(['postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: 'id=eq.room-1' }]);
+    report();
+    expect(listener.onChange).toHaveBeenCalledOnce();
+    const answer = channel.subscribe.mock.lastCall![0];
+    answer('SUBSCRIBED');
+    expect(listener.onLost).not.toHaveBeenCalled();
+    answer('CHANNEL_ERROR', new Error('refused'));
+    expect(listener.onLost).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the channel, and does not join it any more when stopped before the token is set', async () => {
+    watchRoom('room-1', listener)();
+    await Promise.resolve();
+    expect(channel.subscribe).not.toHaveBeenCalled();
+    expect(supabase.removeChannel).toHaveBeenCalledWith(channel);
+  });
+});
+
+it('does nothing without a server', async () => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  expect(await callWithoutUser('cleanup_daily_game_logs')).toBeNull();
+  expect(await hasSession()).toBe(false);
+  watchRoom('room-1', { onChange: () => {}, onLost: () => {} })();
+  expect(supabase.channel).not.toHaveBeenCalled();
 });

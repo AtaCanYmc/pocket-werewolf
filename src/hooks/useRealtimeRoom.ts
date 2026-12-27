@@ -1,5 +1,5 @@
 import { useEffect, useCallback, useRef } from 'react';
-import { getSupabase } from '@/lib/supabase';
+import { watchRoom } from '@/lib/supabase';
 import { claimHost, getPlayerView, sendHeartbeat } from '@/services/roomService';
 import { sound } from '@/utils/audio';
 import { playsRoomSound } from '@/utils/roomSound';
@@ -121,56 +121,29 @@ export function useRealtimeRoom({
     }
   }, [sessionId, applyView, clearRoom, setError, setConnectionProblem]);
 
-  // Supabase Realtime Channel Subscription
+  // Hear about changes as they happen
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase || !room?.id) return;
+    if (!room?.id) return;
 
     const roomId = room.id;
     activeRoomId.current = roomId;
     realtime.current.works = false;
 
-    // The channel is for players only. A spectator follows the game by polling.
-    if (isSpectator) {
-      refreshRoomData(roomId);
-      return () => { activeRoomId.current = null; };
-    }
-
-    // Only the room's members may join this channel
-    const channel = supabase.channel(`room_realtime:${roomId}`, {
-      config: { private: true }
+    // Only players can listen. A spectator follows the game by polling.
+    const stopWatching = isSpectator ? null : watchRoom(roomId, {
+      onChange: () => {
+        realtime.current.works = true;
+        realtime.current.changes += 1;
+        refreshRoomData(roomId);
+      },
+      onLost: () => { realtime.current.works = false; }
     });
-
-    channel
-      // Every change to the game updates the room row, so this one event is enough
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` },
-        () => {
-          realtime.current.works = true;
-          realtime.current.changes += 1;
-          refreshRoomData(roomId);
-        }
-      );
-
-    // The channel checks the player's token, so it has to be set before joining
-    let cancelled = false;
-    supabase.realtime.setAuth()
-      .then(() => {
-        if (cancelled) return;
-        channel.subscribe((status, err) => {
-          if (status !== 'SUBSCRIBED') realtime.current.works = false;
-          if (err) logger.error('Realtime channel error:', err);
-        });
-      })
-      .catch((err: unknown) => logger.error('Failed to authorize Realtime:', err));
 
     refreshRoomData(roomId);
 
     return () => {
-      cancelled = true;
       activeRoomId.current = null;
-      supabase.removeChannel(channel);
+      stopWatching?.();
     };
   }, [room?.id, isSpectator, refreshRoomData]);
 

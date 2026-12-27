@@ -8,20 +8,11 @@ import { roomEdits } from '@/utils/roomEdits';
 import { sound } from '@/utils/audio';
 import { setPlaysRoomSound } from '@/utils/roomSound';
 
-const { channel, supabase } = vi.hoisted(() => {
-  const channel = { on: vi.fn(), subscribe: vi.fn() };
-  channel.on.mockReturnValue(channel);
-  return {
-    channel,
-    supabase: {
-      channel: vi.fn(() => channel),
-      removeChannel: vi.fn(),
-      realtime: { setAuth: vi.fn(async () => {}) }
-    }
-  };
-});
+type Listener = Parameters<typeof import('@/lib/supabase').watchRoom>[1];
+const { watchRoom, stopWatching } = vi.hoisted(() => ({ watchRoom: vi.fn(), stopWatching: vi.fn() }));
+const listener = (): Listener => watchRoom.mock.lastCall![1];
 
-vi.mock('@/lib/supabase', () => ({ getSupabase: () => supabase }));
+vi.mock('@/lib/supabase', () => ({ watchRoom }));
 vi.mock('@/services/roomService', () => ({
   getPlayerView: vi.fn(),
   sendHeartbeat: vi.fn(async () => {}),
@@ -57,14 +48,16 @@ async function enterRoom(isSpectator = false) {
 describe('useRealtimeRoom', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    watchRoom.mockReturnValue(stopWatching);
     vi.mocked(getPlayerView).mockResolvedValue(viewOf('day'));
   });
 
-  it('joins a private channel, after setting the player’s token', async () => {
-    await enterRoom();
-    expect(supabase.channel).toHaveBeenCalledWith('room_realtime:room-1', { config: { private: true } });
-    expect(supabase.realtime.setAuth.mock.invocationCallOrder[0])
-      .toBeLessThan(channel.subscribe.mock.invocationCallOrder[0]);
+  it('listens to the room until the player leaves it', async () => {
+    const { rerender } = await enterRoom();
+    expect(watchRoom).toHaveBeenCalledExactlyOnceWith('room-1', expect.anything());
+    expect(stopWatching).not.toHaveBeenCalled();
+    rerender({ current: null });
+    expect(stopWatching).toHaveBeenCalledOnce();
   });
 
   it('says when an answer may lack what the host has just changed', async () => {
@@ -80,7 +73,7 @@ describe('useRealtimeRoom', () => {
 
   it('only polls for a spectator, whom the channel would refuse', async () => {
     await enterRoom(true);
-    expect(supabase.channel).not.toHaveBeenCalled();
+    expect(watchRoom).not.toHaveBeenCalled();
     expect(callbacks.applyView).toHaveBeenCalledOnce();
   });
 
@@ -171,7 +164,7 @@ describe('useRealtimeRoom', () => {
   describe('while Realtime works', () => {
     const at = (updated_at: string) => ({ ...viewOf('day'), room: { ...room, updated_at } }) as PlayerView;
     /** Realtime reports a change, as it does for the room's channel. */
-    const report = () => act(async () => { channel.on.mock.lastCall![2](); });
+    const report = () => act(async () => { listener().onChange(); });
     const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
     beforeEach(async () => {
@@ -204,17 +197,16 @@ describe('useRealtimeRoom', () => {
     });
 
     it('asks every 3 seconds again when the channel fails', async () => {
-      channel.subscribe.mock.lastCall![0]('CHANNEL_ERROR');
+      listener().onLost();
       await pass(10_000 + 6000);
       expect(getPlayerView).toHaveBeenCalledTimes(3);
     });
   });
 
-  it('does not take a joined channel for one that works', async () => {
+  it('does not rely on Realtime before it has reported a change', async () => {
     vi.useFakeTimers();
     try {
       await enterRoom();
-      channel.subscribe.mock.lastCall![0]('SUBSCRIBED');
       vi.mocked(getPlayerView).mockClear();
       await act(() => vi.advanceTimersByTimeAsync(9000));
       expect(getPlayerView).toHaveBeenCalledTimes(3);
