@@ -96,7 +96,7 @@ Since then, a phone that hears of changes over Realtime fetches only every 10 se
 
 ### When the server is full
 
-Above 200 connections, new phones get no live updates, but the game goes on: they ask every 3 seconds instead. Nobody has tried this under load yet.
+Above 200 connections, new phones get no live updates, but the game goes on: they ask every 3 seconds instead. `tests/e2e/twoPhones.spec.ts` plays a whole game this way. Nobody has tried it with hundreds of phones yet.
 
 Too much traffic stops the game for everyone. Supabase first sends an email and gives [a grace period](https://supabase.com/docs/guides/platform/billing-faq#fair-use-policy), and later answers every request with status 402. The app then says that the server is full. This applies to all projects of the organization, so a second free project there is no backup.
 
