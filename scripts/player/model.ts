@@ -18,6 +18,8 @@ export type Ask = (messages: Message[], signal: AbortSignal) => Promise<Answer>;
 
 /** An error that asking again will not solve. */
 export class ModelSetupError extends Error {}
+/** The plan of the key allows no question at this moment. */
+export class ModelLimitError extends Error {}
 
 const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
   const stop = () => { clearTimeout(timer); reject(new Error('The model took too long.')); };
@@ -59,7 +61,7 @@ export function connectModel(name: string, keys: Record<string, string | undefin
         await pause(wait, signal);
         continue;
       }
-      if (response.status === 429) throw new Error(`${company} allows no more questions for now.`);
+      if (response.status === 429) throw new ModelLimitError(`${company} allows no more questions for now.`);
       if (!response.ok) throw new Error(`${company} answered with the error ${response.status}.`);
 
       const body = await response.json().catch(() => null);

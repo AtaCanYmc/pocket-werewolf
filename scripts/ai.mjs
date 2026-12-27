@@ -1,8 +1,6 @@
 // Seats language models in a room, with your own API keys: npm run ai -- ABCD --model gemini/<model>
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { parseArgs, parseEnv } from 'node:util';
-import { loadPlayer, SERVER_OPTIONS } from './player/load.mjs';
+import { parseArgs } from 'node:util';
+import { loadPlayer, readKeys, SERVER_OPTIONS } from './player/load.mjs';
 
 const USAGE = `Usage: npm run ai -- <room code> --model <company>/<model> [--model <another>] [options]
        npm run ai -- --new --model <company>/<model> --model <another> [--bots 4] [options]
@@ -37,13 +35,6 @@ if (Boolean(code) === values.new || people === 0 || !(maxTokens > 0) || (values.
   process.exit(1);
 }
 
-let file = {};
-try {
-  file = parseEnv(readFileSync(fileURLToPath(new URL('../.env', import.meta.url)), 'utf8'));
-} catch (err) {
-  if (err.code !== 'ENOENT') throw err;
-}
-
 const { modules: [{ connectModel }, { playWithModel, CHARACTERS }], close } = await loadPlayer(values, '/scripts/player/model.ts', '/scripts/player/ai.ts');
 let exitCode = 0;
 const fail = err => {
@@ -51,6 +42,7 @@ const fail = err => {
   exitCode = 1;
 };
 const seats = [];
+const keys = readKeys();
 const leaveAll = () => Promise.all(seats.map(seat => seat.leave().catch(fail)));
 try {
   const characters = Object.keys(CHARACTERS);
@@ -64,7 +56,7 @@ try {
     for (let n = 2; names.includes(name); n++) name = `${wanted} ${n}`;
     names.push(name);
     // Several without a character would all talk alike
-    return { name, character: values.character[i] ?? (people > 1 ? characters[i % characters.length] : undefined), ...connectModel(model, { ...file, ...process.env }) };
+    return { name, character: values.character[i] ?? (people > 1 ? characters[i % characters.length] : undefined), ...connectModel(model, keys) };
   });
   for (const { check } of models) await check();
   if (models.some(model => !model.isOnThisComputer)) {

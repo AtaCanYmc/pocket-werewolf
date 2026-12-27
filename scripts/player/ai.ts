@@ -15,7 +15,7 @@ export const CHARACTERS: Record<string, string> = {
 /** Moves that choose someone or something, for which the model is asked as soon as they appear */
 const CHOICES = ['kill', 'inspect', 'heal', 'guard', 'link', 'turn', 'betray', 'save', 'poison', 'vote', 'guilty', 'innocent', 'shoot', 'jail', 'last'];
 /** The table waits for these. The value is what the player does if the model has no good answer. */
-const REQUIRED: Record<string, 'anyone' | 'nobody' | 'alone'> = {
+export const REQUIRED: Record<string, 'anyone' | 'nobody' | 'alone'> = {
   kill: 'anyone', inspect: 'anyone', heal: 'anyone', guard: 'anyone', link: 'nobody', vote: 'nobody', innocent: 'alone', shoot: 'nobody', done: 'alone'
 };
 /** What the model may do. The rest, such as "ready", happens by itself. */
@@ -61,6 +61,9 @@ function simpleMove({ name, who, nobody }: Move, view: PlayerView): string {
   return `${name} ${view.players.indexOf(who![Math.floor(Math.random() * who!.length)]) + 1}`;
 }
 
+/** A move that was tried, for the trial. `problem` is empty if it worked. */
+export interface Tried { phase: string; move: string; problem: string; isSimple: boolean }
+
 interface Options {
   /** The room to join, or a table to open, where it hosts one game */
   code: string | NewTable;
@@ -77,6 +80,7 @@ interface Options {
   report: (text: string) => void;
   /** Everything, with the role and the moves of the model */
   reveal?: (text: string) => void;
+  track?: (tried: Tried) => void;
   /** How long to wait between two looks at the game, between two questions, and before it moves the game on as the host, for tests */
   tickMs?: number;
   pauseMs?: number;
@@ -84,7 +88,7 @@ interface Options {
 }
 
 /** Seats a model in a room and lets it play until it leaves. */
-export async function playWithModel({ code, name, password, ask, maxTokens, language, character, slot, report, reveal = () => {}, tickMs = 1000, pauseMs = PAUSE_BETWEEN_QUESTIONS_MS, hostPauseMs = 8000 }: Options) {
+export async function playWithModel({ code, name, password, ask, maxTokens, language, character, slot, report, reveal = () => {}, track = () => {}, tickMs = 1000, pauseMs = PAUSE_BETWEEN_QUESTIONS_MS, hostPauseMs = 8000 }: Options) {
   const seat = await sitDown({ code, name, password, slot, tell: text => {
     reveal(text);
     if (/^(Problem|You are no longer|Everyone else)/.test(text)) report(text);
@@ -109,12 +113,19 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
     return !isOver && keyOf(view, me.id) === key;
   };
 
+  async function tryMove(move: string, isSimple = false) {
+    const { room } = seat.state().view;
+    const problem = await seat.type(move) || '';
+    track({ phase: `${room.status} ${room.round}`, move, problem, isSimple });
+    return problem;
+  }
+
   /** Moves that did not arrive are tried again at the next look, because the table waits for them. */
   async function makeSimpleMoves(moves: Move[]) {
     const { key } = phase;
     for (const move of moves) {
       if (!isStillNow(key)) return;
-      if (await seat.type(simpleMove(move, seat.state().view))) phase.unsent.add(move.name);
+      if (await tryMove(simpleMove(move, seat.state().view), true)) phase.unsent.add(move.name);
       else phase.unsent.delete(move.name);
     }
   }
@@ -151,7 +162,7 @@ export async function playWithModel({ code, name, password, ask, maxTokens, lang
       for (const line of readMoves(text)) {
         const word = line.split(' ')[0];
         if (SPOKEN.includes(word) && phase.messages++ >= MESSAGES_PER_PHASE) continue;
-        const problem = await seat.type(line);
+        const problem = await tryMove(line);
         if (problem) problems.push(problem);
         else settle(word);
         if (!isStillNow(key)) return;

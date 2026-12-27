@@ -1,6 +1,8 @@
 // Loads the player with the code of the app in Node, for the programs that need one.
 import './localStorage.mjs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 import { createServer } from 'vite';
 
 // Standard output is for what the player reads, or for the MCP protocol, and never for the logs of the app
@@ -11,6 +13,17 @@ export const SERVER_OPTIONS = {
   server: { type: 'string', default: 'http://localhost:5174/local-supabase' },
   key: { type: 'string', default: 'local' }
 };
+
+/** The variables with the API keys, from .env and the terminal */
+export function readKeys() {
+  let file = {};
+  try {
+    file = parseEnv(readFileSync(fileURLToPath(new URL('../../.env', import.meta.url)), 'utf8'));
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  return { ...file, ...process.env };
+}
 
 /** The modules at these paths, for the server at this address. Call `close` at the end. */
 export async function loadPlayer({ server, key }, ...paths) {
