@@ -173,6 +173,7 @@ Set an admin password in the `app_settings` table of your Supabase project. The 
 | [Deployment](./docs/DEPLOYMENT.md) | Host your own copy on GitHub Pages, Cloudflare, Vercel or any static host |
 | [Supabase costs](./docs/SUPABASE_PRICING.md) | See what the free and the paid plan hold, and when to change |
 | [Emergency guide](./docs/EMERGENCY.md) | Move the game to a server of your own if Supabase fails |
+| [Alternatives to Supabase](./docs/SUPABASE_ALTERNATIVES.md) | Compare where else the game could run, and what was tried |
 | [Development](./docs/DEVELOPMENT.md) | Set up the project, run checks, use local Supabase |
 | [Architecture](./ARCHITECTURE.md) | Understand the state flow and the database |
 | [Contributing](./CONTRIBUTING.md) | Send a change, add a role or a language |
