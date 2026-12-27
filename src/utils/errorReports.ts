@@ -1,4 +1,4 @@
-import { callRpc, getSupabase } from '@/lib/supabase';
+import { callRpc, hasSession } from '@/lib/supabase';
 import { errorTexts } from '@/i18n/errorTexts';
 import { RoomStatus } from '@/types/game';
 import { formatErrorMessage } from '@/utils/errors';
@@ -48,8 +48,7 @@ export async function reportError(error: unknown): Promise<void> {
     countError(error, place, phase, browserName());
 
     // Nobody becomes a user only to report an error
-    const session = await getSupabase()?.auth.getSession();
-    if (!session?.data.session) return;
+    if (!await hasSession()) return;
     await callRpc('report_error', {
       p_message: message, p_place: place, p_version: import.meta.env.VITE_APP_VERSION ?? 'dev', p_phase: phase, p_browser: browserName()
     });

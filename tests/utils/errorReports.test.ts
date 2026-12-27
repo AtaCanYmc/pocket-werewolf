@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { callRpc, session } = vi.hoisted(() => ({ callRpc: vi.fn(async () => {}), session: { current: {} as object | null } }));
 vi.mock('@/lib/supabase', () => ({
-  callRpc, getSupabase: () => ({ auth: { getSession: async () => ({ data: { session: session.current } }) } }),
+  callRpc, hasSession: async () => Boolean(session.current),
   getSupabaseCredentials: () => ({ url: 'https://game.supabase.co' })
 }));
 

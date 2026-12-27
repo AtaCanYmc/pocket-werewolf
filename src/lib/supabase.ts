@@ -1,7 +1,12 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SupabaseCredentials } from '@/types/game';
 import { errorTexts } from '@/i18n/errorTexts';
+import { logger } from '@/utils/logger';
 import { phoneSeats } from '@/utils/phoneSeats';
+
+// The only file of the app that talks to Supabase. What the rest of it needs from the server
+// goes through callRpc, callWithoutUser, hasSession and watchRoom, so another server would
+// only have to offer those.
 
 /**
  * Builds a link that offers friends this server. The app asks them before it connects.
@@ -111,7 +116,7 @@ const clients = new Map<number, SupabaseClient>();
 /**
  * Returns the Supabase client of a person on this phone, by default of the one who holds it.
  */
-export function getSupabase(slot: number = phoneSeats.get().active): SupabaseClient | null {
+function getSupabase(slot: number = phoneSeats.get().active): SupabaseClient | null {
   const { url, key, isConfigured } = getSupabaseCredentials();
 
   if (!isConfigured) {
@@ -213,4 +218,49 @@ async function send<T>(slot: number, name: string, params: Record<string, unknow
     throw new Error(error.message);
   }
   return data as T;
+}
+
+/** Calls a function that needs no player, and makes nobody a user for it. Null without a server. */
+export async function callWithoutUser<T = void>(name: string): Promise<T | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc(name);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+/** Whether this browser is a user of the server already. */
+export async function hasSession(): Promise<boolean> {
+  const answer = await getSupabase()?.auth.getSession();
+  return Boolean(answer?.data.session);
+}
+
+/**
+ * Tells about every change of a room until the returned function is called. Only its players may
+ * listen. Changes can get lost, and `onLost` is not certain to be called, so ask for the room as well.
+ */
+export function watchRoom(roomId: string, { onChange, onLost }: { onChange: () => void; onLost: () => void }): () => void {
+  const supabase = getSupabase();
+  if (!supabase) return () => {};
+
+  const channel = supabase.channel(`room_realtime:${roomId}`, { config: { private: true } });
+  // Every change to the game updates the room row, so this one event is enough
+  channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: `id=eq.${roomId}` }, onChange);
+
+  // The channel checks the player's token, so it has to be set before joining
+  let stopped = false;
+  supabase.realtime.setAuth()
+    .then(() => {
+      if (stopped) return;
+      channel.subscribe((status, err) => {
+        if (status !== 'SUBSCRIBED') onLost();
+        if (err) logger.error('Realtime channel error:', err);
+      });
+    })
+    .catch((err: unknown) => logger.error('Failed to authorize Realtime:', err));
+
+  return () => {
+    stopped = true;
+    void supabase.removeChannel(channel);
+  };
 }

@@ -1,4 +1,4 @@
-import { callRpc, getSupabase } from '@/lib/supabase';
+import { callRpc, callWithoutUser } from '@/lib/supabase';
 import { PACES } from '@/config/pace';
 import { FinishedGame, Player, PlayerView, Room, RoleDeckItem, RoomSettings, RoomStatus } from '@/types/game';
 import { logger } from '@/utils/logger';
@@ -12,9 +12,9 @@ interface RoomMembership {
  * Opportunistically purges stale lobbies (> 6 hours), rooms and logs (> 24 hours).
  * Runs in the background without blocking client execution.
  */
-async function cleanupStaleRooms(): Promise<void> {
-  const { error } = await getSupabase()?.rpc('cleanup_daily_game_logs') ?? {};
-  if (error) logger.debug('Opportunistic stale rooms cleanup notice:', error);
+function cleanupStaleRooms(): void {
+  callWithoutUser('cleanup_daily_game_logs')
+    .catch((err: unknown) => logger.debug('Opportunistic stale rooms cleanup notice:', err));
 }
 
 /** What happened in the finished games of a room, oldest first. */
@@ -40,7 +40,7 @@ export async function createRoom(
   adminPassword?: string
 ): Promise<RoomMembership> {
   // Trigger non-blocking background stale rooms cleanup
-  cleanupStaleRooms().catch(() => {});
+  cleanupStaleRooms();
 
   return callRpc<RoomMembership>('create_room', {
     p_name: hostName,
@@ -70,7 +70,7 @@ export async function joinRoom(
   slot?: number
 ): Promise<JoinResult> {
   // Trigger non-blocking background stale rooms cleanup
-  cleanupStaleRooms().catch(() => {});
+  cleanupStaleRooms();
 
   const result = await callRpc<JoinResult | { error: string }>('join_room', {
     p_code: roomCode,
