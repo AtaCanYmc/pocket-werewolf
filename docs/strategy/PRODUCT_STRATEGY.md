@@ -70,7 +70,7 @@ Keep the existing Supabase + static frontend architecture. Do not add a separate
 
 - **Adaptive polling (`src/hooks/useRealtimeRoom.ts`):** Done. While Realtime reports changes, a phone polls every 10 seconds instead of 3. [DEPLOYMENT.md](../DEPLOYMENT.md#how-many-rooms-fit) has the measurement, and what to do when the free plan is not enough.
 - **Already implemented (`supabase/schema.sql`):**
-  - Per-action rate limits via `private.limit_rate` (`create_room`, `room_action`, `chat`, `room_password`, `offer_tv`, `pair_tv`, `error_report`)
+  - Per-action rate limits via `private.limit_rate` (`create_room`, `room_action`, `chat`, `room_code`, `room_password`, `offer_tv`, `pair_tv`, `error_report`)
   - Optional room-creation password (`admin_password`)
   - Nightly `pg_cron` cleanup (`cleanup_daily_game_logs`) and 90-day anonymous user pruning
   - Lightweight `error_reports` collection

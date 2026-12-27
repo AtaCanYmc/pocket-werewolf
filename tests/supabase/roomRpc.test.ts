@@ -218,7 +218,53 @@ describe('join_room', () => {
   });
 
   it('rejects an unknown code', async () => {
-    await expect(joinRoom('ZZZZ', GUEST)).rejects.toThrow(/Room not found/);
+    expect(await joinRoom('ZZZZ', GUEST)).toEqual({ error: 'Room not found. Please verify the room code.' });
+  });
+});
+
+describe('limits', () => {
+  const big = 'x'.repeat(9000);
+
+  it('refuses a deck, settings or a picture that no app would send', async () => {
+    const junk = JSON.stringify([{ role: 'Villager', count: 1, junk: big }]);
+    await expect(t.rpc(HOST, 'create_room', 'Host', '🐺', junk, settings)).rejects.toThrow('rooms_deck_size');
+    await expect(t.rpc(HOST, 'create_room', 'Host', '🐺', deck, JSON.stringify({ junk: big }))).rejects.toThrow('rooms_settings_size');
+    await expect(t.rpc(HOST, 'create_room', 'Host', big, deck, settings)).rejects.toThrow('players_avatar_size');
+
+    const { room } = await createRoom();
+    await expect(t.rpc(HOST, 'update_deck', room.id, junk)).rejects.toThrow('rooms_deck_size');
+    await expect(t.rpc(HOST, 'update_settings', room.id, JSON.stringify({ junk: big }))).rejects.toThrow('rooms_settings_size');
+    await expect(t.rpc(GUEST, 'join_room', room.code, 'Guest', big)).rejects.toThrow('players_avatar_size');
+  });
+
+  it('seats 40 people and lets 40 more watch', async () => {
+    const { room } = await createRoom();
+    for (let n = 2; n <= 40; n++) await joinRoom(room.code, userId(n));
+    await expect(joinRoom(room.code, userId(41))).rejects.toThrow('This room is full.');
+    expect((await joinRoom(room.code, GUEST)).player).toMatchObject({ session_id: GUEST });
+
+    await t.asAdmin(`UPDATE rooms SET status = 'night'`);
+    for (let n = 41; n <= 80; n++) await joinRoom(room.code, userId(n));
+    await expect(joinRoom(room.code, userId(81))).rejects.toThrow('This room is full.');
+    expect((await joinRoom(room.code, userId(80))).player).toBeNull();
+
+    // Those who closed the page make room for others
+    await t.asAdmin(`UPDATE private.spectators SET seen_at = seen_at - interval '1 minute'`);
+    expect((await joinRoom(room.code, userId(81))).player).toBeNull();
+  });
+
+  it('stops someone who guesses room codes, even at the right one', async () => {
+    const { room } = await createRoom();
+    const mine = await createRoom(GUEST);
+    for (let i = 0; i < 20; i++) expect(await joinRoom('ZZZZ', GUEST)).toHaveProperty('error');
+    await expect(joinRoom('ZZZZ', GUEST)).rejects.toThrow('too often');
+    await expect(joinRoom(room.code, GUEST)).rejects.toThrow('too often');
+    // Their own room and other people are not affected
+    expect(await joinRoom(mine.room.code, GUEST)).toHaveProperty('player');
+    expect(await joinRoom(room.code, userId(3))).toHaveProperty('player');
+
+    await t.asAdmin(`UPDATE private.rate_limits SET window_start = window_start - interval '10 minutes'`);
+    expect((await joinRoom(room.code, GUEST)).player).toMatchObject({ session_id: GUEST });
   });
 });
 

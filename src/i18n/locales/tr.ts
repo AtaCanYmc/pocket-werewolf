@@ -100,6 +100,13 @@ const tr: TranslationTree = {
     confirm: '{player} yerine bot geçsin mi? Bu oyuna geri dönemez.',
     manage: 'Yanıt vermeyen biri mi var?',
   },
+  serverLink: {
+    title: 'Başka bir sunucu mu?',
+    explain: 'Bu link oyununu başka bir sunucuya bağlamak istiyor:',
+    warning: 'O sunucuyu işleten kişi adını ve yazdığın her şeyi görebilir. Yalnız linki gönderen kişiye güveniyorsan devam et.',
+    refuse: 'Kendi sunucumda kal',
+    accept: 'Bu sunucuyu kullan',
+  },
   crash: {
     title: 'Sayfa yırtıldı',
     explain: 'Uygulamada bir hata oldu. Senin suçun değil.',
@@ -793,6 +800,7 @@ const tr: TranslationTree = {
     signInToJoin: 'Odaya katılmak için oturum açılmalı.',
     phoneSharedElsewhere: 'Bu telefon zaten başka bir odada paylaşılıyor. Önce o odadan ayrıl.',
     roomNotFound: 'Oda bulunamadı. Oda kodunu kontrol et.',
+    roomFull: 'Bu oda dolu.',
     roomPasswordNeeded: 'Bu oda şifre istiyor.',
     roomPasswordWrong: 'Oda şifresi yanlış.',
     removedFromRoom: 'Host seni bu odadan çıkardı.',

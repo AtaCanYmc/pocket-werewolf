@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '@/App';
 import CrashGuard from '@/components/common/CrashPage';
+import ServerQuestion from '@/components/common/ServerQuestion';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { GameProvider } from '@/context/GameContext';
 import { detectLanguage, loadTranslations } from '@/i18n/translations';
@@ -62,11 +63,13 @@ ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <LanguageProvider>
       <CrashGuard>
-        <ToastProvider>
-          <GameProvider>
-            <App />
-          </GameProvider>
-        </ToastProvider>
+        <ServerQuestion>
+          <ToastProvider>
+            <GameProvider>
+              <App />
+            </GameProvider>
+          </ToastProvider>
+        </ServerQuestion>
       </CrashGuard>
     </LanguageProvider>
   </React.StrictMode>

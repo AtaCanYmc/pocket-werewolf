@@ -51,6 +51,15 @@ CREATE TABLE IF NOT EXISTS public.players (
     turned_from VARCHAR(50) DEFAULT NULL, -- The role before an Alpha Wolf turned them; secret
     in_jail BOOLEAN NOT NULL DEFAULT FALSE -- In the current night, or the last one by day; secret
 );
+
+-- The browser sends these as they are, and every phone in the room loads them again and again.
+-- Without a limit, one person could use up the traffic of the whole project.
+ALTER TABLE public.rooms DROP CONSTRAINT IF EXISTS rooms_deck_size;
+ALTER TABLE public.rooms ADD CONSTRAINT rooms_deck_size CHECK (octet_length(deck::text) <= 8000);
+ALTER TABLE public.rooms DROP CONSTRAINT IF EXISTS rooms_settings_size;
+ALTER TABLE public.rooms ADD CONSTRAINT rooms_settings_size CHECK (octet_length(settings::text) <= 8000);
+ALTER TABLE public.players DROP CONSTRAINT IF EXISTS players_avatar_size;
+ALTER TABLE public.players ADD CONSTRAINT players_avatar_size CHECK (octet_length(avatar) <= 64);
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS is_bot BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS turned_from VARCHAR(50) DEFAULT NULL;
@@ -378,8 +387,8 @@ SET search_path = public, pg_temp;
 
 -- Adds a player to a lobby, or reconnects a player who is already in the room.
 -- Anyone else who comes after the game has begun becomes a spectator.
--- A wrong room password is returned as {"error": ...}, not raised: raising would
--- undo the count of the attempt.
+-- A wrong room code or password is returned as {"error": ...}, not raised: raising
+-- would undo the count of the attempt.
 CREATE OR REPLACE FUNCTION public.join_room(
     p_code text,
     p_name text,
@@ -404,7 +413,8 @@ BEGIN
     FOR UPDATE;
 
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'Room not found. Please verify the room code.';
+        PERFORM private.limit_rate('room_code', 20, INTERVAL '10 minutes');
+        RETURN jsonb_build_object('error', 'Room not found. Please verify the room code.');
     END IF;
 
     SELECT * INTO found_player FROM public.players
@@ -413,6 +423,14 @@ BEGIN
     LIMIT 1;
 
     IF found_player.id IS NULL THEN
+        -- After too many wrong codes the right one gets the same answer, or guessing would still work
+        IF EXISTS (
+            SELECT 1 FROM private.rate_limits
+            WHERE user_id = auth.uid() AND action = 'room_code' AND uses >= 20
+              AND window_start > clock_timestamp() - INTERVAL '10 minutes'
+        ) THEN
+            RAISE EXCEPTION 'You are doing this too often. Wait a moment and try again.';
+        END IF;
         IF EXISTS (
             SELECT 1 FROM private.room_blocks WHERE room_id = found_room.id AND session_id = caller_id
         ) THEN
@@ -435,11 +453,23 @@ BEGIN
 
         -- A screen for the whole room watches from the lobby on
         IF found_room.status = 'lobby' AND p_watch IS NOT TRUE THEN
+            -- As many as a deck can have cards
+            IF (SELECT count(*) FROM public.players WHERE room_id = found_room.id) >= 40 THEN
+                RAISE EXCEPTION 'This room is full.';
+            END IF;
             DELETE FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id;
             INSERT INTO public.players (room_id, session_id, name, avatar)
             VALUES (found_room.id, caller_id, p_name, p_avatar)
             RETURNING * INTO found_player;
         ELSE
+            IF (
+                SELECT count(*) FROM private.spectators
+                WHERE room_id = found_room.id AND session_id <> caller_id
+                  -- Whoever closed the page keeps their row, but takes no place
+                  AND seen_at > clock_timestamp() - INTERVAL '25 seconds'
+            ) >= 40 THEN
+                RAISE EXCEPTION 'This room is full.';
+            END IF;
             INSERT INTO private.spectators (room_id, session_id, name)
             VALUES (found_room.id, caller_id, p_name)
             ON CONFLICT (room_id, session_id) DO UPDATE SET name = EXCLUDED.name, seen_at = clock_timestamp();
@@ -3249,7 +3279,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261226060000 $$;
+$$ SELECT 20261227100000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 

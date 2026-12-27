@@ -23,7 +23,7 @@ npm install
 npm run setup:server
 ```
 
-The command asks for an [access token](https://supabase.com/dashboard/account/tokens) of your Supabase account and does the rest: it creates a project, installs the database, turns on anonymous sign-ins, tests the server as a player and writes `.env`. At the end it prints a link. Everyone who opens it once plays on your server, in the hosted game. If you deploy the app yourself, continue with step 2.
+The command asks for an [access token](https://supabase.com/dashboard/account/tokens) of your Supabase account and does the rest: it creates a project, installs the database, turns on anonymous sign-ins, tests the server as a player and writes `.env`. At the end it prints a link. Everyone who opens it once and agrees to use your server plays on it, in the hosted game. If you deploy the app yourself, continue with step 2.
 
 - Create the token with **Generate new token**, then **Create legacy token**. The tokens that Supabase suggests first have limited access and cannot create a project.
 - The token opens your whole account, so let it expire in 1 hour. The command sends it only to Supabase and does not store it.
