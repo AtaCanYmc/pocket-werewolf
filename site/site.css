@@ -114,6 +114,8 @@ h2 { font-size: min(12.5vw, 5.5rem); }
 .cards-intro { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.5rem; max-width: 76rem; margin-inline: auto; padding: 1.5rem 1.25rem 5.5rem; overflow-wrap: break-word; }
 .cards-intro h1 { font-size: min(13vw, 6.5rem); line-height: 0.9; }
 .cards-intro .tips { max-width: 44rem; }
+.cards-intro .plaques { max-width: 44rem; }
+.cards-intro .plaques a { display: flex; align-items: center; width: fit-content; min-height: 44px; }
 .cards-intro .button { border: 0; font-family: inherit; cursor: pointer; }
 .sheet { --ink: #000; --paper: #fff; display: grid; grid-template-columns: repeat(auto-fill, 63mm); justify-content: center; color: var(--ink); }
 .sheet > * { display: grid; grid-template-rows: 52mm auto 1fr; justify-items: center; width: 63mm; height: 88mm; padding: 4mm 3.5mm 3mm; overflow: hidden; outline: 0.25mm dashed #888; outline-offset: -0.125mm; background: var(--paper); text-align: center; }

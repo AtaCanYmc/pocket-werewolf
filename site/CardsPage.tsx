@@ -3,7 +3,7 @@ import { LanguageCode, RoleId } from '@/types/game';
 import { FACTION_MARKS } from '@/woodcut/cuts';
 import RoleCut from '@/woodcut/RoleCut';
 import WolfAndSun from '@/woodcut/WolfAndSun';
-import { LanguageNav, Page, pathOf, PlayButton } from './parts';
+import { LanguageNav, Page, pathOf, PLAQUES, PlayButton } from './parts';
 import { ROLE_PAGES } from './roles';
 import { TEXTS } from './texts';
 
@@ -38,6 +38,7 @@ export default function CardsPage({ language, playUrl, root, roles }: CardsPageP
           <p className="lede">{t.lede}</p>
           <button type="button" className="button" id="print">{t.print}</button>
           <ul className="tips">{t.notes.map(note => <li key={note}>{note}</li>)}</ul>
+          <p className="plaques">{t.plaques} <a href={PLAQUES}>{t.plaquesLink}</a></p>
         </div>
         <script dangerouslySetInnerHTML={{ __html: "document.getElementById('print').onclick = () => print();" }} />
       </header>
