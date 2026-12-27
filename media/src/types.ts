@@ -24,6 +24,8 @@ export type CompositionId =
   | 'post-jester'
   | 'post-tv'
   | 'post-decks'
+  | 'post-print'
+  | 'post-plaques'
   | 'stories'
   | 'thumbnail';
 
