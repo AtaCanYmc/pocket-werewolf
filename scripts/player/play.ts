@@ -1,7 +1,10 @@
-import { claimHost, expirePhase, getPlayerView, joinRoom, leaveRoom, sendHeartbeat } from '@/services/gameEngine';
+import { addBots, claimHost, createRoom, expirePhase, getPlayerView, joinRoom, leaveRoom, sendHeartbeat } from '@/services/gameEngine';
+import { PACES } from '@/config/pace';
 import type { PlayerView } from '@/types/game';
+import { tableDeck } from '@/utils/deckBalance';
 import { formatErrorMessage, isNotInRoom } from '@/utils/errors';
 import { isNextHost } from '@/utils/nextHost';
+import { phoneSeats } from '@/utils/phoneSeats';
 import { describe, describeEntry, secondsLeft } from './describe';
 import { makeMove, movesOf } from './moves';
 
@@ -12,24 +15,50 @@ const BACKUP_SECONDS = 2;
 /** A host whose phone was only locked for a moment keeps the role, as in useRealtimeRoom.ts */
 const CLAIM_MS = 12_000;
 const AVATAR = '🔮';
+/** The database has this many names for bots, and adds fewer without a word if asked for more */
+const MAX_BOTS = 15;
+
+/** A new room for this many people, and bots */
+export interface NewTable { people: number; bots: number }
 
 interface Seat {
-  code: string;
+  /** The room to join, or a table to open */
+  code: string | NewTable;
   name: string;
   password?: string;
   /** Receives what the player should read: everything when the phase changes, and what is new in between */
   tell: (text: string) => void;
+  /** Which sign-in of this program to use, if it plays for several, as a phone does for its guests */
+  slot?: number;
 }
 
 /**
  * Takes a seat in a room and keeps it, as a phone does. The returned `finished` resolves when
  * the player is no longer in the room.
  */
-export async function sitDown({ code, name, password, tell }: Seat) {
+export async function sitDown({ code, name, password, tell, slot = 0 }: Seat) {
+  /** Calls the services as this player. They settle who calls before they wait for anything. */
+  function as<T>(work: () => T): T {
+    const { active } = phoneSeats.get();
+    if (active === slot) return work();
+    phoneSeats.passTo(slot);
+    try {
+      return work();
+    } finally {
+      phoneSeats.passTo(active);
+    }
+  }
+
   // Everyone at the table has to know. The database has no mark for it yet.
-  const { room: { id }, player } = await joinRoom(code, `${name.trim().slice(0, 15)} (AI)`, AVATAR, password);
+  const shownName = `${name.trim().slice(0, 15)} (AI)`;
+  const isNew = typeof code !== 'string';
+  if (isNew && code.bots > MAX_BOTS) throw new Error(`A room has at most ${MAX_BOTS} bots.`);
+  const { room: { id, code: roomCode }, player } = await as(() => isNew
+    // Everyone gets to talk before the first one dies
+    ? createRoom(shownName, AVATAR, tableDeck(code.people + code.bots), { ...PACES.quick, calmFirstNight: true })
+    : joinRoom(code, shownName, AVATAR, password));
   if (!player) {
-    await leaveRoom(id);
+    await as(() => leaveRoom(id));
     throw new Error('This game has already started. Join when the room is back in the lobby.');
   }
 
@@ -53,7 +82,7 @@ export async function sitDown({ code, name, password, tell }: Seat) {
   };
 
   async function read() {
-    const next = await getPlayerView(id);
+    const next = await as(() => getPlayerView(id));
     if (isOver) return;
     view = next;
     readAt = Date.now();
@@ -99,24 +128,24 @@ export async function sitDown({ code, name, password, tell }: Seat) {
     isRefreshing = true;
     await keepUp(async () => {
       const seconds = secondsLeft(view, readAt);
-      if (seconds !== null && seconds <= -BACKUP_SECONDS) await expirePhase(id);
+      if (seconds !== null && seconds <= -BACKUP_SECONDS) await as(() => expirePhase(id));
       await refresh();
       // Nobody else is here to play with, and an AI does not keep a room open
-      if (view.players.every(p => p.id === player.id || p.is_bot) && meIn(view).is_host) return leave('Everyone else has left.');
+      if (!isNew && view.players.every(p => p.id === player.id || p.is_bot) && meIn(view).is_host) return leave('Everyone else has left.');
 
       if (!isNextHost(view.players, player.session_id)) hostGoneSince = null;
-      else if (Date.now() - (hostGoneSince ??= Date.now()) >= CLAIM_MS) await claimHost(id);
+      else if (Date.now() - (hostGoneSince ??= Date.now()) >= CLAIM_MS) await as(() => claimHost(id));
     });
     isRefreshing = false;
   }, REFRESH_MS);
-  const beating = setInterval(() => keepUp(() => sendHeartbeat(id)), HEARTBEAT_MS);
+  const beating = setInterval(() => keepUp(() => as(() => sendHeartbeat(id))), HEARTBEAT_MS);
 
   /** Keeps the seat if the server does not answer, so that leaving can be tried again. */
   async function leave(reason?: string) {
     if (isOver || isLeaving) return;
     isLeaving = true;
     try {
-      await leaveRoom(id).catch(err => { if (!isNotInRoom(err)) throw err; });
+      await as(() => leaveRoom(id)).catch(err => { if (!isNotInRoom(err)) throw err; });
       if (reason) tell(reason);
       stop();
     } finally {
@@ -134,20 +163,22 @@ export async function sitDown({ code, name, password, tell }: Seat) {
         await refresh();
         return tell(look());
       }
-      await makeMove(line, view, meIn(view));
+      await as(() => makeMove(line, view, meIn(view)));
       tell(`Done: ${line.trim()}`);
       await refresh();
       // What a Seer or a Sorceress learned is part of the whole page
       if (word.startsWith('inspect')) tell(look());
     } catch (err) {
-      const message = formatErrorMessage(err);
+      // A server that is down may answer without a word
+      const message = formatErrorMessage(err) || 'The server did not answer.';
       tell(`Not done: ${message}`);
       return message;
     }
   }
 
   try {
-    await sendHeartbeat(id);
+    await as(() => sendHeartbeat(id));
+    if (isNew && code.bots > 0) await as(() => addBots(id, code.bots));
     await refresh();
   } catch (err) {
     await leave().catch(stop);
@@ -155,5 +186,5 @@ export async function sitDown({ code, name, password, tell }: Seat) {
   }
   /** What the player knows right now, also as the text they would read. */
   const state = () => ({ view, me: meIn(view), page: look(), seconds: secondsLeft(view, readAt) });
-  return { type, leave, finished, state };
+  return { type, leave, finished, state, code: roomCode };
 }
