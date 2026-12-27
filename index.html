@@ -57,6 +57,43 @@
   </head>
   <body class="bg-background text-slate-100 min-h-screen overflow-x-hidden selection:bg-blood selection:text-white">
     <div id="root"></div>
+    <script>
+      // Browsers too old for the app get a page that says so. Loading again would not help them, and some
+      // cannot even read the app's files, so this script is written for the oldest ones.
+      (function () {
+        if (Object.hasOwn && Array.prototype.at) return;
+        var texts = {
+          tr: ['Tarayıcın bu oyun için eski', 'Tarayıcını ya da telefonunun yazılımını güncelle. Olmazsa bu adresi başka bir tarayıcıda veya telefonda aç.'],
+          en: ['Your browser is too old for this game', 'Update your browser or the software of your phone. If that does not help, open this address in another browser or on another phone.'],
+          de: ['Dein Browser ist zu alt für dieses Spiel', 'Aktualisiere deinen Browser oder die Software deines Handys. Hilft das nicht, öffne diese Adresse in einem anderen Browser oder auf einem anderen Handy.'],
+          fr: ['Ton navigateur est trop ancien pour ce jeu', 'Mets à jour ton navigateur ou le logiciel de ton téléphone. Si cela ne suffit pas, ouvre cette adresse dans un autre navigateur ou sur un autre téléphone.']
+        };
+        var language = '';
+        try {
+          language = localStorage.getItem('PW_LANGUAGE') || '';
+        } catch (error) {
+          // Blocked, so the language of the browser decides
+        }
+        if (!texts[language]) language = (navigator.language || '').slice(0, 2);
+        if (!texts[language]) language = 'tr';
+
+        // Without its place on the page, the app does not start
+        var root = document.getElementById('root');
+        root.parentNode.removeChild(root);
+        document.documentElement.lang = language;
+        var page = document.createElement('main');
+        page.style.cssText = 'max-width: 30rem; margin: 0 auto; padding: 4rem 1.5rem; font: 1.125rem/1.5 Georgia, serif; color: #cbd8d1';
+        var title = document.createElement('h1');
+        title.style.cssText = 'margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.2; font-weight: bold';
+        title.appendChild(document.createTextNode(texts[language][0]));
+        var advice = document.createElement('p');
+        advice.appendChild(document.createTextNode(texts[language][1]));
+        page.appendChild(title);
+        page.appendChild(advice);
+        document.body.style.background = '#0f1a1b';
+        document.body.appendChild(page);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
