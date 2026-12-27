@@ -10,6 +10,7 @@ export const errorTexts = {
   signInToJoin: 'You must be signed in to join a room.',
   phoneSharedElsewhere: 'This phone is already shared in another room. Leave that room first.',
   roomNotFound: 'Room not found. Please verify the room code.',
+  roomFull: 'This room is full.',
   roomPasswordNeeded: 'This room needs a password.',
   roomPasswordWrong: 'The room password is wrong.',
   removedFromRoom: 'The host removed you from this room.',

@@ -101,6 +101,13 @@ const en: TranslationTree = {
     confirm: 'Replace {player} with a bot? They cannot return to this game.',
     manage: 'Someone not responding?',
   },
+  serverLink: {
+    title: 'Another server?',
+    explain: 'This link wants to connect your game to another server:',
+    warning: 'Whoever runs it can see your name and everything you write. Go on only if you trust the person who sent you the link.',
+    refuse: 'Stay on my server',
+    accept: 'Use this server',
+  },
   crash: {
     title: 'The page tore',
     explain: 'Something in the app went wrong. It is not your fault.',

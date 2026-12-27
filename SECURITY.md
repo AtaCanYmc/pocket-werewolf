@@ -20,7 +20,9 @@ These are known, so they do not need a report:
 - People who share a phone rely on each other: the page between them hides a role from a glance, but whoever holds the phone can say they are someone else on it.
 - Anyone with the room code, and the password if there is one, can watch a running game, or the lobby as a TV screen. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.
 - A code that takes a record to another device works for 15 minutes, for anyone who has it. The record holds only counts of games, roles and badges, and the IDs of the last games, without a name. Each anonymous user gets ten tries in 10 minutes at about a trillion codes.
-- Other rate limits count per anonymous user and only requests that succeed. Guessing room codes or the admin password is limited only by what Supabase applies per IP address, so use a long admin password.
+- Other rate limits count per anonymous user and only requests that succeed. Guessing the admin password is limited only by what Supabase applies per IP address, so use a long one.
+- Each anonymous user gets 20 wrong room codes in 10 minutes, and a room holds 40 players who join and 40 who watch. Someone who keeps signing in as a new user gets more, as with the room password.
+- A link can offer another Supabase project to play on. The app names it and asks before it connects, because whoever runs that project can read what is written there.
 
 When the app fails, it sends the error message, the line of code, the app version, the phase of the game and the kind of browser to the Supabase project it plays on. The report holds no name, user, room or chat, and is deleted 30 days after the error was last seen. The hosted game also tells PostHog the same facts without the error message.
 

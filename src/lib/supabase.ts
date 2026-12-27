@@ -4,7 +4,7 @@ import { errorTexts } from '@/i18n/errorTexts';
 import { phoneSeats } from '@/utils/phoneSeats';
 
 /**
- * Builds a shareable 1-click setup URL that auto-configures Supabase credentials for friends.
+ * Builds a link that offers friends this server. The app asks them before it connects.
  */
 export function buildSetupShareUrl(url: string, key: string, roomCode?: string): string {
   const base = `${window.location.origin}${window.location.pathname}`;
@@ -15,35 +15,41 @@ export function buildSetupShareUrl(url: string, key: string, roomCode?: string):
   return `${base}?${params.toString()}`;
 }
 
-function importCredentialsFromUrl(): void {
-  if (typeof window === 'undefined') return;
-  const params = new URLSearchParams(window.location.search);
-  const sbUrl = params.get('sb_url')?.trim();
-  const sbKey = params.get('sb_key')?.trim();
-  if (!sbUrl || !sbKey) return;
+/** Takes the server out of the address, and the room as well when it is on a server the player refused. */
+export function forgetServerLink(withRoom = false): void {
+  const address = new URL(window.location.href);
+  for (const name of ['sb_url', 'sb_key', ...(withRoom ? ['code'] : [])]) address.searchParams.delete(name);
+  window.history.replaceState(window.history.state, '', address);
+}
 
+/**
+ * The server that a link wants this browser to use, or null when there is nothing to ask. Anyone can
+ * write such a link, and whoever runs the server reads all that is sent there, so it only takes
+ * effect once the player agrees (src/components/common/ServerQuestion.tsx).
+ */
+export function serverFromLink(): { url: string; key: string; host: string } | null {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('sb_url') && !params.has('sb_key')) return null;
+
+  const url = params.get('sb_url')?.trim() ?? '';
+  const key = params.get('sb_key')?.trim() ?? '';
+  const current = getSupabaseCredentials();
+  const isNew = url !== current.url || key !== current.key;
   try {
-    const parsed = new URL(sbUrl);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      localStorage.setItem('PW_SUPABASE_URL', sbUrl);
-      localStorage.setItem('PW_SUPABASE_KEY', sbKey);
-    }
+    const { protocol, host } = new URL(url);
+    if (key && isNew && /^https?:$/.test(protocol)) return { url, key, host };
   } catch {
-    // Ignore invalid URL
+    // Not an address
   }
 
-  params.delete('sb_url');
-  params.delete('sb_key');
-  const remaining = params.toString();
-  const cleanUrl = `${window.location.pathname}${remaining ? `?${remaining}` : ''}${window.location.hash}`;
-  window.history.replaceState({}, '', cleanUrl);
+  forgetServerLink();
+  return null;
 }
 
 /**
  * Retrieves Supabase configuration credentials from LocalStorage or environment variables.
  */
 export function getSupabaseCredentials(): SupabaseCredentials {
-  importCredentialsFromUrl();
   const customUrl = localStorage.getItem('PW_SUPABASE_URL');
   const customKey = localStorage.getItem('PW_SUPABASE_KEY');
 

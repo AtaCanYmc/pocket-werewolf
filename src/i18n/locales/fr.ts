@@ -100,6 +100,13 @@ const fr: TranslationTree = {
     confirm: 'Remplacer {player} par un bot ? Il sera impossible de revenir dans cette partie.',
     manage: 'Quelqu’un ne répond pas ?',
   },
+  serverLink: {
+    title: 'Un autre serveur ?',
+    explain: 'Ce lien veut connecter votre jeu à un autre serveur :',
+    warning: 'La personne qui le gère peut voir votre nom et tout ce que vous écrivez. Continuez seulement si vous faites confiance à la personne qui vous a envoyé le lien.',
+    refuse: 'Rester sur mon serveur',
+    accept: 'Utiliser ce serveur',
+  },
   crash: {
     title: 'La page s’est déchirée',
     explain: 'Une erreur est survenue dans l’application. Ce n’est pas ta faute.',
@@ -793,6 +800,7 @@ const fr: TranslationTree = {
     signInToJoin: 'Vous devez être connecté pour rejoindre un salon.',
     phoneSharedElsewhere: 'Ce téléphone est déjà partagé dans un autre salon. Quitte d\'abord ce salon.',
     roomNotFound: 'Salon introuvable. Vérifiez le code du salon.',
+    roomFull: 'Ce salon est complet.',
     roomPasswordNeeded: 'Cette salle demande un mot de passe.',
     roomPasswordWrong: 'Le mot de passe de la salle est incorrect.',
     removedFromRoom: 'L’hôte vous a exclu de cette salle.',

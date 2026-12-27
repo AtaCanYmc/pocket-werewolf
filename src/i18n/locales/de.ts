@@ -100,6 +100,13 @@ const de: TranslationTree = {
     confirm: '{player} durch einen Bot ersetzen? Eine Rückkehr in dieses Spiel ist nicht möglich.',
     manage: 'Jemand reagiert nicht?',
   },
+  serverLink: {
+    title: 'Ein anderer Server?',
+    explain: 'Dieser Link will dein Spiel mit einem anderen Server verbinden:',
+    warning: 'Wer ihn betreibt, kann deinen Namen und alles sehen, was du schreibst. Mach nur weiter, wenn du der Person vertraust, die dir den Link geschickt hat.',
+    refuse: 'Auf meinem Server bleiben',
+    accept: 'Diesen Server benutzen',
+  },
   crash: {
     title: 'Die Seite ist gerissen',
     explain: 'In der App ist etwas schiefgegangen. Es liegt nicht an dir.',
@@ -793,6 +800,7 @@ const de: TranslationTree = {
     signInToJoin: 'Du musst angemeldet sein, um einem Raum beizutreten.',
     phoneSharedElsewhere: 'Dieses Telefon wird schon in einem anderen Raum geteilt. Verlasse zuerst jenen Raum.',
     roomNotFound: 'Raum nicht gefunden. Bitte prüfe den Raumcode.',
+    roomFull: 'Dieser Raum ist voll.',
     roomPasswordNeeded: 'Dieser Raum braucht ein Passwort.',
     roomPasswordWrong: 'Das Raumpasswort ist falsch.',
     removedFromRoom: 'Der Host hat dich aus diesem Raum entfernt.',
