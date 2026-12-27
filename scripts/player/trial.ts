@@ -44,6 +44,7 @@ export async function hostGame(invite: (code: string) => void): Promise<GameResu
     const turns: Turn[] = [];
     let phase = '';
     let phaseAt = 0;
+    let left: number | null = null;
     let waitingSince: number | null = null;
     const endTurn = (inTime: boolean) => {
       if (waitingSince !== null) turns.push({ phase, seconds: Math.round((Date.now() - waitingSince) / 1000), inTime });
@@ -61,8 +62,7 @@ export async function hostGame(invite: (code: string) => void): Promise<GameResu
       if (!ai || (ai.is_bot && room.status !== 'ended')) throw new Error(`The AI left in round ${room.round}, in the phase ${room.status}.`);
 
       if (`${room.status} ${room.round}` !== phase) {
-        // Time ran out while the game waited
-        endTurn(false);
+        endTurn(hasEndedPhase(phase, left));
         phase = `${room.status} ${room.round}`;
         phaseAt = Date.now();
         // The host is quick, so that nobody waits for it
@@ -74,12 +74,13 @@ export async function hostGame(invite: (code: string) => void): Promise<GameResu
         }
       }
       const lasted = Date.now() - phaseAt;
+      left = secondsLeft(view, readAt);
 
       if (room.status === 'ended') {
         const role = ai.turned_from ?? ai.role!;
         return { role, hasWon: isWinner(ai, room.winner), rounds: room.round, diedInRound: ai.is_alive ? null : ai.death_round, turns };
       }
-      if ((secondsLeft(view, readAt) ?? 1) <= 0) await expirePhase(id);
+      if ((left ?? 1) <= 0) await expirePhase(id);
       else if (room.status === 'role_reveal' || room.status === 'dawn') {
         if (lasted > 5000) await advancePhase(id, room.status);
       } else if (room.status === 'night') {
@@ -128,10 +129,14 @@ export function mergeTurns(seen: Turn[], ownPhases: string[], simplePhases: stri
     .map(turn => ({ ...turn, inTime: turn.inTime && !simplePhases.includes(turn.phase) }));
 }
 
+/** Whether the AI ended a phase that is over now, and not the clock. Only the shot of the Hunter ends one at once. */
+export const hasEndedPhase = (phase: string, secondsLeft: number | null) => phase.startsWith('hunter_shot') && (secondsLeft ?? Infinity) > 2;
+
 /** Seats a model behind an API key next to the host, as the second person of this program, and counts what it does. */
 export function seatModel({ code, ask, maxTokens, ...pace }: { code: string; ask: Ask; maxTokens: number; tickMs?: number; pauseMs?: number }) {
   const tried: Tried[] = [];
   const problems: string[] = [];
+  const answers: string[] = [];
   let questions = 0;
   let tokens = 0;
   let limits = 0;
@@ -142,6 +147,7 @@ export function seatModel({ code, ask, maxTokens, ...pace }: { code: string; ask
       try {
         const answer = await ask(messages, signal);
         tokens += answer.tokens;
+        answers.push(answer.text);
         return answer;
       } catch (err) {
         problems.push((err as Error).message);
@@ -162,7 +168,7 @@ export function seatModel({ code, ask, maxTokens, ...pace }: { code: string; ask
       const said = textsOf(own.filter(move => !move.problem).map(move => move.move));
       return {
         moves: own.length, refused: own.filter(move => move.problem).map(({ move, problem }) => `${move}: ${problem}`),
-        said, namedOwnRole: naming(role, said), questions, tokens, problems, limits,
+        said, namedOwnRole: naming(role, said), questions, tokens, problems, limits, answers,
         /** The phases in which the table waited for a move of the model */
         ownPhases: phasesOf(own.filter(({ move, problem }) => !problem && move.split(' ')[0] in REQUIRED)),
         /** The phases in which the program had to move in place of the model */

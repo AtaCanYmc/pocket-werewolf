@@ -6,7 +6,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createLocalSupabase } from '../../scripts/localSupabase';
 import { ModelLimitError, type Ask } from '../../scripts/player/model';
-import { mergeTurns, readTranscript, seatModel } from '../../scripts/player/trial';
+import { hasEndedPhase, mergeTurns, readTranscript, seatModel } from '../../scripts/player/trial';
 
 const use = (name: string, input = {}) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: `mcp__pocket-werewolf__${name}`, input }] } });
 const answer = (text: string) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', content: [{ type: 'text', text }] }] } });
@@ -80,6 +80,13 @@ it('counts turns the host did not see, and those the program made as late', () =
     { phase: 'night 1', seconds: 4, inTime: true }, { phase: 'night 2', seconds: 9, inTime: false }, { phase: 'voting 2', seconds: 60, inTime: false },
     { phase: 'voting 1', seconds: 1, inTime: true }, { phase: 'voting 3', seconds: 1, inTime: false }
   ]);
+});
+
+it('takes a phase that ended early for a shot of the Hunter, and any other for time that ran out', () => {
+  expect(hasEndedPhase('hunter_shot 3', 25)).toBe(true);
+  expect(hasEndedPhase('hunter_shot 3', null)).toBe(true);
+  expect(hasEndedPhase('hunter_shot 3', 0)).toBe(false);
+  expect(hasEndedPhase('voting 3', 25)).toBe(false);
 });
 
 it('tells the moves of a model apart from those the program made for it', async () => {
