@@ -171,6 +171,7 @@ Set an admin password in the `app_settings` table of your Supabase project. The 
 | :--- | :--- |
 | [Roles](./docs/ROLES.md) | Look up every role and what it can do |
 | [Deployment](./docs/DEPLOYMENT.md) | Host your own copy on GitHub Pages, Cloudflare, Vercel or any static host |
+| [Supabase costs](./docs/SUPABASE_PRICING.md) | See what the free and the paid plan hold, and when to change |
 | [Development](./docs/DEVELOPMENT.md) | Set up the project, run checks, use local Supabase |
 | [Architecture](./ARCHITECTURE.md) | Understand the state flow and the database |
 | [Contributing](./CONTRIBUTING.md) | Send a change, add a role or a language |
