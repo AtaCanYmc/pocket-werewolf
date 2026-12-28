@@ -10,8 +10,7 @@ export default function ServerQuestion({ children }: { children: ReactNode }) {
   if (!server) return children;
 
   const accept = () => {
-    forgetServerLink();
-    saveSupabaseCredentials(server.url, server.key);
+    saveSupabaseCredentials(server.url, server.key, () => forgetServerLink());
   };
   const refuse = () => {
     forgetServerLink(true);

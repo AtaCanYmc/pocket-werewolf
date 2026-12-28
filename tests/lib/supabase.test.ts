@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { errorTexts } from '@/i18n/errorTexts';
-import { callRpc, callWithoutUser, ensureSignedIn, fetchWithTimeout, getSupabaseCredentials, hasSession, serverFromLink, watchRoom } from '@/lib/supabase';
+import { callRpc, callWithoutUser, ensureSignedIn, fetchWithTimeout, getSupabaseCredentials, hasSession, saveSupabaseCredentials, serverFromLink, watchRoom } from '@/lib/supabase';
 
 const { channel, supabase } = vi.hoisted(() => {
   const channel = { on: vi.fn(), subscribe: vi.fn() };
@@ -296,6 +296,26 @@ describe('serverFromLink security edge cases', () => {
       expect(getSupabaseCredentials()).toEqual({ url: 'https://env.supabase.co', key: 'env-key', isConfigured: true });
     } finally {
       vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('rolls back and does not reload when saveSupabaseCredentials fails on second write', () => {
+    localStorage.setItem('PW_SUPABASE_URL', 'https://old.supabase.co');
+    localStorage.setItem('PW_SUPABASE_KEY', 'old-key');
+    const originalSetItem = Storage.prototype.setItem;
+    let calls = 0;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k === 'PW_SUPABASE_KEY' && ++calls === 1) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return originalSetItem.call(this, k, v);
+    });
+    const onSaved = vi.fn();
+    try {
+      expect(saveSupabaseCredentials('https://new.supabase.co', 'new-key', onSaved)).toBe(false);
+      expect(onSaved).not.toHaveBeenCalled();
+      expect(localStorage.getItem('PW_SUPABASE_URL')).toBe('https://old.supabase.co');
+      expect(localStorage.getItem('PW_SUPABASE_KEY')).toBe('old-key');
+    } finally {
       vi.restoreAllMocks();
     }
   });
