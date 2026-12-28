@@ -70,12 +70,21 @@ Pocket Werewolf eliminates the need for physical cards, paper notes, or a human 
 - **Audio & Haptics:** Web Audio API with CC0 recordings and a generated fallback, Web Speech API narrator and Navigator Vibration API.
 - **Testing:** Vitest, React Testing Library, PGlite for the database rules, a real local Supabase in CI, and Playwright for whole games in two browsers.
 
+## Developer Ecosystem (npm)
+
+Three packages are published under the `@pocket-werewolf` npm scope (GPL-3.0-only, OIDC provenance):
+
+- **`@pocket-werewolf/cli`**: `npx @pocket-werewolf/cli serve` (ephemeral loopback PGlite + web UI, zero Docker/account needed), `doctor`, `play`, `ai join`, `ai new`, `ai arena` (multi-game benchmark runner with dry-run, budgets, artifacts, and resume), and `mcp config`.
+- **`@pocket-werewolf/mcp`**: `npx -y @pocket-werewolf/mcp` — local stdio MCP server (`join`, `look`, `wait`, `move`, `leave`, `play_werewolf` prompt) with zero Vite/React/PGlite dependencies.
+- **`@pocket-werewolf/sdk`**: `WerewolfClient` — typed Node.js ESM client with isolated per-seat anonymous authentication, action outcomes (`accepted` / `rejected` / `unknown`), and heartbeats.
+
 ## Developer Links & Resources
 
 - [Play the game](https://pocketwerewolf.com.tr/)
 - [Website, with a page for each role](https://about.pocketwerewolf.com.tr/en/)
 - [Cards to print](https://about.pocketwerewolf.com.tr/en/cards/)
 - [Set up a server of your own](https://about.pocketwerewolf.com.tr/en/setup/)
+- [npm Organization (@pocket-werewolf)](https://www.npmjs.com/org/pocket-werewolf)
 - [GitHub Repository](https://github.com/AtaCanYmc/pocket-werewolf)
 - [Developer Guide & Seeding](https://github.com/AtaCanYmc/pocket-werewolf/blob/main/docs/DEVELOPMENT.md)
 - [Database SQL Schema](https://github.com/AtaCanYmc/pocket-werewolf/blob/main/supabase/schema.sql)

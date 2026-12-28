@@ -16,7 +16,7 @@ export interface SiteText {
   table: { title: string; rows: [string, string][] };
   end: { title: string; text: string };
   cards: { tabTitle: string; link: string; title: string; lede: string; print: string; notes: string[]; plaques: string; plaquesLink: string; phones: string };
-  footer: { source: string; roles: string };
+  footer: { source: string; roles: string; devkit: string };
 }
 
 export const TEXTS: Record<LanguageCode, SiteText> = {
@@ -58,7 +58,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Evde televizyon var', 'Odayı TV’de aç: katılmak için QR kod, sonra süre, yaşayanlar ve oylar.'],
         ['Biri yarıda gitti', 'Yerine bir bot geçer, oyun bozulmaz.'],
         ['Vakit az', 'Tek Gece: bir gece, bir oylama, 5-10 dakika.'],
-        ['Hiç oynamadın', 'Botlarla alıştırma oyunu her adımı anlatır.']
+        ['Hiç oynamadın', 'Botlarla alıştırma oyunu her adımı anlatır.'],
+        ['Yapay zekâ da oynasın', 'Oda ayarlarından izin ver, CLI veya MCP ile bir modeli masaya oturt. Konuşur, oy verir ve gizli rolleri göremez.']
       ]
     },
     end: { title: 'Köy toplanıyor', text: 'Odayı kur, kodu arkadaşlarına söyle. Üç kişiyle başlar.' },
@@ -78,7 +79,7 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       plaquesLink: 'Plakaları Printables’tan indir',
       phones: 'Geceyi oyun yönetsin, sen de oyna. Odayı kur, kodu arkadaşlarına söyle.'
     },
-    footer: { source: 'Açık kaynak, GPL-3.0', roles: 'Rollerin bütün kuralları' }
+    footer: { source: 'Açık kaynak, GPL-3.0', roles: 'Rollerin bütün kuralları', devkit: 'CLI, SDK ve MCP (npm)' }
   },
   en: {
     languageName: 'English',
@@ -118,7 +119,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['There is a TV', 'Open the room on it: a QR code to join, then the clock, the living and the votes.'],
         ['Someone had to leave', 'A bot takes their seat, and the game goes on.'],
         ['Little time', 'One Night: one night, one vote, 5 to 10 minutes.'],
-        ['You have never played', 'A practice game with bots explains every step.']
+        ['You have never played', 'A practice game with bots explains every step.'],
+        ['Seat an AI at the table', 'Allow AI players in room settings and connect a model via CLI or MCP. It talks, votes, and never sees hidden roles.']
       ]
     },
     end: { title: 'The village gathers', text: 'Open a room and tell your friends the code. Three players are enough.' },
@@ -138,7 +140,7 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       plaquesLink: 'Get the plaques on Printables',
       phones: 'Let the game run the night, and play along yourself. Open a room and tell your friends the code.'
     },
-    footer: { source: 'Open source, GPL-3.0', roles: 'Every rule of every role' }
+    footer: { source: 'Open source, GPL-3.0', roles: 'Every rule of every role', devkit: 'CLI, SDK & MCP (npm)' }
   },
   de: {
     languageName: 'Deutsch',
@@ -178,7 +180,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Es gibt einen Fernseher', 'Öffnet den Raum darauf: QR-Code zum Mitspielen, dann Zeit, Lebende und Stimmen.'],
         ['Jemand musste weg', 'Ein Bot übernimmt den Platz, das Spiel geht weiter.'],
         ['Wenig Zeit', 'Eine Nacht: eine Nacht, eine Abstimmung, 5 bis 10 Minuten.'],
-        ['Noch nie gespielt', 'Ein Übungsspiel mit Bots erklärt jeden Schritt.']
+        ['Noch nie gespielt', 'Ein Übungsspiel mit Bots erklärt jeden Schritt.'],
+        ['Eine KI mit am Tisch', 'Erlaube KI-Spieler in den Raumeinstellungen und verbinde ein Modell per CLI oder MCP. Sie redet, stimmt ab und sieht keine geheimen Rollen.']
       ]
     },
     end: { title: 'Das Dorf versammelt sich', text: 'Öffne einen Raum und sag den anderen den Code. Zu dritt geht es los.' },
@@ -198,7 +201,7 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       plaquesLink: 'Plättchen auf Printables holen',
       phones: 'Lass das Spiel die Nacht leiten und spiel selbst mit. Öffne einen Raum und sag den anderen den Code.'
     },
-    footer: { source: 'Open Source, GPL-3.0', roles: 'Alle Regeln aller Rollen' }
+    footer: { source: 'Open Source, GPL-3.0', roles: 'Alle Regeln aller Rollen', devkit: 'CLI, SDK & MCP (npm)' }
   },
   fr: {
     languageName: 'Français',
@@ -238,7 +241,8 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Il y a une télé', 'Ouvrez-y la salle : un QR code pour entrer, puis le temps, les vivants et les votes.'],
         ['Quelqu’un a dû partir', 'Un bot prend sa place et la partie continue.'],
         ['Peu de temps', 'Une nuit : une nuit, un vote, 5 à 10 minutes.'],
-        ['Vous n’avez jamais joué', 'Une partie d’entraînement avec des bots explique chaque étape.']
+        ['Vous n’avez jamais joué', 'Une partie d’entraînement avec des bots explique chaque étape.'],
+        ['Une IA à la table', 'Autorisez les joueurs IA dans les réglages de la salle et connectez un modèle via CLI ou MCP. Elle parle, vote et ne voit aucun rôle caché.']
       ]
     },
     end: { title: 'Le village se rassemble', text: 'Ouvrez une salle et donnez le code à vos amis. On commence à trois.' },
@@ -258,6 +262,6 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
       plaquesLink: 'Obtenir les plaquettes sur Printables',
       phones: 'Laissez le jeu diriger la nuit et jouez aussi. Ouvrez une salle et donnez le code aux autres.'
     },
-    footer: { source: 'Open source, GPL-3.0', roles: 'Toutes les règles des rôles' }
+    footer: { source: 'Open source, GPL-3.0', roles: 'Toutes les règles des rôles', devkit: 'CLI, SDK et MCP (npm)' }
   }
 };

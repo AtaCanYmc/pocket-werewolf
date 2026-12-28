@@ -1,7 +1,14 @@
 # Pocket Werewolf CLI
 
-Private workspace package providing the `pocket-werewolf` command-line
-interface built on `@pocket-werewolf/sdk`.
+Command-line toolkit for [Pocket Werewolf](https://pocketwerewolf.com.tr/) built on `@pocket-werewolf/sdk`.
+
+## Quick start
+
+```bash
+npx @pocket-werewolf/cli serve
+npx @pocket-werewolf/cli doctor --live --json
+npx @pocket-werewolf/cli mcp config --client cursor
+```
 
 ## Commands
 

@@ -1,6 +1,6 @@
 # Developer Ecosystem Track
 
-**DX-00 through DX-10 complete (all packages `"private": true`, publication dormant).** The private workspaces ([SDK](../../packages/sdk/README.md), [CLI](../../packages/cli/README.md), [MCP](../../packages/mcp/README.md)) provide `WerewolfClient`, `pocket-werewolf` (`serve`, `doctor`, `play`, `ai join`, `ai new`, `ai arena`, `mcp config`), and `pocket-werewolf-mcp` (stdio), verified outside the checkout across Linux, macOS, and Windows. Remote MCP (DX-08) is [deferred](ADR_REMOTE_MCP.md). The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path.
+**DX-00 through DX-10 complete (`0.1.0-next.0` published on npm under [`@pocket-werewolf`](https://www.npmjs.com/org/pocket-werewolf)).** The workspaces ([SDK](../../packages/sdk/README.md), [CLI](../../packages/cli/README.md), [MCP](../../packages/mcp/README.md)) provide `WerewolfClient`, `pocket-werewolf` (`serve`, `doctor`, `play`, `ai join`, `ai new`, `ai arena`, `mcp config`), and `pocket-werewolf-mcp` (stdio), published via OIDC Trusted Publishing (`.github/workflows/packages-publish.yml`) and verified outside the checkout across Linux, macOS, and Windows. Remote MCP (DX-08) is [deferred](ADR_REMOTE_MCP.md). The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path.
 
 | Review | Decision |
 | --- | --- |
