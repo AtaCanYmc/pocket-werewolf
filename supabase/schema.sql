@@ -351,7 +351,7 @@ DECLARE
     new_code text;
     new_room public.rooms;
     new_player public.players;
-    room_settings jsonb := COALESCE(p_settings, '{}'::jsonb);
+    room_settings jsonb := COALESCE(p_settings, '{}'::jsonb) - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court' - 'speakers';
 BEGIN
     IF caller_id IS NULL THEN
         RAISE EXCEPTION 'You must be signed in to create a room.';
@@ -3368,7 +3368,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261228130000 $$;
+$$ SELECT 20261228140000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 

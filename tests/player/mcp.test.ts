@@ -186,6 +186,9 @@ it('guards against chat injection and caps spoken messages per phase', async () 
   expect(await call('move', { move: 'say Two' })).toContain('Done: say Two');
   expect(await call('move', { move: 'suspect 1' })).toContain('Done: suspect 1');
   expect(await call('move', { move: 'say Four' })).toBe('ERROR You have already written enough in this phase. Wait for the next phase.');
+  // Calling look in the same phase must NOT reset the speech quota
+  expect(await call('look')).toContain('day, everyone talks');
+  expect(await call('move', { move: 'say Five' })).toBe('ERROR You have already written enough in this phase. Wait for the next phase.');
 
   // Next phase resets the cap
   await rpc('advance_phase', { p_room_id: room.id, p_from: 'day' });

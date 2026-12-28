@@ -28,6 +28,8 @@ interface Seat {
   password?: string;
   /** Receives what the player should read: everything when the phase changes, and what is new in between */
   tell: (text: string) => void;
+  /** Called only when the game actually moves to a new phase/round, never on manual look() */
+  onPhase?: () => void;
   /** Which sign-in of this program to use, if it plays for several, as a phone does for its guests */
   slot?: number;
 }
@@ -36,7 +38,7 @@ interface Seat {
  * Takes a seat in a room and keeps it, as a phone does. The returned `finished` resolves when
  * the player is no longer in the room.
  */
-export async function sitDown({ code, name, password, tell, slot = 0 }: Seat) {
+export async function sitDown({ code, name, password, tell, onPhase, slot = 0 }: Seat) {
   /** Calls the services as this player. They settle who calls before they wait for anything. */
   function as<T>(work: () => T): T {
     const { active } = phoneSeats.get();
@@ -88,8 +90,10 @@ export async function sitDown({ code, name, password, tell, slot = 0 }: Seat) {
     const { room, logs } = view;
     const { court, condemned, runoff, speakers } = room.settings;
     const phase = JSON.stringify([room.status, room.round, court, condemned, runoff, speakers?.[0] === player!.id, room.settings.pendingHunter?.hunterId, view.pack_target_id, meIn(view).is_host, movesOf(view, meIn(view)).some(m => m.name === 'next')]);
-    if (phase !== told.phase) tell(look());
-    else {
+    if (phase !== told.phase) {
+      onPhase?.();
+      tell(look());
+    } else {
       const news = logs.filter(log => !told.logs.has(log.id)).map(describeEntry);
       if (news.length > 0) tell(news.join('\n'));
     }

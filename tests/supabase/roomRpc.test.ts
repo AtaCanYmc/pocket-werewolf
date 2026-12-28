@@ -591,4 +591,21 @@ describe('a TV that a host pairs with a phone', () => {
     for (let n = 0; n < 8; n++) await t.rpc(HOST, 'pair_tv', room.id, 'AAAAAA');
     await expect(t.rpc(HOST, 'pair_tv', room.id, 'AAAAAA')).rejects.toThrow('too often');
   });
+
+  it('strips internal phase-state keys from p_settings in create_room', async () => {
+    const { room } = await t.rpc<Membership>(
+      HOST, 'create_room', 'Host', '🐺', '[]',
+      JSON.stringify({
+        pendingHunter: { hunterId: 'x' },
+        dayEvent: 'x',
+        nightEvent: 'x',
+        runoff: ['x'],
+        condemned: 'x',
+        court: { stage: 'verdict' },
+        speakers: ['x'],
+        allowAi: true
+      })
+    );
+    expect(room.settings).toEqual({ allowAi: true });
+  });
 });
