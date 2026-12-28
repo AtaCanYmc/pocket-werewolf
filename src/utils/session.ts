@@ -17,17 +17,31 @@ export function generateRandomName(): string {
 }
 
 /** Whether the player has ever entered a name, and not just got an invented one. */
-export const hasChosenName = (): boolean => Boolean(localStorage.getItem('PW_PLAYER_NAME'));
+export const hasChosenName = (): boolean => {
+  try {
+    return Boolean(localStorage.getItem('PW_PLAYER_NAME'));
+  } catch {
+    return false;
+  }
+};
 
 export function getStoredProfile(): UserProfile {
-  const name = localStorage.getItem('PW_PLAYER_NAME') || generateRandomName();
-  const avatar = localStorage.getItem('PW_PLAYER_AVATAR') || AVATARS[Math.floor(Math.random() * AVATARS.length)];
-  return { name, avatar };
+  try {
+    const name = localStorage.getItem('PW_PLAYER_NAME') || generateRandomName();
+    const avatar = localStorage.getItem('PW_PLAYER_AVATAR') || AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    return { name, avatar };
+  } catch {
+    return { name: generateRandomName(), avatar: AVATARS[0] };
+  }
 }
 
 export function saveStoredProfile(name: string, avatar: string): void {
-  if (name) localStorage.setItem('PW_PLAYER_NAME', name.trim());
-  if (avatar) localStorage.setItem('PW_PLAYER_AVATAR', avatar);
+  try {
+    if (name) localStorage.setItem('PW_PLAYER_NAME', name.trim());
+    if (avatar) localStorage.setItem('PW_PLAYER_AVATAR', avatar);
+  } catch {
+    // Ignore storage quota or restricted WebView errors
+  }
 }
 
 const ACTIVE_ROOM_KEY = 'PW_ACTIVE_ROOM';
@@ -50,11 +64,19 @@ export function saveActiveRoom(room: ActiveRoom): void {
     for (const used of ['code', 'deck', 'rules', 'name']) url.searchParams.delete(used);
     window.history.replaceState(window.history.state, '', url);
   }
-  localStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({ ...room, savedAt: Date.now() }));
+  try {
+    localStorage.setItem(ACTIVE_ROOM_KEY, JSON.stringify({ ...room, savedAt: Date.now() }));
+  } catch {
+    // Ignore storage quota or restricted WebView errors
+  }
 }
 
 export function forgetActiveRoom(): void {
-  localStorage.removeItem(ACTIVE_ROOM_KEY);
+  try {
+    localStorage.removeItem(ACTIVE_ROOM_KEY);
+  } catch {
+    // Ignore restricted WebView errors
+  }
 }
 
 /** The room this browser was in last, whatever the page was opened with. */

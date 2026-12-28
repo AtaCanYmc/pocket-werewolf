@@ -23,7 +23,9 @@ export const surroundingApp = (agent = navigator.userAgent): string | null =>
 export function addressToTakeAlong(): string {
   const address = new URL(window.location.href);
   address.hash = '';
-  if (localStorage.getItem('PW_SUPABASE_URL')) {
+  let hasCustomServer = false;
+  try { hasCustomServer = Boolean(localStorage.getItem('PW_SUPABASE_URL')); } catch { /* ignore */ }
+  if (hasCustomServer) {
     const { url, key } = getSupabaseCredentials();
     address.searchParams.set('sb_url', url);
     address.searchParams.set('sb_key', key);

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addressToTakeAlong, browserLink, surroundingApp } from '@/utils/inAppBrowser';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
@@ -41,6 +41,15 @@ describe('the address to take along', () => {
     window.history.replaceState({}, '', '/?code=WOLF');
     const { searchParams } = new URL(addressToTakeAlong());
     expect(Object.fromEntries(searchParams)).toEqual({ code: 'WOLF', sb_url: 'https://mine.supabase.co', sb_key: 'sb_publishable_mine' });
+  });
+
+  it('still builds the address when localStorage throws SecurityError', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    window.history.replaceState({}, '', '/?code=WOLF');
+    expect(addressToTakeAlong()).toBe(`${window.location.origin}/?code=WOLF`);
+    vi.restoreAllMocks();
   });
 });
 

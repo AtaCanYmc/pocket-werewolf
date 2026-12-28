@@ -15,14 +15,17 @@ const NEW_ADDRESS = 'https://pocketwerewolf.com.tr/';
  */
 export function newAddress({ host, search }: Pick<Location, 'host' | 'search'>): string | null {
   if (host !== OLD_HOST || !navigator.onLine) return null;
-  if (roomToResume() || phoneSeats.get().room || tvScreen.get().roomId || localStorage.getItem('PW_SUPABASE_URL')) return null;
+  const read = (key: string) => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+  if (roomToResume() || phoneSeats.get().room || tvScreen.get().roomId || read('PW_SUPABASE_URL')) return null;
 
   const { played } = playerStats.get();
   const { decks } = savedDecks.get();
   const luggage = {
-    language: localStorage.getItem('PW_LANGUAGE') ?? undefined,
-    name: localStorage.getItem('PW_PLAYER_NAME') ?? undefined,
-    avatar: localStorage.getItem('PW_PLAYER_AVATAR') ?? undefined,
+    language: read('PW_LANGUAGE') ?? undefined,
+    name: read('PW_PLAYER_NAME') ?? undefined,
+    avatar: read('PW_PLAYER_AVATAR') ?? undefined,
     stats: played > 0 ? playerStats.get() : undefined,
     decks: decks.length > 0 ? decks : undefined
   };

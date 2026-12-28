@@ -55,8 +55,14 @@ export function serverFromLink(): { url: string; key: string; host: string } | n
  * Retrieves Supabase configuration credentials from LocalStorage or environment variables.
  */
 export function getSupabaseCredentials(): SupabaseCredentials {
-  const customUrl = localStorage.getItem('PW_SUPABASE_URL');
-  const customKey = localStorage.getItem('PW_SUPABASE_KEY');
+  let customUrl: string | null = null;
+  let customKey: string | null = null;
+  try {
+    customUrl = localStorage.getItem('PW_SUPABASE_URL');
+    customKey = localStorage.getItem('PW_SUPABASE_KEY');
+  } catch {
+    // Restricted WebView: fall back to built-in env credentials
+  }
 
   const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -85,11 +91,15 @@ export function getSupabaseCredentials(): SupabaseCredentials {
  * Saves custom Supabase credentials to LocalStorage and triggers a reload.
  */
 export function saveSupabaseCredentials(url: string, key: string): void {
-  if (url) localStorage.setItem('PW_SUPABASE_URL', url.trim());
-  else localStorage.removeItem('PW_SUPABASE_URL');
+  try {
+    if (url) localStorage.setItem('PW_SUPABASE_URL', url.trim());
+    else localStorage.removeItem('PW_SUPABASE_URL');
 
-  if (key) localStorage.setItem('PW_SUPABASE_KEY', key.trim());
-  else localStorage.removeItem('PW_SUPABASE_KEY');
+    if (key) localStorage.setItem('PW_SUPABASE_KEY', key.trim());
+    else localStorage.removeItem('PW_SUPABASE_KEY');
+  } catch {
+    // Ignore storage restrictions
+  }
 
   window.location.reload();
 }
@@ -257,7 +267,10 @@ export function watchRoom(roomId: string, { onChange, onLost }: { onChange: () =
         if (err) logger.error('Realtime channel error:', err);
       });
     })
-    .catch((err: unknown) => logger.error('Failed to authorize Realtime:', err));
+    .catch((err: unknown) => {
+      logger.error('Failed to authorize Realtime:', err);
+      if (!stopped) onLost();
+    });
 
   return () => {
     stopped = true;

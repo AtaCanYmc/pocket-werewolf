@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { errorTexts } from '@/i18n/errorTexts';
-import { callRpc, callWithoutUser, ensureSignedIn, fetchWithTimeout, hasSession, watchRoom } from '@/lib/supabase';
+import { callRpc, callWithoutUser, ensureSignedIn, fetchWithTimeout, getSupabaseCredentials, hasSession, serverFromLink, watchRoom } from '@/lib/supabase';
 
 const { channel, supabase } = vi.hoisted(() => {
   const channel = { on: vi.fn(), subscribe: vi.fn() };
@@ -223,6 +223,81 @@ describe('watchRoom', () => {
     await Promise.resolve();
     expect(channel.subscribe).not.toHaveBeenCalled();
     expect(supabase.removeChannel).toHaveBeenCalledWith(channel);
+  });
+
+  it('reports the channel as lost when authorizing Realtime fails', async () => {
+    supabase.realtime.setAuth.mockRejectedValueOnce(new Error('auth failed'));
+    await watch();
+    await Promise.resolve();
+    expect(listener.onLost).toHaveBeenCalledOnce();
+  });
+});
+
+describe('callRpc gateway retries', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    rpc.mockReset();
+    useServer();
+    supabase.auth.getSession.mockResolvedValue({ data: { session: {} }, error: null });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  it('retries repeatable calls on HTTP 503 and does not retry HTTP 403', async () => {
+    rpc
+      .mockResolvedValueOnce({ data: null, error: { message: 'Service Unavailable' }, status: 503 })
+      .mockResolvedValueOnce({ data: 'recovered', error: null, status: 200 });
+    const recovered = callRpc('submit_vote', {}, { isRepeatable: true });
+    await vi.runAllTimersAsync();
+    expect(await recovered).toBe('recovered');
+    expect(rpc).toHaveBeenCalledTimes(2);
+
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Forbidden' }, status: 403 });
+    const forbidden = callRpc('submit_vote', {}, { isRepeatable: true }).catch((e: Error) => e.message);
+    await vi.runAllTimersAsync();
+    expect(await forbidden).toBe('Forbidden');
+    expect(rpc).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('serverFromLink security edge cases', () => {
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it.each([
+    '/?sb_url=javascript:alert(1)&sb_key=abc',
+    '/?sb_url=data:text/html,boom&sb_key=abc',
+    '/?sb_url=https://evil.example&sb_key=',
+    '/?sb_url=not-a-url&sb_key=abc',
+  ])('rejects and strips unsafe or incomplete server links: %s', href => {
+    window.history.replaceState({}, '', href);
+    expect(serverFromLink()).toBeNull();
+    expect(window.location.search).toBe('');
+  });
+
+  it('ignores a link that points to the server already configured', () => {
+    useServer();
+    window.history.replaceState({}, '', '/?sb_url=https://example.supabase.co&sb_key=key');
+    expect(serverFromLink()).toBeNull();
+    expect(window.location.search).toBe('');
+  });
+
+  it('falls back to env credentials when localStorage throws SecurityError', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://env.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'env-key');
+    try {
+      expect(getSupabaseCredentials()).toEqual({ url: 'https://env.supabase.co', key: 'env-key', isConfigured: true });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    }
   });
 });
 

@@ -39,9 +39,13 @@ const INTERNAL_KEY = 'PW_INTERNAL';
 export function markInternal(): void {
   const url = new URL(window.location.href);
   const mark = url.searchParams.get('internal');
-  if (mark === 'off') localStorage.removeItem(INTERNAL_KEY);
-  else if (mark !== null) localStorage.setItem(INTERNAL_KEY, '1');
-  else return;
+  try {
+    if (mark === 'off') localStorage.removeItem(INTERNAL_KEY);
+    else if (mark !== null) localStorage.setItem(INTERNAL_KEY, '1');
+    else return;
+  } catch {
+    return;
+  }
   url.searchParams.delete('internal');
   window.history.replaceState(window.history.state, '', url);
 }
@@ -49,6 +53,8 @@ export function markInternal(): void {
 /** Never with a name, a room, a role or anything that was written. The privacy page lists what is sent. */
 function send(event: string, facts: Record<string, unknown> = {}): void {
   if (!mayMeasure()) return;
+  let isInternal = false;
+  try { isInternal = localStorage.getItem(INTERNAL_KEY) !== null; } catch { /* ignore */ }
   fetch(ADDRESS, {
     method: 'POST',
     keepalive: true,
@@ -59,7 +65,7 @@ function send(event: string, facts: Record<string, unknown> = {}): void {
       api_key: import.meta.env.VITE_POSTHOG_KEY,
       event,
       distinct_id: visitor,
-      properties: { ...facts, source, ...(localStorage.getItem(INTERNAL_KEY) !== null && { internal: true }), $process_person_profile: false, $geoip_disable: true }
+      properties: { ...facts, source, ...(isInternal && { internal: true }), $process_person_profile: false, $geoip_disable: true }
     })
   }).catch(() => {
     // Blocked or offline. The game does not need it.

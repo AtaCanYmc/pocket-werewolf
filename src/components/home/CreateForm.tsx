@@ -20,7 +20,13 @@ export default function CreateForm({ profile, sharedDeck, onOpenSettings, onJoin
   const { t } = useTranslation();
   // Whoever runs the Supabase project can ask for a password
   const [requiresAdminPassword, setRequiresAdminPassword] = useState<boolean>(false);
-  const [adminPasswordInput, setAdminPasswordInput] = useState<string>(() => sessionStorage.getItem('PW_ADMIN_PASSWORD') || '');
+  const [adminPasswordInput, setAdminPasswordInput] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem('PW_ADMIN_PASSWORD') || '';
+    } catch {
+      return '';
+    }
+  });
   const [adminPasswordError, setAdminPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,7 +55,7 @@ export default function CreateForm({ profile, sharedDeck, onOpenSettings, onJoin
     try {
       await open(adminPasswordInput.trim());
       if (requiresAdminPassword) {
-        sessionStorage.setItem('PW_ADMIN_PASSWORD', adminPasswordInput.trim());
+        try { sessionStorage.setItem('PW_ADMIN_PASSWORD', adminPasswordInput.trim()); } catch { /* ignore */ }
       }
       setAdminPasswordError(null);
       haptics.success();

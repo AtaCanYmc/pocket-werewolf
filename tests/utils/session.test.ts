@@ -57,4 +57,22 @@ describe('the room to return to', () => {
     localStorage.setItem('PW_ACTIVE_ROOM', '{oops');
     expect(getActiveRoom()).toBeNull();
   });
+
+  it('survives QuotaExceededError and SecurityError in restricted WebViews', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    expect(hasChosenName()).toBe(false);
+    expect(getStoredProfile().name).toMatch(/^[A-Z][a-z]+[A-Z][a-z]+\d\d$/);
+    expect(() => saveStoredProfile('Ada', '🐺')).not.toThrow();
+    expect(() => saveActiveRoom(room)).not.toThrow();
+    expect(() => forgetActiveRoom()).not.toThrow();
+    vi.restoreAllMocks();
+  });
 });

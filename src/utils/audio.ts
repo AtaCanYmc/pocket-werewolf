@@ -41,9 +41,13 @@ class SoundFX {
   public enabled: boolean = true;
 
   constructor() {
-    const saved = localStorage.getItem('PW_SOUND_ENABLED');
-    if (saved !== null) {
-      this.enabled = saved === 'true';
+    try {
+      const saved = localStorage.getItem('PW_SOUND_ENABLED');
+      if (saved !== null) {
+        this.enabled = saved === 'true';
+      }
+    } catch {
+      // Ignore storage restrictions
     }
 
     if (typeof window !== 'undefined') {
@@ -211,7 +215,11 @@ class SoundFX {
 
   public toggleSound(): boolean {
     this.enabled = !this.enabled;
-    localStorage.setItem('PW_SOUND_ENABLED', String(this.enabled));
+    try {
+      localStorage.setItem('PW_SOUND_ENABLED', String(this.enabled));
+    } catch {
+      // Ignore storage restrictions
+    }
     if (this.enabled) {
       this.unlockAudio();
       this.playClick();

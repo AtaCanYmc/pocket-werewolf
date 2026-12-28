@@ -40,7 +40,13 @@ export function OpenInBrowser({ app, onClose }: { app: string; onClose: () => vo
  */
 export default function InAppNotice({ app, onOpen }: { app: string; onOpen: () => void }) {
   const { t } = useTranslation();
-  const [stays, setStays] = useState<boolean>(() => sessionStorage.getItem(STAYS_KEY) !== null);
+  const [stays, setStays] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(STAYS_KEY) !== null;
+    } catch {
+      return false;
+    }
+  });
   if (stays) return null;
   return (
     <section className="woodcut-aside" aria-label={t('inApp.open')}>
@@ -52,7 +58,7 @@ export default function InAppNotice({ app, onOpen }: { app: string; onOpen: () =
           type="button"
           onClick={() => {
             haptics.tap();
-            sessionStorage.setItem(STAYS_KEY, '1');
+            try { sessionStorage.setItem(STAYS_KEY, '1'); } catch { /* ignore */ }
             setStays(true);
           }}
         >

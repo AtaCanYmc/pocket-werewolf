@@ -100,4 +100,48 @@ describe('the sounds of the game', () => {
     (['night', 'dawn', 'call', 'death', 'wolves'] as const).forEach(name => sound.play(name));
     expect(stopped).toEqual(['night']);
   });
+
+  it('switches between mobile and tv mixing profiles and ducks for the narrator', async () => {
+    const sound = await load();
+    expect(sound.getMixProfile()).toBe('mobile');
+    sound.setMixProfile('tv');
+    expect(sound.getMixProfile()).toBe('tv');
+    expect(() => sound.setDucked(true)).not.toThrow();
+    expect(() => sound.setDucked(false)).not.toThrow();
+  });
+
+  it('debounces rapid double clicks within 45 ms', async () => {
+    const sound = await load();
+    sound.playClick();
+    sound.playClick();
+    expect(started).toEqual(['tap']);
+  });
+
+  it('resumes a suspended AudioContext when returning to the foreground', async () => {
+    const resume = vi.fn(async () => {});
+    class SuspendedAudioContext extends FakeAudioContext {
+      state = 'suspended';
+      resume = resume;
+    }
+    vi.stubGlobal('AudioContext', SuspendedAudioContext);
+    await load();
+    resume.mockClear();
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(resume).toHaveBeenCalledOnce();
+  });
+
+  it('survives restricted WebView localStorage SecurityError on boot and toggle', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    const sound = await load();
+    expect(sound.enabled).toBe(true);
+    expect(() => sound.toggleSound()).not.toThrow();
+    expect(sound.enabled).toBe(false);
+    vi.restoreAllMocks();
+  });
 });

@@ -70,4 +70,11 @@ describe('leaving the old address', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     expect(await open()).toBeNull();
   });
+
+  it('redirects cleanly even when localStorage throws SecurityError', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    expect(await open(OLD, '?code=ABCD')).toBe(`${NEW}?code=ABCD`);
+  });
 });
