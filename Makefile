@@ -73,7 +73,7 @@ test-packages: ## Check package types and install the SDK tarball in an isolated
 verify: lint typecheck-tests test-packages test-coverage build build-site ## Run the checks, tests and builds of CI
 
 clean: ## Remove generated build output
-	rm -rf packages/sdk/dist
+	rm -rf packages/sdk/dist packages/cli/dist
 	rm -rf dist dist-ssr dist-e2e dist-lighthouse dist-site coverage .lighthouseci lighthouse-report
 
 setup: ## Run the interactive project and local Supabase setup wizard
