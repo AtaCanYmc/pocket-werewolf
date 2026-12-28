@@ -1511,9 +1511,10 @@ BEGIN
         ORDER BY p.joined_at, p.id
     LOOP
         IF silent_ai.is_host THEN
-            SELECT id INTO next_host FROM public.players
-            WHERE room_id = p_room_id AND id <> silent_ai.id AND NOT is_bot
-            ORDER BY is_ai, joined_at
+            SELECT p2.id INTO next_host FROM public.players p2
+            WHERE p2.room_id = p_room_id AND p2.id <> silent_ai.id AND NOT p2.is_bot
+              AND NOT (p2.is_ai AND private.is_away(p2))
+            ORDER BY p2.is_ai, p2.joined_at
             LIMIT 1;
             IF next_host IS NOT NULL THEN
                 PERFORM private.make_host(p_room_id, next_host);
@@ -1791,7 +1792,19 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 -- Records that the caller's browser is still in the room, and hands any silent AI seat to a bot.
 CREATE OR REPLACE FUNCTION public.heartbeat(p_room_id uuid)
 RETURNS void AS $$
+DECLARE
+    needs_takeover boolean := EXISTS (
+        SELECT 1 FROM public.players p
+        JOIN public.rooms r ON r.id = p.room_id
+        WHERE p.room_id = p_room_id AND p.is_ai AND NOT p.is_bot
+          AND r.status NOT IN ('lobby', 'ended') AND private.is_away(p)
+    );
 BEGIN
+    -- Acquire room lock before writing player_heartbeats to match claim_host() lock order
+    IF needs_takeover THEN
+        PERFORM 1 FROM public.rooms WHERE id = p_room_id FOR UPDATE;
+    END IF;
+
     INSERT INTO private.player_heartbeats (player_id, seen_at)
     SELECT id, clock_timestamp() FROM public.players
     WHERE room_id = p_room_id AND session_id = auth.uid()::text
@@ -1800,13 +1813,7 @@ BEGIN
     UPDATE private.spectators SET seen_at = clock_timestamp()
     WHERE room_id = p_room_id AND session_id = auth.uid()::text;
 
-    IF EXISTS (
-        SELECT 1 FROM public.players p
-        JOIN public.rooms r ON r.id = p.room_id
-        WHERE p.room_id = p_room_id AND p.is_ai AND NOT p.is_bot
-          AND r.status NOT IN ('lobby', 'ended') AND private.is_away(p)
-    ) THEN
-        PERFORM 1 FROM public.rooms WHERE id = p_room_id FOR UPDATE;
+    IF needs_takeover THEN
         PERFORM private.replace_silent_ai(p_room_id);
     END IF;
 END;
@@ -2858,6 +2865,10 @@ BEGIN
 
     PERFORM private.replace_silent_ai(p_room_id);
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+    -- Replacing a silent AI may have advanced the phase and started a new deadline
+    IF room.phase_end_time IS NULL OR room.phase_end_time > clock_timestamp() THEN
+        RETURN;
+    END IF;
 
     CASE room.status
         WHEN 'night' THEN PERFORM private.apply_night(room);
@@ -3357,7 +3368,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261228120000 $$;
+$$ SELECT 20261228130000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 

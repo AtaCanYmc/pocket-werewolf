@@ -28,6 +28,7 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
   let spoken = { key: '', count: 0 };
   let notify = () => {};
   const tell = (text: string) => {
+    if (text.startsWith('Room ')) spoken = { key: '', count: 0 };
     unread.push(text);
     notify();
   };

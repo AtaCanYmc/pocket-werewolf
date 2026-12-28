@@ -89,19 +89,34 @@ export function getSupabaseCredentials(): SupabaseCredentials {
 
 /**
  * Saves custom Supabase credentials to LocalStorage and triggers a reload.
+ * Returns false without reloading if storage rejects either write.
  */
-export function saveSupabaseCredentials(url: string, key: string): void {
+export function saveSupabaseCredentials(url: string, key: string, onSaved?: () => void): boolean {
+  let prevUrl: string | null = null;
+  let prevKey: string | null = null;
   try {
+    prevUrl = localStorage.getItem('PW_SUPABASE_URL');
+    prevKey = localStorage.getItem('PW_SUPABASE_KEY');
     if (url) localStorage.setItem('PW_SUPABASE_URL', url.trim());
     else localStorage.removeItem('PW_SUPABASE_URL');
 
     if (key) localStorage.setItem('PW_SUPABASE_KEY', key.trim());
     else localStorage.removeItem('PW_SUPABASE_KEY');
   } catch {
-    // Ignore storage restrictions
+    try {
+      if (prevUrl !== null) localStorage.setItem('PW_SUPABASE_URL', prevUrl);
+      else localStorage.removeItem('PW_SUPABASE_URL');
+      if (prevKey !== null) localStorage.setItem('PW_SUPABASE_KEY', prevKey);
+      else localStorage.removeItem('PW_SUPABASE_KEY');
+    } catch {
+      // Storage unavailable
+    }
+    return false;
   }
 
+  onSaved?.();
   window.location.reload();
+  return true;
 }
 
 /** Supabase answers every request with this once a project has used more than its plan allows. */

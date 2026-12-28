@@ -97,4 +97,66 @@ describe('AI marked seats', () => {
     expect(view.players.find(p => p.name === 'Bora')?.is_host).toBe(true);
     expect(view.players.find(p => p.name === 'Claude')?.is_host).toBe(false);
   });
+
+  it('skips other silent AIs when handing host over during silent AI replacement', async () => {
+    const room = await createRoom(userId(1), { calmFirstNight: true }, true);
+    await t.rpc(userId(2), 'join_room', room.code, 'Silent2', '🔮', null, false, true);
+    await t.rpc(userId(3), 'join_room', room.code, 'Active3', '🔮', null, false, true);
+    await t.rpc(userId(2), 'set_ready', room.id, true);
+    await t.rpc(userId(3), 'set_ready', room.id, true);
+    await t.rpc(userId(1), 'add_bots', room.id, 1);
+    await t.rpc(userId(1), 'start_game', room.id);
+    await t.rpc(userId(1), 'advance_phase', room.id, 'role_reveal');
+
+    // Age AI 1 (host) and AI 2 past 25s; keep AI 3 active
+    await t.rpc(userId(1), 'heartbeat', room.id);
+    await t.rpc(userId(2), 'heartbeat', room.id);
+    await t.db.exec(`RESET ROLE; UPDATE private.player_heartbeats SET seen_at = clock_timestamp() - INTERVAL '30 seconds'; SET ROLE authenticated;`);
+
+    // Active AI 3 sends heartbeat -> AI 1 and AI 2 become bots, Active3 becomes host
+    await t.rpc(userId(3), 'heartbeat', room.id);
+    const view = await t.rpc<PlayerView>(userId(3), 'get_player_view', room.id);
+    expect(view.players.find(p => p.name === 'Host')?.is_bot).toBe(true);
+    expect(view.players.find(p => p.name === 'Silent2')?.is_bot).toBe(true);
+    expect(view.players.find(p => p.name === 'Active3')?.is_host).toBe(true);
+  });
+
+  it('does not immediately expire a newly opened phase after replacing a silent AI in expire_phase', async () => {
+    const { room } = await t.rpc<{ room: Room }>(
+      userId(1), 'create_room', 'Host', '🐺',
+      JSON.stringify([{ role: 'Werewolf', count: 2 }, { role: 'Villager', count: 5 }]),
+      JSON.stringify({ allowAi: true, calmFirstNight: true, nightDuration: 45, votingDuration: 45 }),
+      null, false
+    );
+    await t.rpc(userId(2), 'join_room', room.code, 'Claude', '🔮', null, false, true);
+    await t.rpc(userId(2), 'set_ready', room.id, true);
+    await t.rpc(userId(1), 'add_bots', room.id, 5);
+    await t.rpc(userId(1), 'start_game', room.id);
+    await t.rpc(userId(2), 'heartbeat', room.id);
+    const view = await t.rpc<PlayerView>(userId(1), 'get_player_view', room.id);
+    const ai = view.players.find(p => p.name === 'Claude')!;
+    const others = view.players.filter(p => p.id !== ai.id);
+
+    // Deterministically set 2 living wolves + 4 living villagers + dead AI Hunter so any Hunter shot enters night 2
+    await t.db.exec(`
+      RESET ROLE;
+      UPDATE public.players SET role = 'Hunter', team = 'good', is_alive = false WHERE id = '${ai.id}';
+      UPDATE public.players SET role = 'Werewolf', team = 'evil', is_alive = true WHERE id IN ('${others[0].id}', '${others[1].id}');
+      UPDATE public.players SET role = 'Villager', team = 'good', is_alive = true WHERE id IN ('${others[2].id}', '${others[3].id}', '${others[4].id}', '${others[5].id}');
+      UPDATE public.rooms
+      SET status = 'hunter_shot',
+          settings = settings || jsonb_build_object('pendingHunter', jsonb_build_object('hunterId', '${ai.id}', 'returnTo', 'night', 'nextRound', 2))
+      WHERE id = '${room.id}';
+      UPDATE public.rooms SET phase_end_time = clock_timestamp() - INTERVAL '5 seconds' WHERE id = '${room.id}';
+      UPDATE private.player_heartbeats SET seen_at = clock_timestamp() - INTERVAL '30 seconds' WHERE player_id = '${ai.id}';
+      SET ROLE authenticated;
+    `);
+
+    // expire_phase replaces the silent AI Hunter -> bot shoots -> opens night 2 with a fresh 45s timer,
+    // and MUST NOT immediately expire night 2 into dawn!
+    await t.rpc(userId(1), 'expire_phase', room.id);
+    const after = await t.rpc<PlayerView>(userId(1), 'get_player_view', room.id);
+    expect(after.room.status).toBe('night');
+    expect(after.room.round).toBe(2);
+  });
 });

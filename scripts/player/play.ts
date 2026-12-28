@@ -164,9 +164,13 @@ export async function sitDown({ code, name, password, tell, slot = 0 }: Seat) {
       }
       await as(() => makeMove(line, view, meIn(view)));
       tell(`Done: ${line.trim()}`);
-      await refresh();
-      // What a Seer or a Sorceress learned is part of the whole page
-      if (word.startsWith('inspect')) tell(look());
+      try {
+        await refresh();
+        // What a Seer or a Sorceress learned is part of the whole page
+        if (word.startsWith('inspect')) tell(look());
+      } catch {
+        // The move succeeded; background polling will refresh the view
+      }
     } catch (err) {
       // A server that is down may answer without a word
       const message = formatErrorMessage(err) || 'The server did not answer.';
