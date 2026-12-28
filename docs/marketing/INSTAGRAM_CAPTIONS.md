@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 10 | 8 | 3 | 3 |
+| 4 | 2 | 11 | 8 | 3 | 3 |
 
 ## Reels (tr)
 
@@ -105,6 +105,25 @@ Yılbaşı gecesi masada oynayın: ücretsiz, indirme yok. Bağlantı profilde. 
 ## Reels with a voice (tr)
 
 The words are on the screen too, so they also work without sound. The voices come from ElevenLabs' free plan, which asks for credit and does not allow commercial use. The last line of each caption is that credit, so leave it in, and read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr) before you post.
+
+### Telefonun şarjı bitti
+
+Reel, 25 s: `reel-cards-tr.mp4`. Cover: `reel-cards-tr.thumb.jpg`. The plaques in it are 3D models, not photos of a print.
+
+```text
+Telefonun şarjı bitebilir, köy bitmez. Vampir Köylü'yü kâğıt kartlarla oynayın.
+
+27 kart, 21 rol, ücretsiz. Yazdır, kes, karıştır. Bir kişi oynamayıp geceyi yönetsin. Kart seçerken Medyum'u ayır: ölülerin sohbeti yalnız uygulamada var.
+
+Kartlar: about.pocketwerewolf.com.tr/cards
+3D yazıcın varsa Printables'ta "Werewolf Role Plaques" diye ara. Videodaki plakalar 3D model, baskı fotoğrafı değil.
+
+Yazıcısı olan arkadaşına gönder.
+
+#vampirköylü #oyungecesi #3dbaskı
+
+Ses: elevenlabs.io
+```
 
 ### Bu akşam televizyonda ne var?
 
