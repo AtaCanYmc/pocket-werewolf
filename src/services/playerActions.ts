@@ -37,7 +37,7 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
     // Trigger non-blocking background stale rooms cleanup
     cleanup();
 
-    return rpc<RoomMembership>('create_room', {
+    const result = await rpc<RoomMembership | { error: string }>('create_room', {
       p_name: hostName,
       p_avatar: hostAvatar,
       p_deck: initialDeck,
@@ -50,6 +50,9 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
       p_admin_password: adminPassword || null,
       ...(isAi && { p_is_ai: true })
     });
+    // The database returns a wrong admin password instead of failing, so that it can count it
+    if (result && typeof result === 'object' && 'error' in result) throw new Error(result.error);
+    return result;
   }
 
   /**

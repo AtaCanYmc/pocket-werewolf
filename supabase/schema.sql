@@ -351,14 +351,23 @@ DECLARE
     new_code text;
     new_room public.rooms;
     new_player public.players;
-    room_settings jsonb := COALESCE(p_settings, '{}'::jsonb) - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court' - 'speakers';
+    room_settings jsonb := private.sanitize_room_settings(p_settings);
 BEGIN
     IF caller_id IS NULL THEN
         RAISE EXCEPTION 'You must be signed in to create a room.';
     END IF;
 
+    -- Return an error object instead of raising so the failed attempt is committed in rate_limits.
     IF NOT public.verify_admin_password(p_admin_password) THEN
-        RAISE EXCEPTION 'Incorrect admin password. Room creation is restricted.';
+        PERFORM private.limit_rate('admin_password', 5, INTERVAL '10 minutes');
+        RETURN jsonb_build_object('error', 'Incorrect admin password. Room creation is restricted.');
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM private.rate_limits
+        WHERE user_id = auth.uid() AND action = 'admin_password' AND uses >= 5
+          AND window_start > clock_timestamp() - INTERVAL '10 minutes'
+    ) THEN
+        RAISE EXCEPTION 'You are doing this too often. Wait a moment and try again.';
     END IF;
     PERFORM private.limit_rate('create_room', 10, INTERVAL '10 minutes');
 
@@ -525,6 +534,27 @@ GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text, boolean, bool
 -- ==============================================================================
 CREATE SCHEMA IF NOT EXISTS private;
 REVOKE ALL ON SCHEMA private FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION private.sanitize_room_settings(p_settings jsonb)
+RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path = '' AS $$
+    -- Let oversized payloads pass through so the rooms_settings_size CHECK constraint rejects them.
+    SELECT CASE
+        WHEN octet_length(COALESCE(p_settings, '{}'::jsonb)::text) > 8000 THEN p_settings
+        ELSE COALESCE(
+            (
+                SELECT jsonb_object_agg(key, value)
+                FROM jsonb_each(CASE WHEN jsonb_typeof(p_settings) = 'object' THEN p_settings ELSE '{}'::jsonb END)
+                WHERE key = ANY (ARRAY[
+                    'mode', 'revealRoleOnDeath', 'nightDuration', 'dayDuration', 'votingDuration',
+                    'allowSelfProtect', 'anonymousVoting', 'villageEvents', 'nightEvents',
+                    'calmFirstNight', 'runoffVote', 'lastWord', 'middleCards', 'trial',
+                    'speakingTurns', 'botLevel', 'allowAi', 'autoDeck', 'tutorial'
+                ])
+            ),
+            '{}'::jsonb
+        )
+    END;
+$$;
 
 -- Mirrors src/config/roles.ts; tests/supabase/gameRules.test.ts compares the two.
 CREATE TABLE IF NOT EXISTS private.roles (
@@ -1666,7 +1696,7 @@ RETURNS void AS $$
 BEGIN
     PERFORM private.require_lobby(private.lock_room_as_host(p_room_id));
     UPDATE public.rooms
-    SET settings = settings || (p_changes - 'pendingHunter' - 'dayEvent' - 'nightEvent' - 'runoff' - 'condemned' - 'court' - 'speakers'), updated_at = now()
+    SET settings = settings || private.sanitize_room_settings(p_changes), updated_at = now()
     WHERE id = p_room_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -3368,7 +3398,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261228140000 $$;
+$$ SELECT 20261228150000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 
