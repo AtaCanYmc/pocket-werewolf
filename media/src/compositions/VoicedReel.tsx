@@ -4,7 +4,7 @@ import type { RoleId } from '@/types/game';
 import Sign, { type SignName } from '@/woodcut/Sign';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 import { CAST } from '../cast';
-import { BigHead, RoleCard, Title } from '../components/Cuts';
+import { AiHead, BigHead, RoleCard, Title } from '../components/Cuts';
 import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { KnifeWipe } from '../components/KnifeWipe';
 import { Clock, Fireworks, Snow, TombalaCard } from '../components/NewYear';
@@ -16,7 +16,7 @@ import plaquesFan from '../plaques/fan.webp';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS, GAME_FACTS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
 
-export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala' | 'reel-tv' | 'reel-cards';
+export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala' | 'reel-tv' | 'reel-cards' | 'reel-ai' | 'reel-how-to';
 
 interface Scene {
   /** Second at which it begins. In a recording, its first word is spoken there. */
@@ -139,6 +139,21 @@ const TURNS = [-6, 4, -3, 7, -5, 3];
 const backs = (isShuffled: boolean) => (frame: number) => (
   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 240px)', gap: '40px' }}>
     {TURNS.map((_, i) => <CardBack key={i} width={240} turn={isShuffled ? TURNS[(i + Math.floor(frame / 4)) % TURNS.length] : 0} />)}
+  </div>
+);
+
+/** The Seer of a trial game between models and bots, whom nobody else in the cast stands for */
+const DARA = { name: 'Dara', id: '00000000-0000-4000-8000-000000000009' };
+const ai = () => <AiHead width={760} />;
+const daraAndAi = () => (
+  <div style={{ display: 'flex', gap: '16px' }}><BigHead who={DARA} width={420} /><AiHead width={420} /></div>
+);
+/** A table at which one player is an AI */
+const tableWithAi = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 250px)', gap: '30px' }}>
+    {[ADA, BORA, CEM, DENIZ, null, FIKRET].map(who => (
+      <div key={who?.id ?? 'ai'} style={{ borderBottom: '8px solid var(--ink)' }}>{who ? <BigHead who={who} width={250} /> : <AiHead width={250} />}</div>
+    ))}
   </div>
 );
 
@@ -419,6 +434,49 @@ const REELS: Record<ReelId, Reel> = {
       { at: 15.15, text: '3D yazıcın varsa plakaları da var.', picture: () => <img src={plaquesFan} alt="" style={{ display: 'block', width: '856px' }} />, sound: 'call' },
       { at: 17.95, text: 'Kartlar ücretsiz, adres burada.', picture: () => <><div style={{ display: 'flex', justifyContent: 'center' }}>{fan()}</div><p style={{ margin: '60px 0 0', fontFamily: FONTS.body, fontSize: '46px', fontWeight: 700 }}>{GAME_FACTS.siteUrl}/cards</p></>, sound: 'tap' },
       { at: 20.35, text: 'Yazıcısı olan arkadaşına gönder.', picture: fan, isNight: true, sound: 'dawn', gain: 0.3 },
+    ],
+  },
+  // It happened in a trial game on 27 December 2026: a model as the Blind Minion talked the village out of believing the Seer
+  'reel-ai': {
+    title: 'Reel — The AI fooled the village',
+    end: 26.2,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'Yapay zekâ koca köyü kandırdı.', picture: ai, isNight: true, sound: 'drum_pulse', gain: 0.4 },
+      { at: 2.95, text: 'Dara gözcüydü.', picture: head(DARA), sound: 'call', gain: 0.4 },
+      { at: 4.3, text: 'Kötü olanı buldu, herkese söyledi.', picture: daraAndAi, sound: 'tap' },
+      { at: 7.1, text: 'Yapay zekâ ne dedi?', picture: ai, sound: 'call', gain: 0.4 },
+      { at: 8.8, text: '“Gerekçe yok.”', picture: ai, isSamePage: true, sound: 'tap' },
+      { at: 10.05, text: 'Köy, Dara’yı astı.', picture: head(DARA, false), sound: 'death', gain: 0.4 },
+      { at: 11.9, text: 'Oysa Dara haklıydı.', picture: role('Seer'), isNight: true, sound: 'alone', gain: 0.2 },
+      { at: 13.65, text: 'Kötü olan, yapay zekânın ta kendisiydi.', picture: role('BlindMinion'), isNight: true, sound: 'wolves', gain: 0.25 },
+      { at: 16.9, text: 'Sen de masana bir yapay zekâ oturt.', picture: tableWithAi, sound: 'page_turn', gain: 0.4 },
+      { at: 19, text: 'Konuşur, oy verir, yalan söyler.', picture: tableWithAi, isSamePage: true, sound: 'tap' },
+      { at: 21.6, text: 'Bilgisayarında kur, adımlar sitemizde.', picture: () => <><div style={{ display: 'flex', justifyContent: 'center' }}><AiHead width={600} /></div><p style={{ margin: '70px 0 0', fontFamily: FONTS.body, fontSize: '50px', fontWeight: 700 }}>{GAME_FACTS.siteUrl}</p></>, sound: 'tap' },
+      { at: 24.05, text: 'Bakalım, onu yakalayabilecek misin?', picture: tableWithAi, isNight: true, sound: 'call', gain: 0.4 },
+    ],
+  },
+  'reel-how-to': {
+    title: 'Reel — How to play',
+    end: 37.7,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'Vampir Köylü’yü hiç oynamadın mı?', picture: () => <div className="media-cover" style={{ width: '856px', height: '800px', border: '8px solid var(--ink)', boxSizing: 'border-box', overflow: 'hidden' }}><WolfAndSun /></div>, isNight: true, sound: 'drum_pulse', gain: 0.4 },
+      { at: 2.4, text: 'Hemen anlatayım.', picture: () => heads(CAST, 4, 200), sound: 'call', gain: 0.4 },
+      { at: 3.95, text: 'Herkese gizli bir rol gelir.', picture: phones(['phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf'], 270, false), isNight: true, sound: 'page_turn', gain: 0.4 },
+      { at: 5.95, text: 'Çoğunuz köylüsünüz.', picture: () => heads(CAST, 4, 200), sound: 'tap' },
+      { at: 7.65, text: 'Ama aranızda kurt var.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.25 },
+      { at: 9.7, text: 'Gece olur. Kurtlar bir kurban seçer.', picture: () => phone('phone-night-wolf', 470), isNight: true, sound: 'night', gain: 0.2 },
+      { at: 12.8, text: 'Gözcü, birinin tarafını öğrenir.', picture: role('Seer'), isNight: true, sound: 'page_turn', gain: 0.4 },
+      { at: 15.1, text: 'Doktor, birini korur.', picture: role('Doctor'), isNight: true, sound: 'page_turn', gain: 0.4 },
+      { at: 17, text: 'Sabah, biri eksik olabilir.', picture: head(GIZEM, false), sound: 'dawn', gain: 0.25 },
+      { at: 19, text: 'Tartışın. Suçlayın. Yalan söyleyin.', picture: pair(ADA, FIKRET), sound: 'call', gain: 0.4 },
+      { at: 22.2, text: 'Sonra oy verin.', picture: () => phone('phone-voting', 470), sound: 'drum_pulse', gain: 0.4 },
+      { at: 23.65, text: 'En çok oyu alan, asılır.', picture: head(FIKRET, false), sound: 'death', gain: 0.4 },
+      { at: 25.85, text: 'Bütün kötüleri bulursanız, köy kazanır.', picture: () => heads([ADA, CEM, HAKAN], 3, 270), sound: 'dawn', gain: 0.25 },
+      { at: 28.7, text: 'Kurtların sayısı size yetişirse, kurtlar.', picture: role('Werewolf'), isNight: true, sound: 'wolves', gain: 0.25 },
+      { at: 31.95, text: 'Üç kişi ve telefonlarınız yeter. Ücretsiz.', picture: phones(['phone-menu', 'phone-menu', 'phone-menu'], 270, true), sound: 'tap' },
+      { at: 35.2, text: 'İlk kurbanın kim olsun? Ona gönder.', picture: () => heads(CAST, 4, 200), isNight: true, sound: 'call', gain: 0.4 },
     ],
   },
 };

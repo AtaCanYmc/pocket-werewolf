@@ -20,6 +20,8 @@ export type CompositionId =
   | 'reel-tombala'
   | 'reel-tv'
   | 'reel-cards'
+  | 'reel-ai'
+  | 'reel-how-to'
   | 'post-how-to'
   | 'post-who'
   | 'post-riddle'

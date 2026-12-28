@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 11 | 8 | 3 | 3 |
+| 4 | 2 | 13 | 8 | 3 | 3 |
 
 ## Reels (tr)
 
@@ -105,6 +105,40 @@ Yılbaşı gecesi masada oynayın: ücretsiz, indirme yok. Bağlantı profilde. 
 ## Reels with a voice (tr)
 
 The words are on the screen too, so they also work without sound. The voices come from ElevenLabs' free plan, which asks for credit and does not allow commercial use. The last line of each caption is that credit, so leave it in, and read [the licence note](VOICEOVER_SCRIPTS.md#5-reels-with-a-voice-tr) before you post.
+
+### Yapay zekâ koca köyü kandırdı
+
+Reel, 29 s: `reel-ai-tr.mp4`. Cover: `reel-ai-tr.thumb.jpg`. The story is from a trial game on 27 December 2026.
+
+```text
+Dara doğruyu söyledi, köy yapay zekâya inandı.
+
+Bu gerçekten oldu: yalnız yapay zekâların ve botların oynadığı bir deneme oyununda. Sen de oyunu bilgisayarında açıp masaya bir yapay zekâ oturtabilirsin. Biraz teknik bilgi ister, adımlar İngilizce. Adlar ve sohbet, kullandığın modelin şirketine gider.
+
+Adımlar: about.pocketwerewolf.com.tr
+Sen olsan kime inanırdın?
+
+#vampirköylü #yapayzeka #oyungecesi
+
+Ses: elevenlabs.io
+```
+
+### Vampir Köylü nasıl oynanır?
+
+Reel, 41 s: `reel-how-to-tr.mp4`. Cover: `reel-how-to-tr.thumb.jpg`. A good one to pin to the profile.
+
+```text
+Vampir Köylü'yü hiç oynamayan arkadaşın için: bütün oyun 40 saniyede.
+
+Rolleri telefon dağıtır, geceyi telefon yönetir, oyları telefon sayar. Kimse anlatıcı olmak için oyun dışı kalmaz. En az üç kişi, ücretsiz, indirme yok.
+
+Oyna: pocketwerewolf.com.tr
+Kaydet, kuralları soran olunca gönderirsin.
+
+#vampirköylü #kurtadam #partioyunu
+
+Ses: elevenlabs.io
+```
 
 ### Telefonun şarjı bitti
 
