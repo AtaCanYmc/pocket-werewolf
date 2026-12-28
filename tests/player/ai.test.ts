@@ -220,8 +220,11 @@ it('opens a table for two models, who are different people and do not talk witho
   const written = (page: string, name: string) => page.split('\n').filter(line => line.includes(`${name} says: "Message`)).length;
   const seenBy = (name: 'One' | 'Two') => asked[name].at(-1) ?? '';
   try {
-    // They answer each other until the limit
-    await vi.waitFor(() => expect(written(seenBy('One'), 'Two') + written(seenBy('Two'), 'One')).toBeGreaterThanOrEqual(5), 30_000);
+    // They answer each other until the limit (2+2=4 when both speak in lockstep, 2+3=5 when staggered)
+    await vi.waitFor(() => {
+      expect(written(seenBy('One'), 'Two')).toBeGreaterThanOrEqual(2);
+      expect(written(seenBy('Two'), 'One')).toBeGreaterThanOrEqual(2);
+    }, 30_000);
     await new Promise(resolve => setTimeout(resolve, 5000));
     expect(written(seenBy('One'), 'Two')).toBeLessThanOrEqual(3);
     expect(written(seenBy('Two'), 'One')).toBeLessThanOrEqual(3);

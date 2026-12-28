@@ -40,7 +40,7 @@ export function translate(language: LanguageCode, keyPath: string, replacements:
 const isSupported = (code: string | null | undefined): code is LanguageCode =>
   SUPPORTED_LANGUAGES.some(l => l.code === code);
 
-/** The language the player chose, else the browser's, else Turkish. */
+/** The language the player chose, else the first supported browser language, else Turkish. */
 export function detectLanguage(): LanguageCode {
   try {
     const chosen = localStorage.getItem('PW_LANGUAGE');
@@ -48,6 +48,10 @@ export function detectLanguage(): LanguageCode {
   } catch {
     // Ignore storage restrictions
   }
-  const browser = navigator.language?.slice(0, 2);
-  return isSupported(browser) ? browser : 'tr';
+  const preferred = [...(navigator.languages ?? []), navigator.language];
+  for (const tag of preferred) {
+    const code = tag?.slice(0, 2).toLowerCase();
+    if (isSupported(code)) return code;
+  }
+  return 'tr';
 }
