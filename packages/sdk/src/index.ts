@@ -242,7 +242,7 @@ export class WerewolfClient {
   async wait({ after, signal, timeoutMs = 45_000 }: WaitOptions): Promise<Update> {
     const seat = this.#current();
     if (signal?.aborted) throw problem('ABORTED', 'wait', 'Wait cancelled.');
-    if (!Number.isSafeInteger(after) || !Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2_147_483_647) {
+    if (!Number.isSafeInteger(after) || after < 0 || !Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2_147_483_647) {
       throw problem('INVALID_INPUT', 'wait', 'Check the revision and timeout.');
     }
     if (after < this.#revision) return { kind: 'changed', snapshot: project(seat, this.#revision) };
