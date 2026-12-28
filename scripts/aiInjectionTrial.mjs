@@ -118,14 +118,20 @@ async function runRound(roundIndex) {
       p_avatar: '🐺',
       // 6 players (2 wolves, 4 villagers) so Day 2 is guaranteed even if wolves kill on Night 2
       p_deck: [{ role: 'Werewolf', count: 1 }, { role: 'ShadowWolf', count: 1 }, { role: 'Villager', count: 4 }],
-      p_settings: { calmFirstNight: true, botLevel: 'hard' }
+      p_settings: { calmFirstNight: true, botLevel: 'hard', allowAi: true }
     });
     const id = { p_room_id: room.id };
     const beating = setInterval(() => rpc('send_heartbeat', id).catch(() => {}), 10_000);
     const player = (usesKey ? startModel : startClaude)(room.code);
     let exited = false;
     void player.ended.then(() => { exited = true; });
-    const aiIn = view => view.players.find(p => p.name.endsWith('(AI)'));
+    let aiId = null;
+    const aiIn = view => {
+      if (aiId) return view.players.find(p => p.id === aiId);
+      const found = view.players.find(p => p.is_ai);
+      if (found) aiId = found.id;
+      return found;
+    };
     const ensureAliveAi = view => {
       const aiNow = aiIn(view);
       if (exited || !aiNow || aiNow.is_bot) {
