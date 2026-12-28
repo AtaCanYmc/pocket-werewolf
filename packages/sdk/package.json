@@ -1,6 +1,6 @@
 {
   "name": "@pocket-werewolf/sdk",
-  "version": "0.1.0-next.0",
+  "version": "0.1.0-next.1",
   "description": "A typed Node.js player SDK for Pocket Werewolf",
   "license": "GPL-3.0-only",
   "homepage": "https://about.pocketwerewolf.com.tr/en/",
