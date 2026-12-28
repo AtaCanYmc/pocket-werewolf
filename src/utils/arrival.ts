@@ -8,8 +8,16 @@ const LANGUAGES = ['tr', 'en', 'de', 'fr'];
 
 const isDeck = (value: unknown): value is NamedDeck => {
   const { name, deck } = (value ?? {}) as Partial<NamedDeck>;
-  return typeof name === 'string' && name.length <= MAX_DECK_NAME && Array.isArray(deck) && deck.length > 0
-    && deck.every(item => Object.hasOwn(ROLES, item?.role ?? '') && Number.isInteger(item.count) && item.count > 0 && item.count <= 40);
+  if (typeof name !== 'string' || name.length > MAX_DECK_NAME || !Array.isArray(deck) || deck.length === 0) return false;
+  const seen = new Set<string>();
+  let total = 0;
+  for (const item of deck) {
+    if (!item || !Object.hasOwn(ROLES, item.role ?? '') || !Number.isInteger(item.count) || item.count <= 0 || item.count > 40) return false;
+    if (seen.has(item.role)) return false;
+    seen.add(item.role);
+    total += item.count;
+  }
+  return total <= 40;
 };
 
 /**

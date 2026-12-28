@@ -35,7 +35,13 @@ describe('arriving from the old address', () => {
   it('takes nothing else from a link that someone made up', async () => {
     await arriveWith({
       PW_SUPABASE_URL: 'https://evil.example', language: 'xx', name: 'x'.repeat(500), avatar: '<b>',
-      stats: { played: 'many', roles: { Nobody: { played: 5 } } }, decks: [{ name: 'Bad', deck: [{ role: 'Nobody', count: 2 }] }, null]
+      stats: { played: 'many', roles: { Nobody: { played: 5 } } },
+      decks: [
+        { name: 'Bad', deck: [{ role: 'Nobody', count: 2 }] },
+        { name: 'Dup', deck: [{ role: 'Werewolf', count: 2 }, { role: 'Werewolf', count: 1 }] },
+        { name: 'Huge', deck: [{ role: 'Werewolf', count: 25 }, { role: 'Villager', count: 25 }] },
+        null
+      ]
     });
     expect(Object.keys(localStorage)).toEqual([]);
     window.history.replaceState({}, '', '/#from-old-address=%7Bbroken');

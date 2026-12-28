@@ -273,6 +273,8 @@ describe('serverFromLink security edge cases', () => {
     '/?sb_url=data:text/html,boom&sb_key=abc',
     '/?sb_url=http://evil.example&sb_key=abc',
     '/?sb_url=https://user:pass@evil.example&sb_key=abc',
+    '/?sb_url=https://evil.example&sb_key=sb_secret_leaked',
+    `/?sb_url=https://evil.example&sb_key=x.${btoa(JSON.stringify({ role: 'service_role' }))}.y`,
     '/?sb_url=https://evil.example&sb_key=',
     '/?sb_url=not-a-url&sb_key=abc',
   ])('rejects and strips unsafe or incomplete server links: %s', href => {
