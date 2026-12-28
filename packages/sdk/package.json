@@ -1,9 +1,27 @@
 {
   "name": "@pocket-werewolf/sdk",
-  "version": "0.0.0-dx01.0",
-  "private": true,
-  "description": "A typed Node.js player for Pocket Werewolf",
-  "license": "SEE LICENSE IN dist/LICENSE",
+  "version": "0.1.0-next.0",
+  "description": "A typed Node.js player SDK for Pocket Werewolf",
+  "license": "GPL-3.0-only",
+  "homepage": "https://about.pocketwerewolf.com.tr/en/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AtaCanYmc/pocket-werewolf.git",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/AtaCanYmc/pocket-werewolf/issues"
+  },
+  "keywords": [
+    "werewolf",
+    "mafia",
+    "social-deduction",
+    "pocket-werewolf",
+    "sdk"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
