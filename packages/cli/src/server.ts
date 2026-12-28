@@ -290,7 +290,10 @@ export async function startLocalServer(options: LocalServerOptions = {}): Promis
       if (event === 'phx_leave') leave(topic);
       if (event !== 'phx_join') return reply('ok');
 
-      const roomId = String(topic).replace('realtime:room_realtime:', '');
+      if (!String(topic).startsWith('realtime:room_realtime:')) {
+        return reply('error', { reason: 'Unauthorized: Invalid channel topic' });
+      }
+      const roomId = String(topic).slice('realtime:room_realtime:'.length);
       const token = verifyToken(typeof payload?.access_token === 'string' ? payload.access_token : undefined, 'access');
       if (!await isMember(token?.sub ?? null, roomId)) {
         return reply('error', { reason: 'Unauthorized: You do not have permissions to read from this Channel topic' });
@@ -330,9 +333,14 @@ export async function startLocalServer(options: LocalServerOptions = {}): Promis
         if (access) revoked.add(access.jti);
         status = 204;
         body = undefined;
-      } else if (subPath === '/auth/v1/user' && req.method === 'GET' && access) {
-        status = 200;
-        body = sessionFor(access.sub).user;
+      } else if (subPath === '/auth/v1/user' && req.method === 'GET') {
+        if (access) {
+          status = 200;
+          body = sessionFor(access.sub).user;
+        } else {
+          status = 401;
+          body = { code: 'bad_jwt', message: 'Invalid or missing access token' };
+        }
       } else if (subPath === '/auth/v1/token' && req.method === 'POST' && searchParams.get('grant_type') === 'refresh_token') {
         const parsedBody = await readJsonBody(req);
         const refresh = verifyToken(typeof parsedBody.refresh_token === 'string' ? parsedBody.refresh_token : undefined, 'refresh');
@@ -397,6 +405,7 @@ export async function startLocalServer(options: LocalServerOptions = {}): Promis
     res.end(req.method === 'HEAD' ? undefined : content);
   }
 
+  const formattedHost = host.includes(':') ? `[${host}]` : host;
   const server = createServer((req, res) => {
     const originError = checkRequestOrigin(req);
     if (originError) {
@@ -404,7 +413,14 @@ export async function startLocalServer(options: LocalServerOptions = {}): Promis
       res.end(JSON.stringify({ error: originError }));
       return;
     }
-    const parsedUrl = new URL(req.url ?? '/', `http://${host}:${boundPort}`);
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(req.url ?? '/', `http://${formattedHost}:${boundPort}`);
+    } catch {
+      res.writeHead(400, { ...SECURITY_HEADERS, 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Malformed request URL.' }));
+      return;
+    }
     const { pathname, searchParams } = parsedUrl;
 
     if (pathname === '/healthz' || pathname === '/readyz') {
@@ -447,7 +463,6 @@ export async function startLocalServer(options: LocalServerOptions = {}): Promis
   }
 
   boundPort = (server.address() as AddressInfo).port;
-  const formattedHost = host.includes(':') ? `[${host}]` : host;
   const url = `http://${formattedHost}:${boundPort}`;
   const apiUrl = `${url}${API_PREFIX}`;
 
