@@ -27,6 +27,23 @@ export function forgetServerLink(withRoom = false): void {
   window.history.replaceState(window.history.state, '', address);
 }
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function parseServerUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.username || parsed.password) return null;
+    if (parsed.protocol === 'https:') return parsed;
+    if (parsed.protocol === 'http:') {
+      const sameOrigin = typeof window !== 'undefined' && parsed.origin === window.location.origin;
+      if (LOOPBACK_HOSTS.has(parsed.hostname) || sameOrigin) return parsed;
+    }
+  } catch {
+    // Not an address
+  }
+  return null;
+}
+
 /**
  * The server that a link wants this browser to use, or null when there is nothing to ask. Anyone can
  * write such a link, and whoever runs the server reads all that is sent there, so it only takes
@@ -40,12 +57,8 @@ export function serverFromLink(): { url: string; key: string; host: string } | n
   const key = params.get('sb_key')?.trim() ?? '';
   const current = getSupabaseCredentials();
   const isNew = url !== current.url || key !== current.key;
-  try {
-    const { protocol, host } = new URL(url);
-    if (key && isNew && /^https?:$/.test(protocol)) return { url, key, host };
-  } catch {
-    // Not an address
-  }
+  const parsed = parseServerUrl(url);
+  if (key && isNew && parsed) return { url, key, host: parsed.host };
 
   forgetServerLink();
   return null;
@@ -70,15 +83,7 @@ export function getSupabaseCredentials(): SupabaseCredentials {
   const url = (customUrl || envUrl || '').trim();
   const key = (customKey || envKey || '').trim();
 
-  let isUrlValid = false;
-  if (url) {
-    try {
-      const parsed = new URL(url);
-      isUrlValid = parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-      isUrlValid = false;
-    }
-  }
+  const isUrlValid = Boolean(url && parseServerUrl(url));
 
   return {
     url,

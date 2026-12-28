@@ -67,12 +67,41 @@ describe('create_room', () => {
     }
   });
 
-  it('enforces the admin password when one is set', async () => {
+  it('enforces and rate-limits the admin password when one is set', async () => {
     await t.asAdmin(`UPDATE app_settings SET value = 'hunter2' WHERE key = 'admin_password'`);
-    await expect(createRoom()).rejects.toThrow(/admin password/);
-    await expect(createRoom(HOST, 'wrong')).rejects.toThrow(/admin password/);
+    await expect(createRoom()).resolves.toMatchObject({ error: expect.stringMatching(/admin password/) });
+    await expect(createRoom(HOST, 'wrong')).resolves.toMatchObject({ error: expect.stringMatching(/admin password/) });
     expect(await count('rooms')).toBe(0);
-    await expect(createRoom(HOST, 'hunter2')).resolves.toBeDefined();
+    await expect(createRoom(HOST, 'hunter2')).resolves.toMatchObject({ room: { status: 'lobby' } });
+
+    // Five wrong attempts lock out even the right password until the 10-minute window passes
+    for (let i = 0; i < 5; i++) {
+      await expect(createRoom(GUEST, 'wrong')).resolves.toMatchObject({ error: expect.stringMatching(/admin password/) });
+    }
+    await expect(createRoom(GUEST, 'wrong')).rejects.toThrow(/too often/);
+    await expect(createRoom(GUEST, 'hunter2')).rejects.toThrow(/too often/);
+
+    await t.asAdmin(`UPDATE private.rate_limits SET window_start = window_start - interval '10 minutes'`);
+    await expect(createRoom(GUEST, 'hunter2')).resolves.toMatchObject({ room: { status: 'lobby' } });
+  });
+
+  it('allowlists config keys and strips internal or unknown settings on create and update', async () => {
+    const poisoned = JSON.stringify({
+      allowSelfProtect: false,
+      pendingHunter: { hunterId: 'fake' },
+      court: { stage: 'verdict' },
+      futureInternalFlag: true
+    });
+    const { room } = await t.rpc<Membership>(HOST, 'create_room', 'Host', '🐺', deck, poisoned, null);
+    expect(room.settings).toEqual({ allowSelfProtect: false });
+
+    await t.rpc(HOST, 'update_settings', room.id, JSON.stringify({
+      anonymousVoting: true,
+      condemned: 'fake',
+      arbitraryInjectedKey: 123
+    }));
+    const [stored] = await t.select<{ settings: Record<string, unknown> }>(`SELECT settings FROM rooms WHERE id = $1`, [room.id]);
+    expect(stored.settings).toEqual({ allowSelfProtect: false, anonymousVoting: true });
   });
 });
 
@@ -534,8 +563,18 @@ describe('direct access by a client', () => {
     }
   });
 
-  it('cannot call the password check on its own', async () => {
+  it('cannot call the password check or private helpers on its own', async () => {
     await expect(t.db.query(`SELECT verify_admin_password('guess')`)).rejects.toThrow(/permission denied/);
+    await expect(t.db.query(`SELECT private.sanitize_room_settings('{}'::jsonb)`)).rejects.toThrow(/permission denied/);
+    // Every function in private.* must remain uncallable by anon and authenticated
+    const leaked = await t.select<{ fn: string; role: string }>(`
+      SELECT p.oid::regprocedure::text AS fn, r.role
+      FROM pg_proc p
+      CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(role)
+      WHERE p.pronamespace = 'private'::regnamespace
+        AND has_schema_privilege(r.role, 'private', 'USAGE')
+    `);
+    expect(leaked).toEqual([]);
   });
 });
 

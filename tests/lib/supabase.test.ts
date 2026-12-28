@@ -271,12 +271,23 @@ describe('serverFromLink security edge cases', () => {
   it.each([
     '/?sb_url=javascript:alert(1)&sb_key=abc',
     '/?sb_url=data:text/html,boom&sb_key=abc',
+    '/?sb_url=http://evil.example&sb_key=abc',
+    '/?sb_url=https://user:pass@evil.example&sb_key=abc',
     '/?sb_url=https://evil.example&sb_key=',
     '/?sb_url=not-a-url&sb_key=abc',
   ])('rejects and strips unsafe or incomplete server links: %s', href => {
     window.history.replaceState({}, '', href);
     expect(serverFromLink()).toBeNull();
     expect(window.location.search).toBe('');
+  });
+
+  it('rejects remote plain HTTP in stored credentials but permits loopback HTTP', () => {
+    localStorage.setItem('PW_SUPABASE_URL', 'http://remote.example');
+    localStorage.setItem('PW_SUPABASE_KEY', 'key');
+    expect(getSupabaseCredentials().isConfigured).toBe(false);
+
+    localStorage.setItem('PW_SUPABASE_URL', 'http://localhost:54321');
+    expect(getSupabaseCredentials().isConfigured).toBe(true);
   });
 
   it('ignores a link that points to the server already configured', () => {
