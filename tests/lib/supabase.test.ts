@@ -229,8 +229,14 @@ describe('watchRoom', () => {
 it('does nothing without a server', async () => {
   vi.clearAllMocks();
   localStorage.clear();
-  expect(await callWithoutUser('cleanup_daily_game_logs')).toBeNull();
-  expect(await hasSession()).toBe(false);
-  watchRoom('room-1', { onChange: () => {}, onLost: () => {} })();
-  expect(supabase.channel).not.toHaveBeenCalled();
+  vi.stubEnv('VITE_SUPABASE_URL', '');
+  vi.stubEnv('VITE_SUPABASE_ANON_KEY', '');
+  try {
+    expect(await callWithoutUser('cleanup_daily_game_logs')).toBeNull();
+    expect(await hasSession()).toBe(false);
+    watchRoom('room-1', { onChange: () => {}, onLost: () => {} })();
+    expect(supabase.channel).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
