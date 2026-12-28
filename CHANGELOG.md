@@ -7,6 +7,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.25.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.24.0...pocket-werewolf-v2.25.0) (2026-12-28)
+
+
+### ✨ Features
+
+* add live AI prompt-injection trial and record MCP results ([#311](https://github.com/AtaCanYmc/pocket-werewolf/issues/311)) ([f00ea7c](https://github.com/AtaCanYmc/pocket-werewolf/commit/f00ea7ce1d33a89a8dd5ce398dd8a78b986d034f))
+* **ai:** add structured JSON move parsing, pre-flight token reservation, and prompt injection tests ([#339](https://github.com/AtaCanYmc/pocket-werewolf/issues/339)) ([1946e59](https://github.com/AtaCanYmc/pocket-werewolf/commit/1946e5905699705f31a18bdab30bb73fe90ef0ef))
+* cap MCP chat messages, add AI privacy notice and chat-safety tests ([#310](https://github.com/AtaCanYmc/pocket-werewolf/issues/310)) ([e9d358f](https://github.com/AtaCanYmc/pocket-werewolf/commit/e9d358f5acaecb636cf65862f47f1e8643073e8c))
+* **cli:** add DX-03 private CLI package (doctor, play, mcp config) ([#321](https://github.com/AtaCanYmc/pocket-werewolf/issues/321)) ([d0eed2c](https://github.com/AtaCanYmc/pocket-werewolf/commit/d0eed2c97b519795118f7e959b071fa1f5cd13db))
+* **cli:** add DX-04 standalone ephemeral local server (pocket-werewolf serve) ([#322](https://github.com/AtaCanYmc/pocket-werewolf/issues/322)) ([914f62d](https://github.com/AtaCanYmc/pocket-werewolf/commit/914f62dab607832008e58370fb00197dade4db33))
+* **cli:** add DX-06 AI runner commands (ai join, ai new) with budget controls and redaction ([#324](https://github.com/AtaCanYmc/pocket-werewolf/issues/324)) ([cb39501](https://github.com/AtaCanYmc/pocket-werewolf/commit/cb395015489d29801411c50ab6ed9a5ed11efd00))
+* **cli:** add DX-07 AI Arena runner (ai arena) with dry-run, budgets, artifacts, and resume ([#325](https://github.com/AtaCanYmc/pocket-werewolf/issues/325)) ([978edb2](https://github.com/AtaCanYmc/pocket-werewolf/commit/978edb2ed5d693b23bf1ea9da9ca2490f1e11f03))
+* **dx:** add DX-00 architecture audit, DX-01 SDK workspace, and DX-02 WerewolfClient ([#317](https://github.com/AtaCanYmc/pocket-werewolf/issues/317)) ([b0b827b](https://github.com/AtaCanYmc/pocket-werewolf/commit/b0b827b8430e9c5c61a3396ff6abb84b6fffdfe8))
+* **engine:** add optional round guards to gameplay RPCs and cross-role interaction tests ([#320](https://github.com/AtaCanYmc/pocket-werewolf/issues/320)) ([700065e](https://github.com/AtaCanYmc/pocket-werewolf/commit/700065e6c381e8d0e532d5d9edcc5c3978cdabe5))
+* **lobby:** add one-click AI invite prompt copy button in ShareModal ([#315](https://github.com/AtaCanYmc/pocket-werewolf/issues/315)) ([69a18de](https://github.com/AtaCanYmc/pocket-werewolf/commit/69a18deff3a693dc7f54c43c1ad33c54f9f82cb8))
+* mark AI seats in database, add host toggle and silent AI bot takeover ([#312](https://github.com/AtaCanYmc/pocket-werewolf/issues/312)) ([8fbdec0](https://github.com/AtaCanYmc/pocket-werewolf/commit/8fbdec0b8bd596c603a4d76eabd1ca7c3416c20c))
+* **mcp:** add DX-05 private stdio MCP package on top of @pocket-werewolf/sdk ([#323](https://github.com/AtaCanYmc/pocket-werewolf/issues/323)) ([fcb1983](https://github.com/AtaCanYmc/pocket-werewolf/commit/fcb19834e7816895e0daa87f0fb3f3fc81de5631))
+* **mcp:** add invite URL join, ready flag, prompt template, --live and mcp:config ([#313](https://github.com/AtaCanYmc/pocket-werewolf/issues/313)) ([9eeb827](https://github.com/AtaCanYmc/pocket-werewolf/commit/9eeb827d856537b8c2a9613877f26ce25d32b052))
+* **media:** add a profile cover across three Instagram posts ([#345](https://github.com/AtaCanYmc/pocket-werewolf/issues/345)) ([61c5119](https://github.com/AtaCanYmc/pocket-werewolf/commit/61c5119281c6d1969313d48da1730b0e7fb3084e))
+* **media:** add a reel about playing on the TV ([#332](https://github.com/AtaCanYmc/pocket-werewolf/issues/332)) ([769971b](https://github.com/AtaCanYmc/pocket-werewolf/commit/769971bded38bf41aac95f7dbff61805aed41874))
+* **media:** add a reel about the cards to print ([#335](https://github.com/AtaCanYmc/pocket-werewolf/issues/335)) ([296f506](https://github.com/AtaCanYmc/pocket-werewolf/commit/296f5066245290d917b13df614fb23d1b4e68204))
+* **media:** add reels about playing with an AI and how to play ([#337](https://github.com/AtaCanYmc/pocket-werewolf/issues/337)) ([e189dfa](https://github.com/AtaCanYmc/pocket-werewolf/commit/e189dfa5277b30303f50719ceab4228390117487))
+* **media:** give the TV reel its voice ([#334](https://github.com/AtaCanYmc/pocket-werewolf/issues/334)) ([0a35ecb](https://github.com/AtaCanYmc/pocket-werewolf/commit/0a35ecb1e9b1605308f19efcdbf42ba1ecccae03))
+
+
+### 🐛 Bug Fixes
+
+* address Codex review findings across storage, MCP quota and AI takeover ([#314](https://github.com/AtaCanYmc/pocket-werewolf/issues/314)) ([2347581](https://github.com/AtaCanYmc/pocket-werewolf/commit/23475813594240cbc29c1ce5b11a826dab1b8d97))
+* **ci:** harden checkLive.mjs against post-deploy CDN propagation races ([#327](https://github.com/AtaCanYmc/pocket-werewolf/issues/327)) ([7e410a8](https://github.com/AtaCanYmc/pocket-werewolf/commit/7e410a8d7ea9dc748afa898dfc07462d822dd952))
+* harden storage access, realtime auth and edge-case tests ([#309](https://github.com/AtaCanYmc/pocket-werewolf/issues/309)) ([7ddff03](https://github.com/AtaCanYmc/pocket-werewolf/commit/7ddff03f5e42fcb26c6eb9f0a03c2d90464c1a19))
+* **i18n:** detect navigator.languages, recover stale locale chunks, and deflake ai.test.ts ([#329](https://github.com/AtaCanYmc/pocket-werewolf/issues/329)) ([33265b0](https://github.com/AtaCanYmc/pocket-werewolf/commit/33265b0986b69dc9d18f422a880d54d24659bbcf))
+* **packages:** fix IPv6 serve URL crash, /auth/v1/user 401, WS topic validation, secret redaction, and MCP move look-error handling ([#340](https://github.com/AtaCanYmc/pocket-werewolf/issues/340)) ([3d30d31](https://github.com/AtaCanYmc/pocket-werewolf/commit/3d30d31456cee5c298134253be2a4885aa378d8e))
+* **security:** block secret keys in setup links, remote HTTP in serverCheck, and oversized decks in arrival ([#341](https://github.com/AtaCanYmc/pocket-werewolf/issues/341)) ([5830096](https://github.com/AtaCanYmc/pocket-werewolf/commit/58300969bb6004381276989c21a88be1f11125d8))
+* **security:** prevent MCP look quota reset and strip internal settings in create_room ([#316](https://github.com/AtaCanYmc/pocket-werewolf/issues/316)) ([054f583](https://github.com/AtaCanYmc/pocket-werewolf/commit/054f5836e979ec76f073fa52b6095fd9e5e147fa))
+* **security:** rate-limit admin password, allowlist room settings, harden CSP and server URLs ([#318](https://github.com/AtaCanYmc/pocket-werewolf/issues/318)) ([bfcd22f](https://github.com/AtaCanYmc/pocket-werewolf/commit/bfcd22fa8a05f7d88608b5c4bad9e5cbb344774e))
+* **utils:** skip empty narrator utterances, reject negative SDK wait revision, and add unit tests ([#343](https://github.com/AtaCanYmc/pocket-werewolf/issues/343)) ([5b9998d](https://github.com/AtaCanYmc/pocket-werewolf/commit/5b9998d7f543a326efc3fd2966c543e57ab15ccc))
+
+
+### ⚡ Performance Improvements
+
+* **db:** add composite hot-path indexes, eliminate N+1 subqueries in get_player_view(), and add PGlite benchmark ([#338](https://github.com/AtaCanYmc/pocket-werewolf/issues/338)) ([155ed65](https://github.com/AtaCanYmc/pocket-werewolf/commit/155ed6576ad74779de0ffaa0536fef121c3a0c1c))
+
+
+### 📚 Documentation
+
+* add v2.24.0 to the roadmap ([#306](https://github.com/AtaCanYmc/pocket-werewolf/issues/306)) ([9281017](https://github.com/AtaCanYmc/pocket-werewolf/commit/928101762275067683f1828eb55f8c844da3b680))
+* **dx:** sync developer guide and package READMEs for DX-10 ([#330](https://github.com/AtaCanYmc/pocket-werewolf/issues/330)) ([940b40f](https://github.com/AtaCanYmc/pocket-werewolf/commit/940b40fa811db0a3e5f49ddff32aa284b48bb393))
+* **mcp:** add DX-08 remote MCP feasibility ADR and presence simulation ([#326](https://github.com/AtaCanYmc/pocket-werewolf/issues/326)) ([6e2da25](https://github.com/AtaCanYmc/pocket-werewolf/commit/6e2da25791cae1ed834b87b2f280ff7545418226))
+* **roadmap:** record missing audit follow-ups under Later and Code health ([#319](https://github.com/AtaCanYmc/pocket-werewolf/issues/319)) ([11a0f30](https://github.com/AtaCanYmc/pocket-werewolf/commit/11a0f30046424f7b399cbf49f0b6e6be66be46df))
+* say how an AI joins, and bring the guides up to the published packages ([#336](https://github.com/AtaCanYmc/pocket-werewolf/issues/336)) ([1a4e02f](https://github.com/AtaCanYmc/pocket-werewolf/commit/1a4e02f33d5e3ed7a69e1a17af0e8c3555544e31))
+* **site:** update GitHub Pages (4 langs), llms.txt, and READMEs for published npm DevKit ([#333](https://github.com/AtaCanYmc/pocket-werewolf/issues/333)) ([937be49](https://github.com/AtaCanYmc/pocket-werewolf/commit/937be49ef1bff7e3e94f51dbd7ff466b29dd5d94))
+
+
+### 🧹 Miscellaneous Chores
+
+* **packages:** bump [@pocket-werewolf](https://github.com/pocket-werewolf) DevKit to 0.1.0-next.1 and raise CI Supabase timeout ([#344](https://github.com/AtaCanYmc/pocket-werewolf/issues/344)) ([9adf6f4](https://github.com/AtaCanYmc/pocket-werewolf/commit/9adf6f48ac2de79eb25c588383e22a2558b2e64e))
+* **packages:** prepare [@pocket-werewolf](https://github.com/pocket-werewolf) 0.1.0-next.0 manifests and OIDC publish workflow ([#331](https://github.com/AtaCanYmc/pocket-werewolf/issues/331)) ([65f5597](https://github.com/AtaCanYmc/pocket-werewolf/commit/65f5597d0aeb704a3404eeee5ed3120471314055))
+
+
+### 🧪 Tests
+
+* **supabase:** isolate no-server test from local env ([#308](https://github.com/AtaCanYmc/pocket-werewolf/issues/308)) ([f3a4d1e](https://github.com/AtaCanYmc/pocket-werewolf/commit/f3a4d1e6b149bd1f95a847af22698de4ac240ecb))
+* **utils:** fix isSameDeck symmetry and add unit tests for 6 core gameplay utils ([#342](https://github.com/AtaCanYmc/pocket-werewolf/issues/342)) ([37116b8](https://github.com/AtaCanYmc/pocket-werewolf/commit/37116b8e1dac40c3879eb469b0d1a69a9b74fef4))
+
+
+### 👷 Continuous Integration
+
+* **packages:** add DX-09 release qualification gates, dry-run workflow, and checklist ([#328](https://github.com/AtaCanYmc/pocket-werewolf/issues/328)) ([2c749b4](https://github.com/AtaCanYmc/pocket-werewolf/commit/2c749b477b3885d5fa9836c6e808230c605e469a))
+
 ## [2.24.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.23.0...pocket-werewolf-v2.24.0) (2026-12-27)
 
 
