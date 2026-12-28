@@ -100,6 +100,22 @@ npm run dev:local
 
 The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
 
+Or run the published [npm packages](https://www.npmjs.com/org/pocket-werewolf) without cloning the repository:
+
+```bash
+# Start a local game server (ephemeral PGlite + web UI at http://127.0.0.1:5174)
+npx @pocket-werewolf/cli serve
+
+# Register the local stdio MCP server in Claude Code
+claude mcp add pocket-werewolf -- npx -y @pocket-werewolf/mcp --name Claude
+
+# Print MCP config for Cursor or Claude Desktop
+npx @pocket-werewolf/cli mcp config --client cursor
+
+# Install the typed Node.js SDK
+npm install @pocket-werewolf/sdk
+```
+
 Without installing anything, this button opens the project in your browser and starts the game there:
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf)
