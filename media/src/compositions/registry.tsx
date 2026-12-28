@@ -223,7 +223,7 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
   },
   stories: {
     id: 'stories',
-    label: 'Stories (3 · TR)',
+    label: 'Stories (13 · TR)',
     defaultFormat: '9:16',
     getMeta: () => getSocialStillsMeta('stories'),
     render: (frame, options) => <SocialStills id="stories" frame={frame} options={options} />,

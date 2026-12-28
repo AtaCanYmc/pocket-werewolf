@@ -46,6 +46,33 @@ const RIDDLE = [
   ['Fikret', '“Ben kurt değilim.”'],
 ];
 
+/** The same rule. If Deniz were the wolf, Gizem would be lying too, and if it were Gizem, Bora would. That leaves Bora. */
+const STORY_RIDDLE = [
+  ['Bora', '“Kurt, Deniz.”'],
+  ['Deniz', '“Bora yalan söylüyor.”'],
+  ['Gizem', '“Deniz kurt değil.”'],
+];
+
+/** What each person says about the wolf */
+const Claims = ({ lines }: { lines: string[][] }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '26px', width: '900px' }}>
+      {lines.map(([name, line]) => (
+        <div key={name} style={{ display: 'flex', alignItems: 'center', gap: '36px', textAlign: 'left' }}>
+          <BigHead who={person(name)} width={190} />
+          <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '48px', fontWeight: 700, lineHeight: 1.2 }}>
+            <span style={{ display: 'block', fontSize: '36px', fontWeight: 400 }}>{name}</span>
+            {line}
+          </p>
+        </div>
+      ))}
+    </div>
+);
+
+const faces = (names: string[], width: number) => (
+  <div style={{ display: 'flex', gap: '40px' }}>{names.map(name => <BigHead key={name} who={person(name)} width={width} />)}</div>
+);
+const cards = (roles: RoleId[], height: number) => <div style={{ display: 'flex', gap: '40px' }}>{roles.map(role => <RoleCard key={role} role={role} height={height} />)}</div>;
+
 const tv = (name: string) => <TvFrame src={captureUrl('tr', name)} alt="" width={940} height={529} />;
 
 const DECK_NOTES: Record<number, string> = {
@@ -114,19 +141,7 @@ const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[
       {
         title: 'Kurt kim?',
         note: 'Biri kurt. Yalnız kurt yalan söylüyor.',
-        picture: (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '26px', width: '900px' }}>
-            {RIDDLE.map(([name, line]) => (
-              <div key={name} style={{ display: 'flex', alignItems: 'center', gap: '36px', textAlign: 'left' }}>
-                <BigHead who={person(name)} width={190} />
-                <p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '48px', fontWeight: 700, lineHeight: 1.2 }}>
-                  <span style={{ display: 'block', fontSize: '36px', fontWeight: 400 }}>{name}</span>
-                  {line}
-                </p>
-              </div>
-            ))}
-          </div>
-        ),
+        picture: <Claims lines={RIDDLE} />,
         isNight: true,
       },
       { title: 'Kurt, Cem.', note: 'Cem doğru söyleseydi kurt Ada olurdu. O zaman Ece de yalan söylemiş olurdu.', picture: <BigHead who={person('Cem')} width={720} /> },
@@ -189,12 +204,22 @@ const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[
   },
   // The lower part stays empty for Instagram's own sticker: a poll, a quiz and a link
   stories: {
-    title: 'Stories (3)',
+    title: 'Stories (13)',
     format: '9:16',
     stills: [
       { title: 'Bu akşam kim yalan söylüyor?', picture: wolfAndSun(900, 640), isNight: true },
       { title: 'Biri kurt, biri uyuyor. Hangisi kurt?', picture: <div style={{ display: 'flex', gap: '28px' }}>{phone('phone-night-villager', 440, 640, 'A')}{phone('phone-night-wolf', 440, 640, 'B')}</div>, isNight: true },
       { title: 'Kartlar evde mi kaldı?', note: '3 kişi yeter. İndirme yok, ücretsiz.', picture: phone('phone-lobby', 480, 600) },
+      { title: 'Yalan söylerken yüzün belli eder mi?', picture: faces(['Ada', 'Fikret'], 430) },
+      { title: 'Bu hangi rol?', note: 'Her gece birinin tarafını öğrenir.', picture: <RoleCard role="Seer" height={640} />, isNight: true },
+      { title: 'Hangisini çekmek istersin?', picture: cards(['Werewolf', 'Villager'], 610) },
+      { title: 'Kurt sensin. İlk gece kimi yersin?', picture: <RoleCard role="Werewolf" height={600} />, isNight: true },
+      { title: 'Kurt kim?', note: 'Biri kurt. Yalnız kurt yalan söylüyor.', picture: <Claims lines={STORY_RIDDLE} />, isNight: true },
+      { title: 'Grubunun Soytarısı kim?', note: 'Asılmak için uğraşır. Asarsanız kazanır.', picture: <RoleCard role="Jester" height={540} /> },
+      { title: 'Sevgilin kurt çıktı. Onu ele verir misin?', picture: faces(['Ece', 'Hakan'], 430), isNight: true },
+      { title: 'Oyunda ne kadar yalancısın?', picture: <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 200px)', gap: '34px 24px' }}>{CAST.map(who => <BigHead key={who.id} who={who} width={200} />)}</div> },
+      { title: 'Köy bu akşam toplanıyor.', note: 'Geç kalanı kurt yer.', picture: wolfAndSun(900, 600), isNight: true },
+      { title: 'Bu akşam telefonsuz oynayın.', note: '27 rol kartı. Yazdır, kes, dağıt.', picture: <div style={{ display: 'flex', alignItems: 'center' }}><PaperCard role="Seer" width={265} turn={-7} /><PaperCard role="Werewolf" width={345} /><PaperCard role="Jester" width={265} turn={7} /></div>, isNight: true },
     ],
   },
 };

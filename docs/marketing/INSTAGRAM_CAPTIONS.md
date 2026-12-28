@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 13 | 11 | 3 | 3 |
+| 4 | 2 | 13 | 11 | 13 | 3 |
 
 ## Reels (tr)
 
@@ -466,6 +466,18 @@ A story has no caption. Its text goes on the sticker, for which the lower part o
 | `stories-tr-1.jpg` | Bu akşam kim yalan söylüyor? | Poll | `Ben değilim` / `Kesin o` |
 | `stories-tr-2.jpg` | Hangisi kurt? | Quiz | `A` / `B`, the right answer is `B` |
 | `stories-tr-3.jpg` | Kartlar evde mi kaldı? | Link | `https://pocketwerewolf.com.tr/ig`, shown as `Oyna` |
+| `stories-tr-4.jpg` | Yalan söylerken yüzün belli eder mi? | Poll | `Hemen` / `Asla (bu da yalan)` |
+| `stories-tr-5.jpg` | Bu hangi rol? | Quiz | `Cadı` / `Gözcü` / `Medyum`, the right answer is `Gözcü` |
+| `stories-tr-6.jpg` | Hangisini çekmek istersin? | Poll | `Kurt` / `Köylü` |
+| `stories-tr-7.jpg` | Kurt sensin. İlk gece kimi yersin? | Questions | `Adını yaz, söylemeyiz` |
+| `stories-tr-8.jpg` | Kurt kim? | Quiz | `Bora` / `Deniz` / `Gizem`, the right answer is `Bora` |
+| `stories-tr-9.jpg` | Grubunun Soytarısı kim? | Questions | `Onu etiketle` |
+| `stories-tr-10.jpg` | Sevgilin kurt çıktı. Onu ele verir misin? | Poll | `Köy için evet` / `Asla` |
+| `stories-tr-11.jpg` | Oyunda ne kadar yalancısın? | Emoji slider | 🐺 |
+| `stories-tr-12.jpg` | Köy bu akşam toplanıyor. | Countdown | `Oyun gecesi`. Only on a day with a game |
+| `stories-tr-13.jpg` | Bu akşam telefonsuz oynayın. | Link | `https://about.pocketwerewolf.com.tr/cards/`, shown as `Kartları yazdır` |
+
+Post one or two a day, not all at once. The day after `stories-tr-8.jpg`, tell the answer: if Deniz were the wolf, Gizem would be lying too, and if it were Gizem, Bora would. When you share the answers to `stories-tr-7.jpg` and `stories-tr-9.jpg`, hide the names of the people who wrote them.
 
 When you share a post or a reel to your story, put one of these above it:
 
