@@ -31,12 +31,25 @@ export function parseProjectRef(url: string): string | null {
   }
 }
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function isSafeServerUrl(raw: string): boolean {
+  if (!/^https?:\/\/[^/]/.test(raw) || !URL.canParse(raw)) return false;
+  const parsed = new URL(raw);
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
+  if (parsed.protocol === 'https:') return true;
+  const sameOrigin = typeof window !== 'undefined' && parsed.origin === window.location.origin;
+  return LOOPBACK_HOSTS.has(parsed.hostname) || sameOrigin;
+}
+
 /** Keys that open the whole database. They must never reach a phone. */
-function isSecretKey(key: string): boolean {
+export function isSecretKey(key: string): boolean {
   if (key.startsWith('sb_secret_')) return true;
   try {
-    const claims = key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return (JSON.parse(atob(claims)) as { role?: string }).role === 'service_role';
+    const raw = key.split('.')[1]?.replace(/-/g, '+').replace(/_/g, '/');
+    if (!raw) return false;
+    const padded = raw + '='.repeat((4 - (raw.length % 4)) % 4);
+    return (JSON.parse(atob(padded)) as { role?: string }).role === 'service_role';
   } catch {
     return false;
   }
@@ -69,7 +82,7 @@ export async function checkServer(address: string, publicKey: string): Promise<S
   };
   const call = (name: string) => send(`/rest/v1/rpc/${name}`, { method: 'POST', body: '{}' });
 
-  if (!/^https?:\/\/[^/]/.test(url) || !URL.canParse(url)) return found('badAddress');
+  if (!isSafeServerUrl(url)) return found('badAddress');
   if (isSecretKey(key)) return found('secretKey');
   if (!key) return found('wrongKey');
 

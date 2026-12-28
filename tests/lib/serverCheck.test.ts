@@ -61,6 +61,8 @@ describe('checkServer', () => {
     expect((await checkServer(URL_OF_PROJECT, 'sb_secret_x')).problem).toBe('secretKey');
     expect((await checkServer(URL_OF_PROJECT, serviceRole)).problem).toBe('secretKey');
     expect((await checkServer('abcd', 'key')).problem).toBe('badAddress');
+    expect((await checkServer('http://remote.example', 'key')).problem).toBe('badAddress');
+    expect((await checkServer('https://user:pass@abcd.supabase.co', 'key')).problem).toBe('badAddress');
     expect((await checkServer(URL_OF_PROJECT, '')).problem).toBe('wrongKey');
     expect(fetch).not.toHaveBeenCalled();
   });

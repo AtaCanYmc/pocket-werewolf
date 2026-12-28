@@ -1,6 +1,7 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SupabaseCredentials } from '@/types/game';
 import { errorTexts } from '@/i18n/errorTexts';
+import { isSecretKey } from '@/lib/serverCheck';
 import { logger } from '@/utils/logger';
 import { phoneSeats } from '@/utils/phoneSeats';
 
@@ -58,7 +59,7 @@ export function serverFromLink(): { url: string; key: string; host: string } | n
   const current = getSupabaseCredentials();
   const isNew = url !== current.url || key !== current.key;
   const parsed = parseServerUrl(url);
-  if (key && isNew && parsed) return { url, key, host: parsed.host };
+  if (key && !isSecretKey(key) && isNew && parsed) return { url, key, host: parsed.host };
 
   forgetServerLink();
   return null;
@@ -88,7 +89,7 @@ export function getSupabaseCredentials(): SupabaseCredentials {
   return {
     url,
     key,
-    isConfigured: Boolean(isUrlValid && key)
+    isConfigured: Boolean(isUrlValid && key && !isSecretKey(key))
   };
 }
 
