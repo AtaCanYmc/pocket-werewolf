@@ -34,7 +34,6 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
   let spoken = { key: '', count: 0 };
   let notify = () => {};
   const tell = (text: string) => {
-    if (text.startsWith('Room ')) spoken = { key: '', count: 0 };
     unread.push(text);
     notify();
   };
@@ -84,7 +83,8 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
           code: parsed.code,
           name: customName?.trim() || name,
           password: password ?? parsed.password,
-          tell
+          tell,
+          onPhase: () => { spoken = { key: '', count: 0 }; }
         });
         seat = taken;
         taken.finished.then(() => {
