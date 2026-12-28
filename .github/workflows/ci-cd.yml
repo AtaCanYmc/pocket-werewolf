@@ -18,6 +18,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  packages:
+    name: Installed SDK (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22.12.0']
+        include:
+          - os: ubuntu-latest
+            node: '20.19.0'
+          - os: ubuntu-latest
+            node: 24
+          - os: ubuntu-latest
+            node: 26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck:packages
+      - run: npm run test:packages
+
   # Speed, accessibility and SEO of the start pages. Nothing waits for it.
   lighthouse:
     name: Lighthouse

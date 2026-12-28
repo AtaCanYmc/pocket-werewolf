@@ -1,0 +1,26 @@
+{
+  "name": "@pocket-werewolf/sdk",
+  "version": "0.0.0-dx01.0",
+  "private": true,
+  "description": "Private packaging pilot for the Pocket Werewolf player SDK",
+  "license": "SEE LICENSE IN dist/LICENSE",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist/index.js", "dist/index.d.ts", "dist/LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('../../LICENSE', 'dist/LICENSE')\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

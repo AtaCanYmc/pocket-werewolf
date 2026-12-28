@@ -1,6 +1,6 @@
 # Developer Ecosystem · Decision log
 
-Proposed for review at [DX-00](DX_AUDIT.md). The [contracts](CONTRACTS.md) and [roadmap](DX_ROADMAP.md) depend on this decision. No package names, registry access or release dates are reserved.
+The owner approved the [DX-00](DX_AUDIT.md) architecture for the private [DX-01 pilot](../../packages/sdk/README.md). The [contracts](CONTRACTS.md) and [roadmap](DX_ROADMAP.md) describe later stages. Package names, registry rights and release dates remain provisional.
 
 ## ADR 1 · Distribution unit
 

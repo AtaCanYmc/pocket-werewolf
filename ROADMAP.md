@@ -1,6 +1,6 @@
 # Pocket Werewolf Roadmap
 
-The [Developer Ecosystem Track](docs/developers/DX_ROADMAP.md) covers the proposed player SDK, CLI, local game, MCP and AI experiments. DX-00 awaits architecture review.
+The [Developer Ecosystem Track](docs/developers/DX_ROADMAP.md) covers the proposed player SDK, CLI, local game, MCP and AI experiments. DX-01 verifies the private SDK tarball in a clean project.
 
 What makes Pocket Werewolf a premium game, what is still missing, and in which order it comes. The current release is in [package.json](./package.json), and [CHANGELOG.md](./CHANGELOG.md) lists everything that shipped.
 

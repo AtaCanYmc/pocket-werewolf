@@ -1,6 +1,6 @@
 # Developer Ecosystem Track
 
-**Awaiting architectural approval.** Approve DX-01 as an isolated, unpublished workspace and tarball pilot, followed by the gated sequence below. The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path. DX-00 produced documentation only.
+**DX-01 approved.** The [private SDK pilot](../../packages/sdk/README.md) exercises installation from a local archive. The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path. DX-00 produced documentation only.
 
 | Review | Decision |
 | --- | --- |
@@ -19,11 +19,11 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 - Scope includes repository, main and PR inspection, developer paths, packaging evidence, baseline, alternatives, isolation requirements and release plan. No prerequisites beyond checkout and access to history.
 - Files are these four developer documents and the root roadmap. No runtime API, authorization, identity, deployment or consumer migration changes.
 - Acceptance requires a traceable snapshot, measured checks, stated gaps, options, compatibility, threat model and decision request. See [audit](DX_AUDIT.md). Docker was unavailable locally. Main CI provides separate stack evidence.
-- Stop at review. Remove this documentation change to roll back. No package or install support claim follows from approval.
+- The owner approved DX-01 after this review. The original audit records the pre-workspace baseline.
 
 ### DX-01 · Packaging pilot, 3–5 days
 
-- After approval, add minimal npm workspaces, private staging, one SDK entry, package typechecks and isolated tarball smoke CI. Touch root manifest, lock, tsconfig, lint boundaries, packages and package checks. Keep the app and release identity in place. Defer gameplay exports.
+- The root private package owns the npm lockfile and app scripts. DX-01 adds a single private SDK workspace. Its provisional export exposes the installed package version. The app, SQL and Release Please retain their existing responsibilities.
 - Check npm workspace name collisions, lock churn, ambient files and unpublished edges. Rehearse the [release gates](ARCHITECTURE.md#distribution-gates) with synthetic consumers, a relocated SQL fixture and a tiny typed import. Confirm namespace control separately.
 - Accept when clean npm ci, root checks, both builds, pack inventory, installed ESM and TS consumption from a spaced Unicode path pass without a checkout at runtime. Block cross-workspace source imports and forbidden assets. No registry write.
 - Revert workspace and CI diff together. The pilot proves packaging mechanics only.
@@ -92,4 +92,4 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 
 Keep each change reviewable, with one conventional commit per coherent change. Record motivation, behavior, dependencies, public surface, migration, security impact, commands, limitations and rollback in the PR. Review the [existing workflow matrix](ARCHITECTURE.md#existing-workflows-and-migration-tests) before merging. No changes to release manifests by hand. Keep deployment, publishing, paid services, remote hosting and material contract changes behind their separate approvals.
 
-**Approval requested now** for the minimal workspace pilot, one shared seat and the SDK-first order. Approval starts DX-01. Existing game rules, database permissions and provider billing stay under their current owners.
+The next SDK milestone covers the player lifecycle and session isolation. Publication and deployment require separate decisions.

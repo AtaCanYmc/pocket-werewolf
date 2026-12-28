@@ -1,6 +1,7 @@
 {
   "name": "pocket-werewolf",
   "private": true,
+  "workspaces": ["packages/*"],
   "version": "2.24.0",
   "type": "module",
   "engines": {
@@ -19,6 +20,9 @@
     "setup:server": "node scripts/setup-server.mjs",
     "build": "tsc && vite build",
     "build:site": "node scripts/build-site.mjs",
+    "build:packages": "npm run build --workspaces",
+    "typecheck:packages": "npm run typecheck --workspaces",
+    "test:packages": "node scripts/verifyPackages.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
