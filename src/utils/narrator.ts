@@ -41,6 +41,7 @@ export const narrator = {
     if (!speech) return;
     // Some voices read out the names of emoji
     const words = text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim();
+    if (!words) return;
     const utterance = new SpeechSynthesisUtterance(words);
     // The phone picks its own voice for the language. The first match in getVoices()
     // can be a joke voice, such as Albert on Apple devices.
