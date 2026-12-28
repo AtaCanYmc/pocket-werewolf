@@ -11,6 +11,7 @@ import { SiteText, TEXTS } from './texts';
 import { TV } from './tv';
 
 const REPOSITORY = 'https://github.com/AtaCanYmc/pocket-werewolf';
+const NPM_ORG = 'https://www.npmjs.com/org/pocket-werewolf';
 /** One for each name in the texts */
 const HEADWEAR = ['👨‍🌾', '🕵️', '🌙', '👑', '🔮'];
 const SUMS = ['12', '13', '15', '11'];
@@ -144,6 +145,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
             <a href={root + pathOf(language, 'setup')}>{SETUP[language].link}</a>
             <a href={root + pathOf(language, 'privacy')}>{PRIVACY[language].link}</a>
             <a href={REPOSITORY}>{t.footer.source}</a>
+            <a href={NPM_ORG}>{t.footer.devkit}</a>
             <a href={`${REPOSITORY}/blob/main/docs/ROLES.md`}>{t.footer.roles}</a>
             <a href={INSTAGRAM}>Instagram</a>
             <a href={TIKTOK}>TikTok</a>

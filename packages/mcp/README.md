@@ -1,7 +1,26 @@
 # Pocket Werewolf MCP Server
 
-Private DX-05 workspace package exposing the `pocket-werewolf-mcp` stdio MCP
-server built directly on `@pocket-werewolf/sdk`.
+Local stdio [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for [Pocket Werewolf](https://pocketwerewolf.com.tr/) AI players, built directly on `@pocket-werewolf/sdk`.
+
+## Quick start
+
+```bash
+# Claude Code
+claude mcp add pocket-werewolf -- npx -y @pocket-werewolf/mcp --name Claude
+```
+
+Or in `claude_desktop_config.json` / Cursor MCP config:
+
+```json
+{
+  "mcpServers": {
+    "pocket-werewolf": {
+      "command": "npx",
+      "args": ["-y", "@pocket-werewolf/mcp", "--name", "Claude"]
+    }
+  }
+}
+```
 
 ## Tools
 

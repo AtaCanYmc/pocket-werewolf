@@ -1,14 +1,13 @@
 # Pocket Werewolf SDK
 
-Private DX-02 workspace package for Node.js developers. This ESM package exposes
+Typed Node.js ESM client SDK for [Pocket Werewolf](https://pocketwerewolf.com.tr/). Exposes
 `WerewolfClient`, `PlayerError`, typed gameplay contracts and `sdkVersion`,
 running one isolated anonymous seat per client instance against the existing
 PostgreSQL rules.
 
-From the repository root run `npm ci` and `npm run test:packages` to build,
-pack and exercise the local archive. To keep a tarball, run
-`npm pack --workspace @pocket-werewolf/sdk --pack-destination <directory>`.
-Install it in another project with `npm install --offline <path-to-tarball>`.
+```bash
+npm install @pocket-werewolf/sdk
+```
 
 ```ts
 import { WerewolfClient } from '@pocket-werewolf/sdk'

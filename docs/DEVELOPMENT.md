@@ -248,22 +248,28 @@ node scripts/aiTrial.mjs --games 1 --model groq/openai/gpt-oss-120b
 
 ### Developer packages (SDK, CLI, MCP, and Arena)
 
-Three private npm workspaces live under `packages/` (all `"private": true` until publication is separately authorized; see the [release checklist](./developers/RELEASE_CHECKLIST.md)):
+Three npm packages live under `packages/` and are published under the [`@pocket-werewolf`](https://www.npmjs.com/org/pocket-werewolf) scope via OIDC Trusted Publishing ([release checklist](./developers/RELEASE_CHECKLIST.md)):
 
-| Workspace | Entry point | Purpose |
+| Package | Entry point | Purpose |
 | :--- | :--- | :--- |
 | [`@pocket-werewolf/sdk`](../packages/sdk/README.md) | `WerewolfClient` (Node ESM) | Typed per-seat client with isolated anonymous auth, action outcomes (`accepted` / `rejected` / `unknown`), heartbeats, and cleanup. |
 | [`@pocket-werewolf/cli`](../packages/cli/README.md) | `pocket-werewolf` | `serve` (ephemeral loopback PGlite + web UI), `doctor`, `play`, `ai join`, `ai new`, `ai arena`, and `mcp config`. |
 | [`@pocket-werewolf/mcp`](../packages/mcp/README.md) | `pocket-werewolf-mcp` | Local stdio MCP server (`join`, `look`, `wait`, `move`, `leave`, `play_werewolf` prompt) with zero Vite/React/PGlite dependencies. |
 
-Build and run from a checkout:
+Run directly from npm without a repository checkout:
+
+```bash
+npx @pocket-werewolf/cli serve --port 5174
+npx @pocket-werewolf/cli doctor --live --json
+npx @pocket-werewolf/cli mcp config --client cursor
+npx -y @pocket-werewolf/mcp --name Claude
+```
+
+Or build and run from a local checkout:
 
 ```bash
 npm run build:packages
 node packages/cli/dist/bin.mjs --help
-node packages/cli/dist/bin.mjs serve --port 5174
-node packages/cli/dist/bin.mjs doctor --json
-node packages/cli/dist/bin.mjs mcp config --client cursor
 node packages/cli/dist/bin.mjs ai arena --config arena.json --dry-run
 ```
 

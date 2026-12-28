@@ -1,6 +1,6 @@
 # Package Release Qualification Checklist (DX-09)
 
-All workspace packages (`@pocket-werewolf/sdk`, `@pocket-werewolf/mcp`, `@pocket-werewolf/cli`) are currently **`"private": true`**. No workflow publishes to npm. Follow this checklist before authorizing any public release.
+The workspace packages (`@pocket-werewolf/sdk`, `@pocket-werewolf/mcp`, `@pocket-werewolf/cli`) are published under the [`@pocket-werewolf`](https://www.npmjs.com/org/pocket-werewolf) npm organization via OIDC Trusted Publishing (`.github/workflows/packages-publish.yml`, `workflow_dispatch` only, protected `npm-publish` environment, `dry_run` defaults to `true`). Follow this checklist for every release.
 
 ## 1. Automated Qualification Gates
 
