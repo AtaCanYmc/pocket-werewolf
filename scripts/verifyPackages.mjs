@@ -34,7 +34,8 @@ function npm(cwd, ...args) {
 try {
   const fromRoot = relative(root, temp);
   assert(isAbsolute(fromRoot) || fromRoot.startsWith('..' + sep), 'Choose a temporary directory outside the checkout');
-  assert.equal(sdk.private, true);
+  assert.equal(sdk.publishConfig?.access, 'public');
+  assert.equal(sdk.license, 'GPL-3.0-only');
   const dependencies = ["@supabase/auth-js","@supabase/postgrest-js"];
   assert.deepEqual(Object.keys(sdk.dependencies), dependencies);
   assert.equal(sdk.engines.node, JSON.parse(readFileSync('package.json', 'utf8')).engines.node);
@@ -47,7 +48,8 @@ try {
       ['README.md', 'dist/LICENSE', 'dist/errors.d.ts', 'dist/index.d.ts', 'dist/index.js', 'package.json']);
   }
 
-  assert.equal(cli.private, true);
+  assert.equal(cli.publishConfig?.access, 'public');
+  assert.equal(cli.license, 'GPL-3.0-only');
   const cliRuntimeDeps = ['@electric-sql/pglite', sdk.name, 'ws'];
   assert.deepEqual(Object.keys(cli.dependencies).sort(), cliRuntimeDeps);
   assert.equal(cli.dependencies[sdk.name], sdk.version);
@@ -64,7 +66,8 @@ try {
     assert(!paths.some(p => p.includes('.env') || p.endsWith('sw.js')), `Unexpected file in ${result.id}`);
   }
 
-  assert.equal(mcp.private, true);
+  assert.equal(mcp.publishConfig?.access, 'public');
+  assert.equal(mcp.license, 'GPL-3.0-only');
   assert.deepEqual(Object.keys(mcp.dependencies).sort(), ['@modelcontextprotocol/server', sdk.name, 'zod']);
   assert.equal(mcp.dependencies[sdk.name], sdk.version);
   assert.equal(mcp.engines.node, JSON.parse(readFileSync('package.json', 'utf8')).engines.node);
@@ -116,7 +119,10 @@ try {
   const rootLicense = readFileSync('LICENSE', 'utf8');
   for (const dir of [installed, installedCli, installedMcp]) {
     const pkgManifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    assert.equal(pkgManifest.private, true);
+    assert(!pkgManifest.private, `Unexpected private flag in ${pkgManifest.name}`);
+    assert.equal(pkgManifest.publishConfig?.access, 'public');
+    assert.equal(pkgManifest.license, 'GPL-3.0-only');
+    assert.equal(pkgManifest.repository?.url, 'git+https://github.com/AtaCanYmc/pocket-werewolf.git');
     for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) {
       assert(!Object.hasOwn(pkgManifest.scripts ?? {}, hook), `Unexpected lifecycle script ${hook} in ${pkgManifest.name}`);
     }

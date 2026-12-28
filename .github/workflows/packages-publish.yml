@@ -1,0 +1,66 @@
+name: Publish DevKit Packages (npm)
+
+# Manual-only ordered release workflow using npm Trusted Publishing (OIDC).
+# Defaults to dry_run=true so accidental clicks never publish to npm.
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: 'npm dist-tag (use next for previews, latest only after verification)'
+        required: true
+        default: 'next'
+        type: choice
+        options:
+          - next
+          - latest
+      dry_run:
+        description: 'Run npm publish --dry-run without writing to the registry'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish (@pocket-werewolf/sdk -> mcp -> cli)
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Verify Workspaces and Clean-Room Tarballs
+        run: |
+          npm run typecheck:packages
+          npm run test:packages
+
+      - name: Publish @pocket-werewolf/sdk
+        run: |
+          FLAGS="--access public --tag ${{ inputs.dist_tag }} --provenance"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then FLAGS="$FLAGS --dry-run"; fi
+          npm publish --workspace @pocket-werewolf/sdk $FLAGS
+
+      - name: Publish @pocket-werewolf/mcp
+        run: |
+          FLAGS="--access public --tag ${{ inputs.dist_tag }} --provenance"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then FLAGS="$FLAGS --dry-run"; fi
+          npm publish --workspace @pocket-werewolf/mcp $FLAGS
+
+      - name: Publish @pocket-werewolf/cli
+        run: |
+          FLAGS="--access public --tag ${{ inputs.dist_tag }} --provenance"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then FLAGS="$FLAGS --dry-run"; fi
+          npm publish --workspace @pocket-werewolf/cli $FLAGS
