@@ -33,7 +33,7 @@ async function rpc<T>(name: string, params: object): Promise<T> {
   return data as T;
 }
 const createRoom = async () => (await rpc<{ room: Room }>('create_room', {
-  p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: {}
+  p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: { allowAi: true }
 })).room;
 
 it('joins, hears what others write, plays and leaves its seat to a bot', async () => {
@@ -43,8 +43,9 @@ it('joins, hears what others write, plays and leaves its seat to a bot', async (
   const view = () => rpc<PlayerView>('get_player_view', { p_room_id: room.id });
   const seated = async () => (await view()).players.find(p => p.name.startsWith('Claude'))!;
 
-  expect((await seated()).name).toBe('Claude (AI)');
-  expect(heard[0]).toContain('You are 2 Claude (AI)');
+  expect((await seated()).name).toBe('Claude');
+  expect((await seated()).is_ai).toBe(true);
+  expect(heard[0]).toContain('You are 2 Claude');
   await seat.type('ready');
   expect((await seated()).is_ready).toBe(true);
 

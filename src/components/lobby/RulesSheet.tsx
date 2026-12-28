@@ -52,6 +52,16 @@ export default function RulesSheet({ onClose }: { onClose: () => void }) {
                 }}
               />
             ))}
+            <Switch
+              title={t('lobby.settingAllowAi')}
+              description={t('lobby.settingAllowAiDesc')}
+              isOn={Boolean(settings?.allowAi)}
+              disabled={!isHost}
+              onToggle={() => {
+                haptics.tap();
+                updateSettings({ allowAi: !settings?.allowAi });
+              }}
+            />
           </div>
         </div>
         <div>

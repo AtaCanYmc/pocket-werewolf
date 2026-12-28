@@ -37,7 +37,8 @@ export async function createRoom(
   hostAvatar: string,
   initialDeck: RoleDeckItem[],
   settings: RoomSettings = {},
-  adminPassword?: string
+  adminPassword?: string,
+  isAi: boolean = false
 ): Promise<RoomMembership> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms();
@@ -52,7 +53,8 @@ export async function createRoom(
       allowSelfProtect: true,
       ...settings,
     },
-    p_admin_password: adminPassword || null
+    p_admin_password: adminPassword || null,
+    ...(isAi && { p_is_ai: true })
   });
 }
 
@@ -67,7 +69,8 @@ export async function joinRoom(
   playerAvatar: string,
   roomPassword?: string,
   watch: boolean = false,
-  slot?: number
+  slot?: number,
+  isAi: boolean = false
 ): Promise<JoinResult> {
   // Trigger non-blocking background stale rooms cleanup
   cleanupStaleRooms();
@@ -78,7 +81,8 @@ export async function joinRoom(
     p_avatar: playerAvatar,
     p_room_password: roomPassword || null,
     // Left out otherwise, so that players can join while the database is being updated
-    ...(watch && { p_watch: true })
+    ...(watch && { p_watch: true }),
+    ...(isAi && { p_is_ai: true })
   }, {
     // A wrong password would count as two of the few attempts
     isRepeatable: !roomPassword,

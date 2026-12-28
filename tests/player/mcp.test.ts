@@ -38,10 +38,10 @@ async function rpc<T>(name: string, params: object): Promise<T> {
   return data as T;
 }
 const createRoom = async () => (await rpc<{ room: Room }>('create_room', {
-  p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: {}
+  p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: { allowAi: true }
 })).room;
 const seated = async (room: Room) =>
-  (await rpc<PlayerView>('get_player_view', { p_room_id: room.id })).players.find(p => p.name === 'Claude (AI)');
+  (await rpc<PlayerView>('get_player_view', { p_room_id: room.id })).players.find(p => p.name === 'Claude');
 
 /** Calls a tool and returns its text, marked if it is an error. */
 const caller = (client: Client) => async (name: string, args = {}, signal?: AbortSignal) => {
@@ -68,7 +68,7 @@ it('takes a seat, waits for news and plays', async () => {
     expect(await call(tool, args)).toBe('ERROR You are not in a room. Join one first.');
   }
   expect(await call('join', { code: 'ZZZZ' })).toMatch(/^ERROR Room not found/);
-  expect(await call('join', { code: room.code })).toContain('You are 2 Claude (AI)');
+  expect(await call('join', { code: room.code })).toContain('You are 2 Claude');
   expect(await call('join', { code: room.code })).toBe('ERROR You already sit in a room. Leave it first.');
 
   // A move and a wait at the same time each get their own answer
@@ -112,7 +112,7 @@ it('tells the AI that it was removed, and lets it join another room', async () =
   await rpc('kick_player', { p_room_id: room.id, p_player_id: (await seated(room))!.id });
   expect(await call('wait')).toBe('You are no longer in this room.');
   expect(await call('wait')).toMatch(/^ERROR You are not in a room/);
-  expect(await call('join', { code: (await createRoom()).code })).toContain('You are 2 Claude (AI)');
+  expect(await call('join', { code: (await createRoom()).code })).toContain('You are 2 Claude');
   await table.leave();
 }, 20_000);
 
@@ -124,7 +124,7 @@ it('runs as a program from any folder, and leaves its seat when the client close
   await client.connect(new StdioClientTransport({
     command: process.execPath, args: [`${process.cwd()}/scripts/mcp.mjs`, '--server', url, '--key', 'local'], cwd: '/'
   }));
-  expect(await caller(client)('join', { code: room.code })).toContain('You are 2 Claude (AI)');
+  expect(await caller(client)('join', { code: room.code })).toContain('You are 2 Claude');
   expect(await seated(room)).toBeDefined();
   await client.close();
   await vi.waitFor(async () => expect(await seated(room)).toBeUndefined(), 5000);
@@ -149,7 +149,7 @@ it('writes nothing but the protocol to standard output when the game cannot be r
 
 it('guards against chat injection and caps spoken messages per phase', async () => {
   const room = (await rpc<{ room: Room }>('create_room', {
-    p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: { calmFirstNight: true }
+    p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: { calmFirstNight: true, allowAi: true }
   })).room;
   const { client, call, table } = await connect();
   const instructions = client.getInstructions() ?? '';

@@ -53,12 +53,12 @@ async function countNight(ask: Ask) {
     return data;
   };
   const { room } = await rpc('create_room', {
-    p_name: 'Ada', p_avatar: '🐺', p_deck: [{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 3 }], p_settings: { calmFirstNight: true }
+    p_name: 'Ada', p_avatar: '🐺', p_deck: [{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 3 }], p_settings: { calmFirstNight: true, allowAi: true }
   });
   const id = { p_room_id: room.id };
   const view = () => rpc('get_player_view', id);
   const seat = seatModel({ code: room.code, ask, maxTokens: 1000, tickMs: 20, pauseMs: 0 });
-  await vi.waitFor(async () => expect((await view()).players.find((p: { name: string }) => p.name === 'Model (AI)').is_ready).toBe(true), 8000);
+  await vi.waitFor(async () => expect((await view()).players.find((p: { name: string }) => p.name === 'Model').is_ready).toBe(true), 8000);
   await rpc('add_bots', { ...id, p_count: 2 });
   await rpc('start_game', id);
   await rpc('advance_phase', { ...id, p_from: 'role_reveal' });

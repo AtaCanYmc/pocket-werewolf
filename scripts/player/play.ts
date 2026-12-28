@@ -49,14 +49,13 @@ export async function sitDown({ code, name, password, tell, slot = 0 }: Seat) {
     }
   }
 
-  // Everyone at the table has to know. The database has no mark for it yet.
-  const shownName = `${name.trim().slice(0, 15)} (AI)`;
+  const shownName = name.trim().slice(0, 20);
   const isNew = typeof code !== 'string';
   if (isNew && code.bots > MAX_BOTS) throw new Error(`A room has at most ${MAX_BOTS} bots.`);
   const { room: { id, code: roomCode }, player } = await as(() => isNew
     // Everyone gets to talk before the first one dies
-    ? createRoom(shownName, AVATAR, tableDeck(code.people + code.bots), { ...PACES.quick, calmFirstNight: true })
-    : joinRoom(code, shownName, AVATAR, password));
+    ? createRoom(shownName, AVATAR, tableDeck(code.people + code.bots), { ...PACES.quick, calmFirstNight: true }, undefined, true)
+    : joinRoom(code, shownName, AVATAR, password, false, undefined, true));
   if (!player) {
     await as(() => leaveRoom(id));
     throw new Error('This game has already started. Join when the room is back in the lobby.');

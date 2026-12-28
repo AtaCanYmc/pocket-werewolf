@@ -121,6 +121,8 @@ export interface RoomSettings {
   runoff?: string[];
   /** Normal if absent */
   botLevel?: 'easy' | 'normal' | 'hard';
+  /** AI players may join in the lobby. Off by default. */
+  allowAi?: boolean;
   /** The deck adjusts itself to the number of players, until the host changes it by hand */
   autoDeck?: boolean;
   /** A practice game that explains itself */
@@ -182,6 +184,8 @@ export interface Player {
   joined_at?: string;
   /** Played by the database */
   is_bot?: boolean;
+  /** Played by an external AI */
+  is_ai?: boolean;
   /** Their browser has not reported in for a while */
   is_away?: boolean;
   /** Finished games in this room, and how many of them they won. Missing before the first, and for bots. */

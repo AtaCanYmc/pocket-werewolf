@@ -67,6 +67,7 @@ export default function GameOverPhase() {
                   {t(`roles.${role.id}.name`)}{p.turned_from && ` (${t('turned.was', { role: t(`roles.${p.turned_from}.name`) })})`}
                 </span>
               </span>
+              {p.is_ai && <span className="woodcut-tag">{t('lobby.ai')}</span>}
               <span className="woodcut-tag"><Faction team={p.team ?? role.team} /></span>
             </li>
           );

@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS public.players (
     witch_used_kill BOOLEAN DEFAULT FALSE,
     joined_at TIMESTAMPTZ DEFAULT now(),
     is_bot BOOLEAN NOT NULL DEFAULT FALSE,
+    is_ai BOOLEAN NOT NULL DEFAULT FALSE,
     lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL, -- Whom Cupid linked them to; secret
     turned_from VARCHAR(50) DEFAULT NULL, -- The role before an Alpha Wolf turned them; secret
     in_jail BOOLEAN NOT NULL DEFAULT FALSE -- In the current night, or the last one by day; secret
@@ -61,6 +62,7 @@ ALTER TABLE public.rooms ADD CONSTRAINT rooms_settings_size CHECK (octet_length(
 ALTER TABLE public.players DROP CONSTRAINT IF EXISTS players_avatar_size;
 ALTER TABLE public.players ADD CONSTRAINT players_avatar_size CHECK (octet_length(avatar) <= 64);
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS is_bot BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE public.players ADD COLUMN IF NOT EXISTS is_ai BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS lover_id UUID REFERENCES public.players(id) ON DELETE SET NULL;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS turned_from VARCHAR(50) DEFAULT NULL;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS in_jail BOOLEAN NOT NULL DEFAULT FALSE;
@@ -324,7 +326,9 @@ GRANT EXECUTE ON FUNCTION public.verify_admin_password(text) TO service_role;
 
 -- Earlier versions took the session ID from the client, which allowed impersonation.
 DROP FUNCTION IF EXISTS public.create_room(text, text, text, jsonb, jsonb, text);
--- The same, or the version before p_watch
+DROP FUNCTION IF EXISTS public.create_room(text, text, jsonb, jsonb, text);
+-- The same, or the versions before p_is_ai / p_watch
+DROP FUNCTION IF EXISTS public.join_room(text, text, text, text, boolean);
 DROP FUNCTION IF EXISTS public.join_room(text, text, text, text);
 -- Before rooms could have a password
 DROP FUNCTION IF EXISTS public.join_room(text, text, text);
@@ -335,7 +339,8 @@ CREATE OR REPLACE FUNCTION public.create_room(
     p_avatar text,
     p_deck jsonb,
     p_settings jsonb,
-    p_admin_password text DEFAULT NULL
+    p_admin_password text DEFAULT NULL,
+    p_is_ai boolean DEFAULT false
 )
 RETURNS jsonb AS $$
 DECLARE
@@ -346,6 +351,7 @@ DECLARE
     new_code text;
     new_room public.rooms;
     new_player public.players;
+    room_settings jsonb := COALESCE(p_settings, '{}'::jsonb);
 BEGIN
     IF caller_id IS NULL THEN
         RAISE EXCEPTION 'You must be signed in to create a room.';
@@ -356,6 +362,10 @@ BEGIN
     END IF;
     PERFORM private.limit_rate('create_room', 10, INTERVAL '10 minutes');
 
+    IF COALESCE(p_is_ai, false) THEN
+        room_settings := room_settings || '{"allowAi": true}'::jsonb;
+    END IF;
+
     -- Retry when the generated code is already taken.
     FOR attempt IN 1..10 LOOP
         -- The first 4 bytes of a v4 UUID are cryptographically random.
@@ -365,7 +375,7 @@ BEGIN
         FROM generate_series(0, 3) AS i;
 
         INSERT INTO public.rooms (code, host_session_id, deck, settings)
-        VALUES (new_code, caller_id, p_deck, p_settings)
+        VALUES (new_code, caller_id, p_deck, room_settings)
         ON CONFLICT (code) DO NOTHING
         RETURNING * INTO new_room;
 
@@ -376,8 +386,8 @@ BEGIN
         RAISE EXCEPTION 'Could not generate a unique room code. Please try again.';
     END IF;
 
-    INSERT INTO public.players (room_id, session_id, name, avatar, is_host, is_ready)
-    VALUES (new_room.id, caller_id, p_name, p_avatar, true, true)
+    INSERT INTO public.players (room_id, session_id, name, avatar, is_host, is_ready, is_ai)
+    VALUES (new_room.id, caller_id, p_name, p_avatar, true, true, COALESCE(p_is_ai, false))
     RETURNING * INTO new_player;
 
     RETURN jsonb_build_object('room', to_jsonb(new_room), 'player', to_jsonb(new_player));
@@ -394,7 +404,8 @@ CREATE OR REPLACE FUNCTION public.join_room(
     p_name text,
     p_avatar text,
     p_room_password text DEFAULT NULL,
-    p_watch boolean DEFAULT false
+    p_watch boolean DEFAULT false,
+    p_is_ai boolean DEFAULT false
 )
 RETURNS jsonb AS $$
 DECLARE
@@ -457,9 +468,17 @@ BEGIN
             IF (SELECT count(*) FROM public.players WHERE room_id = found_room.id) >= 40 THEN
                 RAISE EXCEPTION 'This room is full.';
             END IF;
+            IF COALESCE(p_is_ai, false) THEN
+                IF NOT COALESCE((found_room.settings->>'allowAi')::boolean, false) THEN
+                    RAISE EXCEPTION 'AI players are not allowed in this room.';
+                END IF;
+                IF (SELECT count(*) FROM public.players WHERE room_id = found_room.id AND is_ai) >= 4 THEN
+                    RAISE EXCEPTION 'This room already has the maximum number of AI players.';
+                END IF;
+            END IF;
             DELETE FROM private.spectators WHERE room_id = found_room.id AND session_id = caller_id;
-            INSERT INTO public.players (room_id, session_id, name, avatar)
-            VALUES (found_room.id, caller_id, p_name, p_avatar)
+            INSERT INTO public.players (room_id, session_id, name, avatar, is_ai)
+            VALUES (found_room.id, caller_id, p_name, p_avatar, COALESCE(p_is_ai, false))
             RETURNING * INTO found_player;
         ELSE
             IF (
@@ -492,10 +511,10 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp;
 
-REVOKE ALL ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.join_room(text, text, text, text, boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.create_room(text, text, jsonb, jsonb, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text, boolean) TO authenticated;
+REVOKE ALL ON FUNCTION public.create_room(text, text, jsonb, jsonb, text, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.join_room(text, text, text, text, boolean, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_room(text, text, jsonb, jsonb, text, boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.join_room(text, text, text, text, boolean, boolean) TO authenticated;
 
 -- ==============================================================================
 -- 8. Game Rules
@@ -1458,7 +1477,7 @@ CREATE OR REPLACE FUNCTION private.hand_to_bot(p_player public.players)
 RETURNS void AS $$
 BEGIN
     UPDATE public.players
-    SET is_bot = true, session_id = 'bot:' || gen_random_uuid(), avatar = '🤖', is_host = false, is_ready = true
+    SET is_bot = true, is_ai = false, session_id = 'bot:' || gen_random_uuid(), avatar = '🤖', is_host = false, is_ready = true
     WHERE id = p_player.id;
     DELETE FROM private.player_heartbeats WHERE player_id = p_player.id;
 
@@ -1469,6 +1488,44 @@ BEGIN
     END IF;
     -- The game may have been waiting for this person
     PERFORM private.play_bots(p_player.room_id);
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+-- Replaces any AI player that has been silent for 25 seconds during a running game with a bot.
+CREATE OR REPLACE FUNCTION private.replace_silent_ai(p_room_id uuid)
+RETURNS void AS $$
+DECLARE
+    room_status text;
+    silent_ai public.players;
+    next_host uuid;
+    replaced boolean := false;
+BEGIN
+    SELECT status INTO room_status FROM public.rooms WHERE id = p_room_id;
+    IF room_status IS NULL OR room_status IN ('lobby', 'ended') THEN
+        RETURN;
+    END IF;
+
+    FOR silent_ai IN
+        SELECT * FROM public.players p
+        WHERE p.room_id = p_room_id AND p.is_ai AND NOT p.is_bot AND private.is_away(p)
+        ORDER BY p.joined_at, p.id
+    LOOP
+        IF silent_ai.is_host THEN
+            SELECT id INTO next_host FROM public.players
+            WHERE room_id = p_room_id AND id <> silent_ai.id AND NOT is_bot
+            ORDER BY is_ai, joined_at
+            LIMIT 1;
+            IF next_host IS NOT NULL THEN
+                PERFORM private.make_host(p_room_id, next_host);
+            END IF;
+        END IF;
+        PERFORM private.hand_to_bot(silent_ai);
+        replaced := true;
+    END LOOP;
+
+    IF replaced THEN
+        UPDATE public.rooms SET updated_at = now() WHERE id = p_room_id;
+    END IF;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -1712,7 +1769,7 @@ BEGIN
     caller := private.lock_room_as_member(p_room_id);
     SELECT id INTO next_host FROM public.players
     WHERE room_id = p_room_id AND id <> caller.id AND NOT is_bot
-    ORDER BY joined_at
+    ORDER BY is_ai, joined_at
     LIMIT 1;
 
     IF next_host IS NULL THEN
@@ -1731,9 +1788,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
--- Records that the caller's browser is still in the room.
+-- Records that the caller's browser is still in the room, and hands any silent AI seat to a bot.
 CREATE OR REPLACE FUNCTION public.heartbeat(p_room_id uuid)
 RETURNS void AS $$
+BEGIN
     INSERT INTO private.player_heartbeats (player_id, seen_at)
     SELECT id, clock_timestamp() FROM public.players
     WHERE room_id = p_room_id AND session_id = auth.uid()::text
@@ -1741,7 +1799,18 @@ RETURNS void AS $$
 
     UPDATE private.spectators SET seen_at = clock_timestamp()
     WHERE room_id = p_room_id AND session_id = auth.uid()::text;
-$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp;
+
+    IF EXISTS (
+        SELECT 1 FROM public.players p
+        JOIN public.rooms r ON r.id = p.room_id
+        WHERE p.room_id = p_room_id AND p.is_ai AND NOT p.is_bot
+          AND r.status NOT IN ('lobby', 'ended') AND private.is_away(p)
+    ) THEN
+        PERFORM 1 FROM public.rooms WHERE id = p_room_id FOR UPDATE;
+        PERFORM private.replace_silent_ai(p_room_id);
+    END IF;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Makes the caller host if the current host has been silent for 25 seconds.
 -- Returns whether the caller is the host now.
@@ -2787,6 +2856,9 @@ BEGIN
         RETURN;
     END IF;
 
+    PERFORM private.replace_silent_ai(p_room_id);
+    SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
+
     CASE room.status
         WHEN 'night' THEN PERFORM private.apply_night(room);
         WHEN 'day' THEN
@@ -3285,7 +3357,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261227110000 $$;
+$$ SELECT 20261228120000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 

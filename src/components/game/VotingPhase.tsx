@@ -72,6 +72,7 @@ export default function VotingPhase() {
         {target && (
           <span className="woodcut-recut contents">
             {id === me.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
+            {target.is_ai && <span className="woodcut-tag">{t('lobby.ai')}</span>}
             <MayorBadge player={target} />
             {id !== me.id && <MarkBadge mark={marks[target.id]} />}
           </span>
