@@ -20,4 +20,4 @@ export const savedDecks = createLocalStore<{ decks: NamedDeck[] }>('PW_DECKS', {
 export const sizeOf = (deck: RoleDeckItem[]) => deck.reduce((sum, item) => sum + item.count, 0);
 
 export const isSameDeck = (a: RoleDeckItem[], b: RoleDeckItem[]) =>
-  sizeOf(a) === sizeOf(b) && a.every(item => b.some(other => other.role === item.role && other.count === item.count));
+  a.length === b.length && sizeOf(a) === sizeOf(b) && a.every(item => b.some(other => other.role === item.role && other.count === item.count));
