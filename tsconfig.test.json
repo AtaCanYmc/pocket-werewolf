@@ -3,7 +3,11 @@
   "compilerOptions": {
     "noEmit": true,
     "allowJs": true,
-    "types": ["vitest/globals", "node", "vite/client"]
+    "types": ["vitest/globals", "node", "vite/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@pocket-werewolf/sdk": ["./packages/sdk/src/index.ts"]
+    }
   },
   "include": ["tests", "site", "vite.local.config.ts", "src/vite-env.d.ts"]
 }

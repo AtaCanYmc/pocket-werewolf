@@ -1,0 +1,41 @@
+{
+  "name": "@pocket-werewolf/cli",
+  "version": "0.0.0-dx03.0",
+  "private": true,
+  "description": "Command-line toolkit for Pocket Werewolf (play, doctor, MCP config)",
+  "license": "SEE LICENSE IN dist/LICENSE",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "bin": {
+    "pocket-werewolf": "./dist/bin.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/bin.mjs",
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/commands.d.ts",
+    "dist/config.d.ts",
+    "dist/LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "rolldown": "^1.5.1",
+    "@types/node": "^26.6.12"
+  },
+  "dependencies": {
+    "@pocket-werewolf/sdk": "0.0.0-dx01.0"
+  }
+}

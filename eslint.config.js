@@ -12,7 +12,7 @@ export default tseslint.config(
     ],
   },
   {
-    files: ['packages/*/src/**/*.ts'],
+    files: ['packages/sdk/src/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
@@ -21,6 +21,20 @@ export default tseslint.config(
         }, {
           regex: '^@/(?!(config/pace|config/schemaVersion|i18n/errorTexts|i18n/locales/en|i18n/renderText|services/playerActions|types/game|utils/deckBalance|utils/errors|utils/gameEvents|utils/nextHost|utils/votes)$)',
           message: 'Only shared game modules and public package entries belong in the SDK.'
+        }]
+      }]
+    }
+  },
+  {
+    files: ['packages/cli/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['../../**', 'packages/*', '@pocket-werewolf/*/src/**'],
+          message: 'Use a declared dependency through its public entry.'
+        }, {
+          regex: '^@/(?!(config/schemaVersion|i18n/locales/en|lib/serverCheck)$)',
+          message: 'CLI may only import allowlisted shared modules and @pocket-werewolf/sdk.'
         }]
       }]
     }

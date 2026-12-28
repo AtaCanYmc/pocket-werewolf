@@ -24,7 +24,8 @@ export default defineConfig({
     alias: {
       // Exists only in a build of the app
       'virtual:pwa-register': fileURLToPath(new URL('./tests/pwaRegister.ts', import.meta.url)),
-      '@': fileURLToPath(new URL('./src', import.meta.url))
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@pocket-werewolf/sdk': fileURLToPath(new URL('./packages/sdk/src/index.ts', import.meta.url))
     }
   }
 });

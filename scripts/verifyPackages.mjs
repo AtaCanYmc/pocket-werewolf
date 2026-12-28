@@ -11,8 +11,8 @@ import { delimiter, isAbsolute, join, relative, sep } from 'node:path';
 const root = realpathSync(process.cwd());
 const temp = realpathSync(mkdtempSync(join(tmpdir(), 'werewolf SDK köy-')));
 const project = join(temp, 'clean project');
-const fixture = join(temp, 'server fixture');
 const sdk = JSON.parse(readFileSync('packages/sdk/package.json', 'utf8'));
+const cli = JSON.parse(readFileSync('packages/cli/package.json', 'utf8'));
 const env = {
   PATH: process.env.PATH.split(delimiter).filter(dir => !dir.startsWith(root)).join(delimiter),
   ...(process.env.SystemRoot && { SystemRoot: process.env.SystemRoot }),
@@ -46,20 +46,18 @@ try {
       ['README.md', 'dist/LICENSE', 'dist/errors.d.ts', 'dist/index.d.ts', 'dist/index.js', 'package.json']);
   }
 
-  // Exercise a real SemVer edge and a module-relative asset without adding either to the SDK.
-  mkdirSync(fixture);
-  writeFileSync(join(fixture, 'package.json'), JSON.stringify({
-    name: 'dx01-asset-probe', version: '0.0.0', private: true, type: 'module',
-    exports: './index.js', dependencies: { [sdk.name]: sdk.version }
-  }));
-  writeFileSync(join(fixture, 'probe.sql'), 'select 1;');
-  writeFileSync(join(fixture, 'index.js'), `
-    import { readFileSync } from 'node:fs'
-    export { sdkVersion } from '${sdk.name}'
-    export const sql = readFileSync(new URL('./probe.sql', import.meta.url), 'utf8')
-  `);
-  const [probe] = JSON.parse(npm(fixture, 'pack', '--pack-destination', temp, '--json', '--ignore-scripts'));
-
+  assert.equal(cli.private, true);
+  assert.deepEqual(Object.keys(cli.dependencies), [sdk.name]);
+  assert.equal(cli.dependencies[sdk.name], sdk.version);
+  assert.equal(cli.engines.node, JSON.parse(readFileSync('package.json', 'utf8')).engines.node);
+  const cliPack = ['pack', '--workspace', cli.name, '--pack-destination', temp, '--json'];
+  const [cliPreview] = JSON.parse(npm(root, ...cliPack, '--dry-run'));
+  const [cliArchive] = JSON.parse(npm(root, ...cliPack));
+  for (const result of [cliPreview, cliArchive]) {
+    assert.equal(result.id, cli.name + '@' + cli.version);
+    assert.deepEqual(result.files.map(file => file.path).sort(),
+      ['README.md', 'dist/LICENSE', 'dist/bin.mjs', 'dist/commands.d.ts', 'dist/config.d.ts', 'dist/index.d.ts', 'dist/index.js', 'package.json']);
+  }
   mkdirSync(project);
   writeFileSync(join(project, 'package.json'), '{"private":true,"type":"module"}');
 
@@ -82,10 +80,12 @@ try {
   };
   dependencies.forEach(collect);
   writeFileSync(join(project, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }));
-  npm(project, 'install', '--ignore-scripts', join(temp, archive.filename), join(temp, probe.filename));
+  npm(project, 'install', '--ignore-scripts', join(temp, archive.filename), join(temp, cliArchive.filename));
   npm(project, 'ci', '--ignore-scripts');
   const installed = join(project, 'node_modules', sdk.name);
+  const installedCli = join(project, 'node_modules', cli.name);
   assert.equal(realpathSync(installed), installed);
+  assert.equal(realpathSync(installedCli), installedCli);
   const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
   assert.equal(manifest.private, true);
   assert.deepEqual(Object.keys(manifest.exports), ['.']);
@@ -122,10 +122,9 @@ try {
   writeFileSync(join(project, 'check.mjs'), `
     import assert from 'node:assert/strict'
     import { WerewolfClient, sdkVersion } from '${sdk.name}'
-    import { sdkVersion as nestedVersion, sql } from 'dx01-asset-probe'
+    import { cliVersion } from '${cli.name}'
     assert.equal(sdkVersion, '${sdk.version}')
-    assert.equal(nestedVersion, sdkVersion)
-    assert.equal(sql, 'select 1;')
+    assert.equal(cliVersion, '${cli.version}')
     const client = new WerewolfClient({ name: 'Offline', server: 'http://localhost:5174/local-supabase', publicKey: 'local' })
     await assert.rejects(client.look(), { code: 'NOT_JOINED' })
     await client.close()
@@ -134,6 +133,12 @@ try {
   `);
   const permission = process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission';
   run(temp, permission, '--allow-fs-read=' + project, join(project, 'check.mjs'));
+  const cliBin = join(installedCli, 'dist/bin.mjs');
+  const verOut = JSON.parse(run(temp, cliBin, '--version', '--json'));
+  assert.equal(verOut.cliVersion, cli.version);
+  assert.equal(verOut.sdkVersion, sdk.version);
+  const mcpOut = JSON.parse(run(temp, cliBin, 'mcp', 'config', '--client', 'cursor', '--json'));
+  assert.equal(mcpOut.mcpServers['pocket-werewolf'].command, 'npx');
   // The local adapter imports TypeScript directly. CI runs this journey on Node 24 and 26.
   if (process.features.typescript) {
     const { createLocalSupabase } = await import('./localSupabase.ts');
@@ -164,20 +169,28 @@ try {
           await Promise.all([host.close(), guest.close()])
         }
       `);
+      const localUrl = 'http://127.0.0.1:' + server.address().port;
+      const { stdout: doctorRaw } = await promisify(execFile)(
+        process.execPath,
+        [cliBin, 'doctor', '--server', localUrl, '--key', 'local', '--json'],
+        { cwd: temp, env, timeout: 15_000 }
+      );
+      assert.equal(JSON.parse(doctorRaw).status, 'ok');
       await promisify(execFile)(process.execPath, [
         permission, '--allow-fs-read=' + project,
         ...(process.allowedNodeEnvironmentFlags.has('--allow-net') ? ['--allow-net'] : []),
-        game, 'http://127.0.0.1:' + server.address().port
+        game, localUrl
       ], { cwd: temp, env, timeout: 30_000 });
-      console.log('Two installed SDK seats joined and played against local SQL.');
+      console.log('Installed CLI doctor and two SDK seats verified against local SQL.');
     } finally {
       server.close();
       await local.close();
     }
   }
-  npm(project, 'uninstall', '--ignore-scripts', sdk.name, probe.name);
+  npm(project, 'uninstall', '--ignore-scripts', cli.name, sdk.name);
   assert.throws(() => realpathSync(installed), { code: 'ENOENT' });
-  console.log(`${archive.id} verified outside the checkout (${archive.entryCount} files, ${archive.size} bytes).`);
+  assert.throws(() => realpathSync(installedCli), { code: 'ENOENT' });
+  console.log(`${archive.id} & ${cliArchive.id} verified outside the checkout (${archive.size} + ${cliArchive.size} bytes).`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
