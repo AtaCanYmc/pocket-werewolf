@@ -4,7 +4,7 @@ import { execFile, execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { promisify } from 'node:util';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, isAbsolute, join, relative, sep } from 'node:path';
 
@@ -113,13 +113,54 @@ try {
   assert.equal(realpathSync(installed), installed);
   assert.equal(realpathSync(installedCli), installedCli);
   assert.equal(realpathSync(installedMcp), installedMcp);
-  const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
-  assert.equal(manifest.private, true);
-  assert.deepEqual(Object.keys(manifest.exports), ['.']);
-  for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) {
-    assert(!Object.hasOwn(manifest.scripts, hook), 'Unexpected lifecycle script ' + hook);
+  const rootLicense = readFileSync('LICENSE', 'utf8');
+  for (const dir of [installed, installedCli, installedMcp]) {
+    const pkgManifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+    assert.equal(pkgManifest.private, true);
+    for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) {
+      assert(!Object.hasOwn(pkgManifest.scripts ?? {}, hook), `Unexpected lifecycle script ${hook} in ${pkgManifest.name}`);
+    }
+    assert.equal(readFileSync(join(dir, 'dist/LICENSE'), 'utf8'), rootLicense);
   }
-  assert.equal(readFileSync(join(installed, 'dist/LICENSE'), 'utf8'), readFileSync('LICENSE', 'utf8'));
+  const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
+  assert.deepEqual(Object.keys(manifest.exports), ['.']);
+
+  // DX-09: Dependency isolation, archive size budgets, and content hygiene gates.
+  const forbiddenInLight = new Set(['@electric-sql/pglite', 'ws', 'react', 'react-dom', 'vite']);
+  const transitiveDeps = (rootDeps) => {
+    const seen = new Set();
+    const walk = (name) => {
+      if (seen.has(name) || name === sdk.name) return;
+      seen.add(name);
+      Object.keys(locked['node_modules/' + name]?.dependencies ?? {}).forEach(walk);
+    };
+    Object.keys(rootDeps ?? {}).forEach(walk);
+    return seen;
+  };
+  for (const light of [sdk, mcp]) {
+    for (const dep of transitiveDeps(light.dependencies)) {
+      assert(!forbiddenInLight.has(dep), `Forbidden dependency ${dep} pulled into ${light.name}`);
+    }
+  }
+  assert(archive.size < 150_000, `SDK archive exceeds 150 KB budget (${archive.size} bytes)`);
+  assert(mcpArchive.size < 100_000, `MCP archive exceeds 100 KB budget (${mcpArchive.size} bytes)`);
+  assert(cliArchive.size < 2_500_000, `CLI archive exceeds 2.5 MB budget (${cliArchive.size} bytes)`);
+
+  const hygieneRe = /\/Users\/[^/\s"']+|\/home\/runner\/|[A-Z]:\\Users\\[^\\\s"']+|sb_secret_[A-Za-z0-9_-]{16,}|sbp_[A-Za-z0-9]{20,}|phc_[A-Za-z0-9]{20,}|eyJhbGciOi[A-Za-z0-9_-]{20,}\./;
+  const scanDir = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) scanDir(full);
+      else if (/\.(?:m?js|d\.ts|html|sql|json)$/.test(entry.name)) {
+        const text = readFileSync(full, 'utf8');
+        const hit = hygieneRe.exec(text);
+        assert(!hit, `Leaked host path or secret pattern (${hit?.[0]}) in ${relative(project, full)}`);
+      }
+    }
+  };
+  scanDir(join(installed, 'dist'));
+  scanDir(join(installedCli, 'dist'));
+  scanDir(join(installedMcp, 'dist'));
 
   writeFileSync(join(project, 'consumer.mts'), `
     import { WerewolfClient, type Snapshot, type Action, sdkVersion } from '${sdk.name}'
@@ -261,6 +302,27 @@ try {
   assert.throws(() => realpathSync(installed), { code: 'ENOENT' });
   assert.throws(() => realpathSync(installedCli), { code: 'ENOENT' });
   assert.throws(() => realpathSync(installedMcp), { code: 'ENOENT' });
+  const reportIdx = process.argv.indexOf('--report');
+  if (reportIdx >= 0 && process.argv[reportIdx + 1]) {
+    const report = {
+      schemaVersion: 1,
+      generatedAt: new Date().toISOString(),
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      packages: [archive, mcpArchive, cliArchive].map(a => ({
+        id: a.id,
+        name: a.name,
+        version: a.version,
+        size: a.size,
+        unpackedSize: a.unpackedSize,
+        integrity: a.integrity,
+        shasum: a.shasum,
+        fileCount: a.files.length
+      }))
+    };
+    writeFileSync(process.argv[reportIdx + 1], JSON.stringify(report, null, 2) + '\n');
+  }
   console.log(`${archive.id}, ${cliArchive.id} & ${mcpArchive.id} verified outside the checkout (${archive.size} + ${cliArchive.size} + ${mcpArchive.size} bytes).`);
 } finally {
   rmSync(temp, { recursive: true, force: true });

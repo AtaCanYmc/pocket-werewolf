@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   packages:
-    name: Installed SDK (${{ matrix.os }}, Node ${{ matrix.node }})
+    name: Installed Packages (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read

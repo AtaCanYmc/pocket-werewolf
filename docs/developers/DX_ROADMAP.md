@@ -72,11 +72,11 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 - Verified with a fake-clock simulation in `tests/player/remoteMcpFeasibility.test.ts` (25s stateless takeover, 10s stateful lease survival, tenant isolation, revocation teardown, and 26 RPCs/min steady-state load).
 - No endpoint, secret provisioning, or public API change. Existing stdio users need no migration. Re-opening requires meeting all Go/No-Go criteria in [ADR_REMOTE_MCP.md](ADR_REMOTE_MCP.md).
 
-### DX-09 · Release qualification, 4–7 days initially
+### DX-09 · Release qualification, 4–7 days initially (Gates Ready, Publication Dormant)
 
-- Starts in DX-01 and gates every external candidate. Extend `.github/workflows`, dependency review, package build and compatibility fixtures. Keep publication dormant and preserve application releases. Coordinate SDK before dependants.
-- Run the [distribution gates](ARCHITECTURE.md#distribution-gates), production CI and clean consumer journeys on Linux, macOS and Windows. Pin the supported Node range, inspect packed files, check source availability, register no names during tests and rehearse recovery from partial publication.
-- Accept when packed SDK, stdio and CLI pass their applicable journeys, install measurements exist, trusted publishing is prepared, maintainers approve the release checklist and all required jobs pass. Registry verification remains pending until separately authorized publication. Revert only the package workflow or hold promotion on failure.
+- **Implemented:** Cross-OS `Installed Packages` matrix in `.github/workflows/ci-cd.yml` (Linux, macOS, Windows; Node 20.19, 22.12, 24, 26), dormant read-only rehearsal workflow `.github/workflows/packages-release-dry-run.yml`, and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) (ordered `sdk → mcp → cli` sequence, OIDC Trusted Publishing prerequisites, partial-publication recovery runbook).
+- `scripts/verifyPackages.mjs` enforces file allowlists, GPL-3.0 `dist/LICENSE` parity across all three packages, zero lifecycle hooks, transitive dependency isolation (SDK/MCP never pull PGlite/ws/React/Vite), archive size budgets, leaked path/secret hygiene scanning, clean-room installs from a spaced Unicode path, and optional `--report` JSON output.
+- Publication remains dormant (`"private": true` on all packages; zero npm write permissions in CI) until registry namespace control and maintainer sign-off are explicitly authorized.
 
 ### DX-10 · Developer guide, 3–5 days
 
