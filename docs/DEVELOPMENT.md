@@ -109,8 +109,8 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `make lighthouse` | Measures the game and the website in Chrome, see [below](#lighthouse) |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
-| `npm run build:packages` | Builds the private [SDK workspace](../packages/sdk/README.md) |
-| `make test-packages` | Typechecks the SDK and verifies the packed tarball in a clean project outside the checkout |
+| `npm run build:packages` | Builds the private workspace packages (`sdk`, `mcp`, `cli`) |
+| `make test-packages` | Typechecks and verifies all packed tarballs in an isolated directory outside the checkout |
 | `npm run build` | Typechecks `src/` and builds `dist/` |
 | `npm run build:site` | Builds the [website](#the-website) to `dist-site/` |
 | `make verify` | Runs lint, test typechecking, package checks, coverage and both web builds |
@@ -245,6 +245,29 @@ node scripts/aiTrial.mjs --games 1 --model groq/openai/gpt-oss-120b
 - A turn counts as in time only if the model moved itself. If the program made a simple move for it, the turn counts as late.
 - The trial ends early when the limits of your plan stop the model again and again, because that says nothing about how well it plays.
 - To compare models, look at many games. The role and the luck of one game decide more than the model does.
+
+### Developer packages (SDK, CLI, MCP, and Arena)
+
+Three private npm workspaces live under `packages/` (all `"private": true` until publication is separately authorized; see the [release checklist](./developers/RELEASE_CHECKLIST.md)):
+
+| Workspace | Entry point | Purpose |
+| :--- | :--- | :--- |
+| [`@pocket-werewolf/sdk`](../packages/sdk/README.md) | `WerewolfClient` (Node ESM) | Typed per-seat client with isolated anonymous auth, action outcomes (`accepted` / `rejected` / `unknown`), heartbeats, and cleanup. |
+| [`@pocket-werewolf/cli`](../packages/cli/README.md) | `pocket-werewolf` | `serve` (ephemeral loopback PGlite + web UI), `doctor`, `play`, `ai join`, `ai new`, `ai arena`, and `mcp config`. |
+| [`@pocket-werewolf/mcp`](../packages/mcp/README.md) | `pocket-werewolf-mcp` | Local stdio MCP server (`join`, `look`, `wait`, `move`, `leave`, `play_werewolf` prompt) with zero Vite/React/PGlite dependencies. |
+
+Build and run from a checkout:
+
+```bash
+npm run build:packages
+node packages/cli/dist/bin.mjs --help
+node packages/cli/dist/bin.mjs serve --port 5174
+node packages/cli/dist/bin.mjs doctor --json
+node packages/cli/dist/bin.mjs mcp config --client cursor
+node packages/cli/dist/bin.mjs ai arena --config arena.json --dry-run
+```
+
+Run `npm run typecheck:packages && npm run test:packages` to verify all three tarballs from a clean directory outside the checkout (enforcing file allowlists, GPL-3.0 license parity, dependency isolation, archive size budgets, and secret/path hygiene). Remote Streamable HTTP MCP is explicitly deferred; see [ADR_REMOTE_MCP.md](./developers/ADR_REMOTE_MCP.md).
 
 ### Pictures of the pages
 

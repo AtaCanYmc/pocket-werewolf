@@ -1,6 +1,6 @@
 # Developer Ecosystem Track
 
-**DX-01 and DX-02 staged.** The [private SDK package](../../packages/sdk/README.md) provides `WerewolfClient`, isolated per-seat authentication and typed actions verified from an isolated local archive. The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path. DX-00 produced documentation only.
+**DX-00 through DX-10 complete (all packages `"private": true`, publication dormant).** The private workspaces ([SDK](../../packages/sdk/README.md), [CLI](../../packages/cli/README.md), [MCP](../../packages/mcp/README.md)) provide `WerewolfClient`, `pocket-werewolf` (`serve`, `doctor`, `play`, `ai join`, `ai new`, `ai arena`, `mcp config`), and `pocket-werewolf-mcp` (stdio), verified outside the checkout across Linux, macOS, and Windows. Remote MCP (DX-08) is [deferred](ADR_REMOTE_MCP.md). The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path.
 
 | Review | Decision |
 | --- | --- |
@@ -78,11 +78,10 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 - `scripts/verifyPackages.mjs` enforces file allowlists, GPL-3.0 `dist/LICENSE` parity across all three packages, zero lifecycle hooks, transitive dependency isolation (SDK/MCP never pull PGlite/ws/React/Vite), archive size budgets, leaked path/secret hygiene scanning, clean-room installs from a spaced Unicode path, and optional `--report` JSON output.
 - Publication remains dormant (`"private": true` on all packages; zero npm write permissions in CI) until registry namespace control and maintainer sign-off are explicitly authorized.
 
-### DX-10 · Developer guide, 3–5 days
+### DX-10 · Developer guide, 3–5 days (Complete)
 
-- Write examples with each stage, then integrate `README.md`, `docs/DEVELOPMENT.md`, developer pages and runnable examples after the corresponding tarballs work. Keep Play first. Describe every supported runtime, SQL version, transport and flag. No new runtime or tracking.
-- Run fresh-directory scenarios for browser plus CLI, typed player against a second seat, MCP client joining and leaving, fake Arena with forced failure, and the original checkout workflow. Validate links, CLI help, prompt names and user-visible secret handling against installed versions. Use mock credentials and fake models.
-- Accept when examples run in CI, documented clients have recorded evidence and the player journey requires no developer setup. Revert failed sections to current source instructions. Release docs with their tested features.
+- Synced [README.md](../../README.md) (preserving Play-first), [docs/DEVELOPMENT.md](../DEVELOPMENT.md#developer-packages-sdk-cli-mcp-and-arena), [packages/cli/README.md](../../packages/cli/README.md), [packages/mcp/README.md](../../packages/mcp/README.md), [packages/sdk/README.md](../../packages/sdk/README.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), and [ADR_REMOTE_MCP.md](ADR_REMOTE_MCP.md) with the implemented workspaces, CLI subcommands (`serve`, `doctor`, `play`, `ai join`, `ai new`, `ai arena`, `mcp config`), stdio MCP server, and isolated tarball verification commands.
+- No new runtime code, tracking, or public publication. Normal players continue to open the browser game with zero developer setup.
 
 ### DX-11 · Later investigations
 

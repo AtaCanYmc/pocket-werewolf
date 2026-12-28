@@ -119,7 +119,7 @@ By hand, run `cp .env.example .env`, then:
 
 3. Start the app with `npm run dev` and open <http://localhost:5173>.
 
-You can skip `.env` and enter the same two values in the app's Settings instead. To run Supabase on your own machine with Docker, use `make setup`; the [development guide](./docs/DEVELOPMENT.md) covers it.
+You can skip `.env` and enter the same two values in the app's Settings instead. To run Supabase on your own machine with Docker, use `make setup`; the [development guide](./docs/DEVELOPMENT.md) covers it, along with the private [developer packages](./docs/DEVELOPMENT.md#developer-packages-sdk-cli-mcp-and-arena) (SDK, CLI, stdio MCP server, and AI Arena) and [ecosystem roadmap](./docs/developers/DX_ROADMAP.md).
 
 ## Host your own copy
 
