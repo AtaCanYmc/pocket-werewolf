@@ -176,6 +176,10 @@ export function exitCodeForPlayerError(error: unknown): ExitCode {
 export function redactSecrets(text: string, secrets: readonly (string | undefined)[] = []): string {
   let clean = text
     .replace(/sb_secret_[A-Za-z0-9._-]+/g, '[REDACTED]')
+    .replace(/\b(?:sk|gsk|sbp)_[A-Za-z0-9_-]{12,}\b/g, '[REDACTED]')
+    .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, '[REDACTED]')
+    .replace(/\bAIza[A-Za-z0-9_-]{20,}\b/g, '[REDACTED]')
+    .replace(/\beyJhbGciOi[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[REDACTED]')
     .replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, '$1[REDACTED]')
     .replace(/(https?:\/\/)[^/\s@]+@/gi, '$1[REDACTED]@');
   for (const secret of secrets) {

@@ -115,7 +115,7 @@ describe('startLocalServer security and gameplay', () => {
     const afterLogout = await fetch(handle.apiUrl + '/auth/v1/user', {
       headers: { authorization: `Bearer ${session.access_token}` }
     });
-    expect(afterLogout.status).toBe(404);
+    expect(afterLogout.status).toBe(401);
   });
 
   it('runs a two-seat SDK game and shuts down cleanly via CLI serve --json', async () => {

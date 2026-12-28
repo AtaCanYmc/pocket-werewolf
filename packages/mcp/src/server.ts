@@ -298,8 +298,18 @@ export function createMcpTable({
       }
       let current = latest;
       if (!current) {
-        current = await client.look();
-        latest = current;
+        try {
+          current = await client.look();
+          latest = current;
+        } catch (err) {
+          if (err instanceof PlayerError && err.code === 'NOT_JOINED') {
+            await client.close().catch(() => {});
+            resetSeat();
+            return refuse('NOT_JOINED', 'You are no longer in this room.', { outcome: 'rejected' });
+          }
+          const code = err instanceof PlayerError ? err.code : 'LOOK_FAILED';
+          return refuse(code, err instanceof Error ? err.message : 'Could not read the room.', { outcome: 'rejected' });
+        }
       }
       const parsed = parseMoveLine(move, current);
       if (parsed.kind === 'leave') {
