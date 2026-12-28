@@ -1,6 +1,6 @@
 # Developer Ecosystem Track
 
-**DX-01 approved.** The [private SDK pilot](../../packages/sdk/README.md) exercises installation from a local archive. The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path. DX-00 produced documentation only.
+**DX-01 and DX-02 staged.** The [private SDK package](../../packages/sdk/README.md) provides `WerewolfClient`, isolated per-seat authentication and typed actions verified from an isolated local archive. The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path. DX-00 produced documentation only.
 
 | Review | Decision |
 | --- | --- |

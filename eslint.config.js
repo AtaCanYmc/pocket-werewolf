@@ -16,8 +16,11 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['@/*', '../../**', 'packages/*', '@pocket-werewolf/*/src/**'],
-          message: 'Keep package imports local or use a declared dependency through its public entry.'
+          group: ['../../**', 'packages/*', '@pocket-werewolf/*/src/**'],
+          message: 'Use a declared dependency through its public entry.'
+        }, {
+          regex: '^@/(?!(config/pace|config/schemaVersion|i18n/errorTexts|i18n/locales/en|i18n/renderText|services/playerActions|types/game|utils/deckBalance|utils/errors|utils/gameEvents|utils/nextHost|utils/votes)$)',
+          message: 'Only shared game modules and public package entries belong in the SDK.'
         }]
       }]
     }

@@ -2,7 +2,7 @@
   "name": "@pocket-werewolf/sdk",
   "version": "0.0.0-dx01.0",
   "private": true,
-  "description": "Private packaging pilot for the Pocket Werewolf player SDK",
+  "description": "A typed Node.js player for Pocket Werewolf",
   "license": "SEE LICENSE IN dist/LICENSE",
   "type": "module",
   "engines": {
@@ -14,13 +14,24 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist/index.js", "dist/index.d.ts", "dist/LICENSE"],
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/LICENSE",
+    "dist/errors.d.ts"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('../../LICENSE', 'dist/LICENSE')\"",
+    "build": "tsc -p tsconfig.json && node build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "rolldown": "^1.5.1",
+    "@types/node": "^26.6.12"
+  },
+  "dependencies": {
+    "@supabase/auth-js": "2.121.0",
+    "@supabase/postgrest-js": "2.121.0"
   }
 }

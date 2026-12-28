@@ -1,16 +1,34 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "lib": ["ES2022"],
-    "types": [],
+    "module": "ESNext",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node",
+      "vite/client"
+    ],
     "strict": true,
-    "verbatimModuleSyntax": true,
+    "verbatimModuleSyntax": false,
     "resolveJsonModule": true,
-    "rootDir": "src",
-    "outDir": "dist",
+    "rootDir": "../..",
+    "outDir": "dist/types",
     "declaration": true,
-    "noEmitOnError": true
+    "noEmitOnError": true,
+    "moduleResolution": "bundler",
+    "paths": {
+      "@/*": [
+        "../../src/*"
+      ]
+    },
+    "emitDeclarationOnly": true,
+    "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../../src/vite-env.d.ts"
+  ]
 }

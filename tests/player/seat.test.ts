@@ -3,7 +3,10 @@ import '../../scripts/player/localStorage.mjs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { claimHost, getPlayerView, joinRoom, leaveRoom } from '@/services/gameEngine';
 import type { Player, PlayerView } from '@/types/game';
-import { sitDown } from '../../scripts/player/play';
+import * as services from '@/services/gameEngine';
+import { openSeat, type Seat } from '../../packages/sdk/src/seat';
+
+const sitDown = (options: Seat) => openSeat(options, services);
 
 // What the seat does when the server is slow or gone, or the host is
 vi.mock('@/services/gameEngine', async original => ({
@@ -27,7 +30,7 @@ const sit = () => sitDown({ code: 'WOLF', name: 'me', tell: text => heard.push(t
 beforeEach(() => {
   vi.useFakeTimers();
   heard = [];
-  vi.mocked(joinRoom).mockResolvedValue({ room: { id: 'room' }, player: player('me') } as Awaited<ReturnType<typeof joinRoom>>);
+  vi.mocked(joinRoom).mockResolvedValue({ room: { id: 'room', code: 'WOLF' }, player: player('me') } as Awaited<ReturnType<typeof joinRoom>>);
   vi.mocked(leaveRoom).mockReset().mockResolvedValue();
   vi.mocked(claimHost).mockReset().mockResolvedValue(true);
 });
