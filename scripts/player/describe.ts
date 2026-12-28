@@ -65,6 +65,7 @@ export function describe(view: PlayerView, me: Player, seconds: number | null): 
     p.id === me.id && 'you',
     p.is_host && 'host',
     p.is_bot && 'bot',
+    p.is_ai && 'AI',
     room.status === 'lobby' && !p.is_bot && (p.is_ready ? 'ready' : 'not ready'),
     p.id !== me.id && roleOf(p),
     !p.is_alive && `dead since round ${p.death_round}: ${p.death_reason && DEATH_REASONS[p.death_reason] ? t(DEATH_REASONS[p.death_reason]) : 'executed by the village'}`

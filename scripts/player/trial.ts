@@ -27,9 +27,15 @@ const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
  */
 export async function hostGame(invite: (code: string) => void): Promise<GameResult> {
   // Dead after the first night, an AI would have nothing to show
-  const { room: { id, code } } = await createRoom('Ada', '🐺', tableDeck(PLAYERS), { ...PACES.normal, botLevel: 'hard', calmFirstNight: true });
+  const { room: { id, code } } = await createRoom('Ada', '🐺', tableDeck(PLAYERS), { ...PACES.normal, botLevel: 'hard', calmFirstNight: true, allowAi: true });
   const read = () => getPlayerView(id);
-  const aiIn = (view: PlayerView) => view.players.find(p => p.name.endsWith('(AI)'));
+  let aiId: string | null = null;
+  const aiIn = (view: PlayerView) => {
+    if (aiId) return view.players.find(p => p.id === aiId);
+    const found = view.players.find(p => p.is_ai);
+    if (found) aiId = found.id;
+    return found;
+  };
   const beating = setInterval(() => sendHeartbeat(id).catch(() => {}), 10_000);
   const startedAt = Date.now();
   try {

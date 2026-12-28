@@ -65,6 +65,7 @@ export default function SpectatorView() {
           <li key={p.id} className="woodcut-line">
             <Head id={p.id} avatar={p.avatar} isAlive={p.is_alive} />
             <span className="woodcut-who">{p.name}</span>
+            {p.is_ai && <span className="woodcut-tag">{t('lobby.ai')}</span>}
             {p.is_alive && <span className="woodcut-recut contents"><MayorBadge player={p} /></span>}
             {!p.is_alive && <span className="woodcut-tag">{p.role ? t(`roles.${p.role}.name`) : t('gameOver.deadBadge')}</span>}
             {isVoting && votesFor(p.id) > 0 && <span className="woodcut-tag">{t('voting.votesBadge', { count: votesFor(p.id) })}</span>}

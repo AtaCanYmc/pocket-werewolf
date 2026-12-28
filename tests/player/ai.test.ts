@@ -46,13 +46,13 @@ const choiceIn = (page: string) => /^ {2}(kill|inspect) </m.exec(page)![1];
 /** A game of a person, the model and two bots, in which everyone has something to do at night. It is night. */
 async function startNight(ask: Ask, maxTokens = 1000) {
   const { room } = await rpc<{ room: Room }>('create_room', {
-    p_name: 'Ada', p_avatar: '🐺', p_deck: [{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 3 }], p_settings: { calmFirstNight: true }
+    p_name: 'Ada', p_avatar: '🐺', p_deck: [{ role: 'Werewolf', count: 1 }, { role: 'Seer', count: 3 }], p_settings: { calmFirstNight: true, allowAi: true }
   });
   const reports: string[] = [];
   const seat = await playWithModel({ code: room.code, name: 'Robo', ask, maxTokens, report: text => reports.push(text), tickMs: 20, pauseMs: 0 });
   const id = { p_room_id: room.id };
   const view = () => rpc<PlayerView>('get_player_view', id);
-  const robo = async () => (await view()).players.find(p => p.name === 'Robo (AI)');
+  const robo = async () => (await view()).players.find(p => p.name === 'Robo');
   await vi.waitFor(async () => expect((await robo())!.is_ready).toBe(true), 8000);
   await rpc('add_bots', { ...id, p_count: 2 });
   await rpc('start_game', id);
@@ -217,7 +217,7 @@ it('opens a table for two models, who are different people and do not talk witho
   const watcher = await rpc<{ player: unknown }>('join_room', { p_code: one.code, p_name: 'Ada', p_avatar: '🐺' });
   expect(watcher.player).toBeNull();
 
-  const written = (page: string, name: string) => page.split('\n').filter(line => line.includes(`${name} (AI) says: "Message`)).length;
+  const written = (page: string, name: string) => page.split('\n').filter(line => line.includes(`${name} says: "Message`)).length;
   const seenBy = (name: 'One' | 'Two') => asked[name].at(-1) ?? '';
   try {
     // They answer each other until the limit
@@ -230,8 +230,8 @@ it('opens a table for two models, who are different people and do not talk witho
     expect(asked.One.length + asked.Two.length).toBe(questions);
 
     // Each one knows only what its own seat may know
-    expect(asked.One.every(page => /^You are \d+ One \(AI\)/m.test(page))).toBe(true);
-    expect(asked.Two.every(page => /^You are \d+ Two \(AI\)/m.test(page))).toBe(true);
+    expect(asked.One.every(page => /^You are \d+ One,/m.test(page))).toBe(true);
+    expect(asked.Two.every(page => /^You are \d+ Two,/m.test(page))).toBe(true);
   } finally {
     await two.leave();
     await one.leave();

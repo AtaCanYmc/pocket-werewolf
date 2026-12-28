@@ -71,6 +71,7 @@ export default function DayPhase() {
           >
             <span className="woodcut-recut contents">
               {p.id === me.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
+              {p.is_ai && <span className="woodcut-tag">{t('lobby.ai')}</span>}
               <MayorBadge player={p} />
               {p.id !== me.id && <MarkBadge mark={marks[p.id]} />}
             </span>
@@ -85,6 +86,7 @@ export default function DayPhase() {
               <li key={p.id} className="woodcut-line">
                 <Head id={p.id} avatar={p.avatar} isAlive={false} />
                 <span className="woodcut-who">{p.name}</span>
+                {p.is_ai && <span className="woodcut-tag">{t('lobby.ai')}</span>}
                 <span className="woodcut-tag">{p.is_revealed && p.role ? t(`roles.${p.role}.name`) : t('dawn.hiddenRole')}</span>
               </li>
             ))}

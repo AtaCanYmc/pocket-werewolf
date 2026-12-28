@@ -13,7 +13,7 @@ interface TownChatProps {
 }
 
 export default function TownChat({ channel = 'town' }: TownChatProps) {
-  const { room, logs, me, sendChatMessage } = useGame();
+  const { room, players = [], logs, me, sendChatMessage } = useGame();
   const { t } = useTranslation();
   const [inputText, setInputText] = useState<string>('');
   const [sending, setSending] = useState<boolean>(false);
@@ -115,7 +115,9 @@ export default function TownChat({ channel = 'town' }: TownChatProps) {
                   <div className={`min-w-0 max-w-[78%] space-y-0.5 ${isMe ? 'items-end text-right' : 'items-start text-left'}`}>
                     <div className="flex items-center gap-1.5 px-1">
                       <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
-                        {log.sender_name || 'Player'}{log.target_role === 'Ghost' && ` (${t('chat.ghostBadge')})`}
+                        {log.sender_name || 'Player'}
+                        {players.find(p => p.id === log.sender_id)?.is_ai && ` (${t('lobby.ai')})`}
+                        {log.target_role === 'Ghost' && ` (${t('chat.ghostBadge')})`}
                       </span>
                     </div>
 

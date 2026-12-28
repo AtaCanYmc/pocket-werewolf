@@ -39,6 +39,8 @@ export const errorTexts = {
   hunterOnly: 'Only the Hunter can take this shot.',
   mayorOnly: 'Only a living Mayor can come forward, and only during the day.',
   noBotRoom: 'There is no room for another bot.',
+  aiNotAllowed: 'AI players are not allowed in this room.',
+  aiLimitReached: 'This room already has the maximum number of AI players.',
   recordInvalid: 'This record cannot be copied.',
   channelClosed: 'You cannot write to this channel.',
   notConfigured: 'Supabase is not configured!',

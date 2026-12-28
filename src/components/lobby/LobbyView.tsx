@@ -124,6 +124,7 @@ export default function LobbyView({ onOpenShare }: LobbyViewProps) {
                 {p.id === me?.id && <span className="woodcut-tag">{t('lobby.you')}</span>}
                 {slotOf(p.session_id) && <span className="woodcut-tag">{t('sharedPhone.badge')}</span>}
                 {p.is_bot && <span className="woodcut-tag">{t('lobby.bot')}</span>}
+                {p.is_ai && <span className="woodcut-tag">{t('lobby.ai')}</span>}
                 {p.is_away && p.id !== me?.id && <span className="woodcut-tag">{t('inactive.badge')}</span>}
                 <span className="woodcut-tag woodcut-ready">
                   {p.is_ready ? <Check className="w-6 h-6" strokeWidth={4} role="img" aria-label={t('lobby.ready')} /> : t('lobby.waiting')}
