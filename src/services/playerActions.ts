@@ -128,8 +128,13 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
    */
   const advancePhase = (
     roomId: string,
-    from: Extract<RoomStatus, 'role_reveal' | 'dawn' | 'day'>
-  ): Promise<void> => rpc('advance_phase', { p_room_id: roomId, p_from: from }, { isRepeatable: true });
+    from: Extract<RoomStatus, 'role_reveal' | 'dawn' | 'day'>,
+    expectedRound?: number
+  ): Promise<void> => rpc('advance_phase', {
+    p_room_id: roomId,
+    p_from: from,
+    ...(expectedRound !== undefined && { p_expected_round: expectedRound })
+  }, { isRepeatable: true });
 
   /**
    * Returns a finished game to the lobby.
@@ -150,12 +155,14 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
   const submitNightAction = (
     roomId: string,
     actionType: NightActionType,
-    targetId: string | null
+    targetId: string | null,
+    expectedRound?: number
   ): Promise<NightActionResult> =>
     rpc<NightActionResult>('submit_night_action', {
       p_room_id: roomId,
       p_action_type: actionType,
-      p_target_id: targetId
+      p_target_id: targetId,
+      ...(expectedRound !== undefined && { p_expected_round: expectedRound })
     }, { isRepeatable: true });
 
   /** Cupid links two players in the first night; two nulls are a pass. */
@@ -165,8 +172,11 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
   /**
    * Applies the night's actions and moves on to dawn, the Hunter's shot or the end.
    */
-  const resolveNightPhase = (roomId: string): Promise<void> =>
-    rpc('resolve_night', { p_room_id: roomId }, { isRepeatable: true });
+  const resolveNightPhase = (roomId: string, expectedRound?: number): Promise<void> =>
+    rpc('resolve_night', {
+      p_room_id: roomId,
+      ...(expectedRound !== undefined && { p_expected_round: expectedRound })
+    }, { isRepeatable: true });
 
   /**
    * Submits a vote (targetId: string for player, null for Blank/Skip vote, or isRetract to remove vote).
@@ -174,9 +184,15 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
   const submitVote = (
     roomId: string,
     targetId: string | null,
-    isRetract: boolean = false
+    isRetract: boolean = false,
+    expectedRound?: number
   ): Promise<void> =>
-    rpc('submit_vote', { p_room_id: roomId, p_target_id: targetId, p_retract: isRetract }, { isRepeatable: true });
+    rpc('submit_vote', {
+      p_room_id: roomId,
+      p_target_id: targetId,
+      p_retract: isRetract,
+      ...(expectedRound !== undefined && { p_expected_round: expectedRound })
+    }, { isRepeatable: true });
 
   /** Lets the Mayor come forward, so that their vote counts twice. */
   const revealMayor = (roomId: string): Promise<void> =>
@@ -200,8 +216,11 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
   /**
    * Counts the votes, applies the execution and moves on.
    */
-  const resolveVotingPhase = (roomId: string): Promise<void> =>
-    rpc('resolve_voting', { p_room_id: roomId }, { isRepeatable: true });
+  const resolveVotingPhase = (roomId: string, expectedRound?: number): Promise<void> =>
+    rpc('resolve_voting', {
+      p_room_id: roomId,
+      ...(expectedRound !== undefined && { p_expected_round: expectedRound })
+    }, { isRepeatable: true });
 
   /**
    * Sends a chat message. The database fills in the sender and picks the ghost
@@ -221,8 +240,12 @@ export function playerActions(rpc: PlayerRpc, cleanup: () => void) {
   /**
    * Takes the Hunter's final shot; a null target holds fire. The host may only hold fire.
    */
-  const resolveHunterShot = (roomId: string, targetId: string | null): Promise<void> =>
-    rpc('resolve_hunter_shot', { p_room_id: roomId, p_target_id: targetId }, {
+  const resolveHunterShot = (roomId: string, targetId: string | null, expectedRound?: number): Promise<void> =>
+    rpc('resolve_hunter_shot', {
+      p_room_id: roomId,
+      p_target_id: targetId,
+      ...(expectedRound !== undefined && { p_expected_round: expectedRound })
+    }, {
       // Holding fire twice could take the shot of a second Hunter as well
       isRepeatable: targetId !== null
     });
