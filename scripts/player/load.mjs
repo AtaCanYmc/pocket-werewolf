@@ -11,7 +11,8 @@ console.debug = console.info = console.error;
 /** Which server to play on. Without these, the local game of `npm run dev:local`, never the one in `.env`. */
 export const SERVER_OPTIONS = {
   server: { type: 'string', default: 'http://localhost:5174/local-supabase' },
-  key: { type: 'string', default: 'local' }
+  key: { type: 'string', default: 'local' },
+  live: { type: 'boolean', default: false }
 };
 
 /** The variables with the API keys, from .env and the terminal */
@@ -26,9 +27,19 @@ export function readKeys() {
 }
 
 /** The modules at these paths, for the server at this address. Call `close` at the end. */
-export async function loadPlayer({ server, key }, ...paths) {
-  localStorage.setItem('PW_SUPABASE_URL', server);
-  localStorage.setItem('PW_SUPABASE_KEY', key);
+export async function loadPlayer({ server, key, live = false }, ...paths) {
+  let targetServer = server;
+  let targetKey = key;
+  if (live && server === SERVER_OPTIONS.server.default && key === SERVER_OPTIONS.key.default) {
+    const env = readKeys();
+    if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) {
+      throw new Error('--live needs VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env or the environment (or pass --server and --key).');
+    }
+    targetServer = env.VITE_SUPABASE_URL;
+    targetKey = env.VITE_SUPABASE_ANON_KEY;
+  }
+  localStorage.setItem('PW_SUPABASE_URL', targetServer);
+  localStorage.setItem('PW_SUPABASE_KEY', targetKey);
   const vite = await createServer({
     configFile: false, envDir: false, logLevel: 'error', appType: 'custom',
     root: fileURLToPath(new URL('../..', import.meta.url)),

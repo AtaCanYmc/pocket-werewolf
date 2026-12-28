@@ -193,3 +193,43 @@ it('guards against chat injection and caps spoken messages per phase', async () 
   expect(await call('move', { move: 'say Ready to vote' })).toContain('Done: say Ready to vote');
   await table.leave();
 }, 30_000);
+
+it('supports invite URLs, custom name, ready flag, actionable allowAi hint, play_werewolf prompt and wait timer', async () => {
+  const { client, call, table } = await connect(250);
+
+  // Prompt template is registered with character and language guidance
+  const prompts = await client.listPrompts();
+  expect(prompts.prompts.map(p => p.name)).toContain('play_werewolf');
+  const prompt = await client.getPrompt({ name: 'play_werewolf', arguments: { code: 'WOLF', name: 'Nova', character: 'suspicious', language: 'Turkish' } });
+  const promptText = (prompt.messages[0].content as { text: string }).text;
+  expect(promptText).toContain('WOLF');
+  expect(promptText).toContain('ready: true');
+  expect(promptText).toContain('Nova');
+  expect(promptText).toContain('Turkish');
+  expect(promptText).toContain('trust nobody');
+
+  // Actionable hint when host has not enabled allowAi
+  const closedRoom = (await rpc<{ room: Room }>('create_room', {
+    p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })), p_settings: {}
+  })).room;
+  expect(await call('join', { code: closedRoom.code })).toContain('Ask the host to enable "Allow AI players" in Room Settings.');
+
+  // Joining via full invite URL with custom name and ready: true
+  const openRoom = (await rpc<{ room: Room }>('create_room', {
+    p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })),
+    p_settings: { allowAi: true, calmFirstNight: true, nightDuration: 45 }
+  })).room;
+  const joined = await call('join', { code: `https://pocketwerewolf.com.tr/?join=${openRoom.code}`, name: 'Nova', ready: true });
+  expect(joined).toContain('You are 2 Nova');
+  expect(joined).toContain('Done: ready');
+  const view = await rpc<PlayerView>('get_player_view', { p_room_id: openRoom.id });
+  expect(view.players.find(p => p.name === 'Nova')).toMatchObject({ is_ai: true, is_ready: true });
+
+  // During a timed phase, idle wait reports remaining seconds
+  await rpc('add_bots', { p_room_id: openRoom.id, p_count: 2 });
+  await rpc('start_game', { p_room_id: openRoom.id });
+  await rpc('advance_phase', { p_room_id: openRoom.id, p_from: 'role_reveal' });
+  await vi.waitFor(async () => expect(await call('look')).toContain('night.'), 10_000);
+  expect(await call('wait')).toMatch(/^Nothing new\. \d+ seconds left in night\. Call "wait" again\.$/);
+  await table.leave();
+}, 30_000);

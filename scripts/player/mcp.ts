@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 import { formatErrorMessage } from '@/utils/errors';
+import { CHARACTERS } from './ai';
 import { sitDown } from './play';
 
 /** Some clients end a call after a minute */
@@ -8,9 +9,25 @@ const WAIT_MS = 45_000;
 const MESSAGES_PER_PHASE = 3;
 const SPOKEN = ['say', 'pack', 'suspect', 'trust', 'ask', 'accuse', 'clear'];
 
-const INSTRUCTIONS = `You are a player in a game of Werewolf (Mafia) with other people. Your user gives you the code of the room.
+/** Extracts a room code (and optional password) from either a bare code or a full invite URL. */
+export function parseRoomInput(input: string): { code: string; password?: string } {
+  const trimmed = input.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      const code = (url.searchParams.get('join') ?? url.searchParams.get('room') ?? '').trim();
+      const password = (url.searchParams.get('pw') ?? url.searchParams.get('password') ?? '').trim() || undefined;
+      if (code) return { code, password };
+    } catch {
+      // Fall through to raw input
+    }
+  }
+  return { code: trimmed };
+}
 
-Call "join", then "ready". After that, repeat until the game is over: call "wait", read what is new, and call "move" when you want to do or say something. "wait" returns when something happens, or after ${WAIT_MS / 1000} seconds. Keep calling it: the others are waiting for you.
+const INSTRUCTIONS = `You are a player in a game of Werewolf (Mafia) with other people. Your user gives you the code of the room or its invite link.
+
+Call "join" (pass ready: true to mark yourself ready right away, or call "move" with "ready" afterwards). After that, repeat until the game is over: call "wait", read what is new, and call "move" when you want to do or say something. "wait" returns when something happens, or after ${WAIT_MS / 1000} seconds. Keep calling it: the others are waiting for you.
 
 - Every page ends with the moves that are allowed now, and "move" takes one of them, such as "kill 3", "vote nobody" or "say Good morning". People go by their number in the list of players.
 - Play to win for your side. Lying about your role is part of the game.
@@ -60,25 +77,38 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
     const server = new McpServer({ name: 'pocket-werewolf', version: '1.0.0' }, { instructions: INSTRUCTIONS });
 
     server.registerTool('join', {
-      description: 'Take a seat in a room that is in the lobby. Returns what you see there.',
+      description: 'Take a seat in a room that is in the lobby. Accepts a room code or full invite URL. Returns what you see there.',
       inputSchema: z.object({
-        code: z.string().describe('The code of the room, such as WOLF'),
-        password: z.string().optional().describe('Only for a room that has a password')
+        code: z.string().describe('The room code (such as WOLF) or full invite URL'),
+        password: z.string().optional().describe('Only for a room that has a password'),
+        name: z.string().optional().describe('Optional player name for this game'),
+        ready: z.boolean().optional().describe('Mark yourself ready immediately after joining')
       })
-    }, ({ code, password }) => inTurn(async () => {
+    }, ({ code, password, name: customName, ready }) => inTurn(async () => {
       if (seat) return refuse('You already sit in a room. Leave it first.');
       unread = [];
       spoken = { key: '', count: 0 };
+      const parsed = parseRoomInput(code);
       try {
-        const taken = await sitDown({ code, name, password, tell });
+        const taken = await sitDown({
+          code: parsed.code,
+          name: customName?.trim() || name,
+          password: password ?? parsed.password,
+          tell
+        });
         seat = taken;
         taken.finished.then(() => {
           seat = null;
           notify();
         });
+        if (ready) await taken.type('ready');
         return answer('');
       } catch (err) {
-        return refuse(formatErrorMessage(err));
+        const message = formatErrorMessage(err);
+        if (message === 'AI players are not allowed in this room.') {
+          return refuse(`${message} Ask the host to enable "Allow AI players" in Room Settings.`);
+        }
+        return refuse(message);
       }
     }));
 
@@ -102,7 +132,14 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
       // Nobody reads the answer to a call that was given up, so the next one gets the news
       if (signal.aborted) return refuse('Cancelled.');
       // In turn, so that it does not take the answer of a move that is under way
-      return inTurn(async () => !seat && unread.length === 0 ? refuse(NO_SEAT) : answer('Nothing new. Call "wait" again.'));
+      return inTurn(async () => {
+        if (!seat && unread.length === 0) return refuse(NO_SEAT);
+        const state = seat?.state();
+        const idle = state && state.seconds !== null
+          ? `Nothing new. ${Math.max(0, state.seconds)} seconds left in ${state.view.room.status}. Call "wait" again.`
+          : 'Nothing new. Call "wait" again.';
+        return answer(idle);
+      });
     });
 
     server.registerTool('move', {
@@ -134,6 +171,31 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
     server.registerTool('leave', {
       description: 'Leave the room for good. In a running game a bot takes your seat.'
     }, () => type('leave'));
+
+    server.registerPrompt('play_werewolf', {
+      description: 'Join a Pocket Werewolf room and play until the game ends.',
+      argsSchema: {
+        code: z.string().describe('Room code (e.g. WOLF) or full invite URL'),
+        name: z.string().optional().describe('Optional player name'),
+        character: z.enum(['suspicious', 'quiet', 'cheerful', 'logical', 'bold']).optional().describe('Playing personality'),
+        language: z.string().optional().describe('Language to speak in chat (e.g. Turkish, English)')
+      }
+    }, ({ code, name: playerName, character, language }) => {
+      const extras = [
+        playerName ? `Use the name "${playerName}".` : '',
+        character ? `Personality: ${CHARACTERS[character]}` : '',
+        language ? `Write all chat messages in ${language}.` : ''
+      ].filter(Boolean).join(' ');
+      return {
+        messages: [{
+          role: 'user' as const,
+          content: {
+            type: 'text' as const,
+            text: `Join Pocket Werewolf room "${code}" with ready: true and play until the game is over, then leave. ${extras}`.trim()
+          }
+        }]
+      };
+    });
 
     return server;
   }
