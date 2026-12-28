@@ -23,6 +23,9 @@
     "dist/index.d.ts",
     "dist/commands.d.ts",
     "dist/config.d.ts",
+    "dist/server.d.ts",
+    "dist/schema.sql",
+    "dist/web",
     "dist/LICENSE"
   ],
   "scripts": {
@@ -33,9 +36,14 @@
   "devDependencies": {
     "typescript": "^6.0.3",
     "rolldown": "^1.5.1",
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "vite": "^8.4.5",
+    "@vitejs/plugin-react": "^6.4.0"
   },
   "dependencies": {
-    "@pocket-werewolf/sdk": "0.0.0-dx01.0"
+    "@electric-sql/pglite": "^0.6.4",
+    "@pocket-werewolf/sdk": "0.0.0-dx01.0",
+    "ws": "^8.23.4"
   }
 }

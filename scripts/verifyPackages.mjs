@@ -1,6 +1,6 @@
 // Exercise the archives from a consumer that cannot resolve workspace links.
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { promisify } from 'node:util';
@@ -47,7 +47,8 @@ try {
   }
 
   assert.equal(cli.private, true);
-  assert.deepEqual(Object.keys(cli.dependencies), [sdk.name]);
+  const cliRuntimeDeps = ['@electric-sql/pglite', sdk.name, 'ws'];
+  assert.deepEqual(Object.keys(cli.dependencies).sort(), cliRuntimeDeps);
   assert.equal(cli.dependencies[sdk.name], sdk.version);
   assert.equal(cli.engines.node, JSON.parse(readFileSync('package.json', 'utf8')).engines.node);
   const cliPack = ['pack', '--workspace', cli.name, '--pack-destination', temp, '--json'];
@@ -55,8 +56,11 @@ try {
   const [cliArchive] = JSON.parse(npm(root, ...cliPack));
   for (const result of [cliPreview, cliArchive]) {
     assert.equal(result.id, cli.name + '@' + cli.version);
-    assert.deepEqual(result.files.map(file => file.path).sort(),
-      ['README.md', 'dist/LICENSE', 'dist/bin.mjs', 'dist/commands.d.ts', 'dist/config.d.ts', 'dist/index.d.ts', 'dist/index.js', 'package.json']);
+    const paths = result.files.map(file => file.path);
+    for (const required of ['README.md', 'dist/LICENSE', 'dist/bin.mjs', 'dist/commands.d.ts', 'dist/config.d.ts', 'dist/index.d.ts', 'dist/index.js', 'dist/schema.sql', 'dist/server.d.ts', 'dist/web/index.html', 'package.json']) {
+      assert(paths.includes(required), `Missing ${required} in ${result.id}`);
+    }
+    assert(!paths.some(p => p.includes('.env') || p.endsWith('sw.js')), `Unexpected file in ${result.id}`);
   }
   mkdirSync(project);
   writeFileSync(join(project, 'package.json'), '{"private":true,"type":"module"}');
@@ -64,7 +68,8 @@ try {
   // Only registry integrity records from the locked production dependencies.
   // npm ci populates the tarball cache, including when the checkout has no registry credentials.
   const locked = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
-  const packages = { '': { dependencies: sdk.dependencies } };
+  const externalDeps = { ...sdk.dependencies, '@electric-sql/pglite': cli.dependencies['@electric-sql/pglite'], ws: cli.dependencies.ws };
+  const packages = { '': { dependencies: externalDeps } };
   const cache = execFileSync(process.execPath, [process.env.npm_execpath, 'config', 'get', 'cache'], { encoding: 'utf8' }).trim();
   const collect = name => {
     const path = 'node_modules/' + name;
@@ -78,7 +83,7 @@ try {
     cpSync(join(cache, asset), join(env.npm_config_cache, asset));
     Object.keys(entry.dependencies ?? {}).forEach(collect);
   };
-  dependencies.forEach(collect);
+  Object.keys(externalDeps).forEach(collect);
   writeFileSync(join(project, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }));
   npm(project, 'install', '--ignore-scripts', join(temp, archive.filename), join(temp, cliArchive.filename));
   npm(project, 'ci', '--ignore-scripts');
@@ -139,6 +144,35 @@ try {
   assert.equal(verOut.sdkVersion, sdk.version);
   const mcpOut = JSON.parse(run(temp, cliBin, 'mcp', 'config', '--client', 'cursor', '--json'));
   assert.equal(mcpOut.mcpServers['pocket-werewolf'].command, 'npx');
+
+  // Start the installed `pocket-werewolf serve` from an empty directory outside the checkout.
+  const emptyDir = join(temp, 'empty cwd');
+  mkdirSync(emptyDir);
+  const child = spawn(process.execPath, [cliBin, 'serve', '--port', '0', '--json'], { cwd: emptyDir, env, stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const ready = await new Promise((resolveReady, rejectReady) => {
+      let buf = '';
+      const timer = setTimeout(() => rejectReady(new Error('Installed serve timed out')), 25_000);
+      child.stdout.on('data', chunk => {
+        buf += chunk.toString();
+        const nl = buf.indexOf('\n');
+        if (nl >= 0) {
+          clearTimeout(timer);
+          resolveReady(JSON.parse(buf.slice(0, nl)));
+        }
+      });
+      child.once('exit', code => { clearTimeout(timer); rejectReady(new Error(`Installed serve exited early (${code})`)); });
+    });
+    assert.equal(ready.event, 'ready');
+    assert.equal(ready.backend, 'pglite');
+    const health = await fetch(ready.url + '/healthz');
+    assert.equal(health.status, 200);
+    const html = await (await fetch(ready.url + '/')).text();
+    assert(html.includes('LOCAL_SUPABASE_URL'));
+  } finally {
+    child.kill('SIGTERM');
+    await once(child, 'exit');
+  }
   // The local adapter imports TypeScript directly. CI runs this journey on Node 24 and 26.
   if (process.features.typescript) {
     const { createLocalSupabase } = await import('./localSupabase.ts');

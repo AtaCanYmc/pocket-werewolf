@@ -17,6 +17,7 @@ import {
   type DoctorResult,
   type ExitCode
 } from './config.js';
+import { startLocalServer, type LocalServerHandle, type LocalServerOptions } from './server.js';
 
 export const cliVersion: string = manifest.version;
 
@@ -27,6 +28,7 @@ export interface CliIo {
   env: NodeJS.ProcessEnv;
   checkServer?: (address: string, publicKey: string) => Promise<DoctorResult>;
   createClient?: (options: PlayerOptions) => WerewolfClient;
+  startServer?: (options: LocalServerOptions) => Promise<LocalServerHandle>;
   signal?: AbortSignal;
 }
 
@@ -36,6 +38,7 @@ Usage:
   pocket-werewolf <command> [options]
 
 Commands:
+  serve                 Start an ephemeral local loopback game server (PGlite)
   doctor                Check server reachability, authentication, and schema version
   play <CODE>           Join an AI-enabled room and play from the terminal
   mcp config            Print pinned MCP client configuration
@@ -51,6 +54,11 @@ Global options:
   --key <public-key>    Public anonymous project key (requires --server)
   --live                Use VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY from env
   --timeout <ms>        Request timeout in milliseconds (default: 10000)`;
+
+const SERVE_HELP = `Usage: pocket-werewolf serve [--host 127.0.0.1] [--port 5174] [--json] [--quiet] [--non-interactive]
+
+Starts an ephemeral local Pocket Werewolf server backed by in-process PGlite and the packaged web client.
+Rooms exist in memory only and are discarded on shutdown. Only loopback hosts are permitted.`;
 
 const DOCTOR_HELP = `Usage: pocket-werewolf doctor [--server <url> --key <key> | --live] [--json] [--quiet]
 
@@ -143,6 +151,68 @@ function buildMcpConfig(options: { client: string; name: string; code: string; l
   const mcpServers = { 'pocket-werewolf': entry };
   const claudeCode = ['claude', 'mcp', 'add', 'pocket-werewolf', '--', 'npx', ...args];
   return { client: options.client, name: options.name, code: options.code, language: options.language ?? null, live: options.live, mcpServers, claudeCode };
+}
+
+async function runServe(args: string[], io: CliIo): Promise<ExitCode> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      help: { type: 'boolean', short: 'h', default: false },
+      json: { type: 'boolean', default: false },
+      quiet: { type: 'boolean', default: false },
+      'no-color': { type: 'boolean', default: false },
+      'non-interactive': { type: 'boolean', default: false },
+      host: { type: 'string', default: '127.0.0.1' },
+      port: { type: 'string', default: '5174' }
+    }
+  });
+  if (values.help) {
+    writeLine(io.stdout, SERVE_HELP);
+    return EXIT_CODES.OK;
+  }
+  if (positionals.length > 0) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'UNEXPECTED_ARGS', `Unexpected arguments: ${positionals.join(' ')}`);
+  }
+  const port = Number(values.port);
+  if (!Number.isSafeInteger(port) || port < 0 || port > 65535) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'INVALID_PORT', 'Pass a port between 0 and 65535.');
+  }
+  const start = io.startServer ?? startLocalServer;
+  const handle = await start({ host: values.host, port, cliVersion, sdkVersion });
+
+  if (values.json) {
+    writeLine(io.stdout, JSON.stringify({
+      schemaVersion: 1,
+      event: 'ready',
+      url: handle.url,
+      apiUrl: handle.apiUrl,
+      backend: 'pglite',
+      persistent: false
+    }));
+  } else if (!values.quiet) {
+    writeLine(io.stdout, `Game: ${handle.url}`);
+    writeLine(io.stdout, `API:  ${handle.apiUrl}`);
+    writeLine(io.stdout, 'Backend: PGlite (ephemeral, loopback only)');
+  }
+
+  try {
+    await new Promise<void>(resolveWait => {
+      if (io.signal?.aborted) {
+        resolveWait();
+        return;
+      }
+      io.signal?.addEventListener('abort', () => resolveWait(), { once: true });
+    });
+  } finally {
+    await handle.close();
+  }
+
+  if (values.json) {
+    writeLine(io.stdout, JSON.stringify({ schemaVersion: 1, event: 'stopped' }));
+  }
+  return EXIT_CODES.OK;
 }
 
 async function runDoctor(args: string[], io: CliIo): Promise<ExitCode> {
@@ -402,6 +472,7 @@ export async function runCli(argv: string[], io: CliIo): Promise<ExitCode> {
       }
       return EXIT_CODES.OK;
     }
+    if (first === 'serve') return await runServe(argv.slice(1), io);
     if (first === 'doctor') return await runDoctor(argv.slice(1), io);
     if (first === 'play') return await runPlay(argv.slice(1), io);
     if (first === 'mcp') {
