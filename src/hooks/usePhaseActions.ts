@@ -65,7 +65,7 @@ export function usePhaseActions({
   const handleAdvanceToNight = async (): Promise<void> => {
     if (!isHost || !room) return;
     try {
-      await engineAdvancePhase(room.id, 'role_reveal');
+      await engineAdvancePhase(room.id, 'role_reveal', room.round);
     } catch (err: unknown) {
       logger.error('Failed to advance to night:', err);
       setError(formatErrorMessage(err));
@@ -97,7 +97,7 @@ export function usePhaseActions({
     });
 
     try {
-      const result = await engineSubmitNightAction(room.id, actionType, targetId);
+      const result = await engineSubmitNightAction(room.id, actionType, targetId, room.round);
       setNightActions(prev => prev.map(a => isThisAction(a) ? { ...a, result } : a));
     } catch (err: unknown) {
       setNightActions(prev => prev.filter(a => !isThisAction(a)));
@@ -110,7 +110,7 @@ export function usePhaseActions({
     if (!room || !isHost) return;
     setPhaseLoading(true);
     try {
-      await engineResolveNight(room.id);
+      await engineResolveNight(room.id, room.round);
     } catch (err: unknown) {
       logger.error('Failed to resolve night phase:', err);
       setError(formatErrorMessage(err));
@@ -122,7 +122,7 @@ export function usePhaseActions({
   const handleAdvanceToDay = async (): Promise<void> => {
     if (!isHost || !room) return;
     try {
-      await engineAdvancePhase(room.id, 'dawn');
+      await engineAdvancePhase(room.id, 'dawn', room.round);
     } catch (err: unknown) {
       logger.error('Failed to advance to day:', err);
       setError(formatErrorMessage(err));
@@ -132,7 +132,7 @@ export function usePhaseActions({
   const handleAdvanceToVoting = async (): Promise<void> => {
     if (!isHost || !room) return;
     try {
-      await engineAdvancePhase(room.id, 'day');
+      await engineAdvancePhase(room.id, 'day', room.round);
     } catch (err: unknown) {
       logger.error('Failed to advance to voting:', err);
       setError(formatErrorMessage(err));
@@ -145,7 +145,7 @@ export function usePhaseActions({
     setError(null); // So the same refusal is shown again
 
     try {
-      await engineSubmitVote(room.id, targetId, isRetract);
+      await engineSubmitVote(room.id, targetId, isRetract, room.round);
       // Only now: a vote that the database refuses must never look as if it had been cast
       setVotes(prev => {
         const others = prev.filter(v => !(v.voter_id === me.id && v.round === room.round));
@@ -211,7 +211,7 @@ export function usePhaseActions({
     if (!room || !isHost) return;
     setPhaseLoading(true);
     try {
-      await engineResolveVoting(room.id);
+      await engineResolveVoting(room.id, room.round);
     } catch (err: unknown) {
       logger.error('Failed to resolve voting phase:', err);
       setError(formatErrorMessage(err));
@@ -224,7 +224,7 @@ export function usePhaseActions({
     if (!room || !me) return;
     setPhaseLoading(true);
     try {
-      await engineResolveHunterShot(room.id, targetId);
+      await engineResolveHunterShot(room.id, targetId, room.round);
     } catch (err: unknown) {
       logger.error('Failed to resolve hunter shot:', err);
       setError(formatErrorMessage(err));

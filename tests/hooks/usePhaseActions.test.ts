@@ -94,11 +94,11 @@ const actionsFor = (props: Partial<Parameters<typeof usePhaseActions>[0]> = {}) 
 
 const HOST_ACTIONS: [string, (a: Actions) => Promise<unknown>, keyof typeof engine, unknown[]][] = [
   ['starts the game', a => a.startGame(), 'startGame', ['r']],
-  ['lets the night fall', a => a.advanceToNight(), 'advancePhase', ['r', 'role_reveal']],
-  ['ends the night', a => a.resolveNight(), 'resolveNightPhase', ['r']],
-  ['starts the day', a => a.advanceToDay(), 'advancePhase', ['r', 'dawn']],
-  ['opens the vote', a => a.advanceToVoting(), 'advancePhase', ['r', 'day']],
-  ['counts the votes', a => a.resolveVoting(), 'resolveVotingPhase', ['r']],
+  ['lets the night fall', a => a.advanceToNight(), 'advancePhase', ['r', 'role_reveal', 2]],
+  ['ends the night', a => a.resolveNight(), 'resolveNightPhase', ['r', 2]],
+  ['starts the day', a => a.advanceToDay(), 'advancePhase', ['r', 'dawn', 2]],
+  ['opens the vote', a => a.advanceToVoting(), 'advancePhase', ['r', 'day', 2]],
+  ['counts the votes', a => a.resolveVoting(), 'resolveVotingPhase', ['r', 2]],
   ['goes back to the lobby', a => a.resetToLobby(), 'resetToLobby', ['r']],
   ['stops the clock', a => a.setTimerPaused(true), 'setTimerPaused', ['r', true]]
 ];
@@ -107,7 +107,7 @@ const PLAYER_ACTIONS: typeof HOST_ACTIONS = [
   ['reveals the Mayor', a => a.revealMayor(), 'revealMayor', ['r']],
   ['jails someone', a => a.jailPlayer('a'), 'jailPlayer', ['r', 'a']],
   ['guesses as a ghost', a => a.guessAsGhost('ghost_victim', 'a'), 'guessAsGhost', ['r', 'ghost_victim', 'a']],
-  ['shoots', a => a.submitHunterShot(null), 'resolveHunterShot', ['r', null]],
+  ['shoots', a => a.submitHunterShot(null), 'resolveHunterShot', ['r', null, 2]],
   ['says a phrase', a => a.sayPhrase('trusts', 'a'), 'sayPhrase', ['r', 'trusts', 'a']],
   ['ends a turn to speak', a => a.endTurn('me'), 'endTurn', ['r', 'me']],
   ['says the last word', a => a.sayLastWord('Bye'), 'sayLastWord', ['r', 'Bye']]

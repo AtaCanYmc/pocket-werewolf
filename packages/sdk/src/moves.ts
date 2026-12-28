@@ -45,7 +45,7 @@ export function playerMoves(actions: PlayerActions) {
     const moves: Move[] = [];
 
     const night = (name: string, type: NightActionType, does: string, who: Player[], nobody?: string) =>
-      moves.push({ name, does, who, nobody, run: ([id]) => submitNightAction(room.id, type, id) });
+      moves.push({ name, does, who, nobody, run: ([id]) => submitNightAction(room.id, type, id, room.round) });
     const next = (does: string, run: () => Promise<unknown>) => { if (me.is_host) moves.push({ name: 'next', does, run }); };
     const talk = () => {
       moves.push({ name: 'say', does: me.is_alive ? 'write to everyone' : 'write to the other dead', says: true, run: (_, text) => sendChatMessage(room.id, text) });
@@ -74,7 +74,7 @@ export function playerMoves(actions: PlayerActions) {
         break;
 
       case 'role_reveal':
-        next('let the night fall', () => advancePhase(room.id, 'role_reveal'));
+        next('let the night fall', () => advancePhase(room.id, 'role_reveal', room.round));
         break;
 
       case 'night': {
@@ -107,18 +107,18 @@ export function playerMoves(actions: PlayerActions) {
             moves.push({ name: 'link', does: 'make two players lovers, who die together', who: living, count: 2, nobody: 'no lovers', run: ([first, second = null]) => linkLovers(room.id, first, second) });
           }
         }
-        if (view.night_progress && view.night_progress.completed >= view.night_progress.required) next('end the night', () => resolveNightPhase(room.id));
+        if (view.night_progress && view.night_progress.completed >= view.night_progress.required) next('end the night', () => resolveNightPhase(room.id, room.round));
         break;
       }
 
       case 'hunter_shot':
         if (settings.pendingHunter?.hunterId === me.id) {
-          moves.push({ name: 'shoot', does: 'take someone with you', who: living, nobody: 'you hold your fire', run: ([id]) => resolveHunterShot(room.id, id) });
-        } else next('do not wait for the Hunter', () => resolveHunterShot(room.id, null));
+          moves.push({ name: 'shoot', does: 'take someone with you', who: living, nobody: 'you hold your fire', run: ([id]) => resolveHunterShot(room.id, id, room.round) });
+        } else next('do not wait for the Hunter', () => resolveHunterShot(room.id, null, room.round));
         break;
 
       case 'dawn':
-        next('start the day', () => advancePhase(room.id, 'dawn'));
+        next('start the day', () => advancePhase(room.id, 'dawn', room.round));
         break;
 
       case 'day': {
@@ -128,7 +128,7 @@ export function playerMoves(actions: PlayerActions) {
         }
         const speaker = settings.speakers?.[0];
         if (speaker === me.id) moves.push({ name: 'done', does: 'end your turn to speak', run: () => endTurn(room.id, me.id) });
-        next('open the vote', () => advancePhase(room.id, 'day'));
+        next('open the vote', () => advancePhase(room.id, 'day', room.round));
         break;
       }
 
@@ -137,12 +137,12 @@ export function playerMoves(actions: PlayerActions) {
         if (condemned) {
           const hasSpoken = view.logs.some(l => l.event?.key === 'lastWord' && l.round === room.round);
           if (condemned === me.id && !hasSpoken) moves.push({ name: 'last', does: 'say one last sentence before you die', says: true, run: (_, text) => sayLastWord(room.id, text) });
-          next('carry out the sentence', () => resolveVotingPhase(room.id));
+          next('carry out the sentence', () => resolveVotingPhase(room.id, room.round));
           break;
         }
         talk();
         const vote = (name: string, does: string, who?: Player[], nobody?: string, id?: string | null) =>
-          moves.push({ name, does, who, nobody, run: ([chosen]) => submitVote(room.id, who ? chosen : id ?? null) });
+          moves.push({ name, does, who, nobody, run: ([chosen]) => submitVote(room.id, who ? chosen : id ?? null, false, room.round) });
         if (me.is_alive && court?.stage === 'verdict' && court.accused !== me.id) {
           vote('guilty', 'the accused dies', undefined, undefined, court.accused);
           vote('innocent', 'the accused goes free');
@@ -151,7 +151,7 @@ export function playerMoves(actions: PlayerActions) {
         } else if (me.is_alive && !court) {
           vote('vote', 'vote for who is executed', living.filter(p => !runoff || runoff.includes(p.id)), 'you want no execution');
         }
-        if (court?.stage === 'defence' || view.votes_cast >= votersOf(room, players).length) next('go on', () => resolveVotingPhase(room.id));
+        if (court?.stage === 'defence' || view.votes_cast >= votersOf(room, players).length) next('go on', () => resolveVotingPhase(room.id, room.round));
         break;
       }
 
@@ -162,7 +162,7 @@ export function playerMoves(actions: PlayerActions) {
     // A vote can be taken back, but only while one is cast
     const myVote = votes.find(v => v.voter_id === me.id && v.round === room.round);
     if (myVote && moves.some(m => ['vote', 'guilty'].includes(m.name))) {
-      moves.push({ name: 'unvote', does: 'take your vote back', run: () => submitVote(room.id, null, true) });
+      moves.push({ name: 'unvote', does: 'take your vote back', run: () => submitVote(room.id, null, true, room.round) });
     }
     return moves;
   }

@@ -2051,12 +2051,12 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Moves on from a phase that has nothing to resolve. p_from is the phase the
 -- host saw, so a repeated or late click does nothing.
-CREATE OR REPLACE FUNCTION public.advance_phase(p_room_id uuid, p_from text)
+CREATE OR REPLACE FUNCTION public.advance_phase(p_room_id uuid, p_from text, p_expected_round int DEFAULT NULL)
 RETURNS void AS $$
 DECLARE
     room public.rooms := private.lock_room_as_host(p_room_id);
 BEGIN
-    IF room.status <> p_from THEN
+    IF room.status <> p_from OR (p_expected_round IS NOT NULL AND room.round <> p_expected_round) THEN
         RETURN;
     END IF;
 
@@ -2197,10 +2197,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION public.submit_night_action(p_room_id uuid, p_action_type text, p_target_id uuid)
+CREATE OR REPLACE FUNCTION public.submit_night_action(
+    p_room_id uuid,
+    p_action_type text,
+    p_target_id uuid,
+    p_expected_round int DEFAULT NULL
+)
 RETURNS jsonb AS $$
+DECLARE
+    caller public.players := private.lock_room_as_member(p_room_id);
 BEGIN
-    RETURN private.take_night_action(private.lock_room_as_member(p_room_id), p_action_type, p_target_id);
+    IF p_expected_round IS NOT NULL AND (SELECT round FROM public.rooms WHERE id = p_room_id) <> p_expected_round THEN
+        RAISE EXCEPTION 'It is not night.';
+    END IF;
+    RETURN private.take_night_action(caller, p_action_type, p_target_id);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -2373,13 +2383,13 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 -- Ends the night once the pack, the Seer, the Doctor, the Bodyguard, the Sorceress
 -- and, in the first night, Cupid are done.
 -- The Witch may act but is not waited for.
-CREATE OR REPLACE FUNCTION public.resolve_night(p_room_id uuid)
+CREATE OR REPLACE FUNCTION public.resolve_night(p_room_id uuid, p_expected_round int DEFAULT NULL)
 RETURNS void AS $$
 DECLARE
     room public.rooms := private.lock_room_as_host(p_room_id);
     progress record;
 BEGIN
-    IF room.status <> 'night' THEN
+    IF room.status <> 'night' OR (p_expected_round IS NOT NULL AND room.round <> p_expected_round) THEN
         RETURN;
     END IF;
 
@@ -2464,7 +2474,12 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 -- Casts, changes or (p_retract) removes the caller's vote. A NULL target skips.
-CREATE OR REPLACE FUNCTION public.submit_vote(p_room_id uuid, p_target_id uuid, p_retract boolean DEFAULT false)
+CREATE OR REPLACE FUNCTION public.submit_vote(
+    p_room_id uuid,
+    p_target_id uuid,
+    p_retract boolean DEFAULT false,
+    p_expected_round int DEFAULT NULL
+)
 RETURNS void AS $$
 DECLARE
     caller public.players := private.lock_room_as_member(p_room_id);
@@ -2473,7 +2488,8 @@ DECLARE
 BEGIN
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
     court := room.settings->'court';
-    IF room.status <> 'voting' OR room.settings ? 'condemned' OR court->>'stage' = 'defence'
+    IF room.status <> 'voting' OR (p_expected_round IS NOT NULL AND room.round <> p_expected_round)
+       OR room.settings ? 'condemned' OR court->>'stage' = 'defence'
        OR court->>'accused' = caller.id::text THEN
         RAISE EXCEPTION 'Voting is not open.';
     END IF;
@@ -2764,12 +2780,12 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- Ends the vote once every living player has voted.
-CREATE OR REPLACE FUNCTION public.resolve_voting(p_room_id uuid)
+CREATE OR REPLACE FUNCTION public.resolve_voting(p_room_id uuid, p_expected_round int DEFAULT NULL)
 RETURNS void AS $$
 DECLARE
     room public.rooms := private.lock_room_as_host(p_room_id);
 BEGIN
-    IF room.status <> 'voting' THEN
+    IF room.status <> 'voting' OR (p_expected_round IS NOT NULL AND room.round <> p_expected_round) THEN
         RETURN;
     END IF;
 
@@ -2853,14 +2869,18 @@ $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- Takes the Hunter's last shot. The host may hold fire for a Hunter who does not
 -- respond.
-CREATE OR REPLACE FUNCTION public.resolve_hunter_shot(p_room_id uuid, p_target_id uuid)
+CREATE OR REPLACE FUNCTION public.resolve_hunter_shot(
+    p_room_id uuid,
+    p_target_id uuid,
+    p_expected_round int DEFAULT NULL
+)
 RETURNS void AS $$
 DECLARE
     caller public.players := private.lock_room_as_member(p_room_id);
     room public.rooms;
 BEGIN
     SELECT * INTO room FROM public.rooms WHERE id = p_room_id;
-    IF room.status <> 'hunter_shot' THEN
+    IF room.status <> 'hunter_shot' OR (p_expected_round IS NOT NULL AND room.round <> p_expected_round) THEN
         RETURN;
     END IF;
 
@@ -3323,15 +3343,15 @@ BEGIN
         'heartbeat(uuid)',
         'claim_host(uuid)',
         'start_game(uuid)',
-        'advance_phase(uuid, text)',
-        'submit_night_action(uuid, text, uuid)',
+        'advance_phase(uuid, text, int)',
+        'submit_night_action(uuid, text, uuid, int)',
         'link_lovers(uuid, uuid, uuid)',
-        'resolve_night(uuid)',
+        'resolve_night(uuid, int)',
         'reveal_mayor(uuid)',
         'jail_player(uuid, uuid)',
         'guess_as_ghost(uuid, text, uuid)',
-        'submit_vote(uuid, uuid, boolean)',
-        'resolve_voting(uuid)',
+        'submit_vote(uuid, uuid, boolean, int)',
+        'resolve_voting(uuid, int)',
         'say_last_word(uuid, text)',
         'end_turn(uuid, uuid)',
         'offer_record(jsonb)',
@@ -3339,7 +3359,7 @@ BEGIN
         'offer_tv()',
         'pair_tv(uuid, text)',
         'get_tv_room()',
-        'resolve_hunter_shot(uuid, uuid)',
+        'resolve_hunter_shot(uuid, uuid, int)',
         'expire_phase(uuid)',
         'set_timer_paused(uuid, boolean)',
         'reset_to_lobby(uuid)',
@@ -3398,7 +3418,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261228150000 $$;
+$$ SELECT 20261228160000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 
