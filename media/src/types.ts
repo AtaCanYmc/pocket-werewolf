@@ -31,6 +31,16 @@ export type CompositionId =
   | 'post-print'
   | 'post-plaques'
   | 'post-cover'
+  | 'post-bingo'
+  | 'post-dilemma'
+  | 'post-evening'
+  | 'post-suspects'
+  | 'post-roles'
+  | 'post-tips'
+  | 'post-wolf'
+  | 'post-mixups'
+  | 'post-night'
+  | 'post-excuses'
   | 'stories'
   | 'thumbnail';
 

@@ -14,7 +14,7 @@ import plaqueRelief from '../plaques/relief.webp';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS, GAME_FACTS } from '../tokens';
 import type { CompositionMeta, FormatId, RenderOptions } from '../types';
 
-export type StillsId = 'post-how-to' | 'post-who' | 'post-riddle' | 'post-jester' | 'post-tv' | 'post-decks' | 'post-print' | 'post-plaques' | 'stories';
+export type StillsId = 'post-how-to' | 'post-who' | 'post-riddle' | 'post-jester' | 'post-tv' | 'post-decks' | 'post-print' | 'post-plaques' | 'post-bingo' | 'post-dilemma' | 'post-evening' | 'post-suspects' | 'post-roles' | 'post-tips' | 'post-wolf' | 'post-mixups' | 'post-night' | 'post-excuses' | 'stories';
 
 interface Still {
   title: string;
@@ -72,6 +72,48 @@ const faces = (names: string[], width: number) => (
   <div style={{ display: 'flex', gap: '40px' }}>{names.map(name => <BigHead key={name} who={person(name)} width={width} />)}</div>
 );
 const cards = (roles: RoleId[], height: number) => <div style={{ display: 'flex', gap: '40px' }}>{roles.map(role => <RoleCard key={role} role={role} height={height} />)}</div>;
+
+/** Everyone in the cast, and a cross over those who are gone */
+const village = (dead: string[] = []) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 212px)', gap: '60px 28px' }}>{CAST.map(who => <BigHead key={who.id} who={who} width={212} isAlive={!dead.includes(who.name)} />)}</div>
+);
+
+const BINGO = ['Ben köylüyüm.', 'Çok sessizsin.', 'Çok konuşuyorsun.', 'Neden bana bakıyorsun?', 'Gözcü benim!', 'Hayır, Gözcü benim!', 'Kurt olsam söylerdim.', 'Ben demiştim.', 'Bir el daha!'];
+const Bingo = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 300px)', gridAutoRows: '300px', gap: '8px', padding: '8px', background: 'var(--ink)' }}>
+    {BINGO.map(line => (
+      <p key={line} style={{ margin: 0, padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--paper)', fontFamily: FONTS.body, fontSize: '40px', fontWeight: 700, lineHeight: 1.2 }}>{line}</p>
+    ))}
+  </div>
+);
+
+const EVENING = [['21.00', 'Bir el oynayıp kalkarız.'], ['21.40', 'Rövanş isterim.'], ['23.10', 'Hadi, son el.'], ['00.30', 'Bu gerçekten son el.'], ['02.00', 'Sen kurt muydun?!']];
+const Rows = ({ rows }: { rows: string[][] }) => (
+  <div style={{ width: '920px', borderBottom: '6px solid var(--ink)' }}>
+    {rows.map(([time, line]) => (
+      <div key={time} style={{ display: 'flex', alignItems: 'center', gap: '44px', height: '158px', borderTop: '6px solid var(--ink)', textAlign: 'left' }}>
+        <span style={{ flex: 'none', width: '210px', fontFamily: FONTS.display, fontSize: '84px', fontWeight: 800 }}>{time}</span>
+        <span style={{ fontFamily: FONTS.body, fontSize: '46px', fontWeight: 700 }}>{line}</span>
+      </div>
+    ))}
+  </div>
+);
+
+const SUSPECTS = [['Ece', 'Hiç konuşmadı.'], ['Hakan', 'Herkesi suçladı.'], ['Deniz', '“Bana güvenin” dedi.'], ['Ada', 'Rolünü görünce gülümsedi.']];
+
+const Dilemma = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '44px' }}>
+    <RoleCard role="Seer" height={480} />
+    <div style={{ display: 'flex', gap: '30px' }}>
+      {[['A', 'Söylerim. Kurtlar gece beni yer.'], ['B', 'Susarım. Köy yanlış kişiyi asabilir.']].map(([letter, line]) => (
+        <div key={letter} style={{ boxSizing: 'border-box', width: '450px', padding: '26px 28px 32px', border: '6px solid var(--ink)' }}>
+          <Title size={96}>{letter}</Title>
+          <p style={{ margin: '14px 0 0', fontFamily: FONTS.body, fontSize: '40px', fontWeight: 700, lineHeight: 1.2 }}>{line}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 const tv = (name: string) => <TvFrame src={captureUrl('tr', name)} alt="" width={940} height={529} />;
 
@@ -200,6 +242,102 @@ const STILLS: Record<StillsId, { title: string; format: FormatId; stills: Still[
       { title: 'Resimler kabartma.', note: 'Tek renk de basılır, iki renk de. Destek gerekmez.', picture: plaque(plaqueRelief, 940) },
       { title: 'Türkçesi de var, İngilizcesi de.', note: 'Hepsini aynı filamentle bas, arkaları aynı kalsın.', picture: plaque(plaquesNames, 940) },
       { title: 'Dosyalar Printables’ta.', note: '“Werewolf Role Plaques” diye ara.', picture: wolfAndSun(860, 640), isNight: true },
+    ],
+  },
+  'post-bingo': {
+    title: 'Post — Village Bingo',
+    format: '3:4',
+    stills: [
+      { title: 'Köy bingosu', note: 'Bu akşam kaçını duyarsınız? Kaydet.', picture: <Bingo /> },
+    ],
+  },
+  'post-dilemma': {
+    title: 'Post — The Seer’s Dilemma',
+    format: '3:4',
+    stills: [
+      { title: 'Gözcüsün. Kurdu buldun. Söyler misin?', note: 'A mı, B mi? Yoruma yaz.', picture: <Dilemma />, isNight: true },
+    ],
+  },
+  'post-evening': {
+    title: 'Post — Just One Game',
+    format: '3:4',
+    stills: [
+      { title: '“Bir el oynayıp kalkarız.”', note: 'Siz saat kaçta kalkıyorsunuz?', picture: <Rows rows={EVENING} />, isNight: true },
+    ],
+  },
+  'post-suspects': {
+    title: 'Post — Whom Do You Hang?',
+    format: '3:4',
+    stills: [
+      { title: 'Kimi asarsın?', note: 'Tek oyun var. Yoruma yaz.', picture: <Claims lines={SUSPECTS} /> },
+    ],
+  },
+  'post-roles': {
+    title: 'Post — All 21 Roles',
+    format: '3:4',
+    stills: [
+      { title: '21 rol var. Sana hep hangisi geliyor?', note: 'Yoruma yaz.', picture: <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px', width: '940px' }}>{(Object.keys(ROLES) as RoleId[]).map(role => <RoleCard key={role} role={role} height={196} border={4} />)}</div>, isNight: true },
+    ],
+  },
+  'post-tips': {
+    title: 'Post — First Game (6 slides)',
+    format: '3:4',
+    stills: [
+      { title: 'İlk kez mi oynuyorsun?', note: '4 taktik. Kaydır, kaydet.', picture: village(), isNight: true },
+      { title: '1. Susma.', note: 'Köylüysen konuş. Sessiz kalan şüphe çeker.', picture: <BigHead who={person('Deniz')} width={720} /> },
+      { title: '2. “Neden?” diye sor.', note: 'Suçlayan gerekçesini de söylesin. Söylemiyorsa aklında tut.', picture: faces(['Ada', 'Bora'], 430) },
+      { title: '3. Oyları aklında tut.', note: 'Kim kime oy verdi? Kurtlar birbirini kollayabilir.', picture: phone('phone-voting', 500, 880) },
+      { title: '4. Rolünü hemen söyleme.', note: 'Gözcü olduğunu öğrenen kurt, gece sana gelir.', picture: <RoleCard role="Seer" height={820} />, isNight: true },
+      { title: 'Hazırsın.', note: 'Önce botlarla dene. Alıştırma oyunu her adımı anlatır.', picture: phone('phone-menu', 480, 880), isNight: true },
+    ],
+  },
+  'post-wolf': {
+    title: 'Post — You Are the Wolf (6 slides)',
+    format: '3:4',
+    stills: [
+      { title: 'Kurt çıktın. Sakin ol.', note: '4 adımda hayatta kal.', picture: <RoleCard role="Werewolf" height={840} />, isNight: true },
+      { title: '1. Gülümseme.', note: 'Rolünü yeni gördün. Şimdi herkes yüzlere bakıyor.', picture: <BigHead who={person('Ece')} width={720} /> },
+      { title: '2. İlk suçlayan olma.', note: 'İkinci ol. Birinin şüphesine katılmak daha az göze batar.', picture: faces(['Fikret', 'Hakan'], 430) },
+      { title: '3. Öteki kurdu savunma.', note: 'Köy onu asacaksa sen de oy ver. Sana güvenirler.', picture: <div style={{ display: 'flex', gap: '40px' }}><BigHead who={person('Cem')} width={430} isAlive={false} /><BigHead who={person('Ece')} width={430} /></div> },
+      { title: '4. Hikâyeni gece hazırla.', note: 'Sabah “Neden o?” diye soracaklar.', picture: phone('phone-night-wolf', 480, 840), isNight: true },
+      { title: 'Köy hâlâ uyuyor.', note: 'Kurt olunca hemen belli eden arkadaşına gönder.', picture: wolfAndSun(900, 760), isNight: true },
+    ],
+  },
+  'post-mixups': {
+    title: 'Post — Roles People Mix Up (6 slides)',
+    format: '3:4',
+    stills: [
+      { title: 'Bu rolleri karıştırma.', note: '4 çift. Kaydır, kaydet.', picture: cards(['Doctor', 'Witch'], 640), isNight: true },
+      { title: 'Doktor mu, Cadı mı?', note: 'Doktor her gece birini korur. Cadı’nın bütün oyunda bir şifa, bir de zehir iksiri var.', picture: cards(['Doctor', 'Witch'], 640) },
+      { title: 'Gözcü mü, Büyücü mü?', note: 'Gözcü kurdu arar. Büyücü, kurtlar için Gözcü’yü arar.', picture: cards(['Seer', 'Sorceress'], 640), isNight: true },
+      { title: 'Kör mü, Bilen mi?', note: 'İki minyon da kurtlardan yana. Kurtların kim olduğunu yalnız Bilen Minyon bilir.', picture: cards(['BlindMinion', 'KnowingMinion'], 640) },
+      { title: 'Kurt mu, Beyaz Kurt mu?', note: 'İkisi birlikte avlanır. Ama Beyaz Kurt tek başına kazanmak ister, öteki kurtları da öldürebilir.', picture: cards(['Werewolf', 'WhiteWolf'], 640), isNight: true },
+      { title: 'Hangisi hâlâ karışık?', note: 'Yoruma yaz, anlatalım. 21 rolün hepsi sitemizde.', picture: wolfAndSun(900, 760), isNight: true },
+    ],
+  },
+  'post-night': {
+    title: 'Post — The Story of a Night (6 slides)',
+    format: '3:4',
+    stills: [
+      { title: 'Sekiz kişi uyudu.', note: 'Bir gecenin hikâyesi. Kaydır.', picture: village(), isNight: true },
+      { title: 'Yedi kişi uyandı.', note: 'Gizem artık yok.', picture: village(['Gizem']) },
+      { title: 'Fikret, “Kurt, Cem” dedi.', note: 'Cem itiraz etti. Kimse dinlemedi.', picture: faces(['Fikret', 'Cem'], 430) },
+      { title: 'Köy, Cem’i astı.', note: 'Altı kişi kaldı.', picture: <BigHead who={person('Cem')} width={720} isAlive={false} /> },
+      { title: 'Cem, Doktor’du.', note: 'Bu gece kimseyi koruyan yok.', picture: <RoleCard role="Doctor" height={820} /> },
+      { title: 'Fikret gülümsedi.', note: 'Senin köyünde de oldu mu? Yoruma yaz.', picture: <RoleCard role="Werewolf" height={820} />, isNight: true },
+    ],
+  },
+  'post-excuses': {
+    title: 'Post — Five Excuses (7 slides)',
+    format: '3:4',
+    stills: [
+      { title: 'Oynamamak için 5 bahane', note: 'Hepsinin çözümü var. Kaydır.', picture: faces(['Deniz', 'Hakan'], 430), isNight: true },
+      { title: '“Kişi eksik.”', note: 'Boş yerlere botlar oturur.', picture: village() },
+      { title: '“Telefonumun şarjı bitti.”', note: 'Bir telefonu sırayla kullanın. Araya giren sayfa rolleri saklar.', picture: faces(['Ada', 'Bora'], 430), isNight: true },
+      { title: '“Aynı yerde değiliz.”', note: 'Bağlantıyı gönder, görüntülü konuşurken oynayın.', picture: phone('phone-lobby', 500, 880) },
+      { title: '“Vaktimiz yok.”', note: 'Tek Gece: bir gece, bir oylama. 5-10 dakika.', picture: wolfAndSun(900, 760), isNight: true },
+      { title: '“Kuralları bilmiyorum.”', note: 'Botlarla alıştırma oyunu her adımı anlatır.', picture: phone('phone-menu', 480, 880) },
+      { title: 'Başka bahanen var mı?', note: 'Yoruma yaz, çözelim. Hep bahane bulan arkadaşına gönder.', picture: <BigHead who={person('Hakan')} width={720} />, isNight: true },
     ],
   },
   // The lower part stays empty for Instagram's own sticker: a poll, a quiz and a link
