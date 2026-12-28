@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 13 | 11 | 3 | 3 |
+| 4 | 2 | 13 | 21 | 13 | 3 |
 
 ## Reels (tr)
 
@@ -421,6 +421,128 @@ Printables'ta "Werewolf Role Plaques" diye ara. Görseller 3D model, baskı foto
 #vampirköylü #3dbaskı #3dyazıcı
 ```
 
+The posts from here on are 1080 x 1440. Choose 3:4 when you post them.
+
+### Köy bingosu
+
+Post, 1 picture: `post-bingo-tr-1.jpg`.
+
+```text
+Bu akşam kaçını duyarsınız?
+
+Kaydet, masada işaretle. Bizde olmayan cümleyi yoruma yaz, ikinci bingoya koyalım.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Söyler misin?
+
+Post, 1 picture: `post-dilemma-tr-1.jpg`.
+
+```text
+Gözcüsün ve kurdu buldun. Söylersen gece sıra sana gelebilir, susarsan köy yanlış kişiyi asabilir.
+
+A mı, B mi? Nedenini de yaz.
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+### Bir el oynayıp kalkarız
+
+Post, 1 picture: `post-evening-tr-1.jpg`.
+
+```text
+"Bir el oynayıp kalkarız" diyen arkadaşını etiketle.
+
+Sizin rekorunuz saat kaç? Bağlantı profilde.
+
+#vampirköylü #oyungecesi #evpartisi
+```
+
+### Kimi asarsın?
+
+Post, 1 picture: `post-suspects-tr-1.jpg`. The caption promises a story the next day: share the comments and say who got the most votes.
+
+```text
+Dört şüpheli, tek oyun var. Kimi asarsın?
+
+Yoruma yaz, en çok oyu alanı yarın hikâyede asıyoruz.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Sana hep hangisi geliyor?
+
+Post, 1 picture: `post-roles-tr-1.jpg`.
+
+```text
+21 rol var, sana hep aynısı mı geliyor?
+
+Yoruma yaz: en çok hangisini çekiyorsun, hangisini hiç çekmedin? Bütün roller sitemizde: about.pocketwerewolf.com.tr
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+### İlk kez mi oynuyorsun?
+
+Post, 6 pictures: `post-tips-tr-1.jpg` to `post-tips-tr-6.jpg`.
+
+```text
+İlk Vampir Köylü akşamın için 4 taktik.
+
+Kaydet, masaya oturmadan bir daha bak. Senin taktiğin ne? Yoruma yaz. Bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Kurt çıktın. Sakin ol.
+
+Post, 6 pictures: `post-wolf-tr-1.jpg` to `post-wolf-tr-6.jpg`.
+
+```text
+Kurt çıkınca hemen belli eden arkadaşına gönder.
+
+Sen en çok nerede yakalanıyorsun: gülerken mi, susarken mi?
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+### Bu rolleri karıştırma
+
+Post, 6 pictures: `post-mixups-tr-1.jpg` to `post-mixups-tr-6.jpg`.
+
+```text
+Doktor mu, Cadı mı? Kör Minyon mu, Bilen mi?
+
+En çok karıştırılan 4 çift. Kaydet, masada soran olunca açarsın. 21 rolün hepsi: about.pocketwerewolf.com.tr
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Bir gecenin hikâyesi
+
+Post, 6 pictures: `post-night-tr-1.jpg` to `post-night-tr-6.jpg`.
+
+```text
+Sekiz kişi uyudu, yedi kişi uyandı. Sonrası daha kötü.
+
+Sizin köyün en büyük hatası neydi? Yoruma yaz.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+### Oynamamak için 5 bahane
+
+Post, 7 pictures: `post-excuses-tr-1.jpg` to `post-excuses-tr-7.jpg`.
+
+```text
+"Kişi eksik", "vaktimiz yok", "kuralları bilmiyorum". Hepsinin çözümü var.
+
+Hep bahane bulan arkadaşına gönder. Ücretsiz, indirme yok. Bağlantı profilde.
+
+#vampirköylü #oyungecesi #evpartisi
+```
+
 ### Profile cover: one picture across three posts
 
 Three posts with one picture each: `post-cover-tr-1.jpg` to `post-cover-tr-3.jpg`, 1080 x 1440. Next to each other in the profile, they are one picture.
@@ -466,6 +588,18 @@ A story has no caption. Its text goes on the sticker, for which the lower part o
 | `stories-tr-1.jpg` | Bu akşam kim yalan söylüyor? | Poll | `Ben değilim` / `Kesin o` |
 | `stories-tr-2.jpg` | Hangisi kurt? | Quiz | `A` / `B`, the right answer is `B` |
 | `stories-tr-3.jpg` | Kartlar evde mi kaldı? | Link | `https://pocketwerewolf.com.tr/ig`, shown as `Oyna` |
+| `stories-tr-4.jpg` | Yalan söylerken yüzün belli eder mi? | Poll | `Hemen` / `Asla (bu da yalan)` |
+| `stories-tr-5.jpg` | Bu hangi rol? | Quiz | `Cadı` / `Gözcü` / `Medyum`, the right answer is `Gözcü` |
+| `stories-tr-6.jpg` | Hangisini çekmek istersin? | Poll | `Kurt` / `Köylü` |
+| `stories-tr-7.jpg` | Kurt sensin. İlk gece kimi yersin? | Questions | `Adını yaz, söylemeyiz` |
+| `stories-tr-8.jpg` | Kurt kim? | Quiz | `Bora` / `Deniz` / `Gizem`, the right answer is `Bora` |
+| `stories-tr-9.jpg` | Grubunun Soytarısı kim? | Questions | `Onu etiketle` |
+| `stories-tr-10.jpg` | Sevgilin kurt çıktı. Onu ele verir misin? | Poll | `Köy için evet` / `Asla` |
+| `stories-tr-11.jpg` | Oyunda ne kadar yalancısın? | Emoji slider | 🐺 |
+| `stories-tr-12.jpg` | Köy bu akşam toplanıyor. | Countdown | `Oyun gecesi`. Only on a day with a game |
+| `stories-tr-13.jpg` | Bu akşam telefonsuz oynayın. | Link | `https://about.pocketwerewolf.com.tr/cards/`, shown as `Kartları yazdır` |
+
+Post one or two a day, not all at once. The day after `stories-tr-8.jpg`, tell the answer: if Deniz were the wolf, Gizem would be lying too, and if it were Gizem, Bora would. When you share the answers to `stories-tr-7.jpg` and `stories-tr-9.jpg`, hide the names of the people who wrote them.
 
 When you share a post or a reel to your story, put one of these above it:
 
