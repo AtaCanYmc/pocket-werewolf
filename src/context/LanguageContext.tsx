@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
 import { detectLanguage, loadTranslations, SUPPORTED_LANGUAGES, translate } from '@/i18n/translations';
+import { reloadForMissingPart } from '@/utils/appUpdate';
 import { LanguageCode, LanguageMeta } from '@/types/game';
 
 interface LanguageContextValue {
@@ -27,7 +28,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       await loadTranslations(langCode);
     } catch {
-      return; // Offline and never loaded: stay with the language that works
+      if (wanted.current !== langCode) return;
+      // After a deploy, an open tab can miss the old hashed locale chunk: save the choice and
+      // reload if the server is reachable (offline tabs stay on the loaded language).
+      try {
+        localStorage.setItem('PW_LANGUAGE', langCode);
+      } catch {
+        // Ignore storage restrictions
+      }
+      void reloadForMissingPart();
+      return;
     }
     if (wanted.current !== langCode) return;
     setLanguageState(langCode);
