@@ -8,6 +8,7 @@
 
 [![CI/CD](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml)
 [![Version](https://img.shields.io/github/package-json/v/AtaCanYmc/pocket-werewolf?label=version)](https://github.com/AtaCanYmc/pocket-werewolf/releases)
+[![npm](https://img.shields.io/npm/v/%40pocket-werewolf%2Fcli?label=npm)](https://www.npmjs.com/org/pocket-werewolf)
 [![License: GPL-3.0](https://img.shields.io/github/license/AtaCanYmc/pocket-werewolf)](./LICENSE)
 
 </div>
@@ -54,6 +55,7 @@ It runs in the browser and can be installed to a phone's home screen. There is n
 - **Ready-made or custom decks.** The deck follows the number of players by itself until the host chooses one. Presets for 4, 6, 8 and 10 players, six ready-made evenings with a story and rules of their own, or build your own deck and save it for the next room. A link shares a deck together with its rules. The lobby says whether a deck favors one side, judged from simulated bot games, and can deal a balanced surprise deck. A game needs at least three players, bots included.
 - **Village events.** An option for groups that know the game: every day a new rule changes the vote. Sometimes only a majority can execute, sometimes passes do not count, sometimes a tie is broken by lot. Night events do the same for the nights: a holy night without attacks, a blood moon without healing, or snow that shows how many wolves are left.
 - **Practice game.** New to Werewolf? One tap deals you into a game with five bots, without time limits, and tips explain each step.
+- **Riddle of the day.** A short daily logic puzzle on the start page: read who voted for whom, spot the one lie, and find the wolf.
 - **Bots for empty seats.** Too few people? The host fills the lobby with bots, so even one person can play. They act at night, vote and say whom they suspect, and they know no more than a person in their seat would. Easy bots mostly guess; normal ones learn from who voted against whom, and hard ones also listen to what other bots say. In the chat you can tap quick phrases such as "I suspect Bora", which everyone reads in their own language and the bots act on. With a wolf-heavy deck the pack still wins more often.
 - **Games survive a dropout.** Everyone sees who lost their connection, and the host can put a bot in that seat. The bot keeps the name and the role. Leaving a running game does the same.
 - **One Night mode.** One night, one vote, done in 5 to 10 minutes. The village wins if it catches a single evil player.
@@ -98,6 +100,22 @@ npm run dev:local
 
 The game opens at <http://localhost:5174> with its real rules and bots. It needs no Docker, account or keys. Rooms are gone when you stop the command.
 
+Or run the published [npm packages](https://www.npmjs.com/org/pocket-werewolf) without cloning the repository:
+
+```bash
+# Start a local game server (ephemeral PGlite + web UI at http://127.0.0.1:5174)
+npx @pocket-werewolf/cli serve
+
+# Register the local stdio MCP server in Claude Code
+claude mcp add pocket-werewolf -- npx -y @pocket-werewolf/mcp --name Claude
+
+# Print MCP config for Cursor or Claude Desktop
+npx @pocket-werewolf/cli mcp config --client cursor
+
+# Install the typed Node.js SDK
+npm install @pocket-werewolf/sdk
+```
+
 Without installing anything, this button opens the project in your browser and starts the game there:
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AtaCanYmc/pocket-werewolf)
@@ -120,7 +138,7 @@ By hand, run `cp .env.example .env`, then:
 
 3. Start the app with `npm run dev` and open <http://localhost:5173>.
 
-You can skip `.env` and enter the same two values in the app's Settings instead. To run Supabase on your own machine with Docker, use `make setup`; the [development guide](./docs/DEVELOPMENT.md) covers it, along with the published [developer packages](./docs/DEVELOPMENT.md#developer-packages-sdk-cli-mcp-and-arena) (`npx @pocket-werewolf/cli serve`, `npx -y @pocket-werewolf/mcp`, `@pocket-werewolf/sdk`, and AI Arena) and [ecosystem roadmap](./docs/developers/DX_ROADMAP.md).
+You can skip `.env` and enter the same two values in the app's Settings instead. To run Supabase on your own machine with Docker, use `make setup`; the [development guide](./docs/DEVELOPMENT.md) covers it, along with the published [developer packages](./docs/DEVELOPMENT.md#developer-packages-sdk-cli-mcp-and-arena) on [npm](https://www.npmjs.com/org/pocket-werewolf) (`npx @pocket-werewolf/cli serve`, `npx -y @pocket-werewolf/mcp`, `@pocket-werewolf/sdk`, and AI Arena) and [ecosystem roadmap](./docs/developers/DX_ROADMAP.md).
 
 ## Host your own copy
 
