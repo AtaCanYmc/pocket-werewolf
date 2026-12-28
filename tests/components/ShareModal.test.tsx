@@ -56,4 +56,25 @@ describe('ShareModal AI invite prompt', () => {
     expect(writeText.mock.calls[0][0]).toContain('ready: true');
     expect(await screen.findByRole('button', { name: /AI prompt copied!/i })).toBeInTheDocument();
   });
+
+  it('uses execCommand fallback when clipboard is unavailable and only marks copied on success', async () => {
+    mockRoom = { ...mockRoom, settings: { allowAi: true } };
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    const execCommand = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    document.execCommand = execCommand;
+
+    render(
+      <LanguageProvider>
+        <ShareModal onClose={vi.fn()} />
+      </LanguageProvider>
+    );
+    const button = screen.getByRole('button', { name: /Copy AI invite prompt/i });
+
+    fireEvent.click(button);
+    await waitFor(() => expect(execCommand).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('button', { name: /AI prompt copied!/i })).not.toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(await screen.findByRole('button', { name: /AI prompt copied!/i })).toBeInTheDocument();
+  });
 });
