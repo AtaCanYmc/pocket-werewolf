@@ -8,6 +8,7 @@
 
 [![CI/CD](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/AtaCanYmc/pocket-werewolf/actions/workflows/ci-cd.yml)
 [![Version](https://img.shields.io/github/package-json/v/AtaCanYmc/pocket-werewolf?label=version)](https://github.com/AtaCanYmc/pocket-werewolf/releases)
+[![npm](https://img.shields.io/npm/v/%40pocket-werewolf%2Fcli?label=npm)](https://www.npmjs.com/org/pocket-werewolf)
 [![License: GPL-3.0](https://img.shields.io/github/license/AtaCanYmc/pocket-werewolf)](./LICENSE)
 
 </div>
