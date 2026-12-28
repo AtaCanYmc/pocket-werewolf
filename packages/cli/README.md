@@ -1,9 +1,9 @@
 # Pocket Werewolf CLI
 
-Private DX-03 workspace package providing the `pocket-werewolf` command-line
+Private workspace package providing the `pocket-werewolf` command-line
 interface built on `@pocket-werewolf/sdk`.
 
-## MVP Commands
+## Commands
 
 - `pocket-werewolf --help` / `--version` — Offline usage and version info.
 - `pocket-werewolf serve [--host 127.0.0.1] [--port 5174] [--json]` — Starts an ephemeral loopback-only local game server backed by in-process PGlite and the packaged web client (rooms are discarded on shutdown; LAN binding is blocked).
@@ -11,6 +11,7 @@ interface built on `@pocket-werewolf/sdk`.
 - `pocket-werewolf play <CODE> [--name <name>] [--password <pass>] [--json]` — Joins an AI-enabled room from the terminal and reads one command per line.
 - `pocket-werewolf ai join <CODE> --model <provider/model> [--max-tokens 50000] [--max-requests 100] [--json]` — Seats an AI player with budget controls and simple-move fallback.
 - `pocket-werewolf ai new --model <provider/model> [--bots 3] [--json]` — Creates a room with an AI host and bots.
+- `pocket-werewolf ai arena --config <manifest.json> [--dry-run] [--resume] [--allow-paid] [--output <dir>] [--json]` — Runs multi-game AI benchmarks against ephemeral PGlite servers with deterministic seat rotation, versioned JSON/JSONL/CSV artifacts, torn-line quarantine, and resume support (paid models require `--allow-paid`).
 - `pocket-werewolf mcp config [--client <claude-code|claude-desktop|cursor|windsurf|all>] [--json]` — Prints pinned MCP client configuration without modifying local files.
 
 ## Configuration precedence
@@ -23,5 +24,5 @@ interface built on `@pocket-werewolf/sdk`.
 ## Verification
 
 From the repository root run `npm run typecheck:packages && npm run test:packages`
-to build, pack and test both `@pocket-werewolf/sdk` and `@pocket-werewolf/cli`
-in an isolated temporary directory outside the checkout.
+to build, pack and verify `@pocket-werewolf/sdk`, `@pocket-werewolf/mcp`, and
+`@pocket-werewolf/cli` in an isolated temporary directory outside the checkout.
