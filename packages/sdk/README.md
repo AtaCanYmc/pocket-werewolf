@@ -53,5 +53,5 @@ results cover only the machine running the command.
 
 The Node engine range follows the root project. The package has no Vite,
 React, browser storage, filesystem credential or install-script dependencies.
-The name and prerelease API are provisional. The repository license is included
+The API may still change while the version is a prerelease. The repository license is included
 in `dist/LICENSE`.

@@ -58,6 +58,7 @@ It runs in the browser and can be installed to a phone's home screen. There is n
 - **Games survive a dropout.** Everyone sees who lost their connection, and the host can put a bot in that seat. The bot keeps the name and the role. Leaving a running game does the same.
 - **One Night mode.** One night, one vote, done in 5 to 10 minutes. The village wins if it catches a single evil player.
 - **Watch and join later.** Friends who come after the game has begun can watch it, without seeing any secrets, and take a seat in the next one.
+- **An AI at the table.** Developers can seat a language model, such as Claude or one that runs on their own computer, in a room whose host allows it. Everyone sees that the seat belongs to an AI, and it knows no more than a person there would. The company behind the model sees the names and the chat. The [MCP server](./packages/mcp/README.md) and the [command line](./packages/cli/README.md) show how.
 - **Private rooms.** Set a room password, and only friends who know it can join. Anyone the host removes from the lobby stays out until the host lets them back in.
 - **House rules.** Choose whether deaths reveal roles, whether the Doctor can protect themselves, and whether votes are anonymous. If they are not, the village can look up who voted for whom in earlier rounds. Groups can also play a quiet first night, a second vote after a tie, a trial with a defence and a verdict, a last word for the condemned, a turn to speak for everyone, and three extra cards in the middle for One Night.
 - **Rematch and match summary.** After a game, see what everyone did each night and who voted for whom, then deal the same deck again with one tap.
@@ -175,6 +176,7 @@ Set an admin password in the `app_settings` table of your Supabase project. The 
 | [Emergency guide](./docs/EMERGENCY.md) | Move the game to a server of your own if Supabase fails |
 | [Alternatives to Supabase](./docs/SUPABASE_ALTERNATIVES.md) | Compare where else the game could run, and what was tried |
 | [Development](./docs/DEVELOPMENT.md) | Set up the project, run checks, use local Supabase |
+| [Developer packages](./docs/DEVELOPMENT.md#developer-packages-sdk-cli-mcp-and-arena) | Start a local game with one command, connect an AI, or write a player in Node.js |
 | [Architecture](./ARCHITECTURE.md) | Understand the state flow and the database |
 | [Contributing](./CONTRIBUTING.md) | Send a change, add a role or a language |
 | [Security](./SECURITY.md) | Report a vulnerability and read the known limits |

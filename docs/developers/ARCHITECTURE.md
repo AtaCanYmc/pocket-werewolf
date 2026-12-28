@@ -1,6 +1,6 @@
 # Developer Ecosystem · Decision log
 
-The owner approved the [DX-00](DX_AUDIT.md) architecture for the private [DX-01 pilot](../../packages/sdk/README.md). The [contracts](CONTRACTS.md) and [roadmap](DX_ROADMAP.md) describe later stages. Package names, registry rights and release dates remain provisional.
+The owner approved the [DX-00](DX_AUDIT.md) architecture for the private [DX-01 pilot](../../packages/sdk/README.md). The [contracts](CONTRACTS.md) and [roadmap](DX_ROADMAP.md) describe later stages. This page records the decisions as they were made. The packages have since been [published](DX_ROADMAP.md).
 
 ## ADR 1 · Distribution unit
 

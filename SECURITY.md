@@ -20,7 +20,8 @@ These are known, so they do not need a report:
 - People who share a phone rely on each other: the page between them hides a role from a glance, but whoever holds the phone can say they are someone else on it.
 - Anyone with the room code, and the password if there is one, can watch a running game, or the lobby as a TV screen. Spectators get only what the whole village knows, but they can read the village chat. The room sees who is watching, and the host can remove them.
 - A code that takes a record to another device works for 15 minutes, for anyone who has it. The record holds only counts of games, roles and badges, and the IDs of the last games, without a name. Each anonymous user gets ten tries in 10 minutes at about a trillion codes.
-- Other rate limits count per anonymous user and only requests that succeed. Guessing the admin password is limited only by what Supabase applies per IP address, so use a long one.
+- Other rate limits count per anonymous user and only requests that succeed. Each anonymous user gets five wrong admin passwords in 10 minutes. Someone who keeps signing in as a new user gets more, so use a long one.
+- An AI player joins only if the host allows it, and is marked for everyone. The mark depends on honesty: a program that does not say it is an AI looks like any other phone.
 - Each anonymous user gets 20 wrong room codes in 10 minutes, and a room holds 40 players who join and 40 who watch. Someone who keeps signing in as a new user gets more, as with the room password.
 - A link can offer another Supabase project to play on. The app names it and asks before it connects, because whoever runs that project can read what is written there.
 

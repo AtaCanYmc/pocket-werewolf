@@ -13,7 +13,7 @@ export interface SiteText {
   dawn: { title: string; text: string; dead: string };
   day: { title: string; text: string; votes: string; ending: string };
   roles: { title: string; text: string; good: string; evil: string; neutral: string };
-  table: { title: string; rows: [string, string][] };
+  table: { title: string; rows: [string, string][]; ai: string };
   end: { title: string; text: string };
   cards: { tabTitle: string; link: string; title: string; lede: string; print: string; notes: string[]; plaques: string; plaquesLink: string; phones: string };
   footer: { source: string; roles: string; devkit: string };
@@ -59,8 +59,9 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Biri yarıda gitti', 'Yerine bir bot geçer, oyun bozulmaz.'],
         ['Vakit az', 'Tek Gece: bir gece, bir oylama, 5-10 dakika.'],
         ['Hiç oynamadın', 'Botlarla alıştırma oyunu her adımı anlatır.'],
-        ['Yapay zekâ da oynasın', 'Oda ayarlarından izin ver, CLI veya MCP ile bir modeli masaya oturt. Konuşur, oy verir ve gizli rolleri göremez.']
-      ]
+        ['Yapay zekâ da oynasın', 'Oyunu bilgisayarında aç, Claude gibi bir modeli masaya oturt. Konuşur, oy verir, gizli rolleri göremez. Adları ve sohbeti o modelin şirketi görür.']
+      ],
+      ai: 'Yapay zekâyı masaya oturt (geliştiriciler için, İngilizce)'
     },
     end: { title: 'Köy toplanıyor', text: 'Odayı kur, kodu arkadaşlarına söyle. Üç kişiyle başlar.' },
     cards: {
@@ -120,8 +121,9 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Someone had to leave', 'A bot takes their seat, and the game goes on.'],
         ['Little time', 'One Night: one night, one vote, 5 to 10 minutes.'],
         ['You have never played', 'A practice game with bots explains every step.'],
-        ['Seat an AI at the table', 'Allow AI players in room settings and connect a model via CLI or MCP. It talks, votes, and never sees hidden roles.']
-      ]
+        ['An AI should play too', 'Run the game on your computer and seat a model such as Claude. It talks and votes, and never sees hidden roles. The company behind it sees the names and the chat.']
+      ],
+      ai: 'Seat an AI at the table (for developers)'
     },
     end: { title: 'The village gathers', text: 'Open a room and tell your friends the code. Three players are enough.' },
     cards: {
@@ -181,8 +183,9 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Jemand musste weg', 'Ein Bot übernimmt den Platz, das Spiel geht weiter.'],
         ['Wenig Zeit', 'Eine Nacht: eine Nacht, eine Abstimmung, 5 bis 10 Minuten.'],
         ['Noch nie gespielt', 'Ein Übungsspiel mit Bots erklärt jeden Schritt.'],
-        ['Eine KI mit am Tisch', 'Erlaube KI-Spieler in den Raumeinstellungen und verbinde ein Modell per CLI oder MCP. Sie redet, stimmt ab und sieht keine geheimen Rollen.']
-      ]
+        ['Eine KI soll mitspielen', 'Starte das Spiel auf deinem Computer und setz ein Modell wie Claude an den Tisch. Es redet, stimmt ab und sieht keine geheimen Rollen. Die Firma dahinter sieht die Namen und den Chat.']
+      ],
+      ai: 'Eine KI an den Tisch setzen (für Entwickler, auf Englisch)'
     },
     end: { title: 'Das Dorf versammelt sich', text: 'Öffne einen Raum und sag den anderen den Code. Zu dritt geht es los.' },
     cards: {
@@ -242,8 +245,9 @@ export const TEXTS: Record<LanguageCode, SiteText> = {
         ['Quelqu’un a dû partir', 'Un bot prend sa place et la partie continue.'],
         ['Peu de temps', 'Une nuit : une nuit, un vote, 5 à 10 minutes.'],
         ['Vous n’avez jamais joué', 'Une partie d’entraînement avec des bots explique chaque étape.'],
-        ['Une IA à la table', 'Autorisez les joueurs IA dans les réglages de la salle et connectez un modèle via CLI ou MCP. Elle parle, vote et ne voit aucun rôle caché.']
-      ]
+        ['Une IA veut jouer aussi', 'Lancez le jeu sur votre ordinateur et installez un modèle comme Claude à la table. Il parle, vote et ne voit aucun rôle caché. L’entreprise qui le fournit voit les noms et le chat.']
+      ],
+      ai: 'Installer une IA à la table (pour développeurs, en anglais)'
     },
     end: { title: 'Le village se rassemble', text: 'Ouvrez une salle et donnez le code à vos amis. On commence à trois.' },
     cards: {

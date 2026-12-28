@@ -109,7 +109,8 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `make lighthouse` | Measures the game and the website in Chrome, see [below](#lighthouse) |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
-| `npm run build:packages` | Builds the private workspace packages (`sdk`, `mcp`, `cli`) |
+| `npm run mcp:config` | Prints the commands that connect an AI to this copy of the game |
+| `npm run build:packages` | Builds the [developer packages](#developer-packages-sdk-cli-mcp-and-arena) (`sdk`, `mcp`, `cli`) |
 | `make test-packages` | Typechecks and verifies all packed tarballs in an isolated directory outside the checkout |
 | `npm run build` | Typechecks `src/` and builds `dist/` |
 | `npm run build:site` | Builds the [website](#the-website) to `dist-site/` |
@@ -131,7 +132,7 @@ CI does the same in a job of its own. When it fails, its reports are attached to
 
 ### A player without a browser
 
-`npm run player -- ABCD --name Claude` takes a seat in room `ABCD` as "Claude (AI)". It prints what that player may know and the moves allowed now, and reads one move per line from the keyboard or a pipe:
+Create a room at http://localhost:5174 and turn on **Allow AI players** in its rules. Without that, the room refuses this player and the ones in the next sections. `npm run player -- ABCD --name Claude` then takes a seat in room `ABCD` as "Claude (AI)". It prints what that player may know and the moves allowed now, and reads one move per line from the keyboard or a pipe:
 
 ```text
 ready
@@ -144,9 +145,9 @@ leave
 
 People go by their number in the list. When the input ends, the player leaves the room, and in a running game a bot takes the seat.
 
-It plays on the game of `npm run dev:local`. It never reads `.env`. For another server, give its address and public key with `--server` and `--key`, and use it only in rooms where everyone knows about it. `--password` is for a room with a password.
+It plays on the game of `npm run dev:local`. For another server, give its address and public key with `--server` and `--key`, or use the ones in `.env` with `--live`. Use it only in rooms where everyone knows about it. `--password` is for a room with a password.
 
-The code is in `scripts/player/`: `moves.ts` lists what the pages of the app would offer, `describe.ts` turns the view of a player into text, and `play.ts` keeps the seat. A new role or phase needs its moves in `moves.ts`; `tests/player/` plays whole games with them.
+The code is in `packages/sdk/src/`: `moves.ts` lists what the pages of the app would offer, `describe.ts` turns the view of a player into text, and `seat.ts` keeps the seat. A new role or phase needs its moves in `moves.ts`; `tests/player/` plays whole games with them.
 
 ### The database functions in Bruno
 
@@ -160,7 +161,7 @@ To sit down in a room that you created at http://localhost:5174, send only the r
 
 ### A model behind an API key
 
-`npm run ai` lets a language model play by itself. It is an experiment. Three models of Groq have played whole games with it among bots; OpenAI, Gemini and Ollama have not been tried yet. Start `npm run dev:local`, create a room at http://localhost:5174, and give its code with the company and the name of the model:
+`npm run ai` lets a language model play by itself. It is an experiment. Three models of Groq have played whole games with it among bots; OpenAI, Gemini and Ollama have not been tried yet. Start `npm run dev:local`, create a room at http://localhost:5174, turn on **Allow AI players** in its rules, and give its code with the company and the name of the model:
 
 ```bash
 npm run ai -- ABCD --model ollama/qwen3.8:27b --language Turkish
@@ -193,7 +194,7 @@ npm run ai -- --new --bots 4 --model groq/openai/gpt-oss-120b --model groq/qwen/
 For an evening with people, on phones in the same Wi-Fi:
 
 1. Tell everyone that their names and the chat go to the company behind the model.
-2. Start `npm run dev:local -- --host`, open the "Network" address on a phone and create the room there. The others scan its QR code.
+2. Start `npm run dev:local -- --host`, open the "Network" address on a phone, create the room there and turn on **Allow AI players** in its rules. The others scan its QR code.
 3. Seat the model with `npm run ai -- ABCD --model groq/openai/gpt-oss-120b --language Turkish`, and keep the computer awake.
 4. Write in the chat. The model does not hear what people say aloud.
 
@@ -219,9 +220,10 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 }
 ```
 
-Then create a room at http://localhost:5174 and write to the AI: "Join room ABCD in Pocket Werewolf and play until the game is over." It has five tools: `join`, `wait`, `move`, `look` and `leave`. When the client closes, the player leaves the room.
+Then create a room at http://localhost:5174, turn on **Allow AI players** in its rules, and write to the AI: "Join room ABCD in Pocket Werewolf and play until the game is over." It has five tools: `join`, `wait`, `move`, `look` and `leave`. When the client closes, the player leaves the room.
 
-- The options `--name`, `--server` and `--key` work as for `npm run player`. The AI cannot choose the server.
+- The options `--name`, `--server`, `--key` and `--live` work as for `npm run player`.
+- It may write three messages in each phase. The AI cannot choose the server.
 - The names, the chat and everything else its player sees go to the company behind the AI. Tell everyone at the table before you use it with people.
 - Give phases enough time. The AI thinks before each move, and it hears only what people write.
 
@@ -260,10 +262,12 @@ Run directly from npm without a repository checkout:
 
 ```bash
 npx @pocket-werewolf/cli serve --port 5174
-npx @pocket-werewolf/cli doctor --live --json
+npx @pocket-werewolf/cli doctor
 npx @pocket-werewolf/cli mcp config --client cursor
 npx -y @pocket-werewolf/mcp --name Claude
 ```
+
+`serve` can be reached only from the same computer. `doctor`, `play` and `ai` look for that local game; for another server, add its address and public key with `--server` and `--key`.
 
 Or build and run from a local checkout:
 

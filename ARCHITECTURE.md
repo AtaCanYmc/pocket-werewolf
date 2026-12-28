@@ -95,12 +95,12 @@ A living Survivor shares the win in steps 4 to 6. `rooms.winner` names only the 
    - `status (VARCHAR 32)`: `lobby`, `role_reveal`, `night`, `hunter_shot`, `dawn`, `day`, `voting`, or `ended`.
    - `round (INT)`: Current day/night cycle count.
    - `deck (JSONB)`: Role distribution array.
-   - `settings (JSONB)`: `mode`, `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `speakingTurns`, `speakers` (who has yet to speak today, by ID), `villageEvents`, `dayEvent` (today's rule), `nightEvents`, `nightEvent` (tonight's rule), `calmFirstNight`, `runoffVote`, `runoff` (the IDs of the players in a second vote after a tie), `middleCards`, `lastWord`, `condemned` (the ID of the player who may say a last word; `status` stays `voting`), `trial`, `court` (how far a trial is: `stage` `accusing`, `defence` or `verdict`, with the IDs `accused`, `accusers` and `acquitted`; `status` stays `voting`), `botLevel`, phase durations, and `pendingHunter`.
+   - `settings (JSONB)`: `mode`, `revealRoleOnDeath`, `allowSelfProtect`, `anonymousVoting`, `speakingTurns`, `speakers` (who has yet to speak today, by ID), `villageEvents`, `dayEvent` (today's rule), `nightEvents`, `nightEvent` (tonight's rule), `calmFirstNight`, `runoffVote`, `runoff` (the IDs of the players in a second vote after a tie), `middleCards`, `lastWord`, `condemned` (the ID of the player who may say a last word; `status` stays `voting`), `trial`, `court` (how far a trial is: `stage` `accusing`, `defence` or `verdict`, with the IDs `accused`, `accusers` and `acquitted`; `status` stays `voting`), `botLevel`, `allowAi`, phase durations, and `pendingHunter`.
    - `phase_end_time (TIMESTAMPTZ)`, `is_timer_paused (BOOLEAN)`, `timer_remaining_ms (INT)`: The [phase timer](#phase-timers).
    - `winner (VARCHAR 32)`: `good`, `evil`, `jester`, `serial_killer`, `white_wolf`, `draw`, or `null`.
 2. `public.players`:
    - `id (UUID)`, `room_id (UUID)`, `session_id (TEXT)`: Player and room IDs, and the player's Supabase user ID (`auth.uid()`).
-   - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`.
+   - `name (VARCHAR 50)`, `avatar (TEXT)`, `is_host (BOOLEAN)`, `is_ready (BOOLEAN)`, `is_alive (BOOLEAN)`, `is_revealed (BOOLEAN)`, `is_bot (BOOLEAN)`, `is_ai (BOOLEAN)`.
    - `role (VARCHAR 50)`: Assigned `RoleId` (`Werewolf`, `Villager`, `Seer`, `Doctor`, `Witch`, `Hunter`, `Sorceress`, `BlindMinion`, `KnowingMinion`, `DreamWolf`, `Jester`, `Bodyguard`, `Mayor`, `Survivor`, `ShadowWolf`, `Medium`, `Cupid`, `SerialKiller`, `Jailer`, `AlphaWolf`, `WhiteWolf`). `get_player_view()` shows a White Wolf to the rest of the pack as a `Werewolf` until the game ends.
    - `is_revealed`: Everyone may see the role. Set on death if the room shows roles, and when a Mayor comes forward.
    - `team (VARCHAR 20)`: `good`, `evil` or `neutral`.
@@ -200,9 +200,19 @@ The practice game is an ordinary room: `startPractice` in `useRoomActions` creat
 
 ### Player without a browser
 
-`npm run player` (`scripts/player/`) joins a room like a phone does: it signs in, calls the same services in `src/services/`, reads `get_player_view()` every 3 seconds and sends a heartbeat every 10. So it knows no more than any other player, and the database checks each of its moves. Text that others wrote is always quoted and on one line, so that a message cannot pass for a part of the game.
+`npm run player` (`scripts/player/`, on top of `packages/sdk/`) joins a room like a phone does: it signs in, calls the same services in `src/services/`, reads `get_player_view()` every 3 seconds and sends a heartbeat every 10. So it knows no more than any other player, and the database checks each of its moves. Text that others wrote is always quoted and on one line, so that a message cannot pass for a part of the game.
 
 `scripts/mcp.mjs` gives this player to an AI as an MCP server on one's own computer. News waits in a list until the AI calls `wait`, which returns within 45 seconds, because some clients end a call after a minute. The heartbeat runs between the calls, so an AI that thinks does not count as away.
+
+### AI players
+
+A program that plays for an AI says so with `p_is_ai` when it calls `join_room()` or `create_room()`, which sets `players.is_ai`. `join_room()` refuses it unless the host has turned on `settings.allowAi`, and lets in at most four per room. `get_player_view()` shows the mark to everyone.
+
+If an AI is away during a game, `private.replace_silent_ai()` gives its seat to a bot, as `kick_player` does for people. The lobby and a finished game are left alone.
+
+### Developer packages
+
+`packages/` holds three npm workspaces. `@pocket-werewolf/sdk` is the player without a browser as a library, with its own sign-in for each client. `@pocket-werewolf/mcp` and `@pocket-werewolf/cli` are built on it, and only the CLI contains the built game and PGlite. The calls to the database come from `src/services/playerActions.ts`, which the app and the SDK share, so a rule never exists twice. The packages have versions of their own. See the [development guide](./docs/DEVELOPMENT.md#developer-packages-sdk-cli-mcp-and-arena).
 
 ### Who is away
 
