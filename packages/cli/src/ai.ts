@@ -77,15 +77,68 @@ function buildRules(language?: string, character?: string): string {
 - One message has at most 200 characters. Write ${language ? `in this language: ${language}` : 'in the language of the others'}.${character && CHARACTERS[character] ? `\n- Your character: ${CHARACTERS[character]}` : ''}`;
 }
 
-/** Extracts legal move lines from a model response, stripping `<think>` blocks and markdown. */
+/** Conservative prompt-token estimate (~4 chars/token) used for pre-flight budget checks. */
+export function estimatePromptTokens(messages: readonly AiMessage[]): number {
+  let chars = 0;
+  for (const m of messages) chars += m.content.length;
+  return Math.ceil(chars / 4);
+}
+
+function sanitizeMoveLine(line: string): string | null {
+  const [, word, rest] = /^[\s>*`-]*([a-z]+)[`*:]*\s*(.*?)[\s`*]*$/i.exec(line) ?? [];
+  const name = word?.toLowerCase();
+  if (!name || !ALLOWED.has(name)) return null;
+  const what = WITH_TEXT.has(name) ? rest.replace(/^"(.*)"$/, '$1')
+    : (rest.match(/\d+|\bnobody\b/gi) ?? []).slice(0, name === 'link' ? 2 : 1).join(' ');
+  return `${name} ${what}`.trim();
+}
+
+function extractStructuredMoves(stripped: string): string[] | null {
+  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(stripped)?.[1]?.trim();
+  const candidate = fenced ?? stripped.trim();
+  if (!candidate.startsWith('{') && !candidate.startsWith('[')) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(candidate);
+  } catch {
+    return null;
+  }
+  const rawItems: unknown[] = Array.isArray(parsed)
+    ? parsed
+    : (parsed && typeof parsed === 'object' && Array.isArray((parsed as { moves?: unknown }).moves))
+      ? (parsed as { moves: unknown[] }).moves
+      : (parsed && typeof parsed === 'object' && ('move' in parsed || 'action' in parsed))
+        ? [parsed]
+        : [];
+  const lines: string[] = [];
+  for (const item of rawItems) {
+    if (typeof item === 'string') {
+      const clean = sanitizeMoveLine(item);
+      if (clean) lines.push(clean);
+    } else if (item && typeof item === 'object') {
+      const rec = item as { move?: unknown; action?: unknown; target?: unknown; targets?: unknown; text?: unknown };
+      const head = typeof rec.action === 'string' ? rec.action : typeof rec.move === 'string' ? rec.move : '';
+      if (!head) continue;
+      let tail = '';
+      if (typeof rec.text === 'string') tail = rec.text;
+      else if (Array.isArray(rec.targets)) tail = rec.targets.map(String).join(' ');
+      else if (rec.target !== undefined && rec.target !== null) tail = String(rec.target);
+      const clean = sanitizeMoveLine(`${head} ${tail}`.trim());
+      if (clean) lines.push(clean);
+    }
+    if (lines.length >= LINES_PER_ANSWER) break;
+  }
+  return lines.length > 0 ? lines : null;
+}
+
+/** Extracts legal move lines from a model response (structured JSON or plain lines), stripping `<think>` blocks and markdown. */
 export function readMoves(text: string): string[] {
-  return text.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '').split('\n').flatMap(line => {
-    const [, word, rest] = /^[\s>*`-]*([a-z]+)[`*:]*\s*(.*?)[\s`*]*$/i.exec(line) ?? [];
-    const name = word?.toLowerCase();
-    if (!name || !ALLOWED.has(name)) return [];
-    const what = WITH_TEXT.has(name) ? rest.replace(/^"(.*)"$/, '$1')
-      : (rest.match(/\d+|\bnobody\b/gi) ?? []).slice(0, name === 'link' ? 2 : 1).join(' ');
-    return [`${name} ${what}`.trim()];
+  const stripped = text.replace(/<think>[\s\S]*?(<\/think>|$)/gi, '');
+  const structured = extractStructuredMoves(stripped);
+  if (structured) return structured;
+  return stripped.split('\n').flatMap(line => {
+    const clean = sanitizeMoveLine(line);
+    return clean ? [clean] : [];
   }).slice(0, LINES_PER_ANSWER);
 }
 
@@ -309,6 +362,15 @@ export async function runAiSeat({
 
     for (let attempt = 0; attempt < 2 && hasBudget(); attempt++) {
       if (signal?.aborted) return;
+      const promptEstimate = estimatePromptTokens(messages);
+      if (tokens + promptEstimate > maxTokens) {
+        if (!budgetExhausted) {
+          budgetExhausted = true;
+          report(`Budget reached (${requests}/${maxRequests} requests, ${tokens}/${maxTokens} tokens). Switching to simple moves.`);
+        }
+        tokens = maxTokens;
+        break;
+      }
       const deadline = Math.min(turnTimeoutMs, latest.seconds === null ? turnTimeoutMs : Math.max(1000, (latest.seconds - 5) * 1000));
       const askSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(deadline)]) : AbortSignal.timeout(deadline);
       let text = '';
