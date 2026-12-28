@@ -18,6 +18,7 @@ import {
   type ExitCode
 } from './config.js';
 import { startLocalServer, type LocalServerHandle, type LocalServerOptions } from './server.js';
+import { CHARACTERS, connectModel, runAiSeat, type AiRunResult, type AskModel } from './ai.js';
 
 export const cliVersion: string = manifest.version;
 
@@ -29,6 +30,7 @@ export interface CliIo {
   checkServer?: (address: string, publicKey: string) => Promise<DoctorResult>;
   createClient?: (options: PlayerOptions) => WerewolfClient;
   startServer?: (options: LocalServerOptions) => Promise<LocalServerHandle>;
+  askModel?: AskModel;
   signal?: AbortSignal;
 }
 
@@ -41,6 +43,8 @@ Commands:
   serve                 Start an ephemeral local loopback game server (PGlite)
   doctor                Check server reachability, authentication, and schema version
   play <CODE>           Join an AI-enabled room and play from the terminal
+  ai join <CODE>        Seat an AI model in an existing room
+  ai new                Create a room with an AI model and bots
   mcp config            Print pinned MCP client configuration
 
 Global options:
@@ -68,6 +72,23 @@ Makes no writes and signs nobody in.`;
 const PLAY_HELP = `Usage: pocket-werewolf play <CODE> [--name <name>] [--password <pass>] [--server <url> --key <key> | --live] [--json] [--quiet] [--non-interactive] [--timeout <ms>]
 
 Joins an AI-enabled room using @pocket-werewolf/sdk. Reads one command per line from stdin (e.g. "ready", "look", "say Hello", "vote 2", "leave"). EOF leaves cleanly.`;
+
+const AI_HELP = `Usage:
+  pocket-werewolf ai join <CODE> --model <provider/model> [options]
+  pocket-werewolf ai new --model <provider/model> [--bots 3] [options]
+
+Options:
+  --model <provider/model>  Model (e.g. ollama/qwen2.5:7b, openai/gpt-4o-mini, gemini/gemini-2.5-flash, groq/..., fake/legal)
+  --name <name>             Player name (default: AI)
+  --password <pass>         Room password (ai join only)
+  --bots <n>                Number of bots to add (ai new only, default: 3, max: 15)
+  --character <style>       suspicious | quiet | cheerful | logical | bold
+  --language <lang>         Chat language (e.g. English, Turkish)
+  --max-tokens <n>          Per-game token budget before simple fallback (default: 50000)
+  --max-requests <n>        Per-game model request budget (default: 100)
+  --turn-timeout <ms>       Per-turn model deadline in ms (default: 25000)
+  --server <url> --key <k>  Target server (or --live / PW_SERVER+PW_PUBLIC_KEY)
+  --json                    Emit JSON Lines events`;
 
 const MCP_CONFIG_HELP = `Usage: pocket-werewolf mcp config [--client <claude-code|claude-desktop|cursor|windsurf|all>] [--name <name>] [--code <ROOM>] [--language <lang>] [--live] [--json]
 
@@ -400,6 +421,120 @@ async function runPlay(args: string[], io: CliIo): Promise<ExitCode> {
   return EXIT_CODES.OK;
 }
 
+function parsePositiveInt(raw: string | undefined, fallback: number, flag: string, max = 2_147_483_647): number {
+  if (raw === undefined) return fallback;
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n) || n < 1 || n > max) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'INVALID_NUMBER', `Pass a positive integer (1..${max}) for ${flag}.`);
+  }
+  return n;
+}
+
+async function runAi(subcommand: string | undefined, args: string[], io: CliIo): Promise<ExitCode> {
+  if (!subcommand || subcommand === '--help' || subcommand === '-h') {
+    writeLine(io.stdout, AI_HELP);
+    return EXIT_CODES.OK;
+  }
+  if (subcommand !== 'join' && subcommand !== 'new') {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'UNKNOWN_SUBCOMMAND', `Unknown ai subcommand "${subcommand}". Use "ai join" or "ai new".`);
+  }
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      help: { type: 'boolean', short: 'h', default: false },
+      json: { type: 'boolean', default: false },
+      quiet: { type: 'boolean', default: false },
+      'no-color': { type: 'boolean', default: false },
+      'non-interactive': { type: 'boolean', default: false },
+      model: { type: 'string' },
+      name: { type: 'string', default: 'AI' },
+      password: { type: 'string' },
+      bots: { type: 'string', default: '3' },
+      character: { type: 'string' },
+      language: { type: 'string' },
+      'max-tokens': { type: 'string' },
+      'max-requests': { type: 'string' },
+      'turn-timeout': { type: 'string' },
+      server: { type: 'string' },
+      key: { type: 'string' },
+      live: { type: 'boolean', default: false }
+    }
+  });
+  if (values.help) {
+    writeLine(io.stdout, AI_HELP);
+    return EXIT_CODES.OK;
+  }
+  if (!values.model) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'MISSING_MODEL', 'Pass --model <provider/model>.');
+  }
+  if (values.character && !Object.hasOwn(CHARACTERS, values.character)) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'INVALID_CHARACTER', `Unsupported --character "${values.character}". Use: ${Object.keys(CHARACTERS).join(', ')}.`);
+  }
+  const maxTokens = parsePositiveInt(values['max-tokens'], 50_000, '--max-tokens');
+  const maxRequests = parsePositiveInt(values['max-requests'], 100, '--max-requests');
+  const turnTimeoutMs = parsePositiveInt(values['turn-timeout'], 25_000, '--turn-timeout');
+
+  let roomTarget: string | { people: number; bots: number };
+  if (subcommand === 'join') {
+    if (positionals.length !== 1) {
+      throw new CliError(EXIT_CODES.INVALID_ARGS, 'INVALID_CODE', 'Pass exactly one room code: pocket-werewolf ai join <CODE> --model <provider/model>.');
+    }
+    roomTarget = positionals[0].trim().toUpperCase();
+  } else {
+    if (positionals.length > 0) {
+      throw new CliError(EXIT_CODES.INVALID_ARGS, 'UNEXPECTED_ARGS', `Unexpected arguments: ${positionals.join(' ')}`);
+    }
+    const bots = parsePositiveInt(values.bots, 3, '--bots', 15);
+    if (bots < 3) {
+      throw new CliError(EXIT_CODES.INVALID_ARGS, 'INVALID_BOTS', 'A solo AI table needs at least 3 bots (4 players total).');
+    }
+    roomTarget = { people: 1, bots };
+  }
+
+  const target = resolveTarget({ server: values.server, key: values.key, live: values.live }, io.env);
+  const connected = io.askModel
+    ? { ask: io.askModel, isPaid: false, secretKey: undefined }
+    : connectModel(values.model, io.env);
+  const secrets = [target.publicKey, values.password, connected.secretKey];
+
+  if (connected.isPaid && !values.quiet && !values.json) {
+    writeLine(io.stderr, 'Notice: Room names and chat messages are sent to the configured external model provider.');
+  }
+
+  const report = (text: string) => {
+    const clean = redactSecrets(text, secrets);
+    if (values.json) writeLine(io.stdout, JSON.stringify({ schemaVersion: 1, event: 'report', message: clean }));
+    else if (!values.quiet) writeLine(io.stderr, clean);
+  };
+
+  const result: AiRunResult = await runAiSeat({
+    server: target.server,
+    publicKey: target.publicKey,
+    target: roomTarget,
+    name: values.name,
+    password: values.password,
+    ask: connected.ask,
+    model: values.model,
+    maxTokens,
+    maxRequests,
+    turnTimeoutMs,
+    language: values.language,
+    character: values.character,
+    signal: io.signal,
+    report,
+    createClient: io.createClient
+  });
+
+  if (values.json) {
+    writeLine(io.stdout, redactSecrets(JSON.stringify({ schemaVersion: 1, event: 'finished', ...result }), secrets));
+  } else if (!values.quiet) {
+    writeLine(io.stdout, `Finished room ${result.code} (${result.finalPhase}): ${result.moves} moves, ${result.requests} requests, ${result.tokens} tokens, ${result.fallbacks} fallbacks.`);
+  }
+  return EXIT_CODES.OK;
+}
+
 function runMcpConfig(args: string[], io: CliIo): ExitCode {
   const { values, positionals } = parseArgs({
     args,
@@ -452,7 +587,13 @@ function runMcpConfig(args: string[], io: CliIo): ExitCode {
 /** Runs one CLI invocation and returns its exit code without calling process.exit(). */
 export async function runCli(argv: string[], io: CliIo): Promise<ExitCode> {
   const jsonRequested = argv.includes('--json');
-  const secrets = [io.env.PW_PUBLIC_KEY, io.env.VITE_SUPABASE_ANON_KEY];
+  const secrets = [
+    io.env.PW_PUBLIC_KEY,
+    io.env.VITE_SUPABASE_ANON_KEY,
+    io.env.OPENAI_API_KEY,
+    io.env.GEMINI_API_KEY,
+    io.env.GROQ_API_KEY
+  ];
   const keyIndex = argv.indexOf('--key');
   if (keyIndex >= 0 && argv[keyIndex + 1]) secrets.push(argv[keyIndex + 1]);
   const passIndex = argv.indexOf('--password');
@@ -475,6 +616,7 @@ export async function runCli(argv: string[], io: CliIo): Promise<ExitCode> {
     if (first === 'serve') return await runServe(argv.slice(1), io);
     if (first === 'doctor') return await runDoctor(argv.slice(1), io);
     if (first === 'play') return await runPlay(argv.slice(1), io);
+    if (first === 'ai') return await runAi(second, rest, io);
     if (first === 'mcp') {
       if (!second || second === '--help' || second === '-h') {
         writeLine(io.stdout, MCP_CONFIG_HELP);

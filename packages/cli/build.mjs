@@ -33,7 +33,7 @@ try {
 }
 
 chmodSync('dist/bin.mjs', 0o755);
-for (const file of ['index.d.ts', 'commands.d.ts', 'config.d.ts', 'server.d.ts']) {
+for (const file of ['index.d.ts', 'commands.d.ts', 'config.d.ts', 'server.d.ts', 'ai.d.ts']) {
   copyFileSync('dist/types/packages/cli/src/' + file, 'dist/' + file);
 }
 copyFileSync('../../supabase/schema.sql', 'dist/schema.sql');

@@ -58,7 +58,7 @@ try {
   for (const result of [cliPreview, cliArchive]) {
     assert.equal(result.id, cli.name + '@' + cli.version);
     const paths = result.files.map(file => file.path);
-    for (const required of ['README.md', 'dist/LICENSE', 'dist/bin.mjs', 'dist/commands.d.ts', 'dist/config.d.ts', 'dist/index.d.ts', 'dist/index.js', 'dist/schema.sql', 'dist/server.d.ts', 'dist/web/index.html', 'package.json']) {
+    for (const required of ['README.md', 'dist/LICENSE', 'dist/ai.d.ts', 'dist/bin.mjs', 'dist/commands.d.ts', 'dist/config.d.ts', 'dist/index.d.ts', 'dist/index.js', 'dist/schema.sql', 'dist/server.d.ts', 'dist/web/index.html', 'package.json']) {
       assert(paths.includes(required), `Missing ${required} in ${result.id}`);
     }
     assert(!paths.some(p => p.includes('.env') || p.endsWith('sw.js')), `Unexpected file in ${result.id}`);

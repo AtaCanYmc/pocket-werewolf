@@ -21,6 +21,7 @@
     "dist/bin.mjs",
     "dist/index.js",
     "dist/index.d.ts",
+    "dist/ai.d.ts",
     "dist/commands.d.ts",
     "dist/config.d.ts",
     "dist/server.d.ts",
