@@ -156,12 +156,19 @@ Each of these waits for a reason, not for a date.
 | More languages | Players ask for one, and someone who speaks it well reads the texts |
 | Deck gallery | People share decks by link and ask where to find others |
 | Delta updates instead of whole views | The measurement in Stage 1 shows that the plan is too small |
+| `get_player_view()` benchmark, index audit, lock contention and 100+ room load test | Concurrent room traffic approaches the free-plan ceiling (~25 simultaneous rooms) |
+| Interactive role mini-tutorials | First-time player observations show people need guided practice beyond the single tutorial game |
+| Structured model output (JSON Schema / tool calling) for AI players | Live AI trials show regex move parsing causes avoidable refusals or retries |
+| Slower password KDF (bcrypt/scrypt/Argon2id) for room passwords | Rooms become long-lived across evenings (Lasting Groups) |
 
 ## Code health
 
 Done along the way, with the change that needs it, never as a project of its own:
 
-- A new role touches many functions in `supabase/schema.sql`. Move what a role is into columns of `private.roles` (hunts, needs more than one night, counts for the pack) whenever a function with such a list changes anyway.
+- A new role touches many functions in `supabase/schema.sql`. Move what a role is into columns of `private.roles` (hunts, needs more than one night, counts for the pack) whenever a function with such a list changes anyway, and keep SQL functions grouped by responsibility (room, auth, phase, night, voting, death, win, bots, visibility) without rewriting the Postgres engine.
+- Separate runtime phase state (`pendingHunter`, `court`, `condemned`, `runoff`, `speakers`, `dayEvent`, `nightEvent`) from static room configuration in `rooms.settings` when a schema change touches both.
+- Add phase- and round-scoped RPC validation (`expected_round` / `expected_phase`) and idempotency keys where delayed retries could otherwise land in a later turn.
+- Expand cross-role interaction and state-invariant tests (such as Cupid + Hunter + Alpha Wolf + Jailer combinations), and split `tests/supabase/gameRules.test.ts` by mechanic when it grows further.
 - `GameContext.tsx` is the largest file of logic in the client. Split it when a change needs it.
 - Every bug that a real evening finds gets a test.
 
