@@ -214,12 +214,12 @@ it('supports invite URLs, custom name, ready flag, actionable allowAi hint, play
   })).room;
   expect(await call('join', { code: closedRoom.code })).toContain('Ask the host to enable "Allow AI players" in Room Settings.');
 
-  // Joining via full invite URL with custom name and ready: true
+  // Joining via full invite URL (as produced by joinUrl: /?code=...) with custom name and ready: true
   const openRoom = (await rpc<{ room: Room }>('create_room', {
     p_name: 'Ada', p_avatar: '🐺', p_deck: ['Werewolf', 'Seer', 'Villager', 'Villager'].map(role => ({ role, count: 1 })),
     p_settings: { allowAi: true, calmFirstNight: true, nightDuration: 45 }
   })).room;
-  const joined = await call('join', { code: `https://pocketwerewolf.com.tr/?join=${openRoom.code}`, name: 'Nova', ready: true });
+  const joined = await call('join', { code: `https://pocketwerewolf.com.tr/?code=${openRoom.code}`, name: 'Nova', ready: true });
   expect(joined).toContain('You are 2 Nova');
   expect(joined).toContain('Done: ready');
   const view = await rpc<PlayerView>('get_player_view', { p_room_id: openRoom.id });

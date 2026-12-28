@@ -15,7 +15,7 @@ export function parseRoomInput(input: string): { code: string; password?: string
   if (/^https?:\/\//i.test(trimmed)) {
     try {
       const url = new URL(trimmed);
-      const code = (url.searchParams.get('join') ?? url.searchParams.get('room') ?? '').trim();
+      const code = (url.searchParams.get('code') ?? url.searchParams.get('join') ?? url.searchParams.get('room') ?? '').trim();
       const password = (url.searchParams.get('pw') ?? url.searchParams.get('password') ?? '').trim() || undefined;
       if (code) return { code, password };
     } catch {

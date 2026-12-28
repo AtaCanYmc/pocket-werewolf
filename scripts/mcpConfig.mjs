@@ -28,7 +28,7 @@ if (values.help) {
   process.exit(0);
 }
 
-const quote = value => (/\s/.test(value) ? `"${value}"` : value);
+const quote = value => (/^[A-Za-z0-9_./:@=-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`);
 const mcpPath = fileURLToPath(new URL('./mcp.mjs', import.meta.url));
 const mcpArgs = [mcpPath, '--name', values.name, ...(values.live ? ['--live'] : [])];
 const mcpJson = JSON.stringify({ mcpServers: { 'pocket-werewolf': { command: 'node', args: mcpArgs } } }, null, 2);
