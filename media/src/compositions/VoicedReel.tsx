@@ -8,13 +8,15 @@ import { BigHead, RoleCard, Title } from '../components/Cuts';
 import { PhoneFrame, TvFrame } from '../components/DeviceFrames';
 import { KnifeWipe } from '../components/KnifeWipe';
 import { Clock, Fireworks, Snow, TombalaCard } from '../components/NewYear';
+import { CardBack, CardSheet, PaperCard } from '../components/PaperCards';
 import { SonicLogoEndcard } from '../components/SonicLogoEndcard';
 import { WoodcutStage } from '../components/WoodcutStage';
 import { getMarketingCopy } from '../copy';
+import plaquesFan from '../plaques/fan.webp';
 import { captureUrl, FONTS, FORMAT_SPECS, FPS, GAME_FACTS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
 
-export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala' | 'reel-tv';
+export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala' | 'reel-tv' | 'reel-cards';
 
 interface Scene {
   /** Second at which it begins. In a recording, its first word is spoken there. */
@@ -119,6 +121,26 @@ const table = (gone: number) => () => (
   </div>
 );
 const SURVIVORS = CAST.filter(who => !GONE.includes(who));
+
+/** A phone with an empty battery */
+const emptyPhone = () => (
+  <div style={{ width: '440px', height: '860px', border: '14px solid var(--ink)', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ width: '220px', height: '110px', border: '12px solid var(--ink)', boxSizing: 'border-box', padding: '10px' }}><div style={{ width: '20px', height: '100%', background: 'var(--red)' }} /></div>
+    <div style={{ width: '14px', height: '46px', background: 'var(--ink)' }} />
+  </div>
+);
+
+const fan = () => (
+  <div style={{ display: 'flex', alignItems: 'center' }}><PaperCard role="Seer" width={250} turn={-7} /><PaperCard role="Werewolf" width={340} /><PaperCard role="Jester" width={250} turn={7} /></div>
+);
+
+/** Backs of cards. While they are shuffled, they change places. */
+const TURNS = [-6, 4, -3, 7, -5, 3];
+const backs = (isShuffled: boolean) => (frame: number) => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 240px)', gap: '40px' }}>
+    {TURNS.map((_, i) => <CardBack key={i} width={240} turn={isShuffled ? TURNS[(i + Math.floor(frame / 4)) % TURNS.length] : 0} />)}
+  </div>
+);
 
 const REELS: Record<ReelId, Reel> = {
   'reel-types': {
@@ -379,6 +401,25 @@ const REELS: Record<ReelId, Reel> = {
       { at: 17.2, text: 'Oylar televizyonda, herkesin önünde.', picture: tvSet(onScreen('story-tv-voting', 1.55, 0.35)), sound: 'drum_pulse' },
       { at: 20.35, text: 'Bu dizide finali siz yazıyorsunuz.', picture: tvSet(onScreen('story-tv-end')), sound: 'alone', gain: 0.7 },
       { at: 23.4, text: 'Televizyonu en büyük olan arkadaşına gönder.', picture: tvSet(<WolfAndSun />, heads(CAST.slice(0, 4), 4, 190)), isNight: true, sound: 'call' },
+    ],
+  },
+  'reel-cards': {
+    title: 'Reel — Cards of paper and plastic',
+    end: 24.6,
+    cover: 3.4,
+    hasNoVoice: true,
+    scenes: [
+      { at: 0, text: 'Telefonun şarjı bitti.', picture: emptyPhone, isNight: true, sound: 'drum_pulse' },
+      { at: 2, text: 'Köy bitmedi.', picture: fan, sound: 'call' },
+      { at: 4, text: '27 kart, 21 rol.', picture: () => <CardSheet card={200} />, sound: 'page_turn' },
+      { at: 6.4, text: 'Yazdır. Kes.', picture: () => <div style={{ display: 'flex', gap: '40px' }}><PaperCard role="Werewolf" width={400} /><CardBack width={400} /></div>, sound: 'tap' },
+      { at: 8.4, text: 'Karıştır.', picture: backs(true), isNight: true, sound: 'page_turn' },
+      { at: 10, text: 'Yüzü kapalı dağıt.', picture: backs(false), isNight: true, isSamePage: true, sound: 'tap' },
+      { at: 12, text: 'Kurt, kartını görünce sakın gülme.', picture: () => <PaperCard role="Werewolf" width={680} />, isNight: true, sound: 'wolves', gain: 0.7 },
+      { at: 14.8, text: 'Biri oynamasın, geceyi yönetsin.', picture: head(HAKAN), isNight: true, sound: 'night' },
+      { at: 17.4, text: '3D yazıcın varsa plakaları da var.', picture: () => <img src={plaquesFan} alt="" style={{ display: 'block', width: '856px' }} />, sound: 'call' },
+      { at: 20.2, text: 'Kartlar ücretsiz, adres burada.', picture: () => <><div style={{ display: 'flex', justifyContent: 'center' }}>{fan()}</div><p style={{ margin: '60px 0 0', fontFamily: FONTS.body, fontSize: '46px', fontWeight: 700 }}>{GAME_FACTS.siteUrl}/cards</p></>, sound: 'tap' },
+      { at: 22.6, text: 'Yazıcısı olan arkadaşına gönder.', picture: fan, isNight: true, sound: 'dawn', gain: 0.8 },
     ],
   },
 };

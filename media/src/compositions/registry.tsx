@@ -136,6 +136,13 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     getMeta: () => getVoicedReelMeta('reel-tv'),
     render: (frame, options) => <VoicedReel id="reel-tv" frame={frame} options={options} />,
   },
+  'reel-cards': {
+    id: 'reel-cards',
+    label: 'Reel — Cards of Paper and Plastic (TR)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-cards'),
+    render: (frame, options) => <VoicedReel id="reel-cards" frame={frame} options={options} />,
+  },
   'post-how-to': {
     id: 'post-how-to',
     label: 'Post — How to Play (6 slides · TR)',
