@@ -51,4 +51,13 @@ describe('a part of the app that is gone', () => {
     await missPart(async () => ({ ok: false }));
     expect(reload).not.toHaveBeenCalled();
   });
+
+  it('does not throw or loop when sessionStorage is blocked', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    await missPart(async () => ({ ok: true }));
+    expect(reload).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
 });

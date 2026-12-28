@@ -31,7 +31,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
     if (wanted.current !== langCode) return;
     setLanguageState(langCode);
-    localStorage.setItem('PW_LANGUAGE', langCode);
+    try {
+      localStorage.setItem('PW_LANGUAGE', langCode);
+    } catch {
+      // Ignore storage restrictions
+    }
   };
 
   // Translation helper function `t('section.key', { param: 'val' })`

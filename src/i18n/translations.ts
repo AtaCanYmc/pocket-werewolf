@@ -54,8 +54,12 @@ const isSupported = (code: string | null | undefined): code is LanguageCode =>
 
 /** The language the player chose, else the browser's, else Turkish. */
 export function detectLanguage(): LanguageCode {
-  const chosen = localStorage.getItem('PW_LANGUAGE');
-  if (isSupported(chosen)) return chosen;
+  try {
+    const chosen = localStorage.getItem('PW_LANGUAGE');
+    if (isSupported(chosen)) return chosen;
+  } catch {
+    // Ignore storage restrictions
+  }
   const browser = navigator.language?.slice(0, 2);
   return isSupported(browser) ? browser : 'tr';
 }

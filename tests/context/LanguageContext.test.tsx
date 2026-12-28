@@ -1,4 +1,4 @@
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LanguageProvider, useTranslation } from '@/context/LanguageContext';
@@ -30,4 +30,14 @@ it('downloads a language when it is chosen, and keeps the last choice', async ()
   expect(await screen.findByText(/^Décédé/)).toBeInTheDocument();
   expect(document.documentElement.lang).toBe('fr');
   expect(localStorage.getItem('PW_LANGUAGE')).toBe('fr');
+});
+
+it('still switches languages when localStorage throws SecurityError', async () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Denied', 'SecurityError');
+  });
+  await userEvent.click(screen.getByRole('button'));
+  expect(await screen.findByText(/^Décédé/)).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('fr');
+  vi.restoreAllMocks();
 });

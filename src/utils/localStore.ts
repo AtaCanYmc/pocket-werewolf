@@ -6,7 +6,10 @@ export function createLocalStore<T extends object>(storageKey: string, initial: 
   const notifyAll = () => listeners.forEach(notify => notify());
   const load = (): T => {
     try {
-      return { ...initial, ...JSON.parse(localStorage.getItem(storageKey) ?? '{}') };
+      const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? { ...initial, ...(parsed as Partial<T>) }
+        : initial;
     } catch {
       return initial;
     }
@@ -30,7 +33,11 @@ export function createLocalStore<T extends object>(storageKey: string, initial: 
     get: () => current,
     set: (next: T) => {
       current = next;
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // Private browsing or full storage quota: keep in-memory state working
+      }
       notifyAll();
     },
     use: () => useSyncExternalStore(subscribe, () => current)

@@ -9,7 +9,12 @@ import { sound } from '@/utils/audio';
 const STORAGE_KEY = 'PW_NARRATOR';
 const SPEECH_LOCALES: Record<LanguageCode, string> = { en: 'en-US', tr: 'tr-TR', fr: 'fr-FR', de: 'de-DE' };
 const listeners = new Set<() => void>();
-let enabled = localStorage.getItem(STORAGE_KEY) === 'true';
+let enabled = false;
+try {
+  enabled = localStorage.getItem(STORAGE_KEY) === 'true';
+} catch {
+  enabled = false;
+}
 
 const engine = (): SpeechSynthesis | null =>
   typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis ?? null : null;
@@ -21,7 +26,11 @@ export const narrator = {
 
   setEnabled(next: boolean): void {
     enabled = next;
-    localStorage.setItem(STORAGE_KEY, String(next));
+    try {
+      localStorage.setItem(STORAGE_KEY, String(next));
+    } catch {
+      // Ignore storage restrictions
+    }
     if (!next) this.stop();
     listeners.forEach(notify => notify());
   },

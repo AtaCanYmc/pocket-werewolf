@@ -2062,3 +2062,67 @@ describe('a vote that is always tied', () => {
     expect(await getEvents()).toContainEqual({ key: 'stalemate' });
   });
 });
+
+describe('multi-role production edge cases', () => {
+  const expirePhase = async () => { await runOutTheClock(); await as(HOST, 'expire_phase'); };
+
+  it('Jailer blocks both the pack kill and Alpha Wolf conversion on the prisoner', async () => {
+    await startNight(['AlphaWolf', 'Jailer', 'Villager', 'Villager'], LIMITS);
+    await expirePhase();
+    await as(HOST, 'advance_phase', 'dawn');
+    await as(1, 'jail_player', await idOf(2));
+    await as(HOST, 'advance_phase', 'day');
+    await expirePhase();
+
+    // Night 2: AlphaWolf targets & tries to convert the jailed villager (seat 2)
+    await act(0, 'werewolf_kill', 2);
+    await act(0, 'alpha_turn', 2);
+    await as(HOST, 'resolve_night');
+
+    expect(await getPlayer(2)).toMatchObject({ is_alive: true, role: 'Villager', team: 'good', in_jail: true });
+  });
+
+  it('Cupid linking Jester with a Werewolf still lets Jester win alone when executed', async () => {
+    await startNight(['Werewolf', 'Cupid', 'Jester', 'Villager', 'Villager'], LIMITS);
+    await as(1, 'link_lovers', await idOf(0), await idOf(2));
+    await act(0, 'werewolf_kill', 3);
+    await as(HOST, 'resolve_night');
+    await openVoting();
+    await vote(0, 2);
+    await vote(1, 2);
+    await vote(2, null);
+    await vote(4, 2);
+    await as(HOST, 'resolve_voting');
+
+    expect(await getRoom()).toMatchObject({ status: 'ended', winner: 'jester' });
+  });
+
+  it('Witch healing and poisoning the same pack victim still kills them by poison', async () => {
+    await startNight(['Werewolf', 'Witch', 'Villager', 'Villager'], LIMITS);
+    await act(0, 'werewolf_kill', 2);
+    await act(1, 'witch_heal', 2);
+    await act(1, 'witch_kill', 2);
+    await as(HOST, 'resolve_night');
+
+    expect(await getPlayer(2)).toMatchObject({ is_alive: false, death_reason: 'witch_poison' });
+  });
+
+  it('resolves cleanly when one lover dies at night while the other lover is jailed', async () => {
+    await startNight(['Werewolf', 'Jailer', 'Villager', 'Villager', 'Villager'], LIMITS);
+    const [loverA, loverB] = [await idOf(2), await idOf(3)];
+    await t.asAdmin(`UPDATE players SET lover_id = '${loverB}' WHERE id = '${loverA}';
+      UPDATE players SET lover_id = '${loverA}' WHERE id = '${loverB}'`);
+    await expirePhase();
+    await as(HOST, 'advance_phase', 'dawn');
+    await as(1, 'jail_player', loverB);
+    await as(HOST, 'advance_phase', 'day');
+    await expirePhase();
+
+    // Night 2: pack kills unjailed loverA while loverB is jailed
+    await act(0, 'werewolf_kill', 2);
+    await as(HOST, 'resolve_night');
+
+    expect(await getPlayer(2)).toMatchObject({ is_alive: false, death_reason: 'night_kill' });
+    expect(await getRoom()).toMatchObject({ status: 'dawn' });
+  });
+});
