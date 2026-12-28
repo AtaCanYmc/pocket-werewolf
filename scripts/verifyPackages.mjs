@@ -15,7 +15,9 @@ const fixture = join(temp, 'server fixture');
 const sdk = JSON.parse(readFileSync('packages/sdk/package.json', 'utf8'));
 const env = {
   PATH: process.env.PATH.split(delimiter).filter(dir => !dir.startsWith(root)).join(delimiter),
-  SystemRoot: process.env.SystemRoot,
+  ...(process.env.SystemRoot && { SystemRoot: process.env.SystemRoot }),
+  ...(process.env.ComSpec && { ComSpec: process.env.ComSpec }),
+  ...(process.env.PATHEXT && { PATHEXT: process.env.PATHEXT }),
   HOME: temp, USERPROFILE: temp, TEMP: temp, TMP: temp, TMPDIR: temp,
   npm_config_cache: join(temp, 'cache')
 };
