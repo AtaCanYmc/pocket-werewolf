@@ -65,11 +65,12 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 - Exercise dry run, valid and invalid agents, one full fake table, bot control, injection fixture, interrupted write, duplicate schedule, provider outage, quota exhaustion, unknown rates and resume. Test artifact schema, permissions, accounting and game-level summaries offline.
 - Accept when every scheduled game has a recorded outcome or pending checkpoint, a resumed run skips completed work, failures remain visible, and canaries stay private. Disable scheduling on regression and retain readers and old trial scripts. Internal evaluation preview only. Human feedback remains a separate gate.
 
-### DX-08 · Remote MCP study, 2–4 days
+### DX-08 · Remote MCP study, 2–4 days (Deferred)
 
-- After DX-05 and measured local use, document worker choices, principal mapping, token lifecycle, threat model, rate limits, lease recovery and monthly cost scenarios in a decision record. No endpoint, secret provisioning or public API change.
-- Test estimates with a fake-clock heartbeat simulation, session isolation and disconnect cases. Compare latency and cost under idle, burst and sustained use. Require a defensible design for the absence deadline, revocation and tenant isolation before reconsidering.
-- Default outcome is defer. Archive the proposal if unjustified. Existing stdio users need no migration. A remote implementation requires separate approval.
+- **Decision record:** [Remote MCP Feasibility ADR](ADR_REMOTE_MCP.md) (**Deferred / Default No-Go**).
+- Documented hosting options (stateless serverless rejected due to 25s `private.is_away()` / `private.replace_silent_ai()` deadline; dedicated stateful Node.js lease worker viable if funded), OAuth 2.1 principal binding, fixed backend allowlist (SSRF prevention), threat model, rate limits, lease recovery, and monthly cost scenarios.
+- Verified with a fake-clock simulation in `tests/player/remoteMcpFeasibility.test.ts` (25s stateless takeover, 10s stateful lease survival, tenant isolation, revocation teardown, and 26 RPCs/min steady-state load).
+- No endpoint, secret provisioning, or public API change. Existing stdio users need no migration. Re-opening requires meeting all Go/No-Go criteria in [ADR_REMOTE_MCP.md](ADR_REMOTE_MCP.md).
 
 ### DX-09 · Release qualification, 4–7 days initially
 
