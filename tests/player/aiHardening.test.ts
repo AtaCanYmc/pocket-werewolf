@@ -62,10 +62,8 @@ describe('Phase 4 pre-flight token reservation in playWithModel', () => {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-    const prevServer = process.env.PW_SERVER;
-    const prevKey = process.env.PW_PUBLIC_KEY;
-    process.env.PW_SERVER = url;
-    process.env.PW_PUBLIC_KEY = 'local';
+    localStorage.setItem('PW_SUPABASE_URL', url);
+    localStorage.setItem('PW_SUPABASE_KEY', 'local');
 
     const ask = vi.fn(async () => ({ text: 'say should never run', tokens: 500 }));
     const reports: string[] = [];
@@ -93,8 +91,8 @@ describe('Phase 4 pre-flight token reservation in playWithModel', () => {
         await seat.playing;
       }
     } finally {
-      if (prevServer === undefined) delete process.env.PW_SERVER; else process.env.PW_SERVER = prevServer;
-      if (prevKey === undefined) delete process.env.PW_PUBLIC_KEY; else process.env.PW_PUBLIC_KEY = prevKey;
+      localStorage.removeItem('PW_SUPABASE_URL');
+      localStorage.removeItem('PW_SUPABASE_KEY');
       server.close();
       await local.close();
     }
