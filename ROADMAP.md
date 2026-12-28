@@ -1,5 +1,7 @@
 # Pocket Werewolf Roadmap
 
+The [Developer Ecosystem Track](docs/developers/DX_ROADMAP.md) covers the proposed player SDK, CLI, local game, MCP and AI experiments. DX-00 awaits architecture review.
+
 What makes Pocket Werewolf a premium game, what is still missing, and in which order it comes. The current release is in [package.json](./package.json), and [CHANGELOG.md](./CHANGELOG.md) lists everything that shipped.
 
 The next step for this game is quality, not quantity. It has 21 roles, two modes, bots on three levels and a design of its own. What it does not have yet is proof: no whole evening on real phones has been played and written down, and no player outside the project has been watched while playing. On 27 December 2026 the live game had seen three finished games, each one person practising with bots.

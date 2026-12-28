@@ -1,0 +1,95 @@
+# Developer Ecosystem Track
+
+**Awaiting architectural approval.** Approve DX-01 as an isolated, unpublished workspace and tarball pilot, followed by the gated sequence below. The main game and its [playtest priorities](../../ROADMAP.md) keep their current release path. DX-00 produced documentation only.
+
+| Review | Decision |
+| --- | --- |
+| [Evidence and baseline](DX_AUDIT.md) | Reuse the existing player, rules and local adapter. Keep Supabase as the production reference. |
+| [Package and release decisions](ARCHITECTURE.md) | Keep the root private. Use one Node ESM SDK and two thin consumers. Include local assets only in the CLI. |
+| [Proposed contracts and threats](CONTRACTS.md) | Approve local stdio, an ephemeral loopback game after hardening and offline-first experiments. Keep management writes and remote operation separate. |
+
+The first proof is one MCP client playing from an installed tarball with the source checkout unavailable. The second is a developer opening a local game from a clean directory. Package names, public releases, paid experiments, hosted infrastructure, game rules and database privileges each require their own authorization when relevant.
+
+## Delivery order
+
+Effort is a planning estimate in engineer-days for one experienced contributor. It excludes external approvals, provider bills, human play evenings and registry delays. Each stage includes documentation, risk tests and rollback. Use focused branches as work starts. Keep the browser, root scripts and SQL unchanged in behavior. No stage here requires a rules migration.
+
+### DX-00 · Discovery, 2–4 days estimated
+
+- Scope includes repository, main and PR inspection, developer paths, packaging evidence, baseline, alternatives, isolation requirements and release plan. No prerequisites beyond checkout and access to history.
+- Files are these four developer documents and the root roadmap. No runtime API, authorization, identity, deployment or consumer migration changes.
+- Acceptance requires a traceable snapshot, measured checks, stated gaps, options, compatibility, threat model and decision request. See [audit](DX_AUDIT.md). Docker was unavailable locally. Main CI provides separate stack evidence.
+- Stop at review. Remove this documentation change to roll back. No package or install support claim follows from approval.
+
+### DX-01 · Packaging pilot, 3–5 days
+
+- After approval, add minimal npm workspaces, private staging, one SDK entry, package typechecks and isolated tarball smoke CI. Touch root manifest, lock, tsconfig, lint boundaries, packages and package checks. Keep the app and release identity in place. Defer gameplay exports.
+- Check npm workspace name collisions, lock churn, ambient files and unpublished edges. Rehearse the [release gates](ARCHITECTURE.md#distribution-gates) with synthetic consumers, a relocated SQL fixture and a tiny typed import. Confirm namespace control separately.
+- Accept when clean npm ci, root checks, both builds, pack inventory, installed ESM and TS consumption from a spaced Unicode path pass without a checkout at runtime. Block cross-workspace source imports and forbidden assets. No registry write.
+- Revert workspace and CI diff together. The pilot proves packaging mechanics only.
+
+### DX-02 · Typed seat, 8–13 days
+
+- Requires DX-01. Factor per-seat auth, RPC injection, view projection, timer lifecycle, action outcomes and errors from `src/lib/supabase.ts`, services, phone storage and `scripts/player` into SDK and shared sources. Keep browser adapters and text wrappers. Public candidate is the [seat contract](CONTRACTS.md#seat-sdk).
+- Characterize current play first. Test two simultaneous rooms and endpoints, multiple AI seats, masked roles, network loss, late replies, phase races, aborted waits, host handoff, takeover, old schema and cleanup. Run contract fixtures against PGlite and Supabase. Compare browser paths before and after.
+- Accept when a standalone TypeScript consumer joins, reads, acts, waits and closes without Vite, globals, React or second rules. Prove no mixed identities, stale writes or leaked timers. Leave browser SDK support and exactly-once actions out of scope.
+- Switch wrappers incrementally. Revert the adapter wiring on divergence. First SDK preview candidate follows compatibility and DX-09 gates.
+
+### DX-05 · Installed MCP, 3–5 days
+
+- Requires DX-02. Adapt `scripts/mcp.mjs`, `scripts/player/mcp.ts`, config and prompts into `packages/mcp`. Preserve tool names and readers. Add schemas, typed failures, bounded buffers, cancellation, shutdown and server-version reporting. Retain the old launch path.
+- Test two isolated processes, protocol negotiation and discovery, invite join, refused action, concurrent waits, phase limits, prompt attacks, EOF, cancellation, malformed input, dropped backend and child exit. Pin and record actual client versions. No HTTP or listing.
+- Accept when an installed child outside the repo can join, look, move, wait and leave, with protocol-only stdout under failure. Test launcher paths with spaces on all supported systems. Revert the wrapper to source if compatibility fails. First external integration candidate pairs SDK and MCP after DX-09.
+
+### DX-03 · CLI, 4–7 days
+
+- Requires DX-02. Reuse the player adapter, MCP config printer and doctor in `packages/cli`. Implement version, help, play, doctor and config with [terminal contracts](CONTRACTS.md#terminal-contract). Preserve source setup. No management writes, LAN or privileged tools.
+- Compare legacy shell examples and pipe output. Snapshot help, exit codes and JSON. Exercise offline doctor, incompatible schema, environment conflicts, closed stdin, non-TTY password handling, cancellation, restrictive directories and canary redaction.
+- Accept a clean installed play against the existing local game with zero config, an actionable doctor failure and a parseable pinned client configuration. CLI preview eligible after distribution gates. Roll back delegation per command and keep repository scripts.
+
+### DX-04 · Local game, 8–14 days
+
+- Requires DX-03 and a security review. Share bootstrap between `tests/supabase/testDb.ts` and `scripts/localSupabase.ts`. Adapt `vite.local.config.ts` and the CLI build for packaged HTML, SQL, WASM and a hardened loopback listener. Add `serve` only for disposable rooms.
+- Test tarball from an empty directory, missing data files, two browser identities plus terminal, realtime and fallback, private actions, wrong origin, malformed traffic, stale auth, busy ports, signals and restart. Verify hosted builds and Vite schema reload separately.
+- Accept when a clean install reaches a playable lobby without Docker, account or keys, plays a full game, closes all handles and discards rooms on restart. Missing safeguards block this command. Exclude persistence, LAN and production. Withhold the binary feature and retain dev:local on failure. First zero-setup village candidate.
+
+### DX-06 · AI runner, 5–8 days
+
+- Requires DX-02 and DX-03. Adapt `scripts/ai.mjs` and `scripts/player/{ai,model,prompts}.ts` into CLI commands for join and new game. Use existing providers, private key loading and approved data disclosure. Preserve source multi-seat options. Exclude hosted key storage.
+- Test fake success, bad keys, invalid or late output, rate limit, cancellation, fallback, phase change, token overshoot, hostile names and independent models. Test host disabled, disclosure, chat caps and takeover in SQL.
+- Accept when a fake provider plays to completion, enforced limits stop further scheduling, errors reveal no secrets, and defaults never start a paid call. Keep legacy entry on failure. Runner preview follows privacy and package checks.
+
+### DX-07 · Arena pilot, 9–15 days
+
+- Requires DX-04 and DX-06. Add a private scheduler, fake fixtures, artifact readers and `ai arena` in CLI. Reuse trial, injection and bot helpers. [Run and artifact design](CONTRACTS.md#ai-runner-and-arena) defines the API. Avoid public datasets, deterministic role assignment and hosted evaluation.
+- Exercise dry run, valid and invalid agents, one full fake table, bot control, injection fixture, interrupted write, duplicate schedule, provider outage, quota exhaustion, unknown rates and resume. Test artifact schema, permissions, accounting and game-level summaries offline.
+- Accept when every scheduled game has a recorded outcome or pending checkpoint, a resumed run skips completed work, failures remain visible, and canaries stay private. Disable scheduling on regression and retain readers and old trial scripts. Internal evaluation preview only. Human feedback remains a separate gate.
+
+### DX-08 · Remote MCP study, 2–4 days
+
+- After DX-05 and measured local use, document worker choices, principal mapping, token lifecycle, threat model, rate limits, lease recovery and monthly cost scenarios in a decision record. No endpoint, secret provisioning or public API change.
+- Test estimates with a fake-clock heartbeat simulation, session isolation and disconnect cases. Compare latency and cost under idle, burst and sustained use. Require a defensible design for the absence deadline, revocation and tenant isolation before reconsidering.
+- Default outcome is defer. Archive the proposal if unjustified. Existing stdio users need no migration. A remote implementation requires separate approval.
+
+### DX-09 · Release qualification, 4–7 days initially
+
+- Starts in DX-01 and gates every external candidate. Extend `.github/workflows`, dependency review, package build and compatibility fixtures. Keep publication dormant and preserve application releases. Coordinate SDK before dependants.
+- Run the [distribution gates](ARCHITECTURE.md#distribution-gates), production CI and clean consumer journeys on Linux, macOS and Windows. Pin the supported Node range, inspect packed files, check source availability, register no names during tests and rehearse recovery from partial publication.
+- Accept when packed SDK, stdio and CLI pass their applicable journeys, install measurements exist, trusted publishing is prepared, maintainers approve the release checklist and all required jobs pass. Registry verification remains pending until separately authorized publication. Revert only the package workflow or hold promotion on failure.
+
+### DX-10 · Developer guide, 3–5 days
+
+- Write examples with each stage, then integrate `README.md`, `docs/DEVELOPMENT.md`, developer pages and runnable examples after the corresponding tarballs work. Keep Play first. Describe every supported runtime, SQL version, transport and flag. No new runtime or tracking.
+- Run fresh-directory scenarios for browser plus CLI, typed player against a second seat, MCP client joining and leaving, fake Arena with forced failure, and the original checkout workflow. Validate links, CLI help, prompt names and user-visible secret handling against installed versions. Use mock credentials and fake models.
+- Accept when examples run in CI, documented clients have recorded evidence and the player journey requires no developer setup. Revert failed sections to current source instructions. Release docs with their tested features.
+
+### DX-11 · Later investigations
+
+- After a stable pilot and observed demand, spend 1–3 days per feasibility study. Assess persistence, private LAN, Docker and GHCR, registry listings, Homebrew, completions, Python, replay, tournaments, public datasets, visualization and remote MCP separately.
+- Each study needs a use case, cost, owner, trust boundary, compatibility and migration plan, isolated test, rollback and written go/no-go in docs. No new commands, artifacts outside the checkout, persistent data or network services by default. Retire rejected studies. Implementation estimates follow evidence.
+
+## Merge and rollback discipline
+
+Keep each change reviewable, with one conventional commit per coherent change. Record motivation, behavior, dependencies, public surface, migration, security impact, commands, limitations and rollback in the PR. Review the [existing workflow matrix](ARCHITECTURE.md#existing-workflows-and-migration-tests) before merging. No changes to release manifests by hand. Keep deployment, publishing, paid services, remote hosting and material contract changes behind their separate approvals.
+
+**Approval requested now** for the minimal workspace pilot, one shared seat and the SDK-first order. Approval starts DX-01. Existing game rules, database permissions and provider billing stay under their current owners.
