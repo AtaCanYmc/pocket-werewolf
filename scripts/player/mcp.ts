@@ -5,6 +5,8 @@ import { sitDown } from './play';
 
 /** Some clients end a call after a minute */
 const WAIT_MS = 45_000;
+const MESSAGES_PER_PHASE = 3;
+const SPOKEN = ['say', 'pack', 'suspect', 'trust', 'ask', 'accuse', 'clear'];
 
 const INSTRUCTIONS = `You are a player in a game of Werewolf (Mafia) with other people. Your user gives you the code of the room.
 
@@ -23,6 +25,7 @@ Call "join", then "ready". After that, repeat until the game is over: call "wait
 export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?: number }) {
   let seat: Awaited<ReturnType<typeof sitDown>> | null = null;
   let unread: string[] = [];
+  let spoken = { key: '', count: 0 };
   let notify = () => {};
   const tell = (text: string) => {
     unread.push(text);
@@ -65,6 +68,7 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
     }, ({ code, password }) => inTurn(async () => {
       if (seat) return refuse('You already sit in a room. Leave it first.');
       unread = [];
+      spoken = { key: '', count: 0 };
       try {
         const taken = await sitDown({ code, name, password, tell });
         seat = taken;
@@ -104,7 +108,23 @@ export function createTable({ name, waitMs = WAIT_MS }: { name: string; waitMs?:
     server.registerTool('move', {
       description: 'Do one of the moves that your last page lists under "You can:". Returns whether it was accepted.',
       inputSchema: z.object({ move: z.string().describe('Such as "ready", "kill 3", "vote nobody" or "say Good morning"') })
-    }, ({ move }) => type(move));
+    }, ({ move }) => inTurn(async () => {
+      if (!seat) return unread.length > 0 ? answer('') : refuse(NO_SEAT);
+      const word = move.trim().split(/\s+/, 1)[0]?.toLowerCase() ?? '';
+      if (SPOKEN.includes(word)) {
+        const { room } = seat.state().view;
+        const key = `${room.status}:${room.round}`;
+        if (key !== spoken.key) spoken = { key, count: 0 };
+        if (spoken.count >= MESSAGES_PER_PHASE) {
+          return refuse('You have already written enough in this phase. Wait for the next phase.');
+        }
+        const problem = await seat.type(move);
+        if (!problem) spoken.count++;
+        return answer('You have left the room.');
+      }
+      await seat.type(move);
+      return answer('You have left the room.');
+    }));
 
     server.registerTool('look', {
       description: 'Read everything you know about the game again: players, votes, what was said, your moves and the time left.',
