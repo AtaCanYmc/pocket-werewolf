@@ -131,6 +131,7 @@ const PHONE_SCENES = [
 ];
 
 const TV_SCENES = [
+  { name: 'tv-pair', pair: true },
   { name: 'tv-lobby', status: 'lobby' },
   { name: 'tv-dawn', status: 'dawn' },
   { name: 'tv-voting', status: 'voting' },
@@ -146,7 +147,7 @@ async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
   const user = { id: id(meSeat), aud: 'authenticated', is_anonymous: true, app_metadata: {}, user_metadata: {}, created_at: TIME };
   const token = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: id(meSeat), role: 'authenticated', exp: expires })}.c2ln`;
 
-  const view = scene.menu ? null : buildView({
+  const view = scene.menu || scene.pair ? null : buildView({
     status: scene.status,
     meSeat,
     meRoleOverride: scene.meRoleOverride,
@@ -159,7 +160,7 @@ async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
     const url = route.request().url();
     const json = url.includes('/auth/v1/')
       ? { access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 36_000, user }
-      : (!scene.menu && url.endsWith('/get_player_view') ? view : null);
+      : url.endsWith('/offer_tv') ? 'KMN7P4' : (!scene.menu && url.endsWith('/get_player_view') ? view : null);
     route.fulfill({
       json,
       headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
@@ -176,12 +177,12 @@ async function captureScene(context, baseUrl, lang, scene, outPath, onTv) {
     if (roomJson) localStorage.setItem('PW_ACTIVE_ROOM', JSON.stringify({ ...JSON.parse(roomJson), savedAt: Date.now() }));
   }, [
     lang,
-    scene.menu ? '' : JSON.stringify({ id: ROOM, code: 'WOLF', sessionId: onTv ? 'tv' : id(meSeat) }),
-    onTv ? JSON.stringify({ roomId: ROOM }) : '',
+    scene.menu || scene.pair ? '' : JSON.stringify({ id: ROOM, code: 'WOLF', sessionId: onTv ? 'tv' : id(meSeat) }),
+    onTv && !scene.pair ? JSON.stringify({ roomId: ROOM }) : '',
   ]);
 
-  await page.goto(baseUrl);
-  await page.locator(scene.menu ? '.woodcut-form' : '.woodcut-body :is(.woodcut-title, .woodcut-tv-code)').first().waitFor({ timeout: 20_000 });
+  await page.goto(scene.pair ? `${baseUrl}?tv` : baseUrl);
+  await page.locator(scene.menu ? '.woodcut-form' : scene.pair ? '.woodcut-tv-qr' : '.woodcut-body :is(.woodcut-title, .woodcut-tv-code)').first().waitFor({ timeout: 20_000 });
   if (scene.openSecret) {
     await page.locator('.woodcut-secret').click();
     await page.locator('.woodcut-role').first().waitFor({ timeout: 10_000 });

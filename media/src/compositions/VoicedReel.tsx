@@ -11,10 +11,10 @@ import { Clock, Fireworks, Snow, TombalaCard } from '../components/NewYear';
 import { SonicLogoEndcard } from '../components/SonicLogoEndcard';
 import { WoodcutStage } from '../components/WoodcutStage';
 import { getMarketingCopy } from '../copy';
-import { captureUrl, FORMAT_SPECS, FPS } from '../tokens';
+import { captureUrl, FONTS, FORMAT_SPECS, FPS, GAME_FACTS } from '../tokens';
 import type { AudioCue, CompositionMeta, RenderOptions } from '../types';
 
-export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala';
+export type ReelId = 'reel-types' | 'reel-confession' | 'reel-hunter' | 'reel-ghost' | 'reel-lovers' | 'reel-tells' | 'reel-evening' | 'reel-narrator' | 'reel-story' | 'reel-countdown' | 'reel-tombala' | 'reel-tv';
 
 interface Scene {
   /** Second at which it begins. In a recording, its first word is spoken there. */
@@ -69,6 +69,18 @@ const phones = (names: string[], width: number, isTouched: boolean) => (frame: n
     ))}
   </div>
 );
+
+/** A television on its stand, with a drawing or a picture of the game on it */
+const tvSet = (screen: ReactNode, below?: ReactNode) => () => (
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div style={{ width: '856px', height: '490px', border: '14px solid var(--ink)', boxSizing: 'border-box', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{screen}</div>
+    <div style={{ width: '90px', height: '34px', background: 'var(--ink)' }} />
+    <div style={{ width: '340px', height: '14px', background: 'var(--ink)' }} />
+    {below && <div style={{ marginTop: '70px' }}>{below}</div>}
+  </div>
+);
+/** `zoom` 1 shows the whole page. Above that, `left` is the part of the zoomed page that is cut off, so that a phone can show the rest large enough to read. */
+const onScreen = (name: string, zoom = 1, left = 0) => <img src={captureUrl('tr', name)} alt="" style={{ display: 'block', maxWidth: 'none', alignSelf: 'flex-start', width: `${zoom * 100}%`, marginRight: 'auto', marginLeft: `${-left * zoom * 100}%` }} />;
 
 const sign = (name: SignName) => () => <div className="media-sign"><Sign name={name} /></div>;
 
@@ -344,6 +356,27 @@ const REELS: Record<ReelId, Reel> = {
       { at: 18.8, text: 'Yılbaşı grubuna gönder.', picture: frame => <Fireworks frame={frame} />, sound: 'dawn', gain: 0.8 },
     ],
   },
+  'reel-tv': {
+    title: 'Reel — On the TV tonight',
+    end: 24,
+    cover: 1,
+    scenes: [
+      { at: 0, text: 'Bu akşam televizyonda ne var?', picture: tvSet(<WolfAndSun />, heads(CAST.slice(0, 4), 4, 190)), isNight: true, sound: 'drum_pulse' },
+      { at: 2.2, text: 'Cinayet.', picture: tvSet(onScreen('tv-dawn', 1.7), heads(CAST.slice(0, 4), 4, 190)), sound: 'death' },
+      { at: 3.4, text: 'Şüpheliler koltukta oturuyor.', picture: () => heads(CAST, 4, 200), sound: 'call' },
+      { at: 5.4, text: 'Biri kurt.', picture: () => heads(CAST, 4, 200), isNight: true, isSamePage: true, sound: 'wolves', gain: 0.7 },
+      {
+        at: 6.6, text: 'Televizyonun tarayıcısında bu adresi aç.', sound: 'tap',
+        picture: tvSet(<p style={{ margin: 0, fontFamily: FONTS.body, fontSize: '58px', fontWeight: 700 }}>{GAME_FACTS.playUrl}/?tv</p>),
+      },
+      { at: 9.4, text: 'Çıkan kodu oda kuran okutsun.', picture: tvSet(onScreen('tv-pair'), <BigHead who={ADA} width={260} />), sound: 'tap' },
+      { at: 11.8, text: 'Herkes telefonuyla katılsın.', picture: tvSet(onScreen('tv-lobby')), sound: 'call' },
+      { at: 13.8, text: 'Rolün telefonda, gizli.', picture: phones(['phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf'], 270, false), isNight: true, sound: 'page_turn' },
+      { at: 15.8, text: 'Oylar televizyonda, herkesin önünde.', picture: tvSet(onScreen('story-tv-voting', 1.75, 0.42)), sound: 'drum_pulse' },
+      { at: 18.6, text: 'Bu dizide finali siz yazıyorsunuz.', picture: tvSet(onScreen('story-tv-end')), sound: 'alone', gain: 0.7 },
+      { at: 21.2, text: 'Televizyonu en büyük olan arkadaşına gönder.', picture: tvSet(<WolfAndSun />, heads(CAST.slice(0, 4), 4, 190)), isNight: true, sound: 'call' },
+    ],
+  },
 };
 
 const toFrame = (second: number) => Math.round(second * FPS);
@@ -371,7 +404,7 @@ export function getVoicedReelMeta(id: ReelId): CompositionMeta {
       ...scenes.map(({ at, text }, i) => ({ startFrame: toFrame(at), endFrame: toFrame(scenes[i + 1]?.at ?? end), text })),
       { startFrame: toFrame(end) + 24, endFrame: totalFrames, text: `pocketwerewolf.com.tr. ${getMarketingCopy('tr').ctaBadge}` },
     ],
-    requiredCaptures: ['phone-menu', 'phone-hunter', 'phone-lobby', 'phone-voting', 'phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf', 'phone-night-wolf', 'phone-night-villager', 'tv-lobby', 'story-tv-end'],
+    requiredCaptures: ['phone-menu', 'phone-hunter', 'phone-lobby', 'phone-voting', 'phone-role-seer', 'phone-role-jester', 'phone-role-whitewolf', 'phone-night-wolf', 'phone-night-villager', 'tv-pair', 'tv-lobby', 'tv-dawn', 'story-tv-voting', 'story-tv-end'],
   };
 }
 
