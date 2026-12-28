@@ -1,3 +1,4 @@
+import { renderText } from './renderText';
 import { LanguageCode, LanguageMeta } from '@/types/game';
 
 /**
@@ -33,20 +34,7 @@ export async function loadTranslations(language: LanguageCode): Promise<void> {
 
 /** The text under a key such as `lobby.title`, with its placeholders filled in. The key itself if there is none. */
 export function translate(language: LanguageCode, keyPath: string, replacements: Record<string, string | number> = {}): string {
-  let current: string | TranslationTree | undefined = translations[language];
-  for (const key of keyPath.split('.')) {
-    current = typeof current === 'object' ? current[key] : undefined;
-  }
-  if (typeof current !== 'string') return keyPath;
-
-  // Replace placeholders like {count}, {roles}, {players}, {round}
-  // {players|player|players} is the word that fits the number of players in this language
-  let formatted = current.replace(/\{(\w+)\|([^|}]+)\|([^}]+)\}/g, (_, param: string, one: string, other: string) =>
-    new Intl.PluralRules(language).select(Number(replacements[param])) === 'one' ? one : other);
-  for (const [param, val] of Object.entries(replacements)) {
-    formatted = formatted.replaceAll(`{${param}}`, String(val));
-  }
-  return formatted;
+  return renderText(translations[language], language, keyPath, replacements);
 }
 
 const isSupported = (code: string | null | undefined): code is LanguageCode =>

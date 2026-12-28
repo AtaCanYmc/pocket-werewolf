@@ -109,9 +109,11 @@ FROM private.error_reports ORDER BY last_seen DESC;
 | `make lighthouse` | Measures the game and the website in Chrome, see [below](#lighthouse) |
 | `npm run lint` | Runs ESLint |
 | `npm run typecheck:tests` | Typechecks `tests/` |
+| `npm run build:packages` | Builds the private [SDK workspace](../packages/sdk/README.md) |
+| `make test-packages` | Typechecks the SDK and verifies the packed tarball in a clean project outside the checkout |
 | `npm run build` | Typechecks `src/` and builds `dist/` |
 | `npm run build:site` | Builds the [website](#the-website) to `dist-site/` |
-| `make verify` | Runs lint, test typechecking, the tests and both builds, as CI does |
+| `make verify` | Runs lint, test typechecking, package checks, coverage and both web builds |
 
 To run one file or one test:
 

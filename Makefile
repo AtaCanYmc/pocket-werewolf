@@ -65,9 +65,15 @@ typecheck: ## Type-check application source without building assets
 typecheck-tests: ## Type-check test files
 	$(NPM) run typecheck:tests
 
-verify: lint typecheck-tests test-coverage build build-site ## Run the checks, tests and builds of the CI job "Build & Verify"
+.PHONY: test-packages
+test-packages: ## Check package types and install the SDK tarball in an isolated project
+	$(NPM) run typecheck:packages
+	$(NPM) run test:packages
+
+verify: lint typecheck-tests test-packages test-coverage build build-site ## Run the checks, tests and builds of CI
 
 clean: ## Remove generated build output
+	rm -rf packages/sdk/dist
 	rm -rf dist dist-ssr dist-e2e dist-lighthouse dist-site coverage .lighthouseci lighthouse-report
 
 setup: ## Run the interactive project and local Supabase setup wizard
