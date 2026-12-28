@@ -3,6 +3,7 @@ import type { CompositionId, CompositionMeta, RenderOptions } from '../types';
 import { getLaunchTrailerMeta, LaunchTrailer } from './LaunchTrailer';
 import { getNightMathMeta, NightMathShort } from './NightMathShort';
 import { getRoleSpotlightMeta, RoleSpotlight } from './RoleSpotlight';
+import { getProfileCoverMeta, ProfileCover } from './ProfileCover';
 import { getSocialStillsMeta, SocialStills } from './SocialStills';
 import { getThumbnailMeta, Thumbnail } from './Thumbnail';
 import { getVerticalTrailerMeta, VerticalTrailer } from './VerticalTrailer';
@@ -212,6 +213,13 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     defaultFormat: '4:5',
     getMeta: () => getSocialStillsMeta('post-plaques'),
     render: (frame, options) => <SocialStills id="post-plaques" frame={frame} options={options} />,
+  },
+  'post-cover': {
+    id: 'post-cover',
+    label: 'Post — Profile Cover (3 posts · TR)',
+    defaultFormat: '3:4',
+    getMeta: getProfileCoverMeta,
+    render: frame => <ProfileCover frame={frame} />,
   },
   stories: {
     id: 'stories',

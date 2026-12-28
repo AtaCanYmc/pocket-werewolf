@@ -6,6 +6,8 @@ interface WoodcutStageProps {
   height: number;
   phase: 'day' | 'night';
   showSafeZones?: boolean;
+  /** Without the border, for a picture that goes on in the next post */
+  isBorderless?: boolean;
   children: ReactNode;
 }
 
@@ -13,7 +15,7 @@ interface WoodcutStageProps {
  * Exact pixel-locked Woodcut Almanac stage.
  * Uses data-phase to invert --ink / --paper / --red identically to the game.
  */
-export function WoodcutStage({ width, height, phase, showSafeZones = false, children }: WoodcutStageProps) {
+export function WoodcutStage({ width, height, phase, showSafeZones = false, isBorderless = false, children }: WoodcutStageProps) {
   const isVertical = height > width;
 
   return (
@@ -33,15 +35,17 @@ export function WoodcutStage({ width, height, phase, showSafeZones = false, chil
       }}
     >
       {/* Subtle press border framing the printed page */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: '18px',
-          border: '4px solid var(--ink)',
-          pointerEvents: 'none',
-          zIndex: 20,
-        }}
-      />
+      {!isBorderless && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: '18px',
+            border: '4px solid var(--ink)',
+            pointerEvents: 'none',
+            zIndex: 20,
+          }}
+        />
+      )}
 
       {children}
 

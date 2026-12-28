@@ -93,6 +93,11 @@ body,
   height: 100%;
 }
 
+/* A picture has no time for the printing of the cover, and would be taken before the wolf is there */
+.media-cover .woodcut-cover * {
+  animation: none;
+}
+
 /* The heart between two lovers, on a square of paper so that it stands out from both heads */
 .media-heart {
   position: absolute;
