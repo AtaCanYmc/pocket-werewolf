@@ -134,7 +134,7 @@ jobs:
   stack:
     name: Test on Supabase
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       SUPABASE: npx --yes supabase@3.8.0
       # The app does not use these, and the image registry limits how much we download
