@@ -114,9 +114,11 @@ ALTER TABLE public.game_logs ADD COLUMN IF NOT EXISTS event JSONB DEFAULT NULL;
 CREATE INDEX IF NOT EXISTS idx_rooms_code ON public.rooms(code);
 CREATE INDEX IF NOT EXISTS idx_players_room_id ON public.players(room_id);
 CREATE INDEX IF NOT EXISTS idx_players_session_id ON public.players(session_id);
+CREATE INDEX IF NOT EXISTS idx_players_room_session ON public.players(room_id, session_id);
 CREATE INDEX IF NOT EXISTS idx_night_actions_room_round ON public.night_actions(room_id, round);
 CREATE INDEX IF NOT EXISTS idx_votes_room_round ON public.votes(room_id, round);
 CREATE INDEX IF NOT EXISTS idx_game_logs_room ON public.game_logs(room_id);
+CREATE INDEX IF NOT EXISTS idx_game_logs_room_created ON public.game_logs(room_id, created_at DESC, id DESC);
 
 -- ==============================================================================
 -- Row Level Security (RLS) Configuration
@@ -3108,14 +3110,19 @@ BEGIN
                 THEN '{}'::jsonb ELSE '{"witch_used_save": null, "witch_used_kill": null}'::jsonb END
                 || CASE WHEN p.id = caller.id OR room.status = 'ended'
                 THEN '{}'::jsonb ELSE '{"lover_id": null, "turned_from": null, "in_jail": null}'::jsonb END
-                || jsonb_build_object('is_away', private.is_away(p))
-                || COALESCE((
-                    SELECT jsonb_build_object('games', s.games, 'wins', s.wins) FROM private.room_scores s
-                    WHERE s.room_id = p_room_id AND s.session_id = p.session_id
-                ), '{}')
+                || jsonb_build_object(
+                    'is_away',
+                    NOT p.is_bot AND COALESCE(h.seen_at, p.joined_at) <= clock_timestamp() - INTERVAL '25 seconds'
+                )
+                || CASE WHEN s.session_id IS NOT NULL
+                    THEN jsonb_build_object('games', s.games, 'wins', s.wins)
+                    ELSE '{}'::jsonb END
                 ORDER BY p.joined_at, p.id
             )
-            FROM public.players p WHERE p.room_id = p_room_id
+            FROM public.players p
+            LEFT JOIN private.player_heartbeats h ON h.player_id = p.id
+            LEFT JOIN private.room_scores s ON s.room_id = p_room_id AND s.session_id = p.session_id
+            WHERE p.room_id = p_room_id
         ),
 
         'night_actions', (
@@ -3418,7 +3425,7 @@ END $$;
 -- The version of this schema: the last file in supabase/migrations/. Raise it with every migration.
 CREATE OR REPLACE FUNCTION public.schema_version()
 RETURNS bigint LANGUAGE sql IMMUTABLE SET search_path = '' AS
-$$ SELECT 20261228160000 $$;
+$$ SELECT 20261228170000 $$;
 
 GRANT EXECUTE ON FUNCTION public.schema_version() TO anon, authenticated, service_role;
 
