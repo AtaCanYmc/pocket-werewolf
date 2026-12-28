@@ -30,10 +30,11 @@ export type CompositionId =
   | 'post-decks'
   | 'post-print'
   | 'post-plaques'
+  | 'post-cover'
   | 'stories'
   | 'thumbnail';
 
-export type FormatId = '16:9' | '9:16' | '4:5' | '1:1' | 'thumb-yt' | 'thumb-short';
+export type FormatId = '16:9' | '9:16' | '3:4' | '4:5' | '1:1' | 'thumb-yt' | 'thumb-short';
 
 export type MediaSoundName = SoundName | 'tap' | 'page_turn' | 'sonic_logo' | 'drum_pulse';
 

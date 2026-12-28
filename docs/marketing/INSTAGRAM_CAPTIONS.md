@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 13 | 8 | 3 | 3 |
+| 4 | 2 | 13 | 11 | 3 | 3 |
 
 ## Reels (tr)
 
@@ -419,6 +419,42 @@ Post, 5 pictures: `post-plaques-tr-1.jpg` to `post-plaques-tr-5.jpg`. They show 
 Printables'ta "Werewolf Role Plaques" diye ara. Görseller 3D model, baskı fotoğrafı değil. Basan olursa fotoğrafını bekliyoruz.
 
 #vampirköylü #3dbaskı #3dyazıcı
+```
+
+### Profile cover: one picture across three posts
+
+Three posts with one picture each: `post-cover-tr-1.jpg` to `post-cover-tr-3.jpg`, 1080 x 1440. Next to each other in the profile, they are one picture.
+
+Post them in the order of their numbers, one right after the other, and choose 3:4 without zooming. Number 1 is the right part, because the newest post is on the left. Nothing else may come between them. Every later post moves the grid, and the picture only fits again after three of them, so pin all three.
+
+First, `post-cover-tr-1.jpg` (right):
+
+```text
+Kurdu bulmak için bir oy hakkınız var. Yanlış kişiye verirseniz kurt bir gece daha kazanır.
+
+En az üç kişi, ücretsiz, indirme yok. Bağlantı profilde.
+
+#vampirköylü #kurtadam #oyungecesi
+```
+
+Second, `post-cover-tr-2.jpg` (middle):
+
+```text
+Güneş batınca köy uyur. Biri uyumaz.
+
+Grubunda en iyi kim yalan söyler? Etiketle.
+
+#vampirköylü #kurtadam #partioyunu
+```
+
+Third, `post-cover-tr-3.jpg` (left):
+
+```text
+Dokuz kişi, bir kurt. Hangisi olduğunu yalnız kendisi biliyor.
+
+Vampir Köylü'yü telefonla oynayın: rolleri ve geceyi telefonlar halleder, kimse anlatıcı olmaz. Bağlantı profilde.
+
+#vampirköylü #kurtadam #evpartisi
 ```
 
 ## Stories (tr)

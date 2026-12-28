@@ -34,6 +34,7 @@ const MATRIX = [
   { composition: 'post-decks', langs: ['tr'] },
   { composition: 'post-print', langs: ['tr'] },
   { composition: 'post-plaques', langs: ['tr'] },
+  { composition: 'post-cover', langs: ['tr'] },
   { composition: 'stories', langs: ['tr'] },
   { composition: 'thumbnail', format: 'thumb-yt', langs: ['en', 'tr', 'de'] },
 ];
