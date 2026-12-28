@@ -16,6 +16,7 @@ export default function ShareModal({ onClose }: { onClose: () => void }) {
   const { canShare, copied, copy, share } = useShareLink({
     title: t('modals.shareTitle'), text: `${t('app.title')} - ${t('lobby.roomCode')} ${code}`, url
   });
+  const aiPrompt = useShareLink({ title: t('modals.shareTitle'), text: '', url: t('modals.aiInvitePrompt', { code, url }) });
 
   const [isPairing, setIsPairing] = useState<boolean>(false);
 
@@ -41,6 +42,11 @@ export default function ShareModal({ onClose }: { onClose: () => void }) {
         <QRCodeSVG value={url} title={t('modals.scanQr')} level="M" marginSize={4} fgColor="#16211f" bgColor="#cbd8d1" className="woodcut-qr" />
         <p>{t('modals.scanQr')}</p>
         {room.has_password && <p><strong>{t('roomPassword.shareHint')}</strong></p>}
+        {room.settings?.allowAi && (
+          <button type="button" className="woodcut-button woodcut-small" onClick={aiPrompt.copy}>
+            {t(aiPrompt.copied ? 'modals.aiPromptCopied' : 'modals.copyAiPrompt')}
+          </button>
+        )}
         {isHost && (
           <button type="button" className="touch-target underline underline-offset-4" onClick={() => setIsPairing(true)}>{t('tv.openBtn')}</button>
         )}

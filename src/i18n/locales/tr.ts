@@ -726,6 +726,9 @@ const tr: TranslationTree = {
     shareTitle: 'Arkadaşlarını Davet Et',
     scanQr: 'Odaya anında katılmak için telefon kamerasıyla okutun',
     copyJoinLink: 'Katılma Linkini Kopyala',
+    copyAiPrompt: 'AI davet komutunu kopyala',
+    aiPromptCopied: 'AI komutu kopyalandı!',
+    aiInvitePrompt: 'Pocket Werewolf {code} odasına ({url}) ready: true ile katıl ve oyun bitene kadar oyna.',
     shareMobile: 'Bağlantıyı paylaş',
   },
   inApp: {

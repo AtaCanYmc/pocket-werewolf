@@ -726,6 +726,9 @@ const fr: TranslationTree = {
     shareTitle: 'Inviter des Joueurs',
     scanQr: 'Scannez avec votre appareil photo pour rejoindre',
     copyJoinLink: 'Copier le lien d’invitation',
+    copyAiPrompt: 'Copier l’invite IA',
+    aiPromptCopied: 'Invite IA copiée !',
+    aiInvitePrompt: 'Rejoins le salon Pocket Werewolf {code} ({url}) avec ready: true et joue jusqu’à la fin de la partie.',
     shareMobile: 'Partager le lien',
   },
   inApp: {

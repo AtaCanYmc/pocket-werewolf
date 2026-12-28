@@ -727,6 +727,9 @@ const en: TranslationTree = {
     shareTitle: 'Invite Players',
     scanQr: 'Scan with your phone camera to join instantly',
     copyJoinLink: 'Copy Join Link',
+    copyAiPrompt: 'Copy AI invite prompt',
+    aiPromptCopied: 'AI prompt copied!',
+    aiInvitePrompt: 'Join Pocket Werewolf room {code} ({url}) with ready: true and play until the game is over.',
     shareMobile: 'Share the link',
   },
   inApp: {
