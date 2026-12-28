@@ -24,6 +24,8 @@ const MATRIX = [
   { composition: 'reel-tombala', langs: ['tr'] },
   { composition: 'reel-tv', langs: ['tr'] },
   { composition: 'reel-cards', langs: ['tr'] },
+  { composition: 'reel-ai', langs: ['tr'] },
+  { composition: 'reel-how-to', langs: ['tr'] },
   { composition: 'post-how-to', langs: ['tr'] },
   { composition: 'post-who', langs: ['tr'] },
   { composition: 'post-riddle', langs: ['tr'] },
