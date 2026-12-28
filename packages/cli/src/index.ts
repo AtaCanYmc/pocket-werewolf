@@ -14,6 +14,16 @@ export {
   type AskModel
 } from './ai.js';
 export {
+  buildSchedule,
+  runArena,
+  validateArenaManifest,
+  type ArenaGameRecord,
+  type ArenaLimits,
+  type ArenaManifest,
+  type ArenaSummary,
+  type RunArenaOptions
+} from './arena.js';
+export {
   CliError,
   DEFAULT_LOCAL_KEY,
   DEFAULT_LOCAL_SERVER,

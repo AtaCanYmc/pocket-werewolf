@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { Readable, Writable } from 'node:stream';
 import { parseArgs } from 'node:util';
@@ -19,6 +20,7 @@ import {
 } from './config.js';
 import { startLocalServer, type LocalServerHandle, type LocalServerOptions } from './server.js';
 import { CHARACTERS, connectModel, runAiSeat, type AiRunResult, type AskModel } from './ai.js';
+import { buildSchedule, runArena, validateArenaManifest } from './arena.js';
 
 export const cliVersion: string = manifest.version;
 
@@ -45,6 +47,7 @@ Commands:
   play <CODE>           Join an AI-enabled room and play from the terminal
   ai join <CODE>        Seat an AI model in an existing room
   ai new                Create a room with an AI model and bots
+  ai arena              Run a reproducible local multi-agent Arena experiment
   mcp config            Print pinned MCP client configuration
 
 Global options:
@@ -76,6 +79,7 @@ Joins an AI-enabled room using @pocket-werewolf/sdk. Reads one command per line 
 const AI_HELP = `Usage:
   pocket-werewolf ai join <CODE> --model <provider/model> [options]
   pocket-werewolf ai new --model <provider/model> [--bots 3] [options]
+  pocket-werewolf ai arena --config <arena.json> [--output ./results] [--dry-run] [--resume <dir>] [--json]
 
 Options:
   --model <provider/model>  Model (e.g. ollama/qwen2.5:7b, openai/gpt-4o-mini, gemini/gemini-2.5-flash, groq/..., fake/legal)
@@ -435,8 +439,9 @@ async function runAi(subcommand: string | undefined, args: string[], io: CliIo):
     writeLine(io.stdout, AI_HELP);
     return EXIT_CODES.OK;
   }
+  if (subcommand === 'arena') return await runAiArena(args, io);
   if (subcommand !== 'join' && subcommand !== 'new') {
-    throw new CliError(EXIT_CODES.INVALID_ARGS, 'UNKNOWN_SUBCOMMAND', `Unknown ai subcommand "${subcommand}". Use "ai join" or "ai new".`);
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'UNKNOWN_SUBCOMMAND', `Unknown ai subcommand "${subcommand}". Use "ai join", "ai new", or "ai arena".`);
   }
   const { values, positionals } = parseArgs({
     args,
@@ -533,6 +538,72 @@ async function runAi(subcommand: string | undefined, args: string[], io: CliIo):
     writeLine(io.stdout, `Finished room ${result.code} (${result.finalPhase}): ${result.moves} moves, ${result.requests} requests, ${result.tokens} tokens, ${result.fallbacks} fallbacks.`);
   }
   return EXIT_CODES.OK;
+}
+
+async function runAiArena(args: string[], io: CliIo): Promise<ExitCode> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: {
+      help: { type: 'boolean', short: 'h', default: false },
+      json: { type: 'boolean', default: false },
+      quiet: { type: 'boolean', default: false },
+      'no-color': { type: 'boolean', default: false },
+      'non-interactive': { type: 'boolean', default: false },
+      config: { type: 'string' },
+      output: { type: 'string', default: './arena-results' },
+      resume: { type: 'string' },
+      'dry-run': { type: 'boolean', default: false }
+    }
+  });
+  if (values.help) {
+    writeLine(io.stdout, AI_HELP);
+    return EXIT_CODES.OK;
+  }
+  if (positionals.length > 0) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'UNEXPECTED_ARGS', `Unexpected arguments: ${positionals.join(' ')}`);
+  }
+  if (!values.config) {
+    throw new CliError(EXIT_CODES.INVALID_ARGS, 'MISSING_CONFIG', 'Pass --config <arena.json>.');
+  }
+  let rawJson: unknown;
+  try {
+    rawJson = JSON.parse(readFileSync(values.config, 'utf8'));
+  } catch (err) {
+    throw new CliError(EXIT_CODES.CONFIG, 'INVALID_CONFIG_FILE', `Could not read arena config: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  const manifest = validateArenaManifest(rawJson);
+
+  if (values['dry-run']) {
+    const schedule = buildSchedule(manifest);
+    if (values.json) {
+      writeLine(io.stdout, JSON.stringify({ schemaVersion: 1, status: 'dry-run', manifest, schedule }));
+    } else if (!values.quiet) {
+      writeLine(io.stdout, `Dry run valid: ${manifest.games} games, models [${manifest.models.join(', ')}], ${manifest.bots} bots, limits ${manifest.limits.requests} req / ${manifest.limits.tokens} tok / ${manifest.limits.seconds}s.`);
+    }
+    return EXIT_CODES.OK;
+  }
+
+  const { runDir, summary } = await runArena({
+    manifest,
+    outputDir: values.output,
+    resumeDir: values.resume,
+    env: io.env,
+    cliVersion,
+    sdkVersion,
+    signal: io.signal,
+    onEvent: ev => {
+      if (values.json) writeLine(io.stdout, JSON.stringify({ schemaVersion: 1, ...ev }));
+    }
+  });
+
+  if (values.json) {
+    writeLine(io.stdout, JSON.stringify({ schemaVersion: 1, event: 'summary', runDir, summary }));
+  } else if (!values.quiet) {
+    writeLine(io.stdout, `Arena ${summary.runId}: ${summary.completed}/${summary.scheduled} completed, ${summary.failed} failed, ${summary.aborted} aborted (${runDir}).`);
+  }
+  return summary.budgetExhausted ? EXIT_CODES.BUDGET : EXIT_CODES.OK;
 }
 
 function runMcpConfig(args: string[], io: CliIo): ExitCode {
