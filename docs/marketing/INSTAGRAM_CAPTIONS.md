@@ -8,7 +8,7 @@ A caption to paste for every reel, post and story in `media/out/`. The files are
 
 | Turkish reels | For New Year's Eve | Turkish reels with a voice | Turkish posts | Stories | English reels |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| 4 | 2 | 9 | 8 | 3 | 3 |
+| 5 | 2 | 9 | 8 | 3 | 3 |
 
 ## Reels (tr)
 
@@ -68,6 +68,20 @@ Bu akşam kim yalan söylüyor?
 Akşam toplanacağın gruba gönder. Bağlantı profilde.
 
 #vampirköylü #kurtadam #oyungecesi
+```
+
+### Bu akşam televizyonda ne var?
+
+Reel, 29 s: `reel-tv-tr.mp4`. Cover: `reel-tv-tr.thumb.jpg`.
+
+```text
+Bu akşam televizyonda cinayet var. Şüpheliler de koltukta oturuyor.
+
+Televizyonun tarayıcısında pocketwerewolf.com.tr/?tv adresini açın, çıkan kodu oda kuran telefonuyla okutsun. Rolünüz telefonda gizli kalıyor, oylar televizyonda çıkıyor. Ücretsiz, indirme yok.
+
+Televizyonu en büyük olan arkadaşına gönder.
+
+#vampirköylü #oyungecesi #evpartisi
 ```
 
 ## Reels for New Year's Eve (tr)

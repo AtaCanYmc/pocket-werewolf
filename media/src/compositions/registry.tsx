@@ -129,6 +129,13 @@ export const COMPOSITIONS: Record<CompositionId, RegisteredComposition> = {
     getMeta: () => getVoicedReelMeta('reel-tombala'),
     render: (frame, options) => <VoicedReel id="reel-tombala" frame={frame} options={options} />,
   },
+  'reel-tv': {
+    id: 'reel-tv',
+    label: 'Reel — On the TV Tonight (TR)',
+    defaultFormat: '9:16',
+    getMeta: () => getVoicedReelMeta('reel-tv'),
+    render: (frame, options) => <VoicedReel id="reel-tv" frame={frame} options={options} />,
+  },
   'post-how-to': {
     id: 'post-how-to',
     label: 'Post — How to Play (6 slides · TR)',
