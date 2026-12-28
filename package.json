@@ -1,8 +1,10 @@
 {
   "name": "pocket-werewolf",
   "private": true,
-  "workspaces": ["packages/*"],
-  "version": "2.24.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "version": "2.25.0",
   "type": "module",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
