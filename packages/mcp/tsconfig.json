@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "strict": true,
+    "verbatimModuleSyntax": false,
+    "resolveJsonModule": true,
+    "rootDir": "../..",
+    "outDir": "dist/types",
+    "declaration": true,
+    "noEmitOnError": true,
+    "moduleResolution": "bundler",
+    "paths": {
+      "@/*": [
+        "../../src/*"
+      ],
+      "@pocket-werewolf/sdk": [
+        "../sdk/src/index.ts"
+      ]
+    },
+    "emitDeclarationOnly": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}

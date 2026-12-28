@@ -13,6 +13,7 @@ const temp = realpathSync(mkdtempSync(join(tmpdir(), 'werewolf SDK köy-')));
 const project = join(temp, 'clean project');
 const sdk = JSON.parse(readFileSync('packages/sdk/package.json', 'utf8'));
 const cli = JSON.parse(readFileSync('packages/cli/package.json', 'utf8'));
+const mcp = JSON.parse(readFileSync('packages/mcp/package.json', 'utf8'));
 const env = {
   PATH: process.env.PATH.split(delimiter).filter(dir => !dir.startsWith(root)).join(delimiter),
   ...(process.env.SystemRoot && { SystemRoot: process.env.SystemRoot }),
@@ -62,13 +63,32 @@ try {
     }
     assert(!paths.some(p => p.includes('.env') || p.endsWith('sw.js')), `Unexpected file in ${result.id}`);
   }
+
+  assert.equal(mcp.private, true);
+  assert.deepEqual(Object.keys(mcp.dependencies).sort(), ['@modelcontextprotocol/server', sdk.name, 'zod']);
+  assert.equal(mcp.dependencies[sdk.name], sdk.version);
+  assert.equal(mcp.engines.node, JSON.parse(readFileSync('package.json', 'utf8')).engines.node);
+  const mcpPack = ['pack', '--workspace', mcp.name, '--pack-destination', temp, '--json'];
+  const [mcpPreview] = JSON.parse(npm(root, ...mcpPack, '--dry-run'));
+  const [mcpArchive] = JSON.parse(npm(root, ...mcpPack));
+  for (const result of [mcpPreview, mcpArchive]) {
+    assert.equal(result.id, mcp.name + '@' + mcp.version);
+    assert.deepEqual(result.files.map(file => file.path).sort(),
+      ['README.md', 'dist/LICENSE', 'dist/bin.mjs', 'dist/index.d.ts', 'dist/index.js', 'dist/prompts.d.ts', 'dist/server.d.ts', 'package.json']);
+  }
   mkdirSync(project);
   writeFileSync(join(project, 'package.json'), '{"private":true,"type":"module"}');
 
   // Only registry integrity records from the locked production dependencies.
   // npm ci populates the tarball cache, including when the checkout has no registry credentials.
   const locked = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
-  const externalDeps = { ...sdk.dependencies, '@electric-sql/pglite': cli.dependencies['@electric-sql/pglite'], ws: cli.dependencies.ws };
+  const externalDeps = {
+    ...sdk.dependencies,
+    '@electric-sql/pglite': cli.dependencies['@electric-sql/pglite'],
+    ws: cli.dependencies.ws,
+    '@modelcontextprotocol/server': mcp.dependencies['@modelcontextprotocol/server'],
+    zod: mcp.dependencies.zod
+  };
   const packages = { '': { dependencies: externalDeps } };
   const cache = execFileSync(process.execPath, [process.env.npm_execpath, 'config', 'get', 'cache'], { encoding: 'utf8' }).trim();
   const collect = name => {
@@ -85,12 +105,14 @@ try {
   };
   Object.keys(externalDeps).forEach(collect);
   writeFileSync(join(project, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }));
-  npm(project, 'install', '--ignore-scripts', join(temp, archive.filename), join(temp, cliArchive.filename));
+  npm(project, 'install', '--ignore-scripts', join(temp, archive.filename), join(temp, cliArchive.filename), join(temp, mcpArchive.filename));
   npm(project, 'ci', '--ignore-scripts');
   const installed = join(project, 'node_modules', sdk.name);
   const installedCli = join(project, 'node_modules', cli.name);
+  const installedMcp = join(project, 'node_modules', mcp.name);
   assert.equal(realpathSync(installed), installed);
   assert.equal(realpathSync(installedCli), installedCli);
+  assert.equal(realpathSync(installedMcp), installedMcp);
   const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
   assert.equal(manifest.private, true);
   assert.deepEqual(Object.keys(manifest.exports), ['.']);
@@ -142,8 +164,8 @@ try {
   const verOut = JSON.parse(run(temp, cliBin, '--version', '--json'));
   assert.equal(verOut.cliVersion, cli.version);
   assert.equal(verOut.sdkVersion, sdk.version);
-  const mcpOut = JSON.parse(run(temp, cliBin, 'mcp', 'config', '--client', 'cursor', '--json'));
-  assert.equal(mcpOut.mcpServers['pocket-werewolf'].command, 'npx');
+  const mcpConfigOut = JSON.parse(run(temp, cliBin, 'mcp', 'config', '--client', 'cursor', '--json'));
+  assert.equal(mcpConfigOut.mcpServers['pocket-werewolf'].command, 'npx');
 
   // Start the installed `pocket-werewolf serve` from an empty directory outside the checkout.
   const emptyDir = join(temp, 'empty cwd');
@@ -173,6 +195,20 @@ try {
     child.kill('SIGTERM');
     await once(child, 'exit');
   }
+
+  // Exercise the installed MCP stdio binary from outside the checkout: stdout must contain JSON-RPC only.
+  const mcpBin = join(installedMcp, 'dist/bin.mjs');
+  const initFrame = JSON.stringify({
+    jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'verify', version: '0.0.0' } }
+  }) + '\n';
+  const listFrame = JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }) + '\n';
+  const mcpOut = execFileSync(process.execPath, [mcpBin, '--name', 'Verify'], {
+    cwd: temp, env, input: initFrame + listFrame, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']
+  });
+  const frames = mcpOut.trim().split('\n').map(line => JSON.parse(line));
+  assert.equal(frames[0].result.serverInfo.version, mcp.version);
+  assert.deepEqual(frames[1].result.tools.map(t => t.name).sort(), ['join', 'leave', 'look', 'move', 'wait']);
   // The local adapter imports TypeScript directly. CI runs this journey on Node 24 and 26.
   if (process.features.typescript) {
     const { createLocalSupabase } = await import('./localSupabase.ts');
@@ -221,10 +257,11 @@ try {
       await local.close();
     }
   }
-  npm(project, 'uninstall', '--ignore-scripts', cli.name, sdk.name);
+  npm(project, 'uninstall', '--ignore-scripts', cli.name, mcp.name, sdk.name);
   assert.throws(() => realpathSync(installed), { code: 'ENOENT' });
   assert.throws(() => realpathSync(installedCli), { code: 'ENOENT' });
-  console.log(`${archive.id} & ${cliArchive.id} verified outside the checkout (${archive.size} + ${cliArchive.size} bytes).`);
+  assert.throws(() => realpathSync(installedMcp), { code: 'ENOENT' });
+  console.log(`${archive.id}, ${cliArchive.id} & ${mcpArchive.id} verified outside the checkout (${archive.size} + ${cliArchive.size} + ${mcpArchive.size} bytes).`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
