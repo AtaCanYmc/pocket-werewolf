@@ -227,6 +227,7 @@ export interface AiSeatOptions {
   hostPauseMs?: number;
   signal?: AbortSignal;
   report?: (text: string) => void;
+  onJoined?: (code: string) => void;
   createClient?: (options: PlayerOptions) => WerewolfClient;
 }
 
@@ -261,6 +262,7 @@ export async function runAiSeat({
   hostPauseMs = 4_000,
   signal,
   report = () => {},
+  onJoined = () => {},
   createClient = opts => new WerewolfClient(opts)
 }: AiSeatOptions): Promise<AiRunResult> {
   const client = createClient({ server, publicKey, name });
@@ -269,6 +271,7 @@ export async function runAiSeat({
     latest = typeof target === 'string'
       ? await client.join(target, { password, signal })
       : await client.create(target, { signal });
+    onJoined(latest.code);
   } catch (err) {
     await client.close().catch(() => {});
     throw err;
