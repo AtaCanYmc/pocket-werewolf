@@ -72,11 +72,11 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 - Verified with a fake-clock simulation in `tests/player/remoteMcpFeasibility.test.ts` (25s stateless takeover, 10s stateful lease survival, tenant isolation, revocation teardown, and 26 RPCs/min steady-state load).
 - No endpoint, secret provisioning, or public API change. Existing stdio users need no migration. Re-opening requires meeting all Go/No-Go criteria in [ADR_REMOTE_MCP.md](ADR_REMOTE_MCP.md).
 
-### DX-09 · Release qualification, 4–7 days initially (Gates Ready, Publication Dormant)
+### DX-09 · Release qualification, 4–7 days initially (Complete)
 
 - **Implemented:** Cross-OS `Installed Packages` matrix in `.github/workflows/ci-cd.yml` (Linux, macOS, Windows; Node 20.19, 22.12, 24, 26), dormant read-only rehearsal workflow `.github/workflows/packages-release-dry-run.yml`, and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) (ordered `sdk → mcp → cli` sequence, OIDC Trusted Publishing prerequisites, partial-publication recovery runbook).
 - `scripts/verifyPackages.mjs` enforces file allowlists, GPL-3.0 `dist/LICENSE` parity across all three packages, zero lifecycle hooks, transitive dependency isolation (SDK/MCP never pull PGlite/ws/React/Vite), archive size budgets, leaked path/secret hygiene scanning, clean-room installs from a spaced Unicode path, and optional `--report` JSON output.
-- Publication remains dormant (`"private": true` on all packages; zero npm write permissions in CI) until registry namespace control and maintainer sign-off are explicitly authorized.
+- `0.1.0-next.0` of all three packages was published on 28 December 2026. Only the manual workflow `packages-publish.yml` can publish, in the protected `npm-publish` environment. It is a dry run unless someone turns that off.
 
 ### DX-10 · Developer guide, 3–5 days (Complete)
 
@@ -92,4 +92,4 @@ Effort is a planning estimate in engineer-days for one experienced contributor. 
 
 Keep each change reviewable, with one conventional commit per coherent change. Record motivation, behavior, dependencies, public surface, migration, security impact, commands, limitations and rollback in the PR. Review the [existing workflow matrix](ARCHITECTURE.md#existing-workflows-and-migration-tests) before merging. No changes to release manifests by hand. Keep deployment, publishing, paid services, remote hosting and material contract changes behind their separate approvals.
 
-The next SDK milestone covers the player lifecycle and session isolation. Publication and deployment require separate decisions.
+What comes next is under [DX-11](#dx-11--later-investigations). Each new version needs a decision of its own, see the [release checklist](RELEASE_CHECKLIST.md).

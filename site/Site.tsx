@@ -12,6 +12,7 @@ import { TV } from './tv';
 
 const REPOSITORY = 'https://github.com/AtaCanYmc/pocket-werewolf';
 const NPM_ORG = 'https://www.npmjs.com/org/pocket-werewolf';
+const AI_GUIDE = `${REPOSITORY}/blob/main/packages/mcp/README.md`;
 /** One for each name in the texts */
 const HEADWEAR = ['👨‍🌾', '🕵️', '🌙', '👑', '🔮'];
 const SUMS = ['12', '13', '15', '11'];
@@ -135,6 +136,7 @@ export default function Site({ language, playUrl, root, roles }: SiteProps) {
             ))}
           </dl>
           <p className="details"><a href={root + pathOf(language, 'tv')}>{TV[language].link}</a></p>
+          <p className="details"><a href={AI_GUIDE}>{t.table.ai}</a></p>
         </Page>
 
         <Page phase="night" className="end">

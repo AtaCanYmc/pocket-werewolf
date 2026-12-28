@@ -1,6 +1,6 @@
 # Developer Ecosystem · Proposed contracts
 
-Status · DX-00 design for approval. [Current commands](../DEVELOPMENT.md) and [observed behavior](DX_AUDIT.md) remain the reference. Package names and examples below are provisional.
+Status · DX-00 design for approval. [Current commands](../DEVELOPMENT.md) and [observed behavior](DX_AUDIT.md) remain the reference. This is the design from before the packages were built. For what they do today, read the READMEs of the [SDK](../../packages/sdk/README.md), the [CLI](../../packages/cli/README.md) and the [MCP server](../../packages/mcp/README.md).
 
 ## Seat SDK
 

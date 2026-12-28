@@ -15,9 +15,9 @@ The automated script enforces:
 - **Content hygiene**: scans all packed `dist/` files for leaked local paths (`/Users/`, `/home/runner/`, `C:\Users\`) and secret tokens (`sb_secret_*`, `sbp_*`, `phc_*`, JWTs).
 - **Clean-room install outside checkout**: installs tarballs with `--ignore-scripts` from a spaced Unicode path with no workspace symlinks, verifies TypeScript `NodeNext` declarations, CLI `--version` / `mcp config` / `serve` / `doctor`, MCP stdio JSON-RPC `initialize` + `tools/list`, and two SDK seats against local SQL.
 
-## 2. Pre-Publication Prerequisites (Manual Approval Required)
+## 2. Prerequisites (Manual Approval Required)
 
-Before flipping `"private": true` on any package:
+These were met for `0.1.0-next.0`. Check them again before each release, with a new version number in step 3:
 
 1. **Registry & namespace ownership**: Verify control of the `@pocket-werewolf` npm scope (and unscoped `pocket-werewolf` if used, or confirm scoped `@pocket-werewolf/cli` fallback).
 2. **Trusted Publishing (OIDC)**: Configure [npm Trusted Publishers](https://docs.npmjs.com/trusted-publishers/) for each package tied to a dedicated protected release workflow with `id-token: write` and maintainer approval. Do not grant publish rights to ordinary PR workflows.
@@ -33,7 +33,7 @@ When publishing is authorized, release strictly in dependency order under the `n
 2. **`@pocket-werewolf/mcp`** — verify it resolves the newly published `@pocket-werewolf/sdk`, then publish and smoke-test `npx -y @pocket-werewolf/mcp@next`.
 3. **`@pocket-werewolf/cli`** — verify it resolves the published SDK, then publish and smoke-test `serve`, `doctor`, and `mcp config` from an empty directory.
 
-Promote `next` → `latest` only after cross-platform smoke checks pass.
+Promote `next` → `latest` only after cross-platform smoke checks pass. npm gave `latest` to the first version by itself, so `latest` and `next` both point to `0.1.0-next.0` for now.
 
 ## 4. Partial-Publication Recovery Runbook
 

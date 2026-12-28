@@ -21,7 +21,7 @@ Pocket Werewolf: serverless real-time Werewolf/Mafia PWA. React 19 + Vite 8 + Ta
 - `npm run doctor` — names what is wrong with the server in `.env`; `npm run setup:server` creates one.
 - `make test-stack` and `make test-e2e` — tests against a running local Supabase (`make supabase-start`); the second plays whole games in Chromium and WebKit.
 - `make lighthouse` — measures the start pages in Chrome against `lighthouse/*.json`; not part of `make verify`, and its CI job blocks nothing.
-- Most scripts, except `media:*`, have a `make` target (`make help`); `make verify` runs lint, typecheck-tests, test-coverage, build and build-site, as CI does.
+- Most scripts, except `media:*`, have a `make` target (`make help`); `make test-packages` checks `packages/`, and `make verify` runs lint, typecheck-tests, test-packages, test-coverage, build and build-site.
 
 CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`make test-stack` and `make test-e2e` locally). In the other it runs `npm ci`, `npm run lint`, `npm run typecheck:tests`, `npm run test:coverage`, `npm run build` and `npm run build:site`. On `main` it waits until the production database has the schema of the app, then deploys the game (`dist`) to Cloudflare and the website (`dist-site`) to GitHub Pages. `dist/` is generated.
 
@@ -32,6 +32,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job (`ma
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly. Only `src/lib/supabase.ts` talks to Supabase; the rest of the app uses its functions, and lint enforces it.
 - `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase, and `tests/e2e/` plays whole games there in browsers, with every role.
+- `packages/` holds the npm packages `@pocket-werewolf/sdk`, `mcp` and `cli`, with versions of their own. The SDK shares `src/services/playerActions.ts` with the app, so a changed RPC must work in both. Only `packages-publish.yml` publishes them; never run `npm publish`.
 - Imports use the `@/` alias to `src/`, configured in `vite.config.js`, `vitest.config.ts`, and `tsconfig.json`.
 
 ## Supabase and data

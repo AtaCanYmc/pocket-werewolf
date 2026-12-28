@@ -23,7 +23,8 @@ Node `^20.19.0 || >=22.12.0` (CI uses Node 22). Most npm scripts, except `media:
 - `npm run build`: `tsc && vite build`. Its `tsc` covers `src` only.
 - `npm run build:site`: the website in `site/`, built to `dist-site/`
 - `make lighthouse`: measures the start pages of the game and the website in Chrome against `lighthouse/*.json`. Not part of `make verify`; its CI job blocks nothing
-- `make verify`: lint, typecheck-tests, test-coverage, build and build-site, in the same order as CI
+- `make test-packages`: typechecks `packages/` and installs the packed SDK, MCP server and CLI in a clean folder
+- `make verify`: lint, typecheck-tests, test-packages, test-coverage, build and build-site
 
 CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In the other it runs `npm ci`, then lint, typecheck:tests, test:coverage, build and build:site. From `main` it deploys the game (`dist/`) to Cloudflare and the website (`site/`, built to `dist-site/`) to GitHub Pages.
 
@@ -38,6 +39,7 @@ CI (`.github/workflows/ci-cd.yml`) tests against a real Supabase in one job. In 
 - Game rules run in Postgres functions in `supabase/schema.sql` (sections 7 and 8). Each one identifies the caller with `auth.uid()`, locks the room row and checks host, phase, role and alive status. The `isHost` checks in the client only decide what to show. Don't add a separate game server or a second realtime transport.
 - `src/services/*` are thin wrappers that call those functions through `callRpc()` from `src/lib/supabase.ts`; `gameEngine.ts` is a barrel that re-exports them. Clients never write to tables directly. Only `src/lib/supabase.ts` talks to Supabase; the rest of the app uses its functions, and lint enforces it.
 - `tests/supabase/` runs the real schema in PGlite, an in-process Postgres, so rule changes need tests there. `tests/stack/` tests sign-in, access, Realtime and concurrent calls on a real local Supabase (`make test-stack`), and `tests/e2e/` plays whole games there in browsers, with every role (`make test-e2e`, after `npx playwright install chromium webkit`). CI runs both.
+- `packages/` holds the npm packages `@pocket-werewolf/sdk`, `mcp` and `cli`, with versions of their own. The SDK shares `src/services/playerActions.ts` with the app, so a changed RPC must work in both. Only `packages-publish.yml` publishes them; never run `npm publish`.
 - Imports use the `@/` alias for `src/`, set in `vite.config.js`, `vitest.config.ts` and `tsconfig.json`.
 
 ## Supabase and data

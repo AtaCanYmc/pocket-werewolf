@@ -108,6 +108,7 @@ CI runs these checks on every pull request. Run them locally first, or use `make
 ```bash
 npm run lint
 npm run typecheck:tests
+make test-packages
 npm run test:coverage
 npm run build
 npm run build:site

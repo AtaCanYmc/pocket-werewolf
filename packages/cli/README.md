@@ -6,7 +6,7 @@ Command-line toolkit for [Pocket Werewolf](https://pocketwerewolf.com.tr/) built
 
 ```bash
 npx @pocket-werewolf/cli serve
-npx @pocket-werewolf/cli doctor --live --json
+npx @pocket-werewolf/cli doctor            # in a second terminal
 npx @pocket-werewolf/cli mcp config --client cursor
 ```
 
@@ -25,7 +25,7 @@ npx @pocket-werewolf/cli mcp config --client cursor
 
 1. Explicit `--server` and `--key` flags (must be passed together).
 2. `PW_SERVER` and `PW_PUBLIC_KEY` environment variables (must be set together).
-3. `--live` flag using `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. `--live` flag using the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. It does not read a `.env` file, and stops if one of them is missing.
 4. Loopback default (`http://localhost:5174/local-supabase`, key `local`).
 
 ## Verification
