@@ -44,6 +44,25 @@ export function saveStoredProfile(name: string, avatar: string): void {
   }
 }
 
+const ADMIN_PASSWORD_KEY = 'PW_ADMIN_PASSWORD';
+
+/** The password for creating rooms on this server, kept until the tab closes. Empty if none was needed. */
+export function getAdminPassword(): string {
+  try {
+    return sessionStorage.getItem(ADMIN_PASSWORD_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveAdminPassword(password: string): void {
+  try {
+    sessionStorage.setItem(ADMIN_PASSWORD_KEY, password);
+  } catch {
+    // Ignore storage quota or restricted WebView errors
+  }
+}
+
 const ACTIVE_ROOM_KEY = 'PW_ACTIVE_ROOM';
 /** Older rooms are not reopened by themselves; the database deletes stale lobbies at the same age. */
 export const ACTIVE_ROOM_MAX_AGE_MS = 6 * 60 * 60 * 1000;

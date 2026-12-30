@@ -69,7 +69,7 @@ describe('accessibility', () => {
     ['day', <DayPhase />],
     ['vote', <VotingPhase />],
     ['last shot', <HunterShotPhase />],
-    ['end of a game', <GameOverPhase />],
+    ['end of a game', <GameOverPhase onOpenShare={close} />],
     ['watching', <SpectatorView />],
     ['settings', <SettingsModal onClose={close} />],
     ['role guide', <RoleGuideModal onClose={close} />],

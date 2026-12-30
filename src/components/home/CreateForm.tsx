@@ -6,6 +6,7 @@ import { UserProfile } from '@/types/game';
 import { forgetDeckLink } from '@/utils/deckLink';
 import { haptics } from '@/utils/haptics';
 import { SharedDeck } from '@/utils/savedDecks';
+import { getAdminPassword, saveAdminPassword } from '@/utils/session';
 
 interface CreateFormProps {
   profile: UserProfile;
@@ -20,13 +21,7 @@ export default function CreateForm({ profile, sharedDeck, onOpenSettings, onJoin
   const { t } = useTranslation();
   // Whoever runs the Supabase project can ask for a password
   const [requiresAdminPassword, setRequiresAdminPassword] = useState<boolean>(false);
-  const [adminPasswordInput, setAdminPasswordInput] = useState<string>(() => {
-    try {
-      return sessionStorage.getItem('PW_ADMIN_PASSWORD') || '';
-    } catch {
-      return '';
-    }
-  });
+  const [adminPasswordInput, setAdminPasswordInput] = useState<string>(getAdminPassword);
   const [adminPasswordError, setAdminPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,9 +49,7 @@ export default function CreateForm({ profile, sharedDeck, onOpenSettings, onJoin
     updateProfile(profile.name, profile.avatar);
     try {
       await open(adminPasswordInput.trim());
-      if (requiresAdminPassword) {
-        try { sessionStorage.setItem('PW_ADMIN_PASSWORD', adminPasswordInput.trim()); } catch { /* ignore */ }
-      }
+      if (requiresAdminPassword) saveAdminPassword(adminPasswordInput.trim());
       setAdminPasswordError(null);
       haptics.success();
     } catch (err: unknown) {

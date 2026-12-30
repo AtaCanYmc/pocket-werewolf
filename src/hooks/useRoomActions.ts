@@ -5,7 +5,7 @@ import { countRoom } from '@/utils/measure';
 import { tvScreen } from '@/utils/tvScreen';
 import { phoneSeats } from '@/utils/phoneSeats';
 import { roomEdits } from '@/utils/roomEdits';
-import { AVATARS } from '@/utils/session';
+import { AVATARS, getAdminPassword } from '@/utils/session';
 import { errorTexts } from '@/i18n/errorTexts';
 import { formatErrorMessage, needsRoomPassword, isNotInRoom } from '@/utils/errors';
 import { DEFAULT_PRESETS } from '@/config/roles';
@@ -108,6 +108,14 @@ export function useRoomActions({
     } finally {
       setLoading(false);
     }
+  };
+
+  /** From a practice game to a room of its own, as the tips and the missing time limits are only for practice. */
+  const handleLeavePractice = async (): Promise<void> => {
+    const practiceId = room?.id;
+    await handleCreateRoom(null, {}, getAdminPassword());
+    // Only bots are left in there
+    if (practiceId) leaveRoom(practiceId).catch((err: unknown) => logger.debug('Failed to close the practice room:', err));
   };
 
   const handleJoinRoom = async (code: string, password?: string, asTv = false): Promise<Room> => {
@@ -319,6 +327,7 @@ export function useRoomActions({
     loading,
     createRoom: handleCreateRoom,
     startPractice: handleStartPractice,
+    leavePractice: handleLeavePractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     addGuest: handleAddGuest,

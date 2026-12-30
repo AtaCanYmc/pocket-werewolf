@@ -16,9 +16,14 @@ import Head from '@/woodcut/Head';
 import { PageBody } from '@/woodcut/Page';
 import WolfAndSun from '@/woodcut/WolfAndSun';
 
+interface GameOverPhaseProps {
+  /** Spectators have no room to invite to */
+  onOpenShare?: () => void;
+}
+
 /** The last page: who won, who was who, and what happened. The next game is one tap away. */
-export default function GameOverPhase() {
-  const { room, players, middleCards, isHost, startGame, resetToLobby, loading } = useGame();
+export default function GameOverPhase({ onOpenShare }: GameOverPhaseProps) {
+  const { room, players, me, spectators, middleCards, isHost, startGame, resetToLobby, leavePractice, loading } = useGame();
   const { t } = useTranslation();
 
   const title = t(`gameOver.${winnerKey(room)}`);
@@ -27,6 +32,9 @@ export default function GameOverPhase() {
   // The same deck fits only while nobody has left
   const canRematch = (room?.deck ?? []).reduce((sum, item) => sum + item.count, 0) === players.length + middleCount(room?.settings);
 
+  // Whoever has only played with bots gets the way to a game with people
+  const isAlone = isHost && spectators.length === 0 && players.every(p => p.is_bot || p.id === me?.id);
+
   useEffect(() => haptics.impact(), []);
 
   const press = (action: () => Promise<unknown>) => () => {
@@ -34,9 +42,33 @@ export default function GameOverPhase() {
     action();
   };
 
+  const playWithFriends = async () => {
+    try {
+      await (room?.settings?.tutorial ? leavePractice() : resetToLobby());
+    } catch {
+      // The game has said why, and this page stays
+      return;
+    }
+    onOpenShare?.();
+  };
+
   return (
     <PageBody
-      actions={isHost ? (
+      actions={isAlone ? (
+        <>
+          <p>{t('gameOver.friendsHint')}</p>
+          <div className="woodcut-pair">
+            {canRematch && (
+              <button type="button" className="woodcut-button" disabled={loading} onClick={press(startGame)}>
+                {t('gameOver.playAgainBtn')}
+              </button>
+            )}
+            <button type="button" className="woodcut-button" data-main disabled={loading} onClick={press(playWithFriends)}>
+              {t(loading ? 'gameOver.loading' : 'gameOver.friendsBtn')}
+            </button>
+          </div>
+        </>
+      ) : isHost ? (
         <div className="woodcut-pair">
           <button type="button" className="woodcut-button" data-main={!canRematch || undefined} disabled={loading} onClick={press(resetToLobby)}>
             {t('gameOver.lobbyBtn')}
