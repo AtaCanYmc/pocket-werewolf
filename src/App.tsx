@@ -122,7 +122,7 @@ export default function App() {
       case 'voting':
         return <VotingPhase />;
       case 'ended':
-        return <GameOverPhase />;
+        return <GameOverPhase onOpenShare={() => setIsShareOpen(true)} />;
       default:
         return <LobbyView onOpenShare={() => setIsShareOpen(true)} />;
     }

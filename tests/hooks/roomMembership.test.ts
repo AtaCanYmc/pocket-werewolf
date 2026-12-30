@@ -82,6 +82,29 @@ describe('opening a room', () => {
   });
 });
 
+describe('from practice to a game with friends', () => {
+  it('opens a room with the usual rules, and closes the practice game', async () => {
+    sessionStorage.setItem('PW_ADMIN_PASSWORD', 'secret');
+    vi.mocked(service.createRoom).mockResolvedValue({ room: { ...lobby, id: 'new' }, player: me });
+    refuse(service.leaveRoom, 'Failed to fetch');
+    const { run, applyView, setError } = setUp();
+    await run(a => a.leavePractice());
+    sessionStorage.clear();
+    expect(service.createRoom).toHaveBeenCalledExactlyOnceWith('Ada', '🐺', DEFAULT_PRESETS[1].deck, { autoDeck: true }, 'secret');
+    expect(applyView).toHaveBeenCalledOnce();
+    expect(service.leaveRoom).toHaveBeenCalledExactlyOnceWith('r');
+    expect(setError).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it('stays in the practice game if there is no new room', async () => {
+    refuse(service.createRoom, 'No more rooms.');
+    const { run, setError } = setUp();
+    await expect(run(a => a.leavePractice())).rejects.toThrow('No more rooms.');
+    expect(service.leaveRoom).not.toHaveBeenCalled();
+    expect(setError).toHaveBeenLastCalledWith('No more rooms.');
+  });
+});
+
 describe('joining a room', () => {
   it('shows the room, and leaves a missing password to the form', async () => {
     const { run, applyView, setError } = setUp({ room: null });

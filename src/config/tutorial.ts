@@ -53,7 +53,7 @@ export function tutorialStep({ room, me, nightActions, votes }: TutorialState): 
       return { tip: me.team === 'evil' ? 'votingWolf' : 'voting' };
     }
     case 'ended':
-      return { tip: 'ended', next: 'gameOver.playAgainBtn' };
+      return { tip: 'ended', next: 'gameOver.friendsBtn' };
     default:
       return null;
   }

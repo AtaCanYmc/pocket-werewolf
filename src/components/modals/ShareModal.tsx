@@ -14,7 +14,7 @@ export default function ShareModal({ onClose }: { onClose: () => void }) {
   const code = room?.code ?? '';
   const url = joinUrl(code);
   const { canShare, copied, copy, share } = useShareLink({
-    title: t('modals.shareTitle'), text: `${t('app.title')} - ${t('lobby.roomCode')} ${code}`, url
+    title: t('modals.shareTitle'), text: t('modals.shareText', { code }), url
   });
   const aiPrompt = useShareLink({ title: t('modals.shareTitle'), text: '', url: t('modals.aiInvitePrompt', { code, url }) });
 

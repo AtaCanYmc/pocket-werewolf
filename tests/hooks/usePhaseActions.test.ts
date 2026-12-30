@@ -137,6 +137,13 @@ describe('an action', () => {
     expect(engine[service]).not.toHaveBeenCalled();
   });
 
+  it('says whether the room is a lobby again', async () => {
+    const { result } = actionsFor();
+    await act(async () => { expect(await result.current.resetToLobby()).toBe(true); });
+    vi.mocked(engine.resetToLobby).mockRejectedValueOnce(new Error('Not now.'));
+    await act(async () => { expect(await result.current.resetToLobby()).toBe(false); });
+  });
+
   it('does nothing without a room', async () => {
     const { result } = actionsFor({ room: null });
     await act(async () => {

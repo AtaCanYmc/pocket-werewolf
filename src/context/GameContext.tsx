@@ -66,6 +66,8 @@ interface GameContextValue {
   toggleSound: () => void;
   createRoom: (customDeck?: RoleDeckItem[] | null, settings?: RoomSettings, adminPassword?: string) => Promise<Room>;
   startPractice: (adminPassword?: string) => Promise<void>;
+  /** Opens a normal room in place of the practice game. Rejects if there is none to be had. */
+  leavePractice: () => Promise<void>;
   joinRoom: (code: string, password?: string, asTv?: boolean) => Promise<Room>;
   leaveRoom: () => Promise<void>;
   /** Adds someone without a phone, who plays on this one. Rejects if they cannot join. */
@@ -98,7 +100,8 @@ interface GameContextValue {
   sayPhrase: (phrase: Phrase, playerId: string) => Promise<boolean>;
   endTurn: (speakerId: string) => Promise<void>;
   sayLastWord: (words: string) => Promise<void>;
-  resetToLobby: () => Promise<void>;
+  /** Resolves to whether the room is a lobby again. */
+  resetToLobby: () => Promise<boolean>;
   expirePhase: () => Promise<void>;
   setTimerPaused: (paused: boolean) => Promise<void>;
   refreshRoomData: (roomId: string) => Promise<void>;
@@ -250,6 +253,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     loading: roomLoading,
     createRoom: handleCreateRoom,
     startPractice: handleStartPractice,
+    leavePractice: handleLeavePractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     addGuest: handleAddGuest,
@@ -332,6 +336,7 @@ function SeatProvider({ slot, children }: { slot: number; children: ReactNode })
     toggleSound,
     createRoom: handleCreateRoom,
     startPractice: handleStartPractice,
+    leavePractice: handleLeavePractice,
     joinRoom: handleJoinRoom,
     leaveRoom: handleLeaveRoom,
     addGuest: handleAddGuest,
