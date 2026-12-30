@@ -100,7 +100,8 @@ interface GameContextValue {
   sayPhrase: (phrase: Phrase, playerId: string) => Promise<boolean>;
   endTurn: (speakerId: string) => Promise<void>;
   sayLastWord: (words: string) => Promise<void>;
-  resetToLobby: () => Promise<void>;
+  /** Resolves to whether the room is a lobby again. */
+  resetToLobby: () => Promise<boolean>;
   expirePhase: () => Promise<void>;
   setTimerPaused: (paused: boolean) => Promise<void>;
   refreshRoomData: (roomId: string) => Promise<void>;

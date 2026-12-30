@@ -43,13 +43,11 @@ export default function GameOverPhase({ onOpenShare }: GameOverPhaseProps) {
   };
 
   const playWithFriends = async () => {
-    try {
-      await (room?.settings?.tutorial ? leavePractice() : resetToLobby());
-    } catch {
-      // The game has said why, and this page stays
-      return;
-    }
-    onOpenShare?.();
+    const hasLobby = room?.settings?.tutorial
+      ? await leavePractice().then(() => true, () => false)
+      : await resetToLobby();
+    // Whoever comes while the game is over can only watch. The player has seen what went wrong.
+    if (hasLobby) onOpenShare?.();
   };
 
   return (

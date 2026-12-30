@@ -308,13 +308,16 @@ export function usePhaseActions({
     }
   };
 
-  const handleResetToLobby = async (): Promise<void> => {
-    if (!room || !isHost) return;
+  /** Resolves to whether the room is a lobby again. */
+  const handleResetToLobby = async (): Promise<boolean> => {
+    if (!room || !isHost) return false;
     try {
       await engineResetToLobby(room.id);
+      return true;
     } catch (err: unknown) {
       logger.error('Failed to reset to lobby:', err);
       setError(formatErrorMessage(err));
+      return false;
     }
   };
 

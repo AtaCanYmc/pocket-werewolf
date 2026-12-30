@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import GameOverPhase from '@/components/game/GameOverPhase';
 import { useGame } from '@/context/GameContext';
@@ -93,6 +93,7 @@ describe('after a game with bots', () => {
   });
 
   it('keeps a room that the player has set up', async () => {
+    resetToLobby.mockResolvedValueOnce(true);
     show();
     fireEvent.click(screen.getByRole('button', FRIENDS));
     await waitFor(() => expect(onOpenShare).toHaveBeenCalledOnce());
@@ -100,12 +101,12 @@ describe('after a game with bots', () => {
     expect(leavePractice).not.toHaveBeenCalled();
   });
 
-  it('invites nobody to a room that could not be opened', async () => {
+  it.each([true, false])('invites nobody if there is no lobby to come to, after practice: %s', async tutorial => {
     leavePractice.mockRejectedValueOnce(new Error('No more rooms.'));
-    show({ tutorial: true });
-    fireEvent.click(screen.getByRole('button', FRIENDS));
-    await leavePractice.mock.results[0].value.catch(() => {});
-    await Promise.resolve();
+    resetToLobby.mockResolvedValueOnce(false);
+    show({ tutorial });
+    await act(async () => { fireEvent.click(screen.getByRole('button', FRIENDS)); });
+    expect(tutorial ? leavePractice : resetToLobby).toHaveBeenCalledOnce();
     expect(onOpenShare).not.toHaveBeenCalled();
   });
 
