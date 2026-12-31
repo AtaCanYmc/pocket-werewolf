@@ -24,6 +24,8 @@ const MASTER_GAIN = 0.9;
 /** Only the player hears their own phone: a tap is as quiet as the drawn one, and a page is softer than the room. */
 const TAP_GAIN = 0.22;
 const PAGE_TURN_GAIN = 0.5;
+/** A narrator who takes longer than this to load leaves the sentence to the phone's own voice. */
+const VOICE_LOAD_MS = 3000;
 
 class SoundFX {
   private ctx: AudioContext | null = null;
@@ -38,6 +40,7 @@ class SoundFX {
   private loading = new Set<SampleName>();
   private activeSources: AudioBufferSourceNode[] = [];
   private lastClickMs = 0;
+  private stopVoice: (() => void) | null = null;
   public enabled: boolean = true;
 
   constructor() {
@@ -139,7 +142,7 @@ class SoundFX {
   }
 
   /**
-   * Ducks SFX smoothly by -9 dB while the Web Speech narrator is speaking.
+   * Ducks SFX smoothly by -9 dB while the narrator is speaking.
    */
   public setDucked(ducked: boolean): void {
     if (!this.ctx || !this.sfxGain) return;
@@ -153,6 +156,55 @@ class SoundFX {
     } catch {
       // Ignore Web Audio scheduling errors in restricted environments
     }
+  }
+
+  /**
+   * Plays a recording of the narrator, loaded only now because few phones need it.
+   * Resolves at its end, or with false if it cannot play here.
+   */
+  public async playVoice(path: string): Promise<boolean> {
+    const ctx = this.getContext();
+    if (!ctx || typeof fetch !== 'function') return false;
+    let source: AudioBufferSourceNode | null = null;
+    let isStopped = false;
+    const stop = () => {
+      isStopped = true;
+      source?.stop();
+    };
+    this.stopVoice = stop;
+    try {
+      const response = await fetch(getAssetPath(path), { signal: AbortSignal.timeout(VOICE_LOAD_MS) });
+      if (!response.ok) return false;
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (isStopped) return true;
+      // Before the first tap on the page, the browser would hold the sound back
+      if (ctx.state !== 'running') return false;
+
+      const voice = ctx.createBufferSource();
+      voice.buffer = buffer;
+      // Past the filters and the ducking, which are for the sounds of the room
+      voice.connect(this.masterGain || ctx.destination);
+      this.setDucked(true);
+      await new Promise<void>(resolve => {
+        // A phone call can interrupt the sound without ending it
+        const limit = setTimeout(resolve, buffer.duration * 1000 + 1000);
+        voice.onended = () => { clearTimeout(limit); resolve(); };
+        voice.start();
+        source = voice;
+      });
+      this.setDucked(false);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      // After a stop, the next recording may have taken this place already
+      if (this.stopVoice === stop) this.stopVoice = null;
+    }
+  }
+
+  /** Cuts the narrator's recording off. */
+  public endVoice(): void {
+    this.stopVoice?.();
   }
 
   /**

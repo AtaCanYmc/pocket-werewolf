@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Narrator from '@/components/common/Narrator';
 import NarratorSwitch from '@/components/common/NarratorSwitch';
 import { useGame } from '@/context/GameContext';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { GameLog, Room } from '@/types/game';
+import { sound } from '@/utils/audio';
 import { narrator } from '@/utils/narrator';
 
 vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
@@ -13,6 +14,9 @@ vi.mock('@/context/GameContext', () => ({ useGame: vi.fn() }));
 const speak = vi.fn();
 const cancel = vi.fn();
 const toggleSound = vi.fn();
+/** No recording plays here, so the phone reads the whole sentence. */
+const playVoice = vi.spyOn(sound, 'playVoice');
+const recordings = () => playVoice.mock.calls.map(([path]) => path.replace(/(-\d)?\.m4a$/, ''));
 const spoken = () => speak.mock.calls.map(([utterance]) => utterance.text);
 
 const log = (id: string, extra: Partial<GameLog>, ageMs = 0) =>
@@ -32,14 +36,20 @@ describe('the narrator', () => {
     vi.stubGlobal('speechSynthesis', { speak, cancel });
     act(() => narrator.setEnabled(true));
     vi.clearAllMocks();
+    playVoice.mockResolvedValue(false);
   });
 
-  it('reads new events once, in order, and nothing that was there before', () => {
+  it('reads new events once, in order, and nothing that was there before', async () => {
     const old = log('1', { event: { key: 'gameStarted' } });
     const { rerender } = render(game({ status: 'dawn' }, [old]));
     const logs = [old, log('2', { event: { key: 'killedAtNight', player: 'Ada' } }), log('3', { event: { key: 'dayBegins' } })];
     rerender(game({ status: 'day' }, logs));
     rerender(game({ status: 'day' }, [...logs]));
+    await waitFor(() => expect(spoken()).toHaveLength(1));
+    // The phone reports the end of its sentence, and the next one follows
+    speak.mock.calls[0][0].onend();
+    await waitFor(() => expect(spoken()).toHaveLength(2));
+    expect(recordings()).toEqual(['narrator/en/killedAtNight', 'narrator/en/dayBegins']);
     expect(spoken()).toEqual([
       'Dawn breaks... Ada was killed during the night!',
       'Day 2: the villagers gather in the square to share their suspicions!'
@@ -57,10 +67,14 @@ describe('the narrator', () => {
     expect(speak).not.toHaveBeenCalled();
   });
 
-  it('announces the last shot and who won', () => {
+  it('announces the last shot and who won', async () => {
     const { rerender } = render(game({ status: 'voting' }));
     rerender(game({ status: 'hunter_shot' }));
     rerender(game({ status: 'ended', winner: 'good', settings: { mode: 'one_night' } as Room['settings'] }));
+    await waitFor(() => expect(spoken()).toHaveLength(1));
+    speak.mock.calls[0][0].onend();
+    await waitFor(() => expect(spoken()).toHaveLength(2));
+    expect(recordings()).toEqual(['narrator/en/hunterTurn', 'narrator/en/villagersWonOneNight']);
     expect(spoken()).toEqual([
       'The Hunter takes a last shot',
       'One night was enough: the village caught one of the evil players!'

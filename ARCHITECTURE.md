@@ -37,7 +37,7 @@ Several people can play on one phone. Each of them is an anonymous user of their
 
 ### Narrator
 
-`Narrator` reads new entries of `logs` aloud through the Web Speech API (`src/utils/narrator.ts`), plus the Hunter's last shot and the result. It reads only entries that have an `event` and no `target_role`, so chat and private messages stay silent. It is off by default and stored per phone, skips events older than 15 seconds, and keeps the screen on while it is in a room.
+`Narrator` reads new entries of `logs` aloud (`src/utils/narrator.ts`), plus the Hunter's last shot and the result. In English, German and French it plays a recording from `public/narrator/` and lets the Web Speech API read only the name after it. In Turkish, and when a recording does not load, the Web Speech API reads the whole sentence. It reads only entries that have an `event` and no `target_role`, so chat and private messages stay silent. It is off by default and stored per phone, skips events older than 15 seconds, and keeps the screen on while it is in a room.
 
 ### Result card
 

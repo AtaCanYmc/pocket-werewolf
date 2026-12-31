@@ -308,7 +308,30 @@ To pick another recording (needs FFmpeg):
 3. Run `npm run media:audio-studio`, compare the candidates, pick one of each and choose "Export Approved JSON". It copies only the sounds you picked, so pick one for every sound.
 4. Save the copied text as `docs/audio/approved-audio.json` and run `npm run media:export-game-audio`. It writes `public/sounds/` and the manifest, and fails when a sound clips.
 
-Only CC0 or public domain recordings may go into the game.
+Only CC0 or public domain recordings may go into `public/sounds/`.
+
+## The narrator
+
+`public/narrator/` has several versions of each line of the [narrator script](./NARRATOR_SCRIPT.md) in English, German and French, spoken by the open model [Chatterbox](https://github.com/resemble-ai/chatterbox) on one's own computer. `src/utils/narratorLines.ts` finds the recording for an event. The phone's own voice reads names, Turkish, and every sentence whose recording does not load within three seconds. A phone loads a recording only when it reads it, so the service worker leaves them out.
+
+To record again (needs [uv](https://docs.astral.sh/uv/), FFmpeg and about 4 GB for the packages and the model):
+
+```bash
+uv venv -p 3.11 ~/.local/share/chatterbox/venv
+uv pip install --python ~/.local/share/chatterbox/venv/bin/python chatterbox-tts==0.1.7 "setuptools<81"
+HF_HUB_OFFLINE=0 ~/.local/share/chatterbox/venv/bin/python scripts/narrator/record.py ~/.local/share/chatterbox/takes --languages en de fr --takes 3
+```
+
+`record.py` keeps the takes that exist. Delete one, and it records it again; `--seed 1` gives other takes of the same lines. The model misreads some lines and babbles on after many others. `check.py` hears every take with the open model [Whisper](https://github.com/openai/whisper), finds the end of the last word and names the takes that say something else. `export.py` cuts the good ones there and writes them to the game. It leaves out a language until every line has a take:
+
+```bash
+uv venv -p 3.11 ~/.local/share/whisper/venv
+uv pip install --python ~/.local/share/whisper/venv/bin/python mlx-whisper
+HF_HUB_OFFLINE=0 ~/.local/share/whisper/venv/bin/python scripts/narrator/check.py ~/.local/share/chatterbox/takes
+python3 scripts/narrator/export.py ~/.local/share/chatterbox/takes
+```
+
+`mlx-whisper` needs a Mac with an Apple chip.
 
 ## The website
 

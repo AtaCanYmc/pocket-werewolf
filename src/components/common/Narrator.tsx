@@ -4,6 +4,7 @@ import { useTranslation } from '@/context/LanguageContext';
 import { describeLog, outcomeKey, soloWinner, winningSurvivors } from '@/utils/gameEvents';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { narrator, useNarratorEnabled } from '@/utils/narrator';
+import { lineForLog, lineForOutcome } from '@/utils/narratorLines';
 import { RoomStatus } from '@/types/game';
 
 /** Older events are not read, such as those a locked phone slept through. */
@@ -42,14 +43,16 @@ export default function Narrator() {
     logs
       // Bots chat with events too
       .filter(l => l.event && l.type !== 'chat' && !l.target_role && !before.logIds.has(l.id) && Date.parse(l.created_at ?? '') >= oldest)
-      .forEach(l => narrator.speak(describeLog(l, t), language));
+      .forEach(l => narrator.speak(describeLog(l, t), language, lineForLog(l, t)));
 
     if (room.status === before.status) return;
-    if (room.status === 'hunter_shot') narrator.speak(t('spectator.phase.hunter_shot'), language);
+    if (room.status === 'hunter_shot') narrator.speak(t('spectator.phase.hunter_shot'), language, { id: 'hunterTurn' });
     if (room.status === 'ended') {
-      narrator.speak(t(`gameOver.${outcomeKey(room, players)}`, { name: soloWinner(room, players) }), language);
+      const outcome = outcomeKey(room, players);
+      const name = soloWinner(room, players);
+      narrator.speak(t(`gameOver.${outcome}`, { name }), language, lineForOutcome(outcome, name));
       const names = winningSurvivors(room, players);
-      if (names) narrator.speak(t('gameOver.survivorWon', { names }), language);
+      if (names) narrator.speak(t('gameOver.survivorWon', { names }), language, { id: 'survivorWon', after: names });
     }
   }, [room, players, logs, clockOffset, isOn, t, language]);
 
