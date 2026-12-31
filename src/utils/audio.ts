@@ -186,8 +186,8 @@ class SoundFX {
       voice.connect(this.masterGain || ctx.destination);
       this.setDucked(true);
       await new Promise<void>(resolve => {
-        // A phone call can interrupt the sound without ending it
-        const limit = setTimeout(resolve, buffer.duration * 1000 + 1000);
+        // A phone call can interrupt the sound without ending it. Stopped, it does not go on after the call
+        const limit = setTimeout(() => { voice.stop(); resolve(); }, buffer.duration * 1000 + 1000);
         voice.onended = () => { clearTimeout(limit); resolve(); };
         voice.start();
         source = voice;

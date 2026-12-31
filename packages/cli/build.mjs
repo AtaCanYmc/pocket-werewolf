@@ -1,4 +1,4 @@
-import { chmodSync, copyFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { rolldown } from 'rolldown';
@@ -75,3 +75,6 @@ await viteBuild({
     emptyOutDir: true
   }
 });
+
+// The narrator's recordings are larger than the rest of the package. Without them, the phone's own voice reads everything.
+rmSync(new URL('./dist/web/narrator', import.meta.url), { recursive: true, force: true });

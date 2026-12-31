@@ -182,6 +182,27 @@ describe('the sounds of the game', () => {
       expect(duck).toHaveBeenLastCalledWith(false);
     });
 
+    it('stop when a phone call holds them up, and do not go on after it', async () => {
+      const { sound, played } = await play();
+      sound.endVoice();
+      await played;
+      voices.length = 0;
+      vi.useFakeTimers();
+      try {
+        const held = sound.playVoice('narrator/en/nightFalls.m4a');
+        await vi.advanceTimersByTimeAsync(0);
+        const stop = vi.fn();
+        Object.assign(voices[0], { stop });
+        await vi.advanceTimersByTimeAsync(2900);
+        expect(stop).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(200);
+        expect(stop).toHaveBeenCalledOnce();
+        expect(await held).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('stop in the middle, and before they are loaded', async () => {
       const { sound, played } = await play();
       sound.endVoice();
