@@ -144,4 +144,88 @@ describe('the sounds of the game', () => {
     expect(sound.enabled).toBe(false);
     vi.restoreAllMocks();
   });
+
+  describe('the recordings of the narrator', () => {
+    const voices: { onended?: () => void }[] = [];
+    let contextState = 'running';
+    class VoiceContext extends FakeAudioContext {
+      state = contextState;
+      resume = async () => {};
+      decodeAudioData = async (data: unknown) => ({ name: data, duration: 2 });
+      createBufferSource = () => {
+        const voice = { ...node(), onended: undefined as (() => void) | undefined, stop: () => voice.onended?.() };
+        voices.push(voice);
+        return voice as never;
+      };
+    }
+
+    beforeEach(() => {
+      contextState = 'running';
+      vi.stubGlobal('AudioContext', VoiceContext);
+    });
+
+    async function play() {
+      const sound = await load();
+      voices.length = 0;
+      const duck = vi.spyOn(sound, 'setDucked');
+      const played = sound.playVoice('narrator/en/nightFalls.m4a');
+      await new Promise(resolve => setTimeout(resolve));
+      return { sound, duck, played };
+    }
+
+    it('play to the end, while the sounds of the room are quieter', async () => {
+      const { duck, played } = await play();
+      expect(fetchSample).toHaveBeenLastCalledWith(expect.stringContaining('narrator/en/nightFalls.m4a'), expect.anything());
+      expect(duck).toHaveBeenLastCalledWith(true);
+      voices[0].onended?.();
+      expect(await played).toBe(true);
+      expect(duck).toHaveBeenLastCalledWith(false);
+    });
+
+    it('stop when a phone call holds them up, and do not go on after it', async () => {
+      const { sound, played } = await play();
+      sound.endVoice();
+      await played;
+      voices.length = 0;
+      vi.useFakeTimers();
+      try {
+        const held = sound.playVoice('narrator/en/nightFalls.m4a');
+        await vi.advanceTimersByTimeAsync(0);
+        const stop = vi.fn();
+        Object.assign(voices[0], { stop });
+        await vi.advanceTimersByTimeAsync(2900);
+        expect(stop).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(200);
+        expect(stop).toHaveBeenCalledOnce();
+        expect(await held).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('stop in the middle, and before they are loaded', async () => {
+      const { sound, played } = await play();
+      sound.endVoice();
+      expect(await played).toBe(true);
+
+      voices.length = 0;
+      const next = sound.playVoice('narrator/en/nightFalls.m4a');
+      sound.endVoice();
+      expect(await next).toBe(true);
+      expect(voices).toHaveLength(0);
+    });
+
+    it('report that they cannot play when the file is missing, the network fails or the page is untouched', async () => {
+      const { sound, played } = await play();
+      sound.endVoice();
+      await played;
+      fetchSample.mockResolvedValueOnce({ ok: false } as never);
+      expect(await sound.playVoice('narrator/en/x.m4a')).toBe(false);
+      fetchSample.mockRejectedValueOnce(new TypeError('offline'));
+      expect(await sound.playVoice('narrator/en/x.m4a')).toBe(false);
+
+      contextState = 'suspended';
+      expect(await (await play()).played).toBe(false);
+    });
+  });
 });

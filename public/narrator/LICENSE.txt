@@ -1,0 +1,12 @@
+Pocket Werewolf — Recordings of the narrator
+
+The .m4a files in the folders of this directory are synthetic speech, not a
+recording of a person. They speak the texts of docs/NARRATOR_SCRIPT.md and may be
+used, changed and passed on under GPL-3.0, like the rest of the game.
+
+Model and voice: Chatterbox Multilingual (chatterbox-tts 0.1.7, checkpoint
+t3_mtl23ls_v2) by Resemble AI, with the voice that comes with it, both under the
+MIT License: https://huggingface.co/ResembleAI/chatterbox
+
+The model marks its sound with an inaudible watermark (Perth), which shows that
+the speech is synthetic.

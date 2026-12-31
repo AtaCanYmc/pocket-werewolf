@@ -1,10 +1,10 @@
 # Narrator script
 
-What a recorded narrator has to say, in the four languages of the game. Nothing here is in the app yet: today the phone's own voice reads the texts from `src/i18n/locales/`. The [roadmap](../ROADMAP.md) has the recordings on hold.
+What the recorded narrator says, in the four languages of the game. English, German and French have recordings in `public/narrator/`. In Turkish the phone's own voice reads the texts from `src/i18n/locales/`, because the voice of the model lisps there. [The narrator](./DEVELOPMENT.md#the-narrator) says how to record a line again.
 
 ## How to record
 
-- **One file for each line**, named after its ID: `tr/nightFalls.mp3`, `de/nightFalls.mp3`. A second version of a line gets a number: `nightFalls-2.mp3`.
+- **One file for each line**, named after its ID: `en/nightFalls.m4a`, `de/nightFalls.m4a`. A second version of a line gets a number: `nightFalls-2.m4a`.
 - **One voice for each language**, the same for all of its lines. A calm storyteller, not a radio announcer.
 - **Sound:** mono, no music, no echo, no silence at the start or end, and the same loudness in every file. The game has its own knocks and drums.
 - **Tags** such as `[softly]` say how to speak a line. ElevenLabs v3 and v4 understand them. A model that reads them aloud needs the text without them:
@@ -13,7 +13,7 @@ What a recorded narrator has to say, in the four languages of the game. Nothing 
 sed -E 's/\[[^]]*\] *//g' docs/NARRATOR_SCRIPT.md
 ```
 
-- **License:** the game may be used commercially one day. Check that the license of the model *and* of the voice allows that, and note both next to the files. The license of a model's weights can differ from that of its code. Clone a real voice only with that person's written consent.
+- **License:** the game is free, but its license lets others pass it on and sell it. Check that the license of the model *and* of the voice allows that, and note both in `public/narrator/LICENSE.txt`. The license of a model's weights can differ from that of its code. Clone a real voice only with that person's written consent.
 
 Test these three first. They cover the quiet, the relieved and the grave tone:
 
