@@ -38,6 +38,13 @@ describe('checkServer', () => {
     expect(await checkServer(URL_OF_PROJECT, 'key')).toMatchObject({ problem, fixUrl: DASHBOARD + page });
   });
 
+  it('works in browsers without URL.canParse, such as Safari 16', async () => {
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { canParse: undefined }));
+    serve({});
+    expect((await checkServer(URL_OF_PROJECT, 'key')).problem).toBeNull();
+    expect((await checkServer('https://a b', 'key')).problem).toBe('badAddress');
+  });
+
   it('says when nothing answers', async () => {
     vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch'); });
     expect(await checkServer(URL_OF_PROJECT, 'key')).toMatchObject({ problem: 'unreachable', fixUrl: DASHBOARD });

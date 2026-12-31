@@ -34,8 +34,14 @@ export function parseProjectRef(url: string): string | null {
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 function isSafeServerUrl(raw: string): boolean {
-  if (!/^https?:\/\/[^/]/.test(raw) || !URL.canParse(raw)) return false;
-  const parsed = new URL(raw);
+  if (!/^https?:\/\/[^/]/.test(raw)) return false;
+  let parsed: URL;
+  try {
+    // Not URL.canParse, which Safari 16 and Chrome 119 do not have
+    parsed = new URL(raw);
+  } catch {
+    return false;
+  }
   if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
   if (parsed.protocol === 'https:') return true;
   const sameOrigin = typeof window !== 'undefined' && parsed.origin === window.location.origin;
