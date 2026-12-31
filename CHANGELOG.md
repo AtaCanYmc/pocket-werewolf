@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.26.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.25.0...pocket-werewolf-v2.26.0) (2026-12-31)
+
+
+### ✨ Features
+
+* **game:** lead from a game with bots to a room for friends ([#349](https://github.com/AtaCanYmc/pocket-werewolf/issues/349)) ([ad5177e](https://github.com/AtaCanYmc/pocket-werewolf/commit/ad5177eb6ba9980f51c359ec91111199b0386d94))
+* **media:** add ten Instagram stories and ten posts ([#348](https://github.com/AtaCanYmc/pocket-werewolf/issues/348)) ([ae5a244](https://github.com/AtaCanYmc/pocket-werewolf/commit/ae5a244e347a642afbc45d11962b5f27da79a08e))
+* **narrator:** read the fixed sentences from recordings ([#351](https://github.com/AtaCanYmc/pocket-werewolf/issues/351)) ([58abfdd](https://github.com/AtaCanYmc/pocket-werewolf/commit/58abfdd6daed56cd8406c7aa93e9dd9d2e226d30))
+
+
+### 🐛 Bug Fixes
+
+* **server:** check the server in browsers without URL.canParse ([#352](https://github.com/AtaCanYmc/pocket-werewolf/issues/352)) ([12a5a13](https://github.com/AtaCanYmc/pocket-werewolf/commit/12a5a13f11b333b3b68158b8e84e502b31ca851b))
+
+
+### 📚 Documentation
+
+* **readme:** mention Riddle of the day and link [@pocket-werewolf](https://github.com/pocket-werewolf) npm org ([#346](https://github.com/AtaCanYmc/pocket-werewolf/issues/346)) ([8d0e30f](https://github.com/AtaCanYmc/pocket-werewolf/commit/8d0e30fa18ff4a10fac89369f05002c0bc18570c))
+
+
+### 🧹 Miscellaneous Chores
+
+* **deps-dev:** bump glob from 14.0.7 to 14.0.8 ([#353](https://github.com/AtaCanYmc/pocket-werewolf/issues/353)) ([f9ee382](https://github.com/AtaCanYmc/pocket-werewolf/commit/f9ee38229d1946dbd2350a828c7b4b2e8d0ba760))
+* **deps-dev:** bump minimatch from 11.0.13 to 11.0.31 ([#350](https://github.com/AtaCanYmc/pocket-werewolf/issues/350)) ([750ecb1](https://github.com/AtaCanYmc/pocket-werewolf/commit/750ecb13999735ecd23d62a71dfb52eaa8c35148))
+
 ## [2.25.0](https://github.com/AtaCanYmc/pocket-werewolf/compare/pocket-werewolf-v2.24.0...pocket-werewolf-v2.25.0) (2026-12-28)
 
 
